@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Activity, Trophy } from "@/components/icons";
+import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { Link } from "@/components/link";
 import { BenchmarkDisclosure as Disclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
@@ -24,7 +24,7 @@ import { useI18n } from "@/lib/i18n";
 import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
 
 type XAxis = "cost" | "time";
 
@@ -100,7 +100,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
   if (data.leaderboards.every((entry) => entry.rows.length === 0)) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={Activity} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="deepswe" />} logo="datacurve" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -125,7 +125,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={Activity} title={copy.title} description={copy.description} source={source} summary={summary}>
+      <BenchmarkHeader scene={<PageCat kind="deepswe" />} logo="datacurve" title={copy.title} description={copy.description} source={source} summary={summary}>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <SegmentedControl
             value={version}
@@ -141,7 +141,6 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
       </BenchmarkHeader>
 
       <div className="relative">
-        <PageCat kind="deepswe" className="absolute bottom-[calc(100%+1px)] right-6" />
         <StatTiles
           tiles={[
             { key: "configs", label: copy.stats.configs, value: formatNumber(leaderboard.rows.length, lang, 0) },

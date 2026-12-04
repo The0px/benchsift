@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import type { LLMModel } from "@/lib/api";
-import { fetchComparePair } from "@/lib/server-fns";
+import { fetchCompareBenchmarkResults, fetchComparePair } from "@/lib/server-fns";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CompareWorkspace } from "@/components/compare/compare-workspace";
@@ -22,7 +22,8 @@ export const Route = createFileRoute("/compare_/$pair")({
     if (data.redirectTo) {
       throw redirect({ to: "/compare/$pair", params: { pair: `${data.redirectTo[0]}-vs-${data.redirectTo[1]}` }, statusCode: 301 });
     }
-    return data;
+    // Streamed: the comparison renders without waiting for every leaderboard.
+    return { ...data, benchmarkResults: fetchCompareBenchmarkResults({ data: data.selected.map((model) => model.slug) }) };
   },
   head: ({ match, loaderData }) => {
     if (!loaderData) return {};
@@ -141,7 +142,7 @@ function PairIntro({ a, b }: { a: LLMModel; b: LLMModel }) {
 
 function ComparePairPage() {
   const { t } = useI18n();
-  const { selected, allModels, families, pair, related } = Route.useLoaderData();
+  const { selected, allModels, families, pair, related, benchmarkResults } = Route.useLoaderData();
   const [a, b] = orderedModels(selected, pair);
 
   return (
@@ -156,6 +157,7 @@ function ComparePairPage() {
           models={selected}
           allModels={allModels}
           families={families}
+          benchmarkResults={benchmarkResults}
           heading={a && b ? { title: t.comparePair.heading(a.name, b.name), intro: <PairIntro a={a} b={b} /> } : undefined}
         />
         <ComparePairLinks

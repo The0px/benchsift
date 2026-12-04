@@ -14,14 +14,18 @@ export const SITE_PAGES: ReadonlyArray<{ path: string; title: string; descriptio
   { path: "/", title: "AI model ranking", description: "Every catalogue model ranked by the Artificial Analysis Intelligence Index, with price, output speed, latency and context window." },
   { path: "/models", title: "All models", description: "Directory of the indexed model pages, grouped by creator." },
   { path: "/compare", title: "Compare models", description: "Up to four models side by side: benchmarks, prices, speed, latency, context window and capabilities." },
+  { path: "/benchmarks", title: "All benchmarks", description: "Every independent benchmark BenchSift follows, grouped by coding, reasoning, safety and beyond, with each leaderboard's current leader and size." },
   { path: "/agents/coding", title: "Coding agents", description: "Artificial Analysis Coding Agent Index: agent and model configurations by score, cost and time per task." },
   { path: "/benchmarks/deepswe", title: "DeepSWE", description: "Datacurve's long software engineering tasks with program-based verifiers: pass@1, cost and duration per task." },
   { path: "/benchmarks/frontiercode", title: "FrontierCode", description: "Agentic coding in real open-source repositories, scored on whether a maintainer would accept the change." },
   { path: "/benchmarks/frontiermath", title: "FrontierMath", description: "Epoch AI's unpublished, research-level mathematics problems: FrontierMath v2 scores for Tiers 1–3 and Tier 4, with standard errors." },
   { path: "/benchmarks/cursorbench", title: "CursorBench", description: "Cursor's ambiguous, multi-file coding tasks from real Cursor sessions: score, cost, tokens and agent steps per task." },
+  { path: "/benchmarks/hermes-index", title: "Hermes Index", description: "Nous Research's agentic index run inside Hermes Agent: score and cost per task on Hermes Bench, TerminalBench 4, TerminalBench Science and SkillsBench." },
+  { path: "/benchmarks/android-bench", title: "Android Bench", description: "Google's Android development benchmark: long-horizon tasks run in each model's coding agent, with pass rate, completion rate, latency and cost per full run, and the earlier 1.0 task set." },
   { path: "/benchmarks/aa-3d", title: "AA-3D", description: "Interactive three.js scenes ranked by an Elo from blind human votes, with cost per scene." },
   { path: "/benchmarks/decision-index", title: "Decision Index", description: "Decision models and language models on document reading, consistency, tool calling, knowledge and reasoning." },
   { path: "/benchmarks/cyber", title: "Cyber Index", description: "Cybersecurity tasks: successes, safety blocks, failures and cost per task, with trusted-access models marked." },
+  { path: "/benchmarks/safety", title: "Safety Index", description: "Artificial Analysis Safety Index: how reliably models refuse harmful requests without over-refusing harmless ones, across five safety evaluations." },
   { path: "/benchmarks/robotics", title: "AA-Robotics", description: "Language models driving a robot arm on tabletop tasks, compared with a human baseline." },
   { path: "/benchmarks/personality", title: "AA-PersonalityBench", description: "30 personality traits rated with an Elo per model; an Elo measures how strongly a trait shows, not quality." },
   { path: "/about", title: "About and data sources", description: "Where the data comes from and how BenchSift relates to Artificial Analysis." },
@@ -459,11 +463,14 @@ BenchSift exposes coding-oriented benchmark pages for agent and software-enginee
 
 Entrypoints:
 
+- All benchmarks: ${absoluteUrl("/benchmarks")}
 - Coding agents: ${absoluteUrl("/agents/coding")}
 - DeepSWE: ${absoluteUrl("/benchmarks/deepswe")}
 - FrontierCode: ${absoluteUrl("/benchmarks/frontiercode")}
 - FrontierMath: ${absoluteUrl("/benchmarks/frontiermath")}
 - CursorBench: ${absoluteUrl("/benchmarks/cursorbench")}
+- Hermes Index: ${absoluteUrl("/benchmarks/hermes-index")}
+- Android Bench: ${absoluteUrl("/benchmarks/android-bench")}
 
 Use these pages when an agent needs coding-specific rankings rather than general model rankings.
 `,

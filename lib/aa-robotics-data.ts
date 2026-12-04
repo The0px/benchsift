@@ -449,10 +449,20 @@ export function parseAARobotics(source: string, payload = ""): RoboticsData {
   };
 }
 
-/** Path of the article's page chunk named in its RSC payload, e.g. "static/chunks/app/…/aa-robotics/page-….js". */
-export function roboticsChunkPath(rscPayload: string): string | null {
-  const path = rscPayload.match(/static\/chunks\/app\/[A-Za-z0-9%()._\/-]{1,200}\/aa-robotics\/page-[0-9a-f]{8,32}\.js/)?.[0];
-  return path && !path.includes("..") ? path : null;
+/** Most chunks tried for one refresh, so a changed page cannot fan out into many requests. */
+const MAX_ROBOTICS_CHUNKS = 12;
+
+/**
+ * Chunks that may hold the article's data, in the order to try them. The page
+ * chunk is named when AA's build names it ("static/chunks/app/…/aa-robotics/page-….js");
+ * hashed builds ("static/immutable/chunks/<hash>.js") name none, so their
+ * chunks are tried from the last one listed, where the page's own code loads.
+ */
+export function roboticsChunkPaths(rscPayload: string): string[] {
+  const named = rscPayload.match(/static\/chunks\/app\/[A-Za-z0-9%()._\/-]{1,200}\/aa-robotics\/page-[0-9a-f]{8,32}\.js/)?.[0];
+  if (named && !named.includes("..")) return [named];
+  const hashed = [...new Set(rscPayload.match(/static\/immutable\/chunks\/[A-Za-z0-9_-]{6,40}\.js/g) ?? [])];
+  return hashed.reverse().slice(0, MAX_ROBOTICS_CHUNKS);
 }
 
 /** Version label from the article title, e.g. "v0.1". */

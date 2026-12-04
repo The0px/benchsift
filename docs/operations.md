@@ -101,7 +101,13 @@ in the API keys `tau_banking` and `terminalbench_v2_1`. AA-Omniscience v1.1 is
 read as its accuracy (`omniscienceBreakdown.accuracy`); the net index and the
 v1 block (`omniscienceV1`) stay out. CritPt v2 has two scores: the full
 set (`critpt_v2`) and the Hard Subset the Intelligence Index weights
-(`critpt_v2_hard`).
+(`critpt_v2_hard`). Intelligence Index v5.0.2 replaced Terminal-Bench 4.0 with
+Terminal-Bench 4.1 (the same 66 tasks with updated verifiers): `terminalBench41`
+is stored as `terminalbench_v4_1`, and `terminalbench_v4_0` stays as its own
+key so older results keep their label. FrontierPhysics (`frontierphysics`, its
+headline score; the pass@1, verifier and per-domain breakdowns are left out) is
+read from the same array. The page's cyber fields (`cweBench`, `deepsecBench`,
+`cybergymE2e`) stay out: the Cyber Index page supplies them.
 
 Speed and latency follow Performance Benchmarking v3: when a model carries the
 `performance_v3` key, its means replace the earlier medians and
@@ -211,6 +217,56 @@ FrontierMath Tiers 1–3 (`frontiermath_tiers_1_3`); each column names its
 benchmark. The AA Coding and Math indices stay available as Advanced sorts and
 columns under their own names.
 
+The Hermes Index reads the `models` prop of Nous Research's
+`https://portal.nousresearch.com/bench` RSC response (`RSC: 1`). Each model
+carries a score (0–100) and an average cost per task on four suites, all run
+pass@1 in the Hermes Agent harness: Hermes Bench (`eval`), TerminalBench 4
+without its GPU tasks (`tb4`), TerminalBench Science (`tbSci`) and SkillsBench
+(`skills`). Nous defines the index as the mean of the four scores and its cost
+as the mean of the four costs; BenchSift computes both only when all four are
+published, which reproduces the page. SkillsBench counts its `clean` score when
+Nous publishes one (runs that found the suite's public solutions drop those
+tasks) and keeps the raw score beside it; `costProvisional` marks a cost from a
+partial run or an estimate. A row needs a valid id, a name and one suite score.
+Nous ids follow catalogue slugs and join it at high reasoning effort, the level
+Nous runs; the suite descriptions and the cost-versus-score chart are left out.
+The page is cached for 6 h and writes no catalogue field.
+
+Android Bench reads Google's server-rendered `https://developer.android.com/bench`
+(plain HTML, no API). The `android-bench-benchmark-tabs` selector holds two
+tables of `android-bench-score-table-row` rows: the long-horizon tasks of the
+version the page heading names (2.0: 30 tasks, each model run in a coding
+agent) with pass rate, confidence interval, completion rate, average latency
+for the whole set and average cost of a full run; and the earlier 1.0 tasks
+(100 tasks) with score, interval, latency and cost. The model name carries the
+reasoning level in parentheses (`default` reads as none), the agent sits in its
+own span, the `weight___open|closed` comment gives the weights, and the
+dialog id names Google's model id, a second candidate slug for the catalogue
+join. Task counts come from the column hints. A row needs a name and a score in
+[0, 100]; per-task results, the agent filter and the changelog are left out.
+The page is cached for 6 h and writes no catalogue field.
+
+The Safety Index reads the `initialModels` prop of Artificial Analysis's
+`/evaluations/artificial-analysis-safety-index` RSC response: `safetyIndex`
+(0–100), the refusal rate on harmful tasks and the compliance rate on harmless
+ones (`safetyIndexRefusalRate`, `safetyIndexComplianceRate`, 0–1), and the five
+evaluations AA weighs: FORTRESS-AA (`fortress`), CyberSecEval-AA
+(`cybersecevalFrr`), Iris Safety-AA (`irisSafety`), OR-Bench-AA
+(`orBenchHard1k`) and AA-Safety-Adversarial (`safetyAdversarial`). Rows join the
+catalogue by AA slug. The per-evaluation rates, the API-versus-model refusal
+split and the adversarial breakdown (personas, framings, context lengths) are
+left out. Cached for 6 h; it writes no catalogue field.
+
+Model pages stream the model's results on the standalone leaderboards (Coding
+Agent Index, DeepSWE, CursorBench, Hermes Index, Android Bench long-horizon,
+Safety Index, AA-3D, AA-Robotics) through `fetchModelBenchmarkResults`, which
+reads the same caches and matchers as the pages: every reasoning level of the
+family is listed with its place on the published leaderboard. The comparator
+streams the same results for each compared model through
+`fetchCompareBenchmarkResults`, and the `/benchmarks` hub reads every page's
+leader and leaderboard size through `fetchBenchmarkHub`, from the summaries the
+pages themselves show; neither has a cache of its own.
+
 AA-3D reads the same `initialModels` array from Artificial Analysis's
 `/evaluations/aa-3d` RSC response, keeping models with a positive `aa3dElo`, and
 joins the 95% interval from the leaderboard element's `models` prop by AA id;
@@ -224,21 +280,25 @@ from `aa3dBreakdown.turns.p50`. Rows join the catalogue as FrontierCode's do.
 
 The Decision Index reads the `contestants` array of Artificial Analysis's
 `/evaluations/artificial-analysis-decision-index` RSC response: the published
-v2 index, the Decision Score (0–100) of each of its six evaluations
+v2.1 index, the Decision Score (0–100) of each of its six evaluations
 (AA-Paperclip 30 %, AA-Symmetry, AA-Omniscience-Decision, HLE-MultiChoice and
 EvalSafe-O*NET-AA 15 % each, When2Call 10 %), cost and time per task, and
 whether the contestant is a decision model or a language model. Tests pin the
 weights to AA's published index. Ids are
-`<host>_<model>`; the model part joins the catalogue by slug or alias, then by
+`<host>_<model>` (`contestantSlug` since v2.1, `slug` before); AA's
+`modelSlug`, when valid, or else the model part of the id, joins the catalogue by slug or alias, then by
 the same slug with dots read as dashes (AA writes `jev-1.13` as `jev-1-13`)
 against catalogue slugs and OpenRouter model ids, and an ambiguous loose match
 stays unlinked. Model pages stream the matched result after the first render,
 keeping a model's best host when AA measured several.
 
 AA-Robotics has no RSC or API data: the `/articles/aa-robotics` charts import
-it from module literals in the article's hashed page chunk. BenchSift reads the
-chunk path and version from the article's RSC response, fetches that chunk from
-the AA origin, and parses the models, tasks, per-attempt records, per-task
+it from module literals in the article's page chunk. BenchSift reads the
+version and the chunk paths from the article's RSC response: a named page chunk
+(`static/chunks/app/…/aa-robotics/page-….js`) when the build has one, otherwise
+the hashed `static/immutable/chunks/<hash>.js` files, tried from the last one
+listed (at most 12) until one parses. It fetches the chunk from the AA origin
+and parses the models, tasks, per-attempt records, per-task
 scores, run timelines and human baseline. Score is the mean per-task score (an
 unpublished task counts as zero, as on AA); cost and time per task are the
 means over attempts, and the time to first action averages the timelines that
@@ -303,7 +363,7 @@ The latest three catalogue models appear together without a rotating carousel.
 ## Before publication
 
 - Configure HTTPS at the proxy; verify the response headers on the public domain.
-- Run `bun test`, `bun run typecheck`, `bun run build`, and
+- Run `bun run test`, `bun run typecheck`, `bun run build`, and
   `bun install --frozen-lockfile` with Bun 1.3.14.
 - Verify `/health`, `/privacy`, `/legal`, `/accessibility`, model details and
   comparisons from the production build, using real data.

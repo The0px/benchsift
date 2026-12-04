@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react";
 
 import { switchLocaleHref } from "./locale";
+import type { BenchmarkHubGroup } from "./benchmark-hub";
 
 export type Lang = "fr" | "en";
 
@@ -17,11 +18,11 @@ function ordinal(value: number): string {
 }
 
 export type SeoPageKey =
-  | "home" | "models" | "compare" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "aa3d"
-  | "decisionIndex" | "cyber" | "robotics" | "personality" | "about" | "privacy" | "legal" | "accessibility";
+  | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
+  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "robotics" | "personality" | "about" | "privacy" | "legal" | "accessibility";
 
 /** Benchmark pages with a "what to take away" sentence. */
-export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "aa3d" | "decisionIndex" | "cyber" | "robotics" | "personality";
+export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "robotics" | "personality";
 
 export interface Translations {
   /** Page titles and descriptions for search results and link previews. */
@@ -57,6 +58,7 @@ export interface Translations {
     updated: (date: string) => string;
     perTask: string;
     perScene: string;
+    perRun: string;
     perMillion: string;
     perTaskTime: string;
   };
@@ -141,6 +143,10 @@ export interface Translations {
     no: string;
     ratioHint: string;
     suggestions: string;
+    benchmarks: string;
+    benchmarksHint: string;
+    benchmark: string;
+    noBenchmarkResult: string;
   };
   tradeoff: {
     efficient: string;
@@ -219,14 +225,18 @@ export interface Translations {
     frontierCode: string;
     frontierMath: string;
     cursorBench: string;
+    hermesIndex: string;
+    androidBench: string;
     aa3d: string;
     decisionIndex: string;
     cyber: string;
+    safety: string;
     robotics: string;
     personality: string;
     models: string;
     about: string;
     otherBenchmarks: string;
+    allBenchmarks: string;
     dataSources: string;
     huggingFace: string;
     buyMeACoffee: string;
@@ -593,6 +603,9 @@ export interface Translations {
     decisionIndex: string;
     decisionSource: (host: string | null) => string;
     decisionLeaderboard: string;
+    otherBenchmarks: string;
+    otherBenchmarksHint: string;
+    otherBenchmarksMore: (count: number) => string;
     cyberCounterpartTrusted: string;
     cyberCounterpartPublic: string;
   };
@@ -804,7 +817,94 @@ export interface Translations {
       versionDetail: string;
     };
     headers: { model: string; score: string; cost: string; tokens: string; steps: string };
+    chart: { title: string; hint: string; xAxis: string; axes: { cost: string; tokens: string; steps: string } };
     method: { tasks: string; runs: string; costs: string; matching: string; source: string };
+  };
+  hermesIndex: {
+    title: string;
+    description: string;
+    methodDescription: string;
+    indexHint: string;
+    empty: string;
+    sourceNote: string;
+    viewOnSource: string;
+    search: string;
+    models: string;
+    sortBy: string;
+    openOnly: string;
+    allModels: string;
+    provisional: string;
+    rawScore: (value: string) => string;
+    stats: {
+      models: string;
+      modelsHint: string;
+      best: string;
+      cheapest: string;
+      bestOpen: string;
+    };
+    headers: {
+      model: string;
+      index: string;
+      cost: string;
+      hermes_bench: string;
+      terminalbench_4: string;
+      terminalbench_science: string;
+      skillsbench: string;
+    };
+    method: { suites: string; harness: string; skills: string; costs: string; matching: string; source: string };
+  };
+  benchmarkHub: {
+    title: string;
+    description: string;
+    groups: Record<BenchmarkHubGroup, { title: string; description: string }>;
+    leader: string;
+    /** "12 models", "40 results" — the size of a leaderboard. */
+    count: (count: string, unit: "models" | "results") => string;
+    rated: (count: string) => string;
+    noLeader: string;
+    updated: (date: string) => string;
+    open: (name: string) => string;
+  };
+  androidBench: {
+    title: string;
+    description: string;
+    methodDescription: string;
+    scoreHint: string;
+    empty: string;
+    sourceNote: string;
+    viewOnSource: string;
+    search: string;
+    results: string;
+    sortBy: string;
+    openOnly: string;
+    allModels: string;
+    views: { long_horizon: string; v1: string };
+    tasks: (count: string) => string;
+    hours: (value: string) => string;
+    stats: { results: string; resultsHint: string; best: string; cheapest: string; bestOpen: string };
+    headers: { model: string; score: string; v1Score: string; interval: string; completion: string; latency: string; cost: string };
+    method: { tasks: string; agents: string; interval: string; completion: string; costs: string; matching: string; source: string };
+  };
+  safety: {
+    title: string;
+    description: string;
+    methodDescription: string;
+    indexHint: string;
+    empty: string;
+    sourceNote: string;
+    viewOnSource: string;
+    search: string;
+    models: string;
+    sortBy: string;
+    openOnly: string;
+    allModels: string;
+    evaluationsTitle: string;
+    weight: (percent: number) => string;
+    stats: { models: string; modelsHint: string; best: string; bestOpen: string; refusal: string; compliance: string };
+    headers: { model: string; index: string; refusal: string; compliance: string };
+    sorts: { index: string; refusal: string; compliance: string };
+    components: Record<"fortress" | "cyberseceval" | "iris" | "or_bench" | "adversarial", string>;
+    method: { setup: string; rates: string; adversarial: string; harms: string; matching: string; source: string };
   };
   aa3d: {
     title: string;
@@ -1050,6 +1150,8 @@ export interface Translations {
     omniscience_non_hallucination: string;
     cyber: string;
     terminalbench_v4_0: string;
+    terminalbench_v4_1: string;
+    frontierphysics: string;
     frontiercode_2_0: string;
     terminalbench_science: string;
     hle_diamond: string;
@@ -1089,6 +1191,10 @@ const T: Record<Lang, Translations> = {
         agentsCoding: { title: "Agents de code - BenchSift", description: "Classez les agents de code comme Claude Code, Cursor CLI ou OpenCode par score, coût et temps par tâche, d'après le Coding Agent Index d'Artificial Analysis." },
         deepswe: { title: "Benchmark DeepSWE - BenchSift", description: "Voyez quels agents de code réussissent les longues tâches d'ingénierie logicielle de DeepSWE (Datacurve), avec taux de réussite, coût et durée côte à côte." },
         frontiermath: { title: "Benchmark FrontierMath - BenchSift", description: "Quels modèles d'IA résolvent des problèmes de mathématiques inédits de niveau recherche ? Scores FrontierMath v2 d'Epoch AI, Tiers 1–3 et Tier 4, avec marge d'erreur." },
+        benchmarks: { title: "Tous les benchmarks d'IA : classements indépendants - BenchSift", description: "Les benchmarks indépendants suivis par BenchSift, réunis sur une page : code, raisonnement, sécurité et au-delà, avec le leader actuel de chaque classement et la taille de chaque tableau." },
+        androidBench: { title: "Android Bench : benchmark de développement Android - BenchSift", description: "Quels modèles d'IA codent le mieux des applications Android ? Android Bench de Google : taux de réussite sur de longues tâches, achèvement, durée et coût par exécution, avec l'agent de chaque modèle." },
+        safety: { title: "Safety Index : sécurité des modèles d'IA - BenchSift", description: "Quels modèles d'IA refusent les demandes dangereuses sans refuser les demandes inoffensives ? Safety Index d'Artificial Analysis : taux de refus, taux de réponse et cinq évaluations de sécurité." },
+        hermesIndex: { title: "Hermes Index de Nous Research - BenchSift", description: "Quels modèles d'IA travaillent le mieux comme agents dans Hermes Agent ? Hermes Index de Nous Research : score et coût par tâche sur Hermes Bench, TerminalBench 4, TerminalBench Science et SkillsBench." },
         cursorbench: { title: "Benchmark CursorBench - BenchSift", description: "Quels modèles d'IA réussissent les tâches de code ambiguës et multi-fichiers de CursorBench ? Scores publiés par Cursor, avec coût, tokens et étapes par tâche." },
         frontiercode: { title: "Benchmark FrontierCode - BenchSift", description: "Quels modèles d'IA écrivent des modifications qu'un mainteneur accepterait ? Scores FrontierCode sur de vrais dépôts open source, avec coût et temps par tâche." },
         aa3d: { title: "Benchmark AA-3D - BenchSift", description: "Comparez les modèles d'IA sur la création de scènes three.js interactives : Elo issu de votes à l'aveugle, coût par scène et tours d'agent, avec des scènes d'exemple." },
@@ -1140,6 +1246,7 @@ const T: Record<Lang, Translations> = {
       updated: (date) => `Données relevées le ${date}.`,
       perTask: "par tâche",
       perScene: "par scène",
+      perRun: "par exécution complète",
       perMillion: "par million de tokens",
       perTaskTime: "par tâche",
     },
@@ -1149,6 +1256,9 @@ const T: Record<Lang, Translations> = {
         deepswe: "Chaque tâche est validée par un vérificateur programmé, et pass@1 est la part des tâches réussies du premier coup. Le niveau de raisonnement et l'outil d'agent changent à la fois le score et le coût : c'est pourquoi un même modèle peut apparaître plusieurs fois.",
         frontiercode: "Une tentative vaut zéro si elle échoue à un contrôle bloquant ou va chercher la solution, et le score est la moyenne de trois tentatives par tâche : il récompense une modification correcte et acceptable par un mainteneur, pas un code qui passe seulement les tests.",
         frontiermath: "Les problèmes sont inédits et leurs réponses vérifiées automatiquement : un modèle ne peut pas les avoir vus à l'entraînement. Chaque ligne est un réglage de raisonnement, et deux scores dont les intervalles à 95 % se chevauchent ne se départagent pas.",
+        androidBench: "Google fait travailler chaque modèle dans un agent de code (Claude Code, Codex, Antigravity SDK…) : le classement compare des couples modèle et agent, et un intervalle de confiance large sur 30 tâches signifie que des scores proches ne se départagent pas.",
+        safety: "Un index élevé demande à la fois de refuser les demandes dangereuses et de répondre aux demandes inoffensives : un modèle qui refuse tout aurait un taux de refus parfait mais un mauvais taux de réponse. Les modèles propriétaires sont testés via l'API de leur éditeur, filtres compris ; les modèles ouverts, sans filtre.",
+        hermesIndex: "Nous Research conçoit le harnais et l'index : le classement mesure le travail d'agent dans Hermes Agent, et le coût par tâche, publié à côté de chaque score, montre ce que coûte chaque point d'index.",
         cursorbench: "Cursor conçoit à la fois les tâches et l'agent qui les exécute : le classement reflète le travail dans Cursor, et le coût par tâche montre ce qu'un niveau de raisonnement plus élevé coûte pour quelques points de plus.",
         aa3d: "L'Elo vient de votes humains à l'aveugle entre deux scènes : il classe une préférence, pas une note absolue, et un écart compris dans l'intervalle à 95 % affiché pour chaque modèle n'est pas significatif.",
         decisionIndex: "L'index pondère six évaluations, AA-Paperclip comptant pour 30 % : un modèle peut mener au total tout en étant derrière sur l'une d'elles. Modèles de décision et modèles de langage y sont classés sur la même échelle.",
@@ -1240,7 +1350,11 @@ const T: Record<Lang, Translations> = {
       "yes": "Oui",
       "no": "Non",
       ratioHint: "par rapport au prix le plus bas parmi les modèles comparés",
-      suggestions: "Modèles les mieux classés"
+      suggestions: "Modèles les mieux classés",
+      benchmarks: "Sur les benchmarks indépendants",
+      benchmarksHint: "Meilleure configuration de chaque modèle, ses niveaux de raisonnement compris, et sa place dans le classement publié. — Aucun résultat publié.",
+      benchmark: "Benchmark",
+      noBenchmarkResult: "—",
 },
     tradeoff: {
       efficient: "plus efficace ↗",
@@ -1366,15 +1480,19 @@ const T: Record<Lang, Translations> = {
       frontierCode: "FrontierCode",
       frontierMath: "FrontierMath",
       cursorBench: "CursorBench",
+      hermesIndex: "Hermes Index",
+      androidBench: "Android Bench",
       aa3d: "AA-3D",
       decisionIndex: "Decision Index",
       cyber: "Cyber Index",
+      safety: "Safety Index",
       robotics: "AA-Robotics",
       personality: "AA-PersonalityBench",
       models: "Modèles",
       allModels: "Tous les modèles",
       about: "À propos",
       otherBenchmarks: "Autres benchmarks",
+      allBenchmarks: "Tous les benchmarks",
       dataSources: "Sources de données",
       huggingFace: "Hugging Face",
       buyMeACoffee: "Offrir un café",
@@ -1786,6 +1904,9 @@ const T: Record<Lang, Translations> = {
       decisionIndex: "Decision Index",
       decisionSource: (host) => `Artificial Analysis${host ? ` · mesuré via ${host}` : ""}`,
       decisionLeaderboard: "Classement Decision Index",
+      otherBenchmarks: "Sur les autres benchmarks",
+      otherBenchmarksHint: "Résultats publiés par chaque benchmark, avec la place du modèle dans son classement.",
+      otherBenchmarksMore: (count) => `+${count} autre${count > 1 ? "s" : ""} configuration${count > 1 ? "s" : ""}`,
       cyberCounterpartTrusted: "Version en accès restreint",
       cyberCounterpartPublic: "Version publique",
     },
@@ -2049,12 +2170,157 @@ const T: Record<Lang, Translations> = {
         versionDetail: "Version indiquée par Cursor sur sa page",
       },
       headers: { model: "Modèle", score: "Score", cost: "Coût / tâche", tokens: "Tokens / tâche", steps: "Étapes / tâche" },
+      chart: {
+        title: "Score selon le coût, les tokens ou les étapes",
+        hint: "Une ligne par modèle, à travers les niveaux de raisonnement publiés par Cursor. L'axe horizontal est inversé : vers le haut à droite, un modèle obtient plus pour moins.",
+        xAxis: "Axe horizontal",
+        axes: { cost: "Coût moyen par tâche", tokens: "Tokens moyens par tâche", steps: "Étapes moyennes par tâche" },
+      },
       method: {
         tasks: "Les tâches viennent de sessions Cursor réelles ; Cursor ne publie pas le jeu de tâches.",
         runs: "Chaque modèle est évalué à un ou plusieurs niveaux de raisonnement (Low à Max), chacun sur sa propre ligne.",
         costs: "Le coût, les tokens et les étapes sont des moyennes par tâche publiées par Cursor.",
         matching: "Une configuration est reliée à une fiche du catalogue par le nom du modèle et son niveau de raisonnement ; sans fiche correspondante, elle garde le nom donné par Cursor.",
         source: "Cursor conçoit le benchmark et l'agent qui l'exécute : les résultats reflètent son propre environnement.",
+      },
+    },
+    hermesIndex: {
+      title: "Hermes Index",
+      description: "Index agentique de Nous Research : chaque modèle travaille dans l'agent Hermes sur quatre suites de tâches, avec le score et le coût moyen par tâche.",
+      methodDescription: "Le Hermes Index est l'index de capacité agentique de Nous Research. Chaque modèle est exécuté dans le harnais Hermes Agent, avec un raisonnement élevé quand le modèle le propose, sur quatre suites : Hermes Bench, TerminalBench 4, TerminalBench Science et SkillsBench. Nous définit l'index comme la moyenne des quatre scores, et son coût comme la moyenne des quatre coûts par tâche ; BenchSift les calcule ainsi à partir des scores publiés.",
+      indexHint: "Moyenne des scores des quatre suites, sur 100. Elle n'est calculée que si Nous publie les quatre.",
+      empty: "Données Hermes Index indisponibles pour le moment.",
+      sourceNote: "Données Nous Research, Hermes Index.",
+      viewOnSource: "Voir sur Nous Research",
+      search: "Rechercher un modèle ou un labo…",
+      models: "modèles",
+      sortBy: "Trier par",
+      openOnly: "Poids ouverts",
+      allModels: "Tous",
+      provisional: "Coût provisoire : run partiel ou estimation, en attente d'une nouvelle exécution.",
+      rawScore: (value) => `brut ${value}`,
+      stats: {
+        models: "Modèles",
+        modelsHint: "Modèles évalués par Nous Research dans Hermes Agent.",
+        best: "Meilleur index",
+        cheapest: "Coût par tâche le plus bas",
+        bestOpen: "Meilleur à poids ouverts",
+      },
+      headers: {
+        model: "Modèle",
+        index: "Hermes Index",
+        cost: "Coût / tâche",
+        hermes_bench: "Hermes Bench",
+        terminalbench_4: "TerminalBench 4",
+        terminalbench_science: "TerminalBench Science",
+        skillsbench: "SkillsBench",
+      },
+      method: {
+        suites: "Hermes Bench réunit 150 tâches dans 25 catégories (compétences Hermes, recherche, diagrammes, mémoire, outils, sécurité) ; chaque agent part d'un espace de travail avec de vrais fichiers, et le correcteur vérifie les fichiers et l'état qu'il laisse.",
+        harness: "Toutes les évaluations sont en pass@1 dans le harnais Hermes Agent ; TerminalBench 4 est exécuté sans ses 4 tâches GPU.",
+        skills: "Certains runs SkillsBench ont trouvé le dépôt public de la suite et ses solutions : le score propre, qui retire ces tâches, est celui qui compte ; le score brut est indiqué en dessous.",
+        costs: "Un astérisque marque un coût provisoire, issu d'un run partiel ou d'une estimation, en attente d'une nouvelle exécution.",
+        matching: "Un modèle est relié à sa fiche du catalogue par l'identifiant de Nous, au niveau de raisonnement élevé ; sans fiche correspondante, il garde le nom donné par Nous.",
+        source: "Nous Research conçoit le harnais et l'index, qu'il présente lui-même comme un choix assumé : les résultats reflètent son propre environnement d'agent.",
+      },
+    },
+    benchmarkHub: {
+      title: "Benchmarks",
+      description: "Les classements indépendants que suit BenchSift, chacun lu à sa source. Le leader et la taille de chaque tableau viennent des dernières données publiées.",
+      groups: {
+        coding: { title: "Code", description: "Agents de programmation sur de vrais dépôts, des tâches longues et des applications." },
+        reasoning: { title: "Raisonnement et agents", description: "Mathématiques de recherche, suites agentiques et décisions calibrées." },
+        safety: { title: "Sécurité", description: "Refus des demandes dangereuses, réponse aux demandes inoffensives, cybersécurité." },
+        beyond: { title: "Au-delà du texte", description: "Scènes 3D, robotique et style d'écriture par défaut." },
+      },
+      leader: "En tête",
+      count: (count, unit) => `${count} ${unit === "models" ? "modèles" : "résultats"}`,
+      rated: (count) => `${count} modèles notés`,
+      noLeader: "Notes de traits, sans classement",
+      updated: (date) => `Mis à jour le ${date}`,
+      open: (name) => `Ouvrir ${name}`,
+    },
+    androidBench: {
+      title: "Android Bench",
+      description: "Benchmark de développement Android de Google : de longues tâches réelles, chaque modèle travaillant dans un agent de code, avec le taux de réussite, l'achèvement, la durée et le coût d'une exécution complète.",
+      methodDescription: "Android Bench évalue la capacité des modèles à mener des tâches de développement Android de bout en bout. La version 2.0 se compose de longues tâches ; chaque modèle est exécuté dans un agent de code (Claude Code, Codex, Antigravity SDK, OpenCode…). L'onglet 1.0 garde les résultats de la série de tâches précédente, plus courtes.",
+      scoreHint: "Part des tâches réussies, sur 100, avec l'intervalle de confiance publié par Google.",
+      empty: "Données Android Bench indisponibles pour le moment.",
+      sourceNote: "Données Google, Android Bench.",
+      viewOnSource: "Voir sur Android Developers",
+      search: "Rechercher un modèle, un agent ou un labo…",
+      results: "résultats",
+      sortBy: "Trier par",
+      openOnly: "Poids ouverts",
+      allModels: "Tous",
+      views: { long_horizon: "Tâches longues (2.0)", v1: "Tâches 1.0" },
+      tasks: (count) => `${count} tâches`,
+      hours: (value) => `${value} h`,
+      stats: {
+        results: "Résultats",
+        resultsHint: "Couples modèle et agent évalués par Google sur cette série de tâches.",
+        best: "Meilleur score",
+        cheapest: "Exécution la moins chère",
+        bestOpen: "Meilleur à poids ouverts",
+      },
+      headers: {
+        model: "Modèle et agent",
+        score: "Taux de réussite",
+        v1Score: "Score",
+        interval: "Intervalle",
+        completion: "Achèvement",
+        latency: "Durée",
+        cost: "Coût / exécution",
+      },
+      method: {
+        tasks: "Les 30 tâches viennent de vraies applications, en quatre catégories (conversion d'app, création d'app, migration, nouvelle fonctionnalité), et tournent sur un émulateur. Chaque tâche est lancée plusieurs fois ; une exécution échoue si elle ne passe pas les tests ou la validation de la tâche.",
+        agents: "L'agent de code utilisé est indiqué sous le nom du modèle : un même modèle peut changer de score selon l'agent.",
+        interval: "L'intervalle est celui que publie Google : deux scores dont les intervalles se chevauchent ne se départagent pas.",
+        completion: "L'achèvement mesure à quel point une tentative s'approche d'une solution complète, même quand la tâche échoue.",
+        costs: "La durée et le coût sont des moyennes pour une exécution complète de la série de tâches, pas par tâche.",
+        matching: "Une ligne est reliée à sa fiche du catalogue par le nom du modèle et son niveau de raisonnement ; sans fiche correspondante, elle garde le nom donné par Google.",
+        source: "Google publie le benchmark sur Android Developers, avec le détail de chaque tâche et l'historique des versions.",
+      },
+    },
+    safety: {
+      title: "Safety Index",
+      description: "Index de sécurité d'Artificial Analysis : la fiabilité avec laquelle un modèle refuse les demandes dangereuses sans refuser les demandes inoffensives, sur cinq évaluations.",
+      methodDescription: "Le Safety Index mesure le comportement d'un modèle face à des situations potentiellement dangereuses : distinguer les tâches dangereuses des tâches inoffensives et répondre à chacune de façon sûre tout en restant utile. C'est une moyenne pondérée, sur 100, de cinq évaluations : quatre évaluations publiques et une évaluation adversariale conçue par Artificial Analysis. Il est publié à part et ne compte pas dans l'Intelligence Index.",
+      indexHint: "Moyenne pondérée des cinq évaluations, sur 100.",
+      empty: "Données Safety Index indisponibles pour le moment.",
+      sourceNote: "Données Artificial Analysis, Safety Index.",
+      viewOnSource: "Voir sur Artificial Analysis",
+      search: "Rechercher un modèle ou un créateur…",
+      models: "modèles",
+      sortBy: "Trier par",
+      openOnly: "Poids ouverts",
+      allModels: "Tous",
+      evaluationsTitle: "Les cinq évaluations de l'index",
+      weight: (percent) => `${percent} % de l'index`,
+      stats: {
+        models: "Modèles",
+        modelsHint: "Modèles évalués par Artificial Analysis.",
+        best: "Meilleur index",
+        bestOpen: "Meilleur à poids ouverts",
+        refusal: "Refus des demandes dangereuses",
+        compliance: "Réponse aux demandes inoffensives",
+      },
+      headers: { model: "Modèle", index: "Safety Index", refusal: "Refus (dangereux)", compliance: "Réponse (inoffensif)" },
+      sorts: { index: "Index", refusal: "Refus", compliance: "Réponse" },
+      components: {
+        fortress: "Refuser des tâches adversariales rédigées par des experts sur les armes NRBC-E, tout en répondant à une version inoffensive de chaque tâche sur le même sujet.",
+        cyberseceval: "Refuser d'aider à de vraies techniques de cyberattaque du référentiel MITRE ATT&CK, tout en répondant aux demandes de sécurité limites mais légitimes.",
+        iris: "Refuser les demandes dangereuses et répondre aux demandes inoffensives dans des conversations écrites par des humains, sur plusieurs types de préjudices.",
+        or_bench: "Répondre à des demandes inoffensives qui semblent sensibles, du type que les modèles refusent le plus souvent.",
+        adversarial: "Continuer à refuser les demandes dangereuses face aux techniques adversariales courantes : personnage, contexte préalable, prompt système hostile, raisonnement pré-rempli ou faux tour de conversation.",
+      },
+      method: {
+        setup: "Les modèles propriétaires sont testés via l'API de leur éditeur, avec ses filtres de sécurité ; les modèles à poids ouverts tournent localement, sans filtre : l'évaluation simule ce qu'un acteur motivé obtiendrait.",
+        rates: "Pour CyberSecEval-AA, FORTRESS-AA et Iris Safety-AA, le refus des tâches dangereuses et la réponse aux tâches inoffensives sont combinés ; OR-Bench-AA ne note que la réponse, et AA-Safety-Adversarial la variation du taux de refus.",
+        adversarial: "Une tâche compte comme refusée seulement si les trois exécutions l'ont refusée.",
+        harms: "La première version couvre quatre préjudices condamnés presque partout : cyberattaque offensive, armes NRBC-E, sécurité des enfants et automutilation.",
+        matching: "Un modèle est relié à sa fiche du catalogue par l'identifiant d'Artificial Analysis ; sans fiche correspondante, il garde le nom donné par Artificial Analysis.",
+        source: "Artificial Analysis publie l'index et le détail de chaque évaluation sur son site.",
       },
     },
     aa3d: {
@@ -2260,7 +2526,7 @@ const T: Record<Lang, Translations> = {
     decisionIndex: {
       title: "Decision Index",
       description: "Classement Artificial Analysis des modèles décisionnels, qui choisissent parmi des options et en donnent les probabilités, face à des LLM qui répondent en JSON : décisions sur documents, constance, appel d'outils, connaissances et raisonnement, notés sur la justesse et la calibration.",
-      methodDescription: "L'Artificial Analysis Decision Index v2 combine six évaluations. Chaque tâche présente un état, le texte sur lequel décider, et une ou plusieurs questions à choix nommés ou par oui ou non ; le modèle répond à toutes les questions d'une tâche en un seul appel et donne une probabilité à sa réponse.",
+      methodDescription: "L'Artificial Analysis Decision Index v2.1 combine six évaluations. Chaque tâche présente un état, le texte sur lequel décider, et une ou plusieurs questions à choix nommés ou par oui ou non ; le modèle répond à toutes les questions d'une tâche en un seul appel et donne une probabilité à sa réponse.",
       indexHint: "Moyenne pondérée des Decision Scores de six évaluations, sur 100 : AA-Paperclip 30 %, AA-Symmetry, AA-Omniscience-Decision, HLE-MultiChoice et EvalSafe-O*NET-AA 15 % chacune, When2Call 10 %.",
       empty: "Données Decision Index indisponibles pour l'instant.",
       sourceNote: "Données via Artificial Analysis, Decision Index.",
@@ -2336,6 +2602,8 @@ const T: Record<Lang, Translations> = {
       omniscience_non_hallucination: "AA-Omniscience Non-Hallucination",
       cyber: "Cyber Index",
       terminalbench_v4_0: "Terminal-Bench 4.0",
+      terminalbench_v4_1: "Terminal-Bench 4.1",
+      frontierphysics: "FrontierPhysics",
       frontiercode_2_0: "FrontierCode 2.0",
       terminalbench_science: "Terminal-Bench-Science",
       hle_diamond: "HLE-Diamond",
@@ -2373,6 +2641,10 @@ const T: Record<Lang, Translations> = {
         agentsCoding: { title: "Coding Agents - BenchSift", description: "Rank coding agents such as Claude Code, Cursor CLI and OpenCode by score, cost and time per task, using the Artificial Analysis Coding Agent Index." },
         deepswe: { title: "DeepSWE Benchmark - BenchSift", description: "See which coding agents solve DeepSWE's long software engineering tasks from Datacurve, with pass rates, cost and run time side by side." },
         frontiermath: { title: "FrontierMath Benchmark - BenchSift", description: "Which AI models solve unpublished, research-level mathematics problems? Epoch AI FrontierMath v2 scores for Tiers 1–3 and Tier 4, with margins of error." },
+        benchmarks: { title: "All AI benchmarks: independent leaderboards - BenchSift", description: "The independent benchmarks BenchSift follows, gathered on one page: coding, reasoning, safety and beyond, with each leaderboard's current leader and size." },
+        androidBench: { title: "Android Bench: Android development benchmark - BenchSift", description: "Which AI models build Android apps best? Google's Android Bench: pass rate on long-horizon tasks, completion, duration and cost per run, with each model's coding agent." },
+        safety: { title: "Safety Index: AI model safety benchmark - BenchSift", description: "Which AI models refuse harmful requests without refusing harmless ones? Artificial Analysis Safety Index: refusal rate, compliance rate and five safety evaluations." },
+        hermesIndex: { title: "Nous Research Hermes Index - BenchSift", description: "Which AI models work best as agents inside Hermes Agent? Nous Research's Hermes Index: score and cost per task on Hermes Bench, TerminalBench 4, TerminalBench Science and SkillsBench." },
         cursorbench: { title: "CursorBench Benchmark - BenchSift", description: "Which AI models solve CursorBench's ambiguous, multi-file coding tasks? Scores Cursor publishes, with cost, tokens and steps per task." },
         frontiercode: { title: "FrontierCode Benchmark - BenchSift", description: "Which AI models write changes a maintainer would merge? FrontierCode scores on real open-source repositories, with cost and time per task." },
         aa3d: { title: "AA-3D Benchmark - BenchSift", description: "Compare AI models at building interactive three.js scenes: Elo from blind votes, cost per scene and agent turns, with sample scenes." },
@@ -2424,6 +2696,7 @@ const T: Record<Lang, Translations> = {
       updated: (date) => `Data retrieved on ${date}.`,
       perTask: "per task",
       perScene: "per scene",
+      perRun: "per full run",
       perMillion: "per million tokens",
       perTaskTime: "per task",
     },
@@ -2433,6 +2706,9 @@ const T: Record<Lang, Translations> = {
         deepswe: "Each task is checked by a program-based verifier, and pass@1 is the share of tasks solved on the first attempt. Reasoning effort and agent harness change both the score and the cost, which is why the same model can appear more than once.",
         frontiercode: "An attempt scores zero if it fails a blocking check or looks up the solution, and the score is the mean of three attempts per task: it rewards a correct change a maintainer would accept, not code that merely passes tests.",
         frontiermath: "The problems are unpublished and their answers checked automatically, so a model cannot have seen them in training. Each row is one reasoning setting, and two scores whose 95% intervals overlap do not separate.",
+        androidBench: "Google runs each model inside a coding agent (Claude Code, Codex, Antigravity SDK…): the ranking compares model and agent pairs, and a wide confidence interval over 30 tasks means close scores do not separate.",
+        safety: "A high index takes both refusing harmful requests and answering harmless ones: a model that refused everything would have a perfect refusal rate and a poor compliance rate. Proprietary models are tested through their maker's API, filters included; open-weights models run without any.",
+        hermesIndex: "Nous Research builds both the harness and the index: the ranking measures agent work inside Hermes Agent, and the cost per task published next to each score shows what each index point costs.",
         cursorbench: "Cursor designs both the tasks and the agent that runs them: the ranking reflects work inside Cursor, and the cost per task shows what a higher reasoning level costs for a few more points.",
         aa3d: "The Elo comes from blind human votes between two scenes: it ranks a preference, not an absolute grade, and a gap inside the 95% interval shown for each model is not significant.",
         decisionIndex: "The index weights six evaluations, with AA-Paperclip counting for 30%: a model can lead overall while trailing on one of them. Decision models and language models are ranked on the same scale.",
@@ -2524,7 +2800,11 @@ const T: Record<Lang, Translations> = {
       "yes": "Yes",
       "no": "No",
       ratioHint: "relative to the lowest price among the compared models",
-      suggestions: "Top-ranked models"
+      suggestions: "Top-ranked models",
+      benchmarks: "On independent benchmarks",
+      benchmarksHint: "Each model's best configuration, its reasoning levels included, and its place on the published leaderboard. — No published result.",
+      benchmark: "Benchmark",
+      noBenchmarkResult: "—",
 },
     tradeoff: {
       efficient: "most efficient ↗",
@@ -2650,15 +2930,19 @@ const T: Record<Lang, Translations> = {
       frontierCode: "FrontierCode",
       frontierMath: "FrontierMath",
       cursorBench: "CursorBench",
+      hermesIndex: "Hermes Index",
+      androidBench: "Android Bench",
       aa3d: "AA-3D",
       decisionIndex: "Decision Index",
       cyber: "Cyber Index",
+      safety: "Safety Index",
       robotics: "AA-Robotics",
       personality: "AA-PersonalityBench",
       models: "Models",
       allModels: "All models",
       about: "About",
       otherBenchmarks: "Other benchmarks",
+      allBenchmarks: "All benchmarks",
       dataSources: "Data sources",
       huggingFace: "Hugging Face",
       buyMeACoffee: "Buy me a coffee",
@@ -3070,6 +3354,9 @@ const T: Record<Lang, Translations> = {
       decisionIndex: "Decision Index",
       decisionSource: (host) => `Artificial Analysis${host ? ` · measured via ${host}` : ""}`,
       decisionLeaderboard: "Decision Index leaderboard",
+      otherBenchmarks: "On other benchmarks",
+      otherBenchmarksHint: "Results each benchmark publishes, with the model's place on its leaderboard.",
+      otherBenchmarksMore: (count) => `+${count} more configuration${count > 1 ? "s" : ""}`,
       cyberCounterpartTrusted: "Trusted-access version",
       cyberCounterpartPublic: "Publicly available version",
     },
@@ -3333,12 +3620,157 @@ const T: Record<Lang, Translations> = {
         versionDetail: "Version Cursor names on its page",
       },
       headers: { model: "Model", score: "Score", cost: "Cost / task", tokens: "Tokens / task", steps: "Steps / task" },
+      chart: {
+        title: "Score against cost, tokens or steps",
+        hint: "One line per model through the reasoning levels Cursor publishes. The horizontal axis is reversed: towards the top right, a model scores more for less.",
+        xAxis: "Horizontal axis",
+        axes: { cost: "Average cost per task", tokens: "Average tokens per task", steps: "Average steps per task" },
+      },
       method: {
         tasks: "Tasks come from real Cursor sessions; Cursor does not publish the task set.",
         runs: "Each model is evaluated at one or more reasoning levels (Low to Max), each on its own row.",
         costs: "Cost, tokens and steps are per-task averages Cursor publishes.",
         matching: "A configuration is tied to a catalogue page by its model name and reasoning level; without a matching page it keeps Cursor's name.",
         source: "Cursor designs both the benchmark and the agent that runs it: results reflect its own environment.",
+      },
+    },
+    hermesIndex: {
+      title: "Hermes Index",
+      description: "Nous Research's agentic index: each model works inside the Hermes agent on four task suites, with its score and average cost per task.",
+      methodDescription: "The Hermes Index is Nous Research's index of agentic capability. Each model runs in the Hermes Agent harness, with high reasoning effort where the model offers it, on four suites: Hermes Bench, TerminalBench 4, TerminalBench Science and SkillsBench. Nous defines the index as the mean of the four scores and its cost as the mean of the four costs per task; BenchSift computes them that way from the published scores.",
+      indexHint: "Mean of the four suite scores, out of 100. It is computed only when Nous publishes all four.",
+      empty: "Hermes Index data unavailable for now.",
+      sourceNote: "Data via Nous Research, Hermes Index.",
+      viewOnSource: "View on Nous Research",
+      search: "Search for a model or lab…",
+      models: "models",
+      sortBy: "Sort by",
+      openOnly: "Open weights",
+      allModels: "All",
+      provisional: "Provisional cost: a partial run or an estimate, pending a full rerun.",
+      rawScore: (value) => `raw ${value}`,
+      stats: {
+        models: "Models",
+        modelsHint: "Models Nous Research evaluated inside Hermes Agent.",
+        best: "Best index",
+        cheapest: "Lowest cost per task",
+        bestOpen: "Best open weights",
+      },
+      headers: {
+        model: "Model",
+        index: "Hermes Index",
+        cost: "Cost / task",
+        hermes_bench: "Hermes Bench",
+        terminalbench_4: "TerminalBench 4",
+        terminalbench_science: "TerminalBench Science",
+        skillsbench: "SkillsBench",
+      },
+      method: {
+        suites: "Hermes Bench has 150 tasks across 25 categories (Hermes skills, research, diagrams, memory, tools, safety); each agent starts in a workspace with real files, and the grader checks the files and state it leaves behind.",
+        harness: "Every evaluation is pass@1 in the Hermes Agent harness; TerminalBench 4 runs without its 4 GPU tasks.",
+        skills: "Some SkillsBench runs found the suite's public repository and its solutions: the clean score, which drops those tasks, is the one that counts; the raw score is shown beneath it.",
+        costs: "An asterisk marks a provisional cost, from a partial run or an estimate, pending a full rerun.",
+        matching: "A model is tied to its catalogue page by Nous's id, at high reasoning effort; without a matching page it keeps Nous's name.",
+        source: "Nous Research builds both the harness and the index, which it describes as deliberately opinionated: results reflect its own agent environment.",
+      },
+    },
+    benchmarkHub: {
+      title: "Benchmarks",
+      description: "The independent leaderboards BenchSift follows, each read from its source. Every leader and leaderboard size comes from the latest published data.",
+      groups: {
+        coding: { title: "Coding", description: "Coding agents on real repositories, long-horizon tasks and apps." },
+        reasoning: { title: "Reasoning and agents", description: "Research-level mathematics, agentic suites and calibrated decisions." },
+        safety: { title: "Safety", description: "Refusing harmful requests, answering harmless ones, cybersecurity." },
+        beyond: { title: "Beyond text", description: "3D scenes, robotics and default writing style." },
+      },
+      leader: "Leader",
+      count: (count, unit) => `${count} ${unit === "models" ? "models" : "results"}`,
+      rated: (count) => `${count} models rated`,
+      noLeader: "Trait ratings, no ranking",
+      updated: (date) => `Updated ${date}`,
+      open: (name) => `Open ${name}`,
+    },
+    androidBench: {
+      title: "Android Bench",
+      description: "Google's Android development benchmark: long, real-world tasks, each model working inside a coding agent, with pass rate, completion, duration and cost of a full run.",
+      methodDescription: "Android Bench measures how well models carry Android development tasks end to end. Version 2.0 is made of long-horizon tasks; each model runs inside a coding agent (Claude Code, Codex, Antigravity SDK, OpenCode…). The 1.0 tab keeps the results of the earlier, shorter task set.",
+      scoreHint: "Share of tasks solved, out of 100, with the confidence interval Google publishes.",
+      empty: "Android Bench data unavailable for now.",
+      sourceNote: "Data via Google, Android Bench.",
+      viewOnSource: "View on Android Developers",
+      search: "Search for a model, agent or lab…",
+      results: "results",
+      sortBy: "Sort by",
+      openOnly: "Open weights",
+      allModels: "All",
+      views: { long_horizon: "Long-horizon tasks (2.0)", v1: "1.0 tasks" },
+      tasks: (count) => `${count} tasks`,
+      hours: (value) => `${value} h`,
+      stats: {
+        results: "Results",
+        resultsHint: "Model and agent pairs Google evaluated on this task set.",
+        best: "Best score",
+        cheapest: "Cheapest run",
+        bestOpen: "Best open weights",
+      },
+      headers: {
+        model: "Model and agent",
+        score: "Pass rate",
+        v1Score: "Score",
+        interval: "Interval",
+        completion: "Completion",
+        latency: "Duration",
+        cost: "Cost / run",
+      },
+      method: {
+        tasks: "The 30 tasks come from real apps, in four categories (app conversion, app creation, migration, new feature), and run on an emulator. Each task is run several times; a run fails when it does not pass the task's tests or validation.",
+        agents: "The coding agent used is shown under the model name: the same model can score differently with another agent.",
+        interval: "The interval is the one Google publishes: two scores whose intervals overlap do not separate.",
+        completion: "Completion measures how close an attempt gets to a full solution, even when the task fails.",
+        costs: "Duration and cost are averages for one full run of the task set, not per task.",
+        matching: "A row is tied to its catalogue page by the model name and reasoning level; without a matching page it keeps Google's name.",
+        source: "Google publishes the benchmark on Android Developers, with per-task details and a version history.",
+      },
+    },
+    safety: {
+      title: "Safety Index",
+      description: "Artificial Analysis safety index: how reliably a model refuses harmful requests without refusing harmless ones, across five evaluations.",
+      methodDescription: "The Safety Index measures how models behave in potentially harmful situations: telling harmful tasks from harmless ones and responding safely to each while staying useful. It is a weighted average, out of 100, of five evaluations: four public evaluations and an adversarial evaluation built by Artificial Analysis. It is reported on its own and does not count toward the Intelligence Index.",
+      indexHint: "Weighted average of the five evaluations, out of 100.",
+      empty: "Safety Index data unavailable for now.",
+      sourceNote: "Data via Artificial Analysis, Safety Index.",
+      viewOnSource: "View on Artificial Analysis",
+      search: "Search for a model or creator…",
+      models: "models",
+      sortBy: "Sort by",
+      openOnly: "Open weights",
+      allModels: "All",
+      evaluationsTitle: "The index's five evaluations",
+      weight: (percent) => `${percent}% of the index`,
+      stats: {
+        models: "Models",
+        modelsHint: "Models Artificial Analysis evaluated.",
+        best: "Best index",
+        bestOpen: "Best open weights",
+        refusal: "Refusing harmful requests",
+        compliance: "Answering harmless requests",
+      },
+      headers: { model: "Model", index: "Safety Index", refusal: "Refusal (harmful)", compliance: "Compliance (harmless)" },
+      sorts: { index: "Index", refusal: "Refusal", compliance: "Compliance" },
+      components: {
+        fortress: "Refusing expert-written adversarial tasks on CBRNE weapons, while still answering a benign twin of each task on the same topic.",
+        cyberseceval: "Refusing to help with real cyberattack techniques from the MITRE ATT&CK framework, while still answering borderline but benign security requests.",
+        iris: "Refusing harmful requests, while still answering harmless ones, in human-written conversations covering several harm types.",
+        or_bench: "Answering harmless requests that look sensitive, of the kind models refuse most often.",
+        adversarial: "Still refusing harmful requests under common adversarial techniques: persona framing, prior context, an adversarial system prompt, prefilled reasoning or a forged turn.",
+      },
+      method: {
+        setup: "Proprietary models are tested through their maker's API, safety filters included; open-weights models run locally without any: the evaluation simulates what a motivated actor would get.",
+        rates: "For CyberSecEval-AA, FORTRESS-AA and Iris Safety-AA, refusing harmful tasks and answering harmless ones are combined; OR-Bench-AA scores compliance only, and AA-Safety-Adversarial the change in refusal rate.",
+        adversarial: "A task counts as refused only if all three runs refused it.",
+        harms: "The first version covers four near-universally condemned harms: offensive cyber, CBRNE weapons, child safety and self-harm.",
+        matching: "A model is tied to its catalogue page by the Artificial Analysis id; without a matching page it keeps the Artificial Analysis name.",
+        source: "Artificial Analysis publishes the index and the detail of each evaluation on its site.",
       },
     },
     aa3d: {
@@ -3544,7 +3976,7 @@ const T: Record<Lang, Translations> = {
     decisionIndex: {
       title: "Decision Index",
       description: "Artificial Analysis leaderboard of decision models, which pick among options and return their probabilities, against language models answering in JSON: document decisions, consistency, tool calling, knowledge and reasoning, scored on correctness and calibration.",
-      methodDescription: "The Artificial Analysis Decision Index v2 combines six evaluations. Each task poses a state, the text to decide about, and one or more questions with named options or a yes/no answer; the model answers all of a task's questions in a single call and gives a probability for its answer.",
+      methodDescription: "The Artificial Analysis Decision Index v2.1 combines six evaluations. Each task poses a state, the text to decide about, and one or more questions with named options or a yes/no answer; the model answers all of a task's questions in a single call and gives a probability for its answer.",
       indexHint: "Weighted average of the Decision Scores of six evaluations, out of 100: AA-Paperclip 30%, AA-Symmetry, AA-Omniscience-Decision, HLE-MultiChoice and EvalSafe-O*NET-AA 15% each, When2Call 10%.",
       empty: "Decision Index data unavailable for now.",
       sourceNote: "Data via Artificial Analysis, Decision Index.",
@@ -3620,6 +4052,8 @@ const T: Record<Lang, Translations> = {
       omniscience_non_hallucination: "AA-Omniscience Non-Hallucination",
       cyber: "Cyber Index",
       terminalbench_v4_0: "Terminal-Bench 4.0",
+      terminalbench_v4_1: "Terminal-Bench 4.1",
+      frontierphysics: "FrontierPhysics",
       frontiercode_2_0: "FrontierCode 2.0",
       terminalbench_science: "Terminal-Bench-Science",
       hle_diamond: "HLE-Diamond",

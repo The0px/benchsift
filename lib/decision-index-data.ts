@@ -2,7 +2,7 @@ import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
 
 /*
- * Artificial Analysis Decision Index v2, read from the `contestants` prop of the
+ * Artificial Analysis Decision Index v2.1, read from the `contestants` prop of the
  * `/evaluations/artificial-analysis-decision-index` RSC payload. AA publishes,
  * per hosted model, the index, the Decision Score of each of its six
  * evaluations (0–100), the average cost and time per task, and whether the
@@ -57,6 +57,7 @@ export interface DecisionIndexData {
 }
 
 const ID_PATTERN = /^([a-z0-9][a-z0-9-]{0,59})_([a-z0-9][a-z0-9._-]{0,119})$/;
+const MODEL_SLUG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,119}$/;
 
 type Props = Record<string, unknown>;
 
@@ -93,8 +94,10 @@ export function parseDecisionIndex(payload: string): DecisionIndexRow[] {
   const seen = new Set<string>();
   const rows = (props.contestants as unknown[]).flatMap((contestant): DecisionIndexRow[] => {
     if (!isProps(contestant)) return [];
-    const id = text(contestant.slug);
+    // v2.1 renamed `slug` to `contestantSlug` and added `modelSlug`.
+    const id = text(contestant.contestantSlug) ?? text(contestant.slug);
     const match = id ? ID_PATTERN.exec(id) : null;
+    const sourceModelSlug = text(contestant.modelSlug);
     const name = text(contestant.name);
     const kind = contestant.kind === "decisionModel" ? "decision" : contestant.kind === "llm" ? "llm" : null;
     const index = percent(contestant.indexScore);
@@ -109,7 +112,7 @@ export function parseDecisionIndex(payload: string): DecisionIndexRow[] {
     const timeMs = amount(contestant.timePerTaskMs);
     return [{
       id,
-      model_slug: match[2],
+      model_slug: sourceModelSlug && MODEL_SLUG_PATTERN.test(sourceModelSlug) ? sourceModelSlug : match[2],
       name,
       kind,
       host_name: text(contestant.hostName),

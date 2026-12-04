@@ -1,49 +1,64 @@
 import type { ReactNode } from "react";
-import { ChevronDown, ExternalLink, type RuneIcon } from "@/components/icons";
+import { BenchmarkLogo, type BenchmarkLogoKey } from "@/components/benchmark-logo";
+import { ChevronDown, ExternalLink } from "@/components/icons";
 import { InfoTip } from "@/components/info-tip";
 import { LinkPills } from "@/components/link-pills";
 import { BENCHMARK_LINKS } from "@/components/nav-links";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Odometer } from "@/components/odometer";
+import { TitleLetters } from "@/components/title-letters";
 
 /** Title block shared by the external benchmark pages, with the source link. */
 export function BenchmarkHeader({
-  icon: Icon,
+  logo,
   title,
   description,
   source,
   children,
   summary,
+  scene,
+  centered = false,
 }: {
-  icon: RuneIcon;
+  /** Official logo of the organisation that runs the benchmark. */
+  logo: BenchmarkLogoKey;
   title: string;
   description: string;
   source: { href: string; label: string };
   children?: ReactNode;
   /** Data-generated summary shown under the description. */
   summary?: ReactNode;
+  /** The page's scene: beside the title block, above it on a phone or when the block is centred. */
+  scene?: ReactNode;
+  /** Title block centred on the page, for a source whose own page is laid out that way. */
+  centered?: boolean;
 }) {
-  return (
-    <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card text-muted-foreground">
-          <Icon aria-hidden="true" className="size-5" />
-        </span>
-        <div className="min-w-0">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-          <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">{description}</p>
-          {children}
-          {summary && <div className="mt-3">{summary}</div>}
-        </div>
+  const header = (
+    <header className={cn("flex min-w-0 flex-1 gap-3", centered ? "flex-col items-center text-center" : "items-start")}>
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card">
+        <BenchmarkLogo logo={logo} size={24} />
+      </span>
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl"><TitleLetters text={title} /></h1>
+        <p className={cn("mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground", centered && "mx-auto")}>{description}</p>
+        {children}
+        {summary && <div className={cn("mt-3", centered && "mx-auto max-w-3xl text-left")}>{summary}</div>}
+        <Button variant="outline" asChild className="touch-target mt-4">
+          <a href={source.href} target="_blank" rel="noopener noreferrer" className="gap-1.5">
+            {source.label}
+            <ExternalLink aria-hidden="true" className="size-3.5" />
+          </a>
+        </Button>
       </div>
-      <Button variant="outline" asChild className="touch-target shrink-0 self-start">
-        <a href={source.href} target="_blank" rel="noopener noreferrer" className="gap-1.5">
-          {source.label}
-          <ExternalLink aria-hidden="true" className="size-3.5" />
-        </a>
-      </Button>
     </header>
+  );
+  if (!scene) return header;
+  return (
+    <div className={cn("flex flex-col gap-4", centered ? "items-center" : "sm:flex-row sm:items-end sm:gap-6")}>
+      <div className={cn("shrink-0", !centered && "self-end sm:order-last")}>{scene}</div>
+      {header}
+    </div>
   );
 }
 
@@ -61,12 +76,12 @@ export function StatTiles({ tiles }: { tiles: StatTile[] }) {
   return (
     <dl className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
       {tiles.map((tile) => (
-        <div key={tile.key} className="flex min-w-0 flex-col rounded-xl border bg-card p-3 sm:p-4">
+        <div key={tile.key} className="fall-in flex min-w-0 flex-col rounded-xl border bg-card p-3 sm:p-4">
           <dt className="flex items-center gap-1 text-xs text-muted-foreground">
             <span className="min-w-0 wrap-break-word">{tile.label}</span>
             {tile.hint && <InfoTip label={`${t.glossary.infoLabel} · ${tile.label}`} content={tile.hint} />}
           </dt>
-          <dd className="mt-1 truncate text-xl font-semibold tracking-tight tabular-nums sm:text-2xl" title={tile.value}>{tile.value}</dd>
+          <dd className="mt-1 truncate text-xl font-semibold tracking-tight tabular-nums sm:text-2xl" title={tile.value}><Odometer text={tile.value} /></dd>
           {tile.detail && <dd className="mt-0.5 wrap-break-word text-xs text-muted-foreground">{tile.detail}</dd>}
         </div>
       ))}

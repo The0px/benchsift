@@ -1,33 +1,45 @@
 import { useMemo, type ReactNode } from "react";
-import { Blocks, Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { TradeoffChart, type ChartSeries } from "@/components/tradeoff-chart";
+import { PageCat } from "@/components/diorama/page-cat";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Badge } from "@/components/ui/badge";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import {
+  cursorBenchSlugCandidates,
   parseCursorBenchSearch,
   selectCursorBenchRows,
+  type CursorBenchAxis,
   type CursorBenchData,
   type CursorBenchRow,
   type CursorBenchSearch,
 } from "@/lib/cursorbench-data";
-import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
+import { formatMoney, formatMoneyCompact, formatNumber, formatPercent } from "@/lib/format";
+import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { getModelLogoKey } from "@/lib/provider-map";
+import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
 
 export const CURSORBENCH_SOURCE_URL = "https://cursor.com/cursorbench";
 
 export type CursorBenchPageData = CursorBenchData & { catalog: Record<string, CatalogRunInfo> };
 
+const AXIS_VALUE: Record<CursorBenchAxis, (row: CursorBenchRow) => number | null> = {
+  cost: (row) => row.cost_per_task_usd,
+  tokens: (row) => row.tokens_per_task,
+  steps: (row) => row.steps_per_task,
+};
+
 /**
- * Cursor's CursorBench leaderboard: headline figures, then a searchable
- * table. Ranks follow the score order, so a search or the cost sort never
- * renumbers them. Search and sort live in the URL.
+ * Cursor's CursorBench leaderboard, laid out as on Cursor's own page: a
+ * centred title, the score against cost chart (one line per model through its
+ * reasoning levels), then a compact table where each model carries the dot of
+ * its line. Ranks follow the score order, so a search or the cost sort never
+ * renumbers them. Search, sort and the chart's axis live in the URL.
  */
 export function CursorBenchView({
   data,
@@ -44,15 +56,61 @@ export function CursorBenchView({
   const copy = t.cursorBench;
   const colon = lang === "fr" ? " : " : ": ";
   const sort = search.sort ?? "score";
+  const axis: CursorBenchAxis = search.x ?? "cost";
   const allRows = data.rows;
 
   const [query, setQuery] = useUrlQuery(search, onSearchChange, parseCursorBenchSearch);
 
   const ranks = useMemo(() => new Map(allRows.map((row, index) => [row, index + 1])), [allRows]);
+  // A configuration the catalogue does not list keeps the identity of a listed sibling of the same model, for its logo and creator.
+  const creators = useMemo(() => {
+    const byModel = new Map<string, CatalogRunInfo>();
+    for (const row of allRows) {
+      const info = data.catalog[row.id];
+      if (info && !byModel.has(row.model)) byModel.set(row.model, info);
+    }
+    return byModel;
+  }, [allRows, data.catalog]);
   const rows = useMemo(
     () => selectCursorBenchRows(allRows, { query: search.q ?? "", sort, searchText: (row) => data.catalog[row.id]?.name ?? "" }),
     [allRows, search.q, sort, data.catalog],
   );
+
+  const creatorOf = (row: CursorBenchRow) => {
+    const info = creators.get(row.model);
+    return info?.creatorSlug ?? resolveCreatorFromModelSlug(info?.slug ?? cursorBenchSlugCandidates(row)[0], "");
+  };
+  // One colour per model, shared by its line in the chart and its dot in the table.
+  const colors = useMemo(() => {
+    const shade = shadeIndex();
+    const byModel = new Map<string, string>();
+    for (const row of allRows) {
+      if (byModel.has(row.model)) continue;
+      const creator = creatorOf(row);
+      byModel.set(row.model, providerColor(creator, shade(creator)));
+    }
+    return byModel;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allRows, creators]);
+  const series = useMemo<ChartSeries[]>(() => {
+    const visible = new Set(rows.map((row) => row.model));
+    const groups = new Map<string, CursorBenchRow[]>();
+    for (const row of allRows) if (visible.has(row.model)) groups.set(row.model, [...(groups.get(row.model) ?? []), row]);
+    return [...groups.entries()].map(([model, group]) => {
+      const best = group.reduce((a, b) => (b.score > a.score ? b : a));
+      const color = colors.get(model) ?? "var(--foreground)";
+      return {
+        id: model,
+        label: model,
+        color,
+        highlights: [{ id: best.id, color }],
+        points: group.flatMap((row) => {
+          const x = AXIS_VALUE[axis](row);
+          return x === null ? [] : [{ id: row.id, name: row.id, tag: row.effort, x, y: row.score * 100 }];
+        }),
+      };
+    });
+  }, [rows, allRows, axis, colors]);
 
   const source = { href: CURSORBENCH_SOURCE_URL, label: copy.viewOnSource };
   const version = data.version ? `CursorBench ${data.version}` : copy.title;
@@ -60,7 +118,7 @@ export function CursorBenchView({
   if (allRows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={Blocks} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="cursorbench" className="page-cat-compact" />} centered logo="cursor" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -75,29 +133,65 @@ export function CursorBenchView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={Blocks} title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader scene={<PageCat kind="cursorbench" className="page-cat-compact" />} centered logo="cursor" title={version} description={copy.description} source={source} summary={summary} />
 
-      <StatTiles
-        tiles={[
-          { key: "runs", label: copy.stats.runs, value: formatNumber(allRows.length, lang, 0), hint: copy.stats.runsHint },
-          {
-            key: "best",
-            label: copy.stats.best,
-            value: formatPercent(top.score, lang),
-            detail: leaders > 1 ? copy.stats.tied(top.id, leaders - 1) : top.id,
-            hint: copy.scoreHint,
-          },
-          {
-            key: "cheapest",
-            label: copy.stats.cheapest,
-            value: cheapest ? formatMoney(cheapest.cost_per_task_usd, lang) : "—",
-            detail: cheapest ? `${cheapest.id} · ${formatPercent(cheapest.score, lang)}` : undefined,
-          },
-          { key: "version", label: copy.stats.version, value: data.version ?? "—", detail: copy.stats.versionDetail },
-        ]}
-      />
+      <div className="relative">
+        <StatTiles
+          tiles={[
+            { key: "runs", label: copy.stats.runs, value: formatNumber(allRows.length, lang, 0), hint: copy.stats.runsHint },
+            {
+              key: "best",
+              label: copy.stats.best,
+              value: formatPercent(top.score, lang),
+              detail: leaders > 1 ? copy.stats.tied(top.id, leaders - 1) : top.id,
+              hint: copy.scoreHint,
+            },
+            {
+              key: "cheapest",
+              label: copy.stats.cheapest,
+              value: cheapest ? formatMoney(cheapest.cost_per_task_usd, lang) : "—",
+              detail: cheapest ? `${cheapest.id} · ${formatPercent(cheapest.score, lang)}` : undefined,
+            },
+            { key: "version", label: copy.stats.version, value: data.version ?? "—", detail: copy.stats.versionDetail },
+          ]}
+        />
+      </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <section aria-labelledby="cursorbench-chart-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <h2 id="cursorbench-chart-title" className="text-base font-semibold">{copy.chart.title}</h2>
+            <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{copy.chart.hint}</p>
+          </div>
+          <SegmentedControl
+            value={axis}
+            onChange={(value) => onSearchChange(parseCursorBenchSearch({ ...search, x: value }))}
+            label={copy.chart.xAxis}
+            size="sm"
+            options={[
+              { value: "cost", label: copy.headers.cost },
+              { value: "tokens", label: copy.headers.tokens },
+              { value: "steps", label: copy.headers.steps },
+            ]}
+          />
+        </div>
+        <TradeoffChart
+          series={series}
+          title={copy.chart.title}
+          xLabel={copy.chart.axes[axis]}
+          yLabel={`${version} · ${copy.headers.score}`}
+          formatX={(value) => (axis === "cost" ? formatMoneyCompact(value, lang) : formatNumber(value, lang, 0))}
+          formatY={(value) => `${formatNumber(value, lang, Number.isInteger(value) ? 0 : 1)} %`}
+          better="lower"
+          scale="linear"
+          efficientLabel={t.tradeoff.efficient}
+          legend={false}
+          picker
+          empty={t.tradeoff.empty}
+        />
+      </section>
+
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 sm:flex-row sm:items-center">
         <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={sort}
@@ -122,10 +216,10 @@ export function CursorBenchView({
               <li key={row.id} className="rounded-xl border bg-card p-4">
                 <div className="flex items-start gap-3">
                   <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(row)}</span>
-                  <RowIcon row={row} info={data.catalog[row.id]} />
+                  <RowIcon row={row} creator={creators.get(row.model)} />
                   <div className="min-w-0 flex-1">
                     <ModelName row={row} info={data.catalog[row.id]} />
-                    <p className="mt-0.5 text-xs text-muted-foreground">{data.catalog[row.id]?.creatorName ?? "—"}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{creators.get(row.model)?.creatorName ?? "—"}</p>
                   </div>
                   <ScoreBar value={row.score} label={formatPercent(row.score, lang)} className="w-20" />
                 </div>
@@ -138,42 +232,34 @@ export function CursorBenchView({
             ))}
           </ol>
 
-          <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
+          {/* As on Cursor's page: no card, hairline rows, small capitals for the headers, the model's dot after its name. */}
+          <div className="mx-auto hidden w-full max-w-4xl lg:block">
             <table className="w-full text-sm">
               <caption className="sr-only">{version}</caption>
-              <thead className="model-table-head">
-                <tr>
-                  <th scope="col" className="w-12 px-4 py-2 text-left text-xs font-medium text-muted-foreground">#</th>
-                  <th scope="col" className="px-2 py-2 text-left text-xs font-medium text-muted-foreground">{copy.headers.model}</th>
-                  <th scope="col" aria-sort={sort === "score" ? "descending" : undefined} className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.score}</th>
-                  <th scope="col" aria-sort={sort === "cost" ? "ascending" : undefined} className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.cost}</th>
-                  <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.tokens}</th>
-                  <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.steps}</th>
+              <thead>
+                <tr className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+                  <th scope="col" className="w-10 px-2 py-2 text-left font-medium">#</th>
+                  <th scope="col" className="px-2 py-2 text-left font-medium">{copy.headers.model}</th>
+                  <th scope="col" aria-sort={sort === "score" ? "descending" : undefined} className="px-3 py-2 text-right font-medium">{copy.headers.score}</th>
+                  <th scope="col" aria-sort={sort === "cost" ? "ascending" : undefined} className="px-3 py-2 text-right font-medium">{copy.headers.cost}</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">{copy.headers.tokens}</th>
+                  <th scope="col" className="px-3 py-2 text-right font-medium">{copy.headers.steps}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
-                    <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {ranks.get(row) === 1 ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : ranks.get(row)}
+                  <tr key={row.id} className="border-t transition-colors duration-150 hover:bg-muted/50">
+                    <td className="px-2 py-2 text-xs tabular-nums text-muted-foreground">{ranks.get(row)}</td>
+                    <td className="px-2 py-2">
+                      <span className="flex min-w-0 items-center gap-2">
+                        <ModelName row={row} info={data.catalog[row.id]} />
+                        <span aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ backgroundColor: colors.get(row.model) }} />
+                      </span>
                     </td>
-                    <td className="px-2 py-3">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <RowIcon row={row} info={data.catalog[row.id]} />
-                        <div className="min-w-0">
-                          <ModelName row={row} info={data.catalog[row.id]} />
-                          <p className="truncate text-xs text-muted-foreground">{data.catalog[row.id]?.creatorName ?? "—"}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className={cn("px-3 py-3 text-right", sort !== "score" && "text-muted-foreground")}>
-                      <ScoreBar value={row.score} label={formatPercent(row.score, lang)} className="ml-auto w-24" />
-                    </td>
-                    <td className={cn("whitespace-nowrap px-3 py-3 text-right tabular-nums", sort === "cost" ? "font-semibold" : "text-muted-foreground")}>
-                      {formatMoney(row.cost_per_task_usd, lang)}
-                    </td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-muted-foreground">{formatCount(row.tokens_per_task, lang)}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-muted-foreground">{formatCount(row.steps_per_task, lang)}</td>
+                    <td className={cn("whitespace-nowrap px-3 py-2 text-right tabular-nums", sort !== "score" && "text-muted-foreground")}>{formatPercent(row.score, lang)}</td>
+                    <td className={cn("whitespace-nowrap px-3 py-2 text-right tabular-nums", sort !== "cost" && "text-muted-foreground")}>{formatMoney(row.cost_per_task_usd, lang)}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-muted-foreground">{formatCount(row.tokens_per_task, lang)}</td>
+                    <td className="whitespace-nowrap px-3 py-2 text-right tabular-nums text-muted-foreground">{formatCount(row.steps_per_task, lang)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -199,8 +285,15 @@ function formatCount(value: number | null, lang: "en" | "fr"): string {
   return value === null ? "—" : formatNumber(value, lang, 0);
 }
 
-function RowIcon({ row, info }: { row: CursorBenchRow; info: CatalogRunInfo | undefined }) {
-  return <ModelProviderIcon provider={getModelLogoKey(info?.slug ?? row.model, info?.creatorSlug ?? "")} iconUrl={info?.iconUrl} size={28} />;
+function RowIcon({ row, creator }: { row: CursorBenchRow; creator: CatalogRunInfo | undefined }) {
+  const slug = creator?.slug ?? cursorBenchSlugCandidates(row)[0];
+  return (
+    <ModelProviderIcon
+      provider={getModelLogoKey(slug, creator?.creatorSlug ?? resolveCreatorFromModelSlug(slug, ""))}
+      iconUrl={creator?.iconUrl}
+      size={28}
+    />
+  );
 }
 
 function ModelName({ row, info }: { row: CursorBenchRow; info: CatalogRunInfo | undefined }) {

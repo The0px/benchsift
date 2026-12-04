@@ -11,7 +11,7 @@ import { RankedListHeader, RankedModelRow } from "@/components/ranked-model-row"
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import type { CatalogSearch } from "@/lib/catalog-search";
-import { animateContent } from "@/lib/content-motion";
+import { refreshContent } from "@/lib/motion";
 import { HOME_PREVIEW_SIZE, type HomeCatalogModel } from "@/lib/home-catalog";
 import { isSourcedRanking, type SourcedRanking } from "@/lib/catalogue-sources";
 import { formatDate } from "@/lib/format";
@@ -118,14 +118,12 @@ export function ModelGrid({
   const filtersButton = useRef<HTMLButtonElement>(null);
   const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
   const resultsRef = useRef<HTMLDivElement>(null);
-  const resultsMotion = useRef<Animation | null>(null);
 
   // Any change to the result set restarts paging and briefly marks the update.
   useEffect(() => {
     setVisibleCount(INITIAL_ROWS);
-    resultsMotion.current = animateContent(resultsRef.current, resultsMotion.current);
+    refreshContent(resultsRef.current);
   }, [appliedQuery, state.sort, state.direction, state.viewMode, state.ranking, state.provider, state.weights, state.availability, state.category, thresholds]);
-  useEffect(() => () => resultsMotion.current?.cancel(), []);
 
   const providerItems = useMemo<ComboboxItem[]>(() => {
     const names = new Map<string, string>();

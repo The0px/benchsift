@@ -5,17 +5,20 @@ import {
   createRootRoute,
   Scripts,
   useRouter,
+  useRouterState,
   useTags,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { Motion } from "@/components/motion";
 import { Providers } from "@/components/providers";
-import { PageTransitionProvider } from "@/components/page-transition-provider";
 import { RouteError } from "@/components/error-page";
 import { WebMcpProvider } from "@/components/webmcp-provider";
 import { fetchPreferences } from "@/lib/server-fns";
 import { useI18n } from "@/lib/i18n";
 import { SITE_NAME, seo, websiteJsonLd } from "@/lib/seo";
 import { localeFromPath } from "@/lib/locale";
+import { PAGE_MOTION, pageThemeOf, type PageTheme } from "@/lib/page-theme";
+import { creatorTheme } from "@/components/diorama/creator-tint";
 import { LanguageSuggestion } from "@/components/language-suggestion";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import appCss from "../styles/globals.css?url";
@@ -75,11 +78,12 @@ function RootComponent() {
       <Providers initialLang={lang} initialTheme={theme} initialAnalyticsConsent={analyticsConsent}>
         <SkipLink />
         <LanguageSuggestion />
-        <PageTransitionProvider>
+        <div className="flex flex-1 flex-col">
           <Outlet />
-        </PageTransitionProvider>
+        </div>
         <MobileTabBar />
         <WebMcpProvider />
+        <Motion />
       </Providers>
     </RootDocument>
   );
@@ -92,8 +96,26 @@ function RootDocument({
   children: ReactNode;
   lang?: string;
 }) {
+  // The page's theme and, on a model or creator page, the creator's colour (lib/page-theme.ts).
+  const [theme, tint] = useRouterState({
+    select: (state) => {
+      const page = state.matches.at(-1);
+      const name = pageThemeOf(page?.pathname ?? state.location.pathname);
+      if (name !== "creator") return name;
+      const data = page?.loaderData as { slug?: string; model?: { model_creator?: { slug?: string } } } | undefined;
+      const creator = page?.routeId === "/creators/$slug" ? data?.slug : data?.model?.model_creator?.slug;
+      return creator ? `creator|${creatorTheme(creator).tint}` : "benchsift";
+    },
+  }).split("|") as [PageTheme, string?];
   return (
-    <html lang={lang} className="h-full" suppressHydrationWarning>
+    <html
+      lang={lang}
+      className="h-full"
+      data-page-theme={theme}
+      data-page-motion={PAGE_MOTION[theme]}
+      style={tint ? ({ "--theme-tint": tint } as CSSProperties) : undefined}
+      suppressHydrationWarning
+    >
       <head>
         <DocumentHead />
 

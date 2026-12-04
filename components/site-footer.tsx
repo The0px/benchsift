@@ -3,6 +3,7 @@ import { useI18n } from "@/lib/i18n";
 import { BrandMark } from "@/components/brand-mark";
 import { ExternalLink } from "@/components/icons";
 import { AnalyticsPreferencesButton } from "@/components/analytics-consent";
+import { Wordmark } from "@/components/diorama/wordmark";
 
 export function SiteFooter() {
   const { t } = useI18n();
@@ -35,6 +36,7 @@ export function SiteFooter() {
           <Link href="/privacy">{t.trust.privacy}</Link><Link href="/legal">{t.trust.legal}</Link><Link href="/accessibility">{t.trust.accessibility}</Link><AnalyticsPreferencesButton />
         </nav>
       </div>
+      <Wordmark />
     </div>
   </footer>;
 }

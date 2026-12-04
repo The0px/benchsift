@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import type { ModelBenchmarkResult } from "@/lib/model-benchmark-results";
 import { useNavigate } from "@tanstack/react-router";
 import { CatalogSelect } from "@/components/catalog-select";
 import { CompareModelSearch } from "@/components/compare-model-search";
@@ -17,10 +18,12 @@ import { getModelLogoKey } from "@/lib/provider-map";
 import { ComparedModel } from "./compared-model";
 import { ComparisonMatrix } from "./comparison-matrix";
 import { ComparisonStack } from "./comparison-stack";
+import { ComparisonBenchmarks } from "./comparison-benchmarks";
 import { ComparisonTradeoff } from "./comparison-tradeoff";
 import { visibleSections, type ComparisonView } from "./row-sections";
 import { useComparisonModels } from "./use-comparison-models";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
+import { TitleLetters } from "@/components/title-letters";
 
 export const MAX_COMPARED_MODELS = 4;
 const FRESH_COLUMN_MS = 700;
@@ -29,11 +32,14 @@ export function CompareWorkspace({
   models: baseModels,
   allModels,
   families,
+  benchmarkResults,
   heading,
 }: {
   models: LLMModel[];
   allModels: CompareModelOption[];
   families: Record<string, ComparisonFamily>;
+  /** Standalone benchmark results by model slug, streamed after the page. */
+  benchmarkResults: Promise<Record<string, ModelBenchmarkResult[]>>;
   /** Title and introduction of a static pair page, in place of the generic ones. */
   heading?: { title: string; intro: ReactNode };
 }) {
@@ -164,12 +170,12 @@ export function CompareWorkspace({
 
   return (
     <div ref={root} tabIndex={-1} className="flex min-w-0 flex-col gap-6 outline-none">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="min-w-0">
+      <header className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+        <PageCat kind="compare" className="page-cat-compact shrink-0 self-end sm:order-last" />
+        <div className="min-w-0 flex-1">
           <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight sm:text-3xl">
             <GitCompareArrows aria-hidden="true" className="size-5 shrink-0 text-muted-foreground sm:size-6" />
-            {heading?.title ?? t.compare.title}
-            <PageCat kind="compare" className="ml-2 self-end" />
+            <TitleLetters text={heading?.title ?? t.compare.title} />
           </h1>
           {heading ? heading.intro : <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{copy.lead}</p>}
         </div>
@@ -273,6 +279,7 @@ export function CompareWorkspace({
           <p className="text-xs text-muted-foreground">{copy.configurations}</p>
 
           <ComparisonTradeoff models={models} families={families} onSelectVariant={swap} />
+          <ComparisonBenchmarks models={models} promise={benchmarkResults} />
         </>
       )}
     </div>

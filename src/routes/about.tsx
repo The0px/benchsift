@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { localizedUrl } from "@/lib/seo";
 import { pageHead } from "@/lib/route-seo";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
+import { TitleLetters } from "@/components/title-letters";
 
 export const Route = createFileRoute("/about")({
   head: ({ match }) =>
@@ -73,12 +74,14 @@ function AboutPage() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
         <article className="space-y-14 sm:space-y-16">
-          <header className="max-w-3xl">
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <PageCat kind="about" className="page-cat-compact shrink-0 self-end sm:order-last" />
+          <header className="max-w-3xl min-w-0">
             <div className="mb-5 flex size-11 items-center justify-center rounded-xl border bg-card shadow-sm">
               <BrandMark className="size-6" />
             </div>
             <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-              {t.about.title}
+              <TitleLetters text={t.about.title} />
             </h1>
             <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
               {t.about.lead}
@@ -95,12 +98,12 @@ function AboutPage() {
               </Button>
             </div>
           </header>
+          </div>
 
           <section
             aria-labelledby="what-is-benchsift"
-            className="relative grid gap-10 border-t pt-10 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)]"
+            className="grid gap-10 border-t pt-10 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.72fr)]"
           >
-            <PageCat kind="about" className="absolute bottom-[calc(100%+1px)] right-2" />
             <div className="space-y-8">
               <div>
                 <h2 id="what-is-benchsift" className="text-2xl font-semibold tracking-tight">

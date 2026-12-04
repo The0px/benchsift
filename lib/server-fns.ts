@@ -28,6 +28,35 @@ import { getFrontierMathData, type FrontierMathData } from "@/lib/frontiermath";
 import { matchFrontierMathModels, type FrontierMathModelInfo } from "@/lib/frontiermath-catalog";
 import { getCursorBenchData, type CursorBenchData } from "@/lib/cursorbench";
 import { matchCursorBenchModels } from "@/lib/cursorbench-catalog";
+import { getHermesIndexData, type HermesIndexData } from "@/lib/hermes-index";
+import { matchHermesIndexModels } from "@/lib/hermes-index-catalog";
+import { getAndroidBenchData, type AndroidBenchData } from "@/lib/android-bench";
+import { matchAndroidBenchModels } from "@/lib/android-bench-catalog";
+import { getAaSafetyData, type AaSafetyData } from "@/lib/aa-safety";
+import {
+  modelBenchmarkResult,
+  runDetail,
+  type BenchmarkRunRef,
+  type ModelBenchmarkKey,
+  type ModelBenchmarkResult,
+  MODEL_BENCHMARK_PAGES,
+} from "@/lib/model-benchmark-results";
+import { benchmarkHubEntry, type BenchmarkHubEntry } from "@/lib/benchmark-hub";
+import {
+  aa3dSummary,
+  aaSafetySummary,
+  androidBenchSummary,
+  codingAgentsSummary,
+  cursorBenchSummary,
+  cyberSummary,
+  decisionIndexSummary,
+  deepSweSummary,
+  frontierCodeSummary,
+  frontierMathSummary,
+  hermesIndexSummary,
+  roboticsSummary,
+} from "@/lib/benchmark-summaries";
+import { deepSweCatalogKey } from "@/lib/deepswe-catalog";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import { getPersonalityData, type PersonalityData } from "@/lib/aa-personality";
 import { matchFrontierCodeModels, type FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
@@ -250,15 +279,20 @@ export const fetchCodingAgents = createServerFn({ method: "GET" }).handler(
 
 const cyberSnapshots = new WeakMap<LLMModel[], CyberLeaderboard>();
 
+/** The Cyber Index of a catalogue, computed once per catalogue. */
+function cyberIndexOf(models: LLMModel[]): CyberLeaderboard {
+  let data = cyberSnapshots.get(models);
+  if (!data) { data = cyberLeaderboard(models); cyberSnapshots.set(models, data); }
+  return data;
+}
+
 /** Artificial Analysis Cyber Index, as stored in the catalogue by the refresh job. */
 export const fetchCyberIndex = createServerFn({ method: "GET" }).handler(
   async (): Promise<CyberLeaderboard & { refreshed_at: string | null }> => {
     setResponseCache();
     const models = await getLLMModels();
-    let data = cyberSnapshots.get(models);
-    if (!data) { data = cyberLeaderboard(models); cyberSnapshots.set(models, data); }
     // The Cyber Index lives in the catalogue, so its date is the catalogue's.
-    return { ...data, refreshed_at: await catalogueRefreshedAt() };
+    return { ...cyberIndexOf(models), refreshed_at: await catalogueRefreshedAt() };
   },
 );
 
@@ -296,6 +330,33 @@ export const fetchCursorBenchData = createServerFn({ method: "GET" }).handler(
     setResponseCache();
     const [data, models] = await Promise.all([getCursorBenchData(), getLLMModels()]);
     return { ...data, catalog: matchCursorBenchModels(models, data.rows) };
+  },
+);
+
+/** Nous Research's Hermes Index, matched to the catalogue by model at high reasoning effort. */
+export const fetchHermesIndexData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<HermesIndexData & { catalog: Record<string, CatalogRunInfo> }> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getHermesIndexData(), getLLMModels()]);
+    return { ...data, catalog: matchHermesIndexModels(models, data.rows) };
+  },
+);
+
+/** Google's Android Bench, both task sets, matched to the catalogue by model and reasoning level. */
+export const fetchAndroidBenchData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<AndroidBenchData & { catalog: Record<string, CatalogRunInfo> }> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getAndroidBenchData(), getLLMModels()]);
+    return { ...data, catalog: matchAndroidBenchModels(models, [...data.long_horizon.rows, ...data.v1.rows]) };
+  },
+);
+
+/** Artificial Analysis Safety Index; rows join the catalogue by AA slug, as FrontierCode's do. */
+export const fetchAaSafetyData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<AaSafetyData & { catalog: Record<string, FrontierCodeModelInfo> }> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getAaSafetyData(), getLLMModels()]);
+    return { ...data, catalog: matchFrontierCodeModels(models, data.rows) };
   },
 );
 
@@ -355,6 +416,176 @@ export const fetchModelDecisionIndex = createServerFn({ method: "GET" })
       .then(([data, models]) => decisionIndexForModel(data.rows, decisionIndexMatches(data, models), slug));
     return withinRenderBudget(result, null);
   });
+
+type BenchmarkSnapshots = [
+  Awaited<ReturnType<typeof getCodingAgents>>,
+  DeepSweData,
+  CursorBenchData,
+  HermesIndexData,
+  AndroidBenchData,
+  AaSafetyData,
+  Aa3dData,
+  RoboticsData,
+];
+
+const benchmarkRefs = new WeakMap<LLMModel[], { snapshots: BenchmarkSnapshots; refs: Record<ModelBenchmarkKey, BenchmarkRunRef[]> }>();
+
+/**
+ * Every standalone leaderboard joined to the catalogue, computed once per
+ * catalogue and set of snapshots: each matcher runs here, not per page view.
+ */
+function benchmarkRunRefs(models: LLMModel[], snapshots: BenchmarkSnapshots): Record<ModelBenchmarkKey, BenchmarkRunRef[]> {
+  const known = benchmarkRefs.get(models);
+  if (known && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.refs;
+  const [agents, deepSwe, cursorBench, hermes, android, safety, aa3d, robotics] = snapshots;
+  const bySlug = new Set(models.map((model) => model.slug));
+  const deepSweRows = deepSwe.leaderboards[0]?.rows ?? [];
+  const deepSweCatalog = matchDeepSweModels(models, deepSweRows);
+  const cursorCatalog = matchCursorBenchModels(models, cursorBench.rows);
+  const hermesCatalog = matchHermesIndexModels(models, hermes.rows);
+  const androidCatalog = matchAndroidBenchModels(models, android.long_horizon.rows);
+  const safetyCatalog = matchFrontierCodeModels(models, safety.rows);
+  const aa3dCatalog = matchFrontierCodeModels(models, aa3d.rows);
+  const roboticsCatalog = matchFrontierCodeModels(models, robotics.rows);
+  const refs: Record<ModelBenchmarkKey, BenchmarkRunRef[]> = {
+    codingAgents: agents.map((agent) => {
+      const slug = resolveModelSlug(models, agent.model_slug);
+      return { slug: bySlug.has(slug) ? slug : null, score: agent.coding_agent_index, detail: runDetail(agent.agent_name, agent.models[0]?.effort) };
+    }),
+    deepswe: deepSweRows.map((row) => ({
+      slug: deepSweCatalog[deepSweCatalogKey(row.model, row.reasoning_effort)]?.slug ?? null,
+      score: row.pass_at_1 === null ? null : row.pass_at_1 * 100,
+      detail: runDetail(row.reasoning_effort, row.harness),
+    })),
+    cursorbench: cursorBench.rows.map((row) => ({ slug: cursorCatalog[row.id]?.slug ?? null, score: row.score * 100, detail: runDetail(row.effort) })),
+    hermesIndex: hermes.rows.map((row) => ({ slug: hermesCatalog[row.id]?.slug ?? null, score: row.index, detail: null })),
+    androidBench: android.long_horizon.rows.map((row) => ({ slug: androidCatalog[row.id]?.slug ?? null, score: row.score, detail: runDetail(row.effort, row.agent) })),
+    safety: safety.rows.map((row) => ({ slug: safetyCatalog[row.slug]?.slug ?? null, score: row.index, detail: row.name.match(/\(([^()]+)\)$/)?.[1] ?? null })),
+    aa3d: aa3d.rows.map((row) => ({ slug: aa3dCatalog[row.slug]?.slug ?? null, score: row.elo, detail: row.configuration })),
+    robotics: robotics.rows.map((row) => ({ slug: roboticsCatalog[row.slug]?.slug ?? null, score: row.score, detail: runDetail(row.harness) })),
+  };
+  benchmarkRefs.set(models, { snapshots, refs });
+  return refs;
+}
+
+/**
+ * Results of one catalogue model, and of its other reasoning levels, on the
+ * standalone benchmark pages; streamed to its page.
+ */
+export const fetchModelBenchmarkResults = createServerFn({ method: "GET" })
+  .validator((slug: string) => slug)
+  .handler(async ({ data: slug }): Promise<ModelBenchmarkResult[]> => {
+    if (!isSafeSlug(slug)) return [];
+    return withinRenderBudget(benchmarkResultsOf([slug]).then((results) => Object.values(results)[0] ?? []), []);
+  });
+
+/** Standalone benchmark results of each compared model, keyed by catalogue slug; streamed. */
+export const fetchCompareBenchmarkResults = createServerFn({ method: "GET" })
+  .validator((slugs: string[]) => slugs)
+  .handler(async ({ data }): Promise<Record<string, ModelBenchmarkResult[]>> => {
+    const slugs = Array.isArray(data) ? [...new Set(data.filter(isSafeSlug))].slice(0, 4) : [];
+    if (!slugs.length) return {};
+    setResponseCache();
+    return benchmarkResultsOf(slugs);
+  });
+
+/**
+ * Results on the standalone benchmark pages of catalogue models (an alias
+ * resolves to its model), each with its other reasoning levels.
+ */
+async function benchmarkResultsOf(slugs: string[]): Promise<Record<string, ModelBenchmarkResult[]>> {
+  const [models, snapshots] = await Promise.all([
+    getLLMModels(),
+    Promise.all([
+      getCodingAgents(),
+      getDeepSweData(),
+      getCursorBenchData(),
+      getHermesIndexData(),
+      getAndroidBenchData(),
+      getAaSafetyData(),
+      getAa3dData(),
+      getRoboticsData(),
+    ]),
+  ]);
+  const refs = benchmarkRunRefs(models, snapshots as BenchmarkSnapshots);
+  return Object.fromEntries(slugs.map((requested) => {
+    const slug = resolveModelSlug(models, requested);
+    const variants = getModelReasoningFamily(models, slug)?.variants ?? [];
+    const family = new Set([slug, ...variants.map((variant) => variant.model.slug)]);
+    return [slug, MODEL_BENCHMARK_PAGES.flatMap(({ key }) => modelBenchmarkResult(key, refs[key], family) ?? [])];
+  }));
+}
+
+type HubSnapshots = [
+  Awaited<ReturnType<typeof getCodingAgents>>,
+  DeepSweData,
+  FrontierCodeData,
+  CursorBenchData,
+  AndroidBenchData,
+  FrontierMathData,
+  HermesIndexData,
+  DecisionIndexData,
+  AaSafetyData,
+  Aa3dData,
+  RoboticsData,
+  PersonalityData,
+];
+
+const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedAt: string | null; entries: BenchmarkHubEntry[] }>();
+
+/**
+ * The leader and size of every standalone leaderboard, from the summaries the
+ * pages show; computed once per catalogue and set of snapshots.
+ */
+function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: string | null): BenchmarkHubEntry[] {
+  const known = hubEntries.get(models);
+  if (known && known.refreshedAt === refreshedAt && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.entries;
+  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality] = snapshots;
+  const entries: BenchmarkHubEntry[] = [
+    benchmarkHubEntry("/agents/coding", codingAgentsSummary(agents)),
+    benchmarkHubEntry("/benchmarks/deepswe", deepSweSummary({ ...deepSwe, catalog: matchDeepSweModels(models, deepSwe.leaderboards[0]?.rows ?? []) })),
+    benchmarkHubEntry("/benchmarks/frontiercode", frontierCodeSummary({ ...frontierCode, catalog: matchFrontierCodeModels(models, frontierCode.rows) })),
+    benchmarkHubEntry("/benchmarks/cursorbench", cursorBenchSummary({ ...cursorBench, catalog: matchCursorBenchModels(models, cursorBench.rows) })),
+    benchmarkHubEntry("/benchmarks/android-bench", androidBenchSummary({ ...android, catalog: matchAndroidBenchModels(models, android.long_horizon.rows) })),
+    benchmarkHubEntry("/benchmarks/frontiermath", frontierMathSummary({ ...frontierMath, catalog: matchFrontierMathModels(models, frontierMath.tiers.tiers_1_3) })),
+    benchmarkHubEntry("/benchmarks/hermes-index", hermesIndexSummary({ ...hermes, catalog: matchHermesIndexModels(models, hermes.rows) })),
+    benchmarkHubEntry("/benchmarks/decision-index", decisionIndexSummary({ ...decision, catalog: decisionIndexMatches(decision, models) })),
+    benchmarkHubEntry("/benchmarks/safety", aaSafetySummary({ ...safety, catalog: matchFrontierCodeModels(models, safety.rows) })),
+    benchmarkHubEntry("/benchmarks/cyber", cyberSummary({ ...cyberIndexOf(models), refreshed_at: refreshedAt })),
+    benchmarkHubEntry("/benchmarks/aa-3d", aa3dSummary({ ...aa3d, catalog: matchFrontierCodeModels(models, aa3d.rows) })),
+    benchmarkHubEntry("/benchmarks/robotics", roboticsSummary({ ...robotics, catalog: matchFrontierCodeModels(models, robotics.rows) })),
+    // Personality rates traits, so it has no leader: only its rated models.
+    { href: "/benchmarks/personality", leader: null, count: personality.rows.length, unit: "models", updatedAt: personality.fetched_at ?? null },
+  ];
+  hubEntries.set(models, { snapshots, refreshedAt, entries });
+  return entries;
+}
+
+/** Leaders of every standalone benchmark page, for the /benchmarks hub. */
+export const fetchBenchmarkHub = createServerFn({ method: "GET" }).handler(
+  async (): Promise<BenchmarkHubEntry[]> => {
+    setResponseCache();
+    const [models, refreshedAt, snapshots] = await Promise.all([
+      getLLMModels(),
+      catalogueRefreshedAt(),
+      Promise.all([
+        getCodingAgents(),
+        getDeepSweData(),
+        getFrontierCodeData(),
+        getCursorBenchData(),
+        getAndroidBenchData(),
+        getFrontierMathData(),
+        getHermesIndexData(),
+        getDecisionIndexData(),
+        getAaSafetyData(),
+        getAa3dData(),
+        getRoboticsData(),
+        getPersonalityData(),
+      ]),
+    ]);
+    return benchmarkHub(models, snapshots as HubSnapshots, refreshedAt);
+  },
+);
 
 export interface Preferences {
   /** The language the visitor last picked, if any; the page's own comes from its URL. */

@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Route, Trophy } from "@/components/icons";
+import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { Link } from "@/components/link";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
@@ -7,7 +7,7 @@ import { InfoTip } from "@/components/info-tip";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { CreatorMark } from "@/components/creator-mark";
 import { SegmentedControl } from "@/components/segmented-control";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
 import { TradeoffChart, type ChartScale, type ChartSeries } from "@/components/tradeoff-chart";
 import { Badge } from "@/components/ui/badge";
 import type { DecisionIndexModelInfo } from "@/lib/decision-index-catalog";
@@ -80,7 +80,7 @@ export function DecisionIndexView({ data, summary }: { data: Data; summary?: Rea
   if (data.rows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={Route} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="decision" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -96,10 +96,9 @@ export function DecisionIndexView({ data, summary }: { data: Data; summary?: Rea
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={Route} title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader scene={<PageCat kind="decision" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary} />
 
       <div className="relative">
-        <PageCat kind="decision" className="absolute bottom-[calc(100%+1px)] right-6" />
         <StatTiles
           tiles={[
             { key: "models", label: copy.stats.models, value: formatNumber(data.rows.length, lang, 0) },

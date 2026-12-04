@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { AudioLines } from "@/components/icons";
+
 import { BenchmarkTakeaway } from "@/components/data-summary";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
 import { CatalogSelect } from "@/components/catalog-select";
 import { CreatorMark } from "@/components/creator-mark";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
 import { SearchField } from "@/components/search-field";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -54,7 +54,7 @@ export function PersonalityView({
   if (!trait || ranked.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={AudioLines} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="personality" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -86,10 +86,9 @@ export function PersonalityView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={AudioLines} title={copy.title} description={copy.description} source={source} summary={<BenchmarkTakeaway page="personality" />} />
+      <BenchmarkHeader scene={<PageCat kind="personality" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={<BenchmarkTakeaway page="personality" />} />
 
       <div className="relative">
-        <PageCat kind="personality" className="absolute bottom-[calc(100%+1px)] right-6" />
         <StatTiles
           tiles={[
             { key: "models", label: copy.stats.models, value: formatNumber(data.rows.length, lang, 0) },

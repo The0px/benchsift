@@ -5,6 +5,7 @@ import { Brain, GitCompareArrows, Lock, Unlock, Check } from "@/components/icons
 import { InfoTip } from "@/components/info-tip";
 import { ModelAvailabilityBadge } from "@/components/model-availability";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
+import { Odometer } from "@/components/odometer";
 import { CreatorName } from "@/components/creator-name";
 import { SourceLink } from "@/components/source-link";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +21,8 @@ import type { ModelReasoningVariantOption } from "@/lib/model-reasoning";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { RankNote } from "./detail-primitives";
 import { ReasoningLevelPicker } from "./reasoning-levels";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
+import { creatorTheme } from "@/components/diorama/creator-tint";
 
 type Caps = Partial<LLMModel>;
 
@@ -68,7 +70,7 @@ function KeyFigures({ model, ranks }: { model: LLMModel; ranks: ModelInsights["r
               <span className="line-clamp-2">{figure.label}</span>
               {figure.hint && <InfoTip label={`${t.glossary.infoLabel} · ${figure.label}`} content={figure.hint} />}
             </dt>
-            <dd className="mt-1 text-lg font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]">{figure.format(figure.value!)}</dd>
+            <dd className="mt-1 text-lg font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]"><Odometer text={figure.format(figure.value!)} /></dd>
             {rank && <dd className="mt-auto pt-1"><RankNote rank={rank} /></dd>}
           </div>
         );
@@ -114,16 +116,16 @@ export function ModelHero({
   }
 
   return (
-    <section className="relative mt-3 flex flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6">
-      <PageCat kind="detail" className="absolute bottom-[calc(100%+1px)] right-8 sm:right-12" />
+    <section className="relative mt-30 flex flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6 lg:mt-40">
+      <PageCat kind="detail" className="page-cat-compact absolute bottom-full right-4 sm:right-10" theme={creatorTheme(model.model_creator.slug, model.slug)} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-4">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-muted">
+          <span data-subject="logo" className="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-muted">
             <ModelProviderIcon provider={getModelLogoKey(model.slug, model.model_creator.slug)} size={44} iconUrl={model.provider_icon_url} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm text-muted-foreground"><CreatorName slug={model.model_creator.slug} name={model.model_creator.name} markSize={16} /></p>
-            <h1 className="mt-0.5 text-balance break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{title}</h1>
+            <h1 data-subject="title" className="mt-0.5 text-balance break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{title}</h1>
             {qualifier && <p className="mt-1 text-sm leading-5 text-muted-foreground">{qualifier}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {model.release_date && formatDate(model.release_date, lang) !== "—" && (

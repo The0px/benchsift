@@ -1,9 +1,10 @@
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { Link, useRouter, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
 import { ArrowRight, ExternalLink, Home, RefreshCw } from "@/components/icons";
-import { CatScene } from "@/components/pixel-art/cat-scenes";
+import { ErrorScene } from "@/components/diorama/error-scene";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { TitleLetters } from "@/components/title-letters";
 import { Button } from "@/components/ui/button";
 import { ERROR_STATUS, errorKind, isErrorKind, type ErrorKind } from "@/lib/error-kind";
 import { useI18n } from "@/lib/i18n";
@@ -16,17 +17,14 @@ export function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => 
   const copy = t.errors[kind];
   const actions = t.errors.actions;
   const status = ERROR_STATUS[kind];
-  const content = useRef<HTMLDivElement>(null);
   const retry = kind === "rateLimited" || kind === "server" || kind === "unavailable";
 
   return (
     <div className="flex min-h-[100svh] flex-1 flex-col">
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="flex flex-1 items-center" aria-labelledby="error-title">
-        <div ref={content} className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-10 text-center sm:px-6 sm:py-14">
-          <div className="w-full max-w-xl">
-            <CatScene kind={kind} spotTarget={content} />
-          </div>
+        <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-10 text-center sm:px-6 sm:py-14">
+          <ErrorScene kind={kind} />
           <p className="mt-6 font-mono text-sm font-medium text-muted-foreground">
             {status != null && (
               <>
@@ -36,7 +34,7 @@ export function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => 
             {copy.status}
           </p>
           <h1 id="error-title" className="mt-2 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-            {copy.title}
+            <TitleLetters text={copy.title} />
           </h1>
           <p className="mt-3 max-w-[58ch] text-pretty text-base leading-7 text-muted-foreground">{copy.description}</p>
           <div className="mt-7 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">

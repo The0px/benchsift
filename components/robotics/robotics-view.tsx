@@ -1,7 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { RobotArm, Trophy } from "@/components/icons";
+import { Trophy } from "@/components/icons";
 import { Link } from "@/components/link";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { PageCat } from "@/components/diorama/page-cat";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { TradeoffChart, type ChartScale, type ChartSeries } from "@/components/tradeoff-chart";
@@ -80,7 +81,7 @@ export function RoboticsView({
   if (data.rows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={RobotArm} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="robotics" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -95,26 +96,28 @@ export function RoboticsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={RobotArm} title={copy.title} description={copy.description} source={source} summary={summary}>{preview}</BenchmarkHeader>
+      <BenchmarkHeader scene={<PageCat kind="robotics" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>{preview}</BenchmarkHeader>
 
-      <StatTiles
-        tiles={[
-          { key: "models", label: copy.stats.models, value: formatNumber(data.rows.length, lang, 0) },
-          { key: "best", label: copy.stats.best, value: score(top.score), detail: top.name, hint: copy.scoreHint },
-          {
-            key: "cheapest",
-            label: copy.stats.cheapest,
-            value: formatMoney(cheapest?.cost_per_task_usd, lang),
-            detail: cheapest ? `${cheapest.name} · ${score(cheapest.score)}` : undefined,
-          },
-          {
-            key: "human",
-            label: copy.stats.human,
-            value: formatDuration(minutes(data.human?.minutes_per_task ?? null), lang),
-            detail: data.human?.cost_per_task_usd != null ? copy.humanDetail(formatMoney(data.human.cost_per_task_usd, lang)) : undefined,
-          },
-        ]}
-      />
+      <div className="relative">
+        <StatTiles
+          tiles={[
+            { key: "models", label: copy.stats.models, value: formatNumber(data.rows.length, lang, 0) },
+            { key: "best", label: copy.stats.best, value: score(top.score), detail: top.name, hint: copy.scoreHint },
+            {
+              key: "cheapest",
+              label: copy.stats.cheapest,
+              value: formatMoney(cheapest?.cost_per_task_usd, lang),
+              detail: cheapest ? `${cheapest.name} · ${score(cheapest.score)}` : undefined,
+            },
+            {
+              key: "human",
+              label: copy.stats.human,
+              value: formatDuration(minutes(data.human?.minutes_per_task ?? null), lang),
+              detail: data.human?.cost_per_task_usd != null ? copy.humanDetail(formatMoney(data.human.cost_per_task_usd, lang)) : undefined,
+            },
+          ]}
+        />
+      </div>
 
       <section aria-labelledby="robotics-chart-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">

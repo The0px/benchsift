@@ -11,14 +11,15 @@ import {
   MessageSquarePlus,
   PanelsTopLeft,
 } from "@/components/icons";
+import { BenchmarkLogo } from "@/components/benchmark-logo";
 import { BENCHMARK_LINKS, DATA_SOURCE_LINKS } from "@/components/nav-links";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -70,7 +71,7 @@ export function SiteHeader({ backHref, modelCount }: SiteHeaderProps) {
   const { t, lang } = useI18n();
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-card/95 backdrop-blur dark:shadow-sm supports-[backdrop-filter]:bg-card/85">
+    <header className="sticky top-0 z-20 border-b bg-card dark:shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-14 items-center gap-3">
         {/* Logo ou bouton retour */}
         {backHref ? (
@@ -127,16 +128,21 @@ export function SiteHeader({ backHref, modelCount }: SiteHeaderProps) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" sideOffset={8} className="w-56">
-                <DropdownMenuGroup>
-                  {BENCHMARK_LINKS.map(({ href, icon: Icon, label }) => (
-                    <DropdownMenuItem key={href} asChild>
-                      <Link href={href}>
-                        <Icon />
-                        {label(t)}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuGroup>
+                <DropdownMenuItem asChild>
+                  <Link href="/benchmarks" className="font-medium">
+                    <PanelsTopLeft />
+                    {t.nav.allBenchmarks}
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {BENCHMARK_LINKS.map(({ href, logo, label }) => (
+                  <DropdownMenuItem key={href} asChild>
+                    <Link href={href}>
+                      <BenchmarkLogo logo={logo} />
+                      {label(t)}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -155,16 +161,14 @@ export function SiteHeader({ backHref, modelCount }: SiteHeaderProps) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" sideOffset={8} className="w-56">
-                <DropdownMenuGroup>
-                  {DATA_SOURCE_LINKS.map(({ href, label }) => (
-                    <DropdownMenuItem key={href} asChild>
-                      <a href={href} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink />
-                        {label(t)}
-                      </a>
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuGroup>
+                {DATA_SOURCE_LINKS.map(({ href, label }) => (
+                  <DropdownMenuItem key={href} asChild>
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink />
+                      {label(t)}
+                    </a>
+                  </DropdownMenuItem>
+                ))}
               </DropdownMenuContent>
             </DropdownMenu>
 
