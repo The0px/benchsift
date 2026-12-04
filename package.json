@@ -36,7 +36,7 @@
     "nitro": "^3.0.261103-rc",
     "tailwindcss": "^4.3.5",
     "typescript": "^6",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   },
   "overrides": {
     "@babel/core": "^7.29.7",
