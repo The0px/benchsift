@@ -19,7 +19,8 @@ import type {
 } from "@/lib/model-catalog";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
+import { TitleLetters } from "@/components/title-letters";
 
 function pageHref(page: number): string {
   return page === 1 ? "/models" : `/models/page/${page}`;
@@ -161,15 +162,16 @@ export function ModelCatalogPage({
 
   return (
     <main id="main-content" tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-24 pt-7 sm:px-6 sm:pt-9 lg:px-8">
-      <header className="relative flex flex-col gap-5 border-b border-border/70 pb-7 sm:flex-row sm:items-start sm:justify-between">
-        <PageCat kind="catalog" className="absolute bottom-0 right-4" />
-        <div className="flex min-w-0 items-start gap-3">
+      <header className="flex flex-col gap-5 border-b border-border/70 pb-7 sm:flex-row sm:items-start">
+        {/* The scene stands on the header's rule. */}
+        <PageCat kind="catalog" className="page-cat-compact -mb-7 shrink-0 self-end sm:order-2" />
+        <div className="flex min-w-0 flex-1 items-start gap-3">
           <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-chart-1/12 text-chart-1">
             <LibraryBig className="size-5" />
           </span>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight">{t.catalog.title}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight"><TitleLetters text={t.catalog.title} /></h1>
               <Badge variant="secondary" className="font-mono tabular-nums">
                 {t.grid.results(totalModels, totalModels)}
               </Badge>
@@ -183,7 +185,7 @@ export function ModelCatalogPage({
           </div>
         </div>
 
-        <Button asChild variant="outline" size="sm" className="touch-target shrink-0 self-start">
+        <Button asChild variant="outline" size="sm" className="touch-target shrink-0 self-start sm:order-3">
           <Link href="/">
             <SlidersHorizontal data-icon="inline-start" />
             {t.catalog.explore}

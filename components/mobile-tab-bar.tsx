@@ -1,12 +1,12 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { Link } from "@/components/link";
-import { BarChart3, Coffee, ExternalLink, GitCompareArrows, Info, LibraryBig, Menu, MessageSquarePlus, Trophy } from "@/components/icons";
+import { BarChart3, Coffee, ExternalLink, GitCompareArrows, Info, LibraryBig, Menu, MessageSquarePlus, PanelsTopLeft, Trophy } from "@/components/icons";
 import { MobileSheet } from "@/components/mobile-sheet";
+import { BenchmarkLogo } from "@/components/benchmark-logo";
 import { BENCHMARK_LINKS, DATA_SOURCE_LINKS } from "@/components/nav-links";
 import { useCompare } from "@/lib/compare-store";
 import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 const TAB =
   "mobile-tab relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-[11px] font-medium leading-4 text-muted-foreground transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:text-foreground";
@@ -15,8 +15,10 @@ const SHEET_HEADING = "px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground"
 
 function TabIcon({ icon: Icon, active }: { icon: typeof Trophy; active: boolean }) {
   return (
-    <span className={cn("flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150", active && "bg-muted")}>
-      <Icon aria-hidden="true" className="size-5" />
+    <span className="relative flex h-7 w-12 items-center justify-center rounded-full">
+      {/* The lit tab's ground is a thing of its own: it alone travels to the next tab, the icons stay where they are (globals.css, "From page to page"). */}
+      {active && <span aria-hidden="true" className="tab-here absolute inset-0 rounded-full bg-muted" />}
+      <Icon aria-hidden="true" className="relative size-5" />
     </span>
   );
 }
@@ -37,7 +39,8 @@ function SheetLink({ href, active, onNavigate, children }: { href: string; activ
 export function MobileTabBar() {
   const { t } = useI18n();
   const { selected } = useCompare();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // The page that is shown, not the one still loading: the lit tab changes with the page, so its pill travels in the page's transition.
+  const pathname = useRouterState({ select: (state) => (state.resolvedLocation ?? state.location).pathname });
   const [sheet, setSheet] = useState<"benchmarks" | "more" | null>(null);
   const benchmarksButton = useRef<HTMLButtonElement>(null);
   const moreButton = useRef<HTMLButtonElement>(null);
@@ -51,7 +54,7 @@ export function MobileTabBar() {
 
   const onHome = pathname === "/";
   const onCompare = pathname.startsWith("/compare");
-  const onBenchmark = BENCHMARK_LINKS.some((link) => pathname === link.href);
+  const onBenchmark = pathname === "/benchmarks" || BENCHMARK_LINKS.some((link) => pathname === link.href);
   const onMore = pathname.startsWith("/models") || pathname === "/about";
   const compareSearch = selected.length ? { models: selected.join(",") } : {};
 
@@ -60,7 +63,7 @@ export function MobileTabBar() {
       <nav
         data-mobile-tabs
         aria-label={t.mobile.navigation}
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-[backdrop-filter]:bg-card/85 lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-1">
           <Link href="/" onClick={scrollTopIfCurrent(onHome)} aria-current={onHome ? "page" : undefined} data-active={onHome} className={TAB}>
@@ -118,9 +121,13 @@ export function MobileTabBar() {
 
       <MobileSheet open={sheet === "benchmarks"} onOpenChange={(open) => setSheet(open ? "benchmarks" : null)} title={t.nav.otherBenchmarks} returnFocus={benchmarksButton}>
         <nav aria-label={t.nav.otherBenchmarks} className="grid gap-1 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          {BENCHMARK_LINKS.map(({ href, icon: Icon, label }) => (
+          <SheetLink href="/benchmarks" active={pathname === "/benchmarks"} onNavigate={close}>
+            <PanelsTopLeft aria-hidden="true" className="size-5 shrink-0" />
+            {t.nav.allBenchmarks}
+          </SheetLink>
+          {BENCHMARK_LINKS.map(({ href, logo, label }) => (
             <SheetLink key={href} href={href} active={pathname === href} onNavigate={close}>
-              <Icon aria-hidden="true" className="size-5 shrink-0" />
+              <BenchmarkLogo logo={logo} size={20} />
               {label(t)}
             </SheetLink>
           ))}

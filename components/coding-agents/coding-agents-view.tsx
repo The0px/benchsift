@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Terminal, Trophy } from "@/components/icons";
+import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
 import { HarnessIcon } from "@/components/harness-icon";
@@ -14,7 +14,7 @@ import { useI18n } from "@/lib/i18n";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { cn } from "@/lib/utils";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
 
 type SortKey = "index" | "cost" | "time" | "tokens" | `bench:${string}`;
 type Direction = "asc" | "desc";
@@ -105,7 +105,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
   if (!agents.length) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={Terminal} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="agents" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -139,7 +139,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={Terminal} title={copy.title} description={copy.description} source={source} summary={summary}>
+      <BenchmarkHeader scene={<PageCat kind="agents" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <span className="flex items-center gap-1 font-medium text-foreground">
             {copy.indexLabel}
@@ -156,7 +156,6 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
       </BenchmarkHeader>
 
       <div className="relative">
-        <PageCat kind="agents" className="absolute bottom-[calc(100%+1px)] right-6" />
         <StatTiles
           tiles={[
             { key: "configs", label: copy.stats.configs, value: formatNumber(agents.length, lang, 0) },

@@ -21,6 +21,8 @@ export const AA_INDEX_V5_FIELDS = {
   automationbench_aa: "automationBenchPartialScore",
   gdp_pdf: "gdpPdfAllPass",
   aa_briefcase: "briefcaseElo",
+  // Intelligence Index v5.0.2 scores Terminal-Bench 4.1; 4.0 stays for older results.
+  terminalbench_v4_1: "terminalBench41",
   terminalbench_v4_0: "terminalBench40",
   mmmu_pro: "mmmuPro",
   critpt: "critpt",
@@ -39,6 +41,7 @@ export const AA_INDEX_V5_FIELDS = {
   enterprise_ops_gym_aa: "enterpriseOpsGym",
   code2video_aa: "code2videoElo",
   mka_aa: "mkaClimbWsr",
+  frontierphysics: "frontierphysics",
   // The API publishes these two for more models; the page fills its gaps.
   tau_banking: "tauBanking",
   terminalbench_v2_1: "terminalBench21",

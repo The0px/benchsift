@@ -1,5 +1,5 @@
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
-import { fetchModelDetail, fetchModelCapabilities, fetchModelDecisionIndex } from "@/lib/server-fns";
+import { fetchModelDetail, fetchModelCapabilities, fetchModelDecisionIndex, fetchModelBenchmarkResults } from "@/lib/server-fns";
 import { ModelDetailClient } from "@/components/model-detail-client";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -33,7 +33,9 @@ export const Route = createFileRoute("/models/$slug")({
     const capabilitiesPromise = fetchModelCapabilities({ data: params.slug });
     // Streamed the same way: the Decision Index comes from a separate AA page.
     const decisionIndexPromise = fetchModelDecisionIndex({ data: detail.model.slug });
-    return { ...detail, capabilitiesPromise, decisionIndexPromise };
+    // So are the results from the standalone benchmark pages.
+    const benchmarkResultsPromise = fetchModelBenchmarkResults({ data: detail.model.slug });
+    return { ...detail, capabilitiesPromise, decisionIndexPromise, benchmarkResultsPromise };
   },
   head: ({ match, loaderData }) => {
     const model = loaderData?.model;
@@ -116,7 +118,7 @@ export const Route = createFileRoute("/models/$slug")({
 });
 
 function ModelPage() {
-  const { model, familyName, variants, familyPoints, ranks, similar, cyberCounterparts, capabilitiesPromise, decisionIndexPromise } = Route.useLoaderData();
+  const { model, familyName, variants, familyPoints, ranks, similar, cyberCounterparts, capabilitiesPromise, decisionIndexPromise, benchmarkResultsPromise } = Route.useLoaderData();
 
   return (
     <div className="flex flex-col flex-1 pb-24 sm:pb-0">
@@ -129,6 +131,7 @@ function ModelPage() {
           insights={{ familyPoints, ranks, similar, cyberCounterparts }}
           capabilitiesPromise={capabilitiesPromise}
           decisionIndexPromise={decisionIndexPromise}
+          benchmarkResultsPromise={benchmarkResultsPromise}
         />
       </main>
       <SiteFooter />

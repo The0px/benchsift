@@ -16,6 +16,9 @@ import type { FrontierMathModelInfo } from "@/lib/frontiermath-catalog";
 import type { FrontierMathData } from "@/lib/frontiermath-data";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import type { CursorBenchData } from "@/lib/cursorbench-data";
+import type { HermesIndexData } from "@/lib/hermes-index-data";
+import type { AndroidBenchData } from "@/lib/android-bench-data";
+import type { AaSafetyData } from "@/lib/aa-safety-data";
 import type { CodingAgent } from "@/lib/coding-agents";
 import type { TakeawayKey } from "@/lib/i18n";
 import { summarizeRanking, type RankingSummary } from "@/lib/data-summary";
@@ -32,7 +35,7 @@ export interface BenchmarkSummary {
   /** Whether entries are models (the catalogue) or configurations (runs). */
   unit: "models" | "results";
   /** What a cost is for: a task, a scene, a million tokens. */
-  costUnit: "perTask" | "perScene" | "perMillion";
+  costUnit: "perTask" | "perScene" | "perMillion" | "perRun";
   formatScore: (value: number, lang: DisplayLang) => string;
   /** What the score is, when the number alone does not say (on the page only). */
   scoreLabel?: string;
@@ -103,6 +106,25 @@ export function cursorBenchSummary(data: CursorBenchData & { catalog: Record<str
   };
 }
 
+export function hermesIndexSummary(data: HermesIndexData & { catalog: Record<string, CatalogRunInfo> }): BenchmarkSummary {
+  return {
+    benchmark: "Hermes Index",
+    page: "hermesIndex",
+    summary: summarizeRanking(data.rows.map((row) => ({
+      name: data.catalog[row.id]?.name ?? row.name,
+      href: modelHref(data.catalog[row.id]?.slug),
+      score: row.index,
+      cost: row.cost_per_task_usd,
+      time: null,
+    }))),
+    updatedAt: data.fetched_at ?? null,
+    unit: "models",
+    costUnit: "perTask",
+    formatScore: (value, lang) => formatNumber(value, lang, 1),
+    formatSpeed: secondsPerTask,
+  };
+}
+
 export function aa3dSummary(data: Aa3dData & { catalog: Record<string, FrontierCodeModelInfo> }): BenchmarkSummary {
   return {
     benchmark: "AA-3D",
@@ -138,6 +160,48 @@ export function decisionIndexSummary(data: DecisionIndexData & { catalog: Record
     costUnit: "perTask",
     formatScore: (value, lang) => formatNumber(value, lang, 1),
     formatSpeed: secondsPerTask,
+  };
+}
+
+export function androidBenchSummary(data: AndroidBenchData & { catalog: Record<string, CatalogRunInfo> }): BenchmarkSummary {
+  return {
+    benchmark: "Android Bench",
+    page: "androidBench",
+    summary: summarizeRanking(data.long_horizon.rows.map((row) => {
+      // Google's name: a catalogue name may carry another configuration.
+      const detail = [row.effort, row.agent].filter(Boolean).join(", ");
+      return {
+        name: detail ? `${row.model} (${detail})` : row.model,
+        href: modelHref(data.catalog[row.id]?.slug),
+        score: row.score,
+        cost: row.cost_per_run_usd,
+        time: null,
+      };
+    })),
+    updatedAt: data.fetched_at ?? null,
+    unit: "results",
+    costUnit: "perRun",
+    formatScore: percentOf100,
+    formatSpeed: () => null,
+  };
+}
+
+export function aaSafetySummary(data: AaSafetyData & { catalog: Record<string, FrontierCodeModelInfo> }): BenchmarkSummary {
+  return {
+    benchmark: "Artificial Analysis Safety Index",
+    page: "safety",
+    summary: summarizeRanking(data.rows.map((row) => ({
+      name: row.name,
+      href: modelHref(data.catalog[row.slug]?.slug),
+      score: row.index,
+      cost: null,
+      time: null,
+    }))),
+    updatedAt: data.fetched_at ?? null,
+    unit: "models",
+    costUnit: "perTask",
+    formatScore: (value, lang) => formatNumber(value, lang, 1),
+    formatSpeed: () => null,
   };
 }
 

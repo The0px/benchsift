@@ -1,18 +1,21 @@
-import { Activity, AudioLines, Blocks, Boxes, Brain, Gauge, RobotArm, Route, Shield, Terminal, type RuneIcon } from "@/components/icons";
+import type { BenchmarkLogoKey } from "@/components/benchmark-logo";
 import type { Translations } from "@/lib/i18n";
 
 /** Benchmark pages, in the order the header menu and the mobile sheet list them. */
-export const BENCHMARK_LINKS: ReadonlyArray<{ href: string; icon: RuneIcon; label: (t: Translations) => string }> = [
-  { href: "/agents/coding", icon: Terminal, label: (t) => t.nav.codingAgents },
-  { href: "/benchmarks/deepswe", icon: Activity, label: (t) => t.nav.deepSwe },
-  { href: "/benchmarks/frontiercode", icon: Gauge, label: (t) => t.nav.frontierCode },
-  { href: "/benchmarks/frontiermath", icon: Brain, label: (t) => t.nav.frontierMath },
-  { href: "/benchmarks/cursorbench", icon: Blocks, label: (t) => t.nav.cursorBench },
-  { href: "/benchmarks/aa-3d", icon: Boxes, label: (t) => t.nav.aa3d },
-  { href: "/benchmarks/decision-index", icon: Route, label: (t) => t.nav.decisionIndex },
-  { href: "/benchmarks/cyber", icon: Shield, label: (t) => t.nav.cyber },
-  { href: "/benchmarks/robotics", icon: RobotArm, label: (t) => t.nav.robotics },
-  { href: "/benchmarks/personality", icon: AudioLines, label: (t) => t.nav.personality },
+export const BENCHMARK_LINKS: ReadonlyArray<{ href: string; logo: BenchmarkLogoKey; label: (t: Translations) => string }> = [
+  { href: "/agents/coding", logo: "artificialAnalysis", label: (t) => t.nav.codingAgents },
+  { href: "/benchmarks/deepswe", logo: "datacurve", label: (t) => t.nav.deepSwe },
+  { href: "/benchmarks/frontiercode", logo: "cognition", label: (t) => t.nav.frontierCode },
+  { href: "/benchmarks/frontiermath", logo: "epochAi", label: (t) => t.nav.frontierMath },
+  { href: "/benchmarks/cursorbench", logo: "cursor", label: (t) => t.nav.cursorBench },
+  { href: "/benchmarks/hermes-index", logo: "hermesAgent", label: (t) => t.nav.hermesIndex },
+  { href: "/benchmarks/android-bench", logo: "android", label: (t) => t.nav.androidBench },
+  { href: "/benchmarks/aa-3d", logo: "artificialAnalysis", label: (t) => t.nav.aa3d },
+  { href: "/benchmarks/decision-index", logo: "artificialAnalysis", label: (t) => t.nav.decisionIndex },
+  { href: "/benchmarks/cyber", logo: "artificialAnalysis", label: (t) => t.nav.cyber },
+  { href: "/benchmarks/safety", logo: "artificialAnalysis", label: (t) => t.nav.safety },
+  { href: "/benchmarks/robotics", logo: "artificialAnalysis", label: (t) => t.nav.robotics },
+  { href: "/benchmarks/personality", logo: "artificialAnalysis", label: (t) => t.nav.personality },
 ];
 
 export const DATA_SOURCE_LINKS: ReadonlyArray<{ href: string; label: (t: Translations) => string }> = [

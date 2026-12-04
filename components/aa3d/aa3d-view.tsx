@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Boxes, ChevronDown, Trophy } from "@/components/icons";
+import { ChevronDown, Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { Link } from "@/components/link";
 import { BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { PageCat } from "@/components/diorama/page-cat";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { CreatorMark } from "@/components/creator-mark";
 import { Aa3dAgent } from "@/components/aa3d/aa3d-agent";
@@ -95,7 +96,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
   if (data.rows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={Boxes} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="aa3d" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -112,21 +113,23 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={Boxes} title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader scene={<PageCat kind="aa3d" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary} />
 
-      <StatTiles
-        tiles={[
-          { key: "models", label: copy.stats.models, value: formatNumber(data.rows.length, lang, 0) },
-          { key: "best", label: copy.stats.best, value: elo(top.elo), detail: top.name, hint: copy.eloHint },
-          { key: "open", label: copy.stats.bestOpen, value: topOpen ? elo(topOpen.elo) : "—", detail: topOpen?.name },
-          {
-            key: "cheapest",
-            label: copy.stats.cheapestTop,
-            value: formatMoney(cheapestTop?.cost_per_scene_usd, lang),
-            detail: cheapestTop ? `${cheapestTop.name} · ${elo(cheapestTop.elo)}` : undefined,
-          },
-        ]}
-      />
+      <div className="relative">
+        <StatTiles
+          tiles={[
+            { key: "models", label: copy.stats.models, value: formatNumber(data.rows.length, lang, 0) },
+            { key: "best", label: copy.stats.best, value: elo(top.elo), detail: top.name, hint: copy.eloHint },
+            { key: "open", label: copy.stats.bestOpen, value: topOpen ? elo(topOpen.elo) : "—", detail: topOpen?.name },
+            {
+              key: "cheapest",
+              label: copy.stats.cheapestTop,
+              value: formatMoney(cheapestTop?.cost_per_scene_usd, lang),
+              detail: cheapestTop ? `${cheapestTop.name} · ${elo(cheapestTop.elo)}` : undefined,
+            },
+          ]}
+        />
+      </div>
 
       <section aria-labelledby="aa3d-chart-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">

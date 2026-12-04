@@ -24,6 +24,7 @@ export function ModelProviderIcon({
   return (
     <span
       aria-hidden="true"
+      data-shared="logo"
       className="brand-logo relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md font-semibold text-muted-foreground"
       data-monochrome={candidate?.monochrome || undefined}
       style={

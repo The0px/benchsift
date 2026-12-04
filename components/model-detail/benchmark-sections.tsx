@@ -1,6 +1,8 @@
 import { use, useState } from "react";
 import { CyberBenchmarkScore, CyberOutcomeBar, formatCyberScore } from "@/components/cyber/cyber-outcome";
-import { ArrowRight, BarChart3, Blocks, ChevronDown, Route, Shield, TrendingUp } from "@/components/icons";
+import { ArrowRight, BarChart3, Blocks, ChevronDown, Route, Shield, TrendingUp, Trophy } from "@/components/icons";
+import { BenchmarkLogo } from "@/components/benchmark-logo";
+import { BENCHMARK_LINKS } from "@/components/nav-links";
 import { InfoTip } from "@/components/info-tip";
 import { Link } from "@/components/link";
 import { Button } from "@/components/ui/button";
@@ -8,6 +10,7 @@ import type { LLMModel } from "@/lib/model-types";
 import { cyberIndexResult, cyberOutcomeShares } from "@/lib/cyber-index";
 import { DECISION_SCORE_KEYS } from "@/lib/decision-index-data";
 import type { ModelDecisionIndex } from "@/lib/decision-index-catalog";
+import { formatBenchmarkScore, type ModelBenchmarkResult } from "@/lib/model-benchmark-results";
 import { formatMoney, formatNumber, formatPercent, formatSeconds, formatTokens } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -246,6 +249,49 @@ export function DecisionIndexCard({ promise }: { promise: Promise<ModelDecisionI
       </TwoColumnRows>
       <StatRow label={copy.axes.cost} value={formatMoney(row.cost_per_task_usd === null ? null : row.cost_per_task_usd * 1_000_000, lang)} />
       <StatRow label={copy.axes.time} value={formatSeconds(row.time_per_task_seconds, lang)} />
+    </DetailCard>
+  );
+}
+
+/**
+ * The model's results on the standalone benchmark pages, streamed: each
+ * benchmark with its logo, the model's best configurations there and their
+ * places on the leaderboard, linked to the full page.
+ */
+export function OtherBenchmarksCard({ promise }: { promise: Promise<ModelBenchmarkResult[]> }) {
+  const { t, lang } = useI18n();
+  const results = use(promise);
+  if (results.length === 0) return null;
+  return (
+    <DetailCard icon={Trophy} title={t.detail.otherBenchmarks} description={t.detail.otherBenchmarksHint} contentClassName="px-0">
+      <ul className="divide-y divide-border/70">
+        {results.map((result) => {
+          const page = BENCHMARK_LINKS.find((link) => link.href === result.href);
+          return (
+            <li key={result.key} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4 sm:px-6">
+              <Link
+                href={result.href}
+                className="flex min-h-6 min-w-0 items-center gap-2 rounded-sm text-sm font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {page && <BenchmarkLogo logo={page.logo} size={16} />}
+                <span className="truncate">{page ? page.label(t) : result.href}</span>
+              </Link>
+              <ul className="flex min-w-0 flex-col gap-1.5 sm:items-end">
+                {result.entries.map((entry, index) => (
+                  <li key={`${entry.slug}-${entry.detail ?? index}`} className="flex min-w-0 items-baseline justify-between gap-3 text-sm sm:justify-end">
+                    {entry.detail && <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{entry.detail}</span>}
+                    <span className="flex shrink-0 items-baseline gap-2">
+                      <span className="font-semibold tabular-nums">{formatBenchmarkScore(entry.score, result.scale, lang)}</span>
+                      <RankNote rank={{ rank: entry.rank, total: result.total }} />
+                    </span>
+                  </li>
+                ))}
+                {result.more > 0 && <li className="text-xs text-muted-foreground">{t.detail.otherBenchmarksMore(result.more)}</li>}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
     </DetailCard>
   );
 }

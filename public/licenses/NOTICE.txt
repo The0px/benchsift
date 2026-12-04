@@ -1,10 +1,14 @@
 Rune Icons normal SVGs from Nexvyn/runeicons, commit f649e467d1bc9f272aae3f8daa329d4c924e7340. Apache-2.0. Adapted for React and currentColor.
 Models.dev logos from https://models.dev/; trademarks belong to their respective owners.
 
-Licence texts: /licenses/rune-icons.txt (Apache-2.0), /licenses/models-dev.txt (MIT), /licenses/geist.txt (OFL-1.1).
+Licence texts: /licenses/rune-icons.txt (Apache-2.0), /licenses/models-dev.txt (MIT), /licenses/geist.txt (OFL-1.1),
+/licenses/oswald.txt (OFL-1.1), /licenses/mona-sans.txt (OFL-1.1).
 Geist and Geist Mono (OFL-1.1, no Reserved Font Name) are served as Modified Versions:
 weight axis limited to 400-700 and characters subset to Latin, Latin-1, Latin Extended-A,
 punctuation, currency, arrows and common math signs (fonttools varLib.instancer + pyftsubset).
+Oswald (weight 300) and Mona Sans (OFL-1.1; Mona Sans has the Reserved Font Name "Mona") are served on the
+Hermes Index page as the Latin and Latin Extended WOFF2 files distributed by Google Fonts, unmodified,
+retrieved 2026-12-02. Other source sites use proprietary typefaces, which are not copied.
 Models.dev logos snapshot: c28ce719c50a6de8135eb51c8508a28853b45065.
 
 Artificial Analysis brand logos and published brand colors: https://artificialanalysis.ai/img/logos/
@@ -42,3 +46,18 @@ moondream.png is the Moondream favicon OpenRouter shows on moondream/* models,
 https://moondream.ai via Google's favicon service, both retrieved 2026-11-05 and
 otherwise unchanged. Trademarks belong to their owners and are not covered by the
 application's MIT licence.
+
+Benchmark logos (/logos/benchmarks/), retrieved 2026-12-01; original artwork
+preserved, trademarks belong to their owners and are not covered by the
+application's MIT licence:
+- artificial-analysis.svg: https://artificialanalysis.ai/img/logo-icon.svg
+- cognition.svg: https://artificialanalysis.ai/img/logos/cognition.svg, the mark
+  Artificial Analysis shows for FrontierCode
+- epoch-ai.svg: https://epoch.ai/favicon.svg
+- datacurve.svg: https://deepswe.datacurve.ai/favicon.svg
+- hermes-agent.png: the Hermes Agent icon of https://portal.nousresearch.com/bench
+  (Nous Research)
+- android.svg: the Android favicon of https://developer.android.com/bench
+  (Google), served from www.gstatic.com/devrel-devsite
+CursorBench uses the Cursor logo from the Artificial Analysis set above
+(/logos/artificial-analysis/cursor_small.svg).

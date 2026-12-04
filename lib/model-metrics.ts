@@ -38,13 +38,14 @@ const AA_INDEX_KEYS = new Set<string>([
  * an Elo). The index scores CritPt v2 on its Hard Subset, not the full set.
  */
 export const AA_INDEX_V5_FRACTION_KEYS = [
-  "frontiercode_2_0", "terminalbench_science", "hle_diamond", "critpt_v2_hard", "automationbench_aa", "gdp_pdf",
+  "terminalbench_v4_1", "frontiercode_2_0", "terminalbench_science", "hle_diamond", "critpt_v2_hard", "automationbench_aa",
+  "gdp_pdf",
 ] as const;
 
 /** 0–1 benchmarks read from the AA Intelligence Index page outside the index itself. */
 export const AA_INDEX_PAGE_FRACTION_KEYS = [
   "critpt_v2", "vials_aa", "harvey_lab_aa", "mlcr_aa", "healthbench", "healthbench_professional", "analyst_agent_aa",
-  "enterprise_ops_gym_aa", "mka_aa",
+  "enterprise_ops_gym_aa", "mka_aa", "frontierphysics",
 ] as const;
 
 /** Epoch AI FrontierMath v2 scores, 0–1 fractions written by the catalogue refresh. */

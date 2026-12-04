@@ -1,4 +1,5 @@
 import { catalogSlug } from "./catalog-slug";
+import { cellText } from "./html-text";
 
 /*
  * Cursor's CursorBench leaderboard, read from the server-rendered table of
@@ -44,47 +45,17 @@ export interface CursorBenchData {
 
 export type CursorBenchSort = "score" | "cost";
 
+/** What the chart sets the score against; cost is the default, as on Cursor's page. */
+export type CursorBenchAxis = "cost" | "tokens" | "steps";
+
 export interface CursorBenchSearch {
   q?: string;
   sort?: Exclude<CursorBenchSort, "score">;
+  x?: Exclude<CursorBenchAxis, "cost">;
 }
 
 const MAX_NAME_LENGTH = 120;
 const MAX_QUERY_LENGTH = 80;
-
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-
-function codePoint(value: number, entity: string): string {
-  return Number.isInteger(value) && value > 0 && value <= 0x10ffff ? String.fromCodePoint(value) : entity;
-}
-
-/** Text outside angle brackets; the brackets themselves never reach the result. */
-function textOutsideTags(html: string): string {
-  let text = "";
-  let inTag = false;
-  for (const char of html) {
-    if (char === "<") inTag = true;
-    else if (char === ">") inTag = false;
-    else if (!inTag) text += char;
-  }
-  return text;
-}
-
-/**
- * Plain text of a table cell. Markup is dropped, and so is any angle bracket
- * an entity decodes to: a cell holds a model name or a figure, never markup.
- */
-function cellText(html: string): string {
-  return textOutsideTags(html)
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, code: string) => {
-      if (code.startsWith("#x") || code.startsWith("#X")) return codePoint(Number.parseInt(code.slice(2), 16), entity);
-      if (code.startsWith("#")) return codePoint(Number(code.slice(1)), entity);
-      return ENTITIES[code.toLowerCase()] ?? entity;
-    })
-    .replace(/[<>]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 function number(text: string, pattern: RegExp): number | null {
   const match = text.match(pattern);
@@ -176,5 +147,6 @@ export function parseCursorBenchSearch(raw: Record<string, unknown>): CursorBenc
   return {
     ...(q ? { q } : {}),
     ...(raw.sort === "cost" ? { sort: "cost" as const } : {}),
+    ...(raw.x === "tokens" || raw.x === "steps" ? { x: raw.x } : {}),
   };
 }

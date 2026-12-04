@@ -243,8 +243,10 @@ export function TradeoffChart({
     : linearTicks(Math.max(0, ...xValues) * 1.06, width < 520 ? 3 : 5);
   const project = (value: number) => (scale === "log" ? Math.log10(value) : value);
   const xFraction = (value: number) => (project(value) - project(xAxis.min)) / (project(xAxis.max) - project(xAxis.min) || 1);
-  const xPos = (value: number) => MARGIN.left + plotWidth * (better === "lower" ? 1 - xFraction(value) : xFraction(value));
-  const yPos = (value: number) => MARGIN.top + plotHeight * (1 - (value - yAxis.min) / (yAxis.max - yAxis.min));
+  // To a hundredth of a pixel: the server and the browser do not agree on the last digits of a logarithm, and must print the same position.
+  const toHundredth = (pixels: number) => Math.round(pixels * 100) / 100;
+  const xPos = (value: number) => toHundredth(MARGIN.left + plotWidth * (better === "lower" ? 1 - xFraction(value) : xFraction(value)));
+  const yPos = (value: number) => toHundredth(MARGIN.top + plotHeight * (1 - (value - yAxis.min) / (yAxis.max - yAxis.min)));
   // On a narrow chart, a tick too close to the last one kept would print over it.
   const xTicks: number[] = [];
   let lastTickAt = -Infinity;
@@ -491,7 +493,7 @@ export function TradeoffChart({
 
   return (
     <div className={cn("min-w-0", className)}>
-      <div ref={wrapper} className="relative">
+      <div ref={wrapper} className="tradeoff-chart relative">
         {plotted.length === 0 ? (
           <p role="status" className="flex items-center justify-center rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground" style={{ height }}>
             {t.tradeoff.picker.none}
@@ -800,7 +802,7 @@ function SeriesPicker({
                 onOpenAutoFocus={(event) => {
                   if (window.matchMedia("(pointer: coarse)").matches) event.preventDefault();
                 }}
-                className="z-50 flex max-h-[min(26rem,var(--radix-popover-content-available-height))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg outline-none animate-in fade-in-0 slide-in-from-top-1 duration-150 motion-reduce:animate-none"
+                className="z-50 flex max-h-[min(26rem,var(--radix-popover-content-available-height))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg outline-none unfolds origin-(--radix-popover-content-transform-origin)"
               >
                 <div className="space-y-2 border-b p-2">
                   <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="h-9" />

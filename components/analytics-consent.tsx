@@ -4,6 +4,7 @@ import { ANALYTICS_COOKIE, createAnalyticsController, type AnalyticsConsent } fr
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/link";
 import { Lock } from "@/components/icons";
+import { Leaves } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
 const AnalyticsContext = createContext<(() => void) | null>(null);
@@ -29,7 +30,8 @@ export function AnalyticsConsentProvider({ children, initialConsent = null }: {
     const root = document.documentElement;
     const measure = () => {
       const bottom = parseFloat(getComputedStyle(element).bottom) || 0;
-      root.style.setProperty("--analytics-banner-height", `${element.getBoundingClientRect().height + bottom + 12}px`);
+      // Its height as laid out: while it rises into place it is drawn smaller than it is.
+      root.style.setProperty("--analytics-banner-height", `${element.offsetHeight + bottom + 12}px`);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -107,16 +109,16 @@ export function AnalyticsConsentProvider({ children, initialConsent = null }: {
   return (
     <AnalyticsContext.Provider value={() => { setSaveFailed(false); setManaging(true); }}>
       {children}
-      {showBanner && (
+      <Leaves open={showBanner}>
         <section
           ref={banner}
           data-cookie-banner
           aria-labelledby="analytics-banner-title"
-          className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-h-[70dvh] max-w-4xl overflow-y-auto rounded-xl border bg-card/95 text-card-foreground shadow-lg backdrop-blur-sm sm:inset-x-6 lg:bottom-[max(1.25rem,env(safe-area-inset-bottom))]"
+          className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-h-[70dvh] max-w-4xl overflow-y-auto rounded-xl border bg-card text-card-foreground shadow-lg sm:inset-x-6 lg:bottom-[max(1.25rem,env(safe-area-inset-bottom))]"
         >
           {controls(false)}
         </section>
-      )}
+      </Leaves>
       <dialog ref={dialog} aria-labelledby="analytics-dialog-title" onCancel={() => setManaging(false)} onClose={() => setManaging(false)} className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-xl border bg-background text-foreground shadow-xl backdrop:bg-black/40">
         {controls(true)}
       </dialog>

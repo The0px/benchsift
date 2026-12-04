@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { fetchCompareData } from "@/lib/server-fns";
+import { fetchCompareBenchmarkResults, fetchCompareData } from "@/lib/server-fns";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { CompareWorkspace } from "@/components/compare/compare-workspace";
@@ -8,6 +8,7 @@ import { ChevronLeft, GitCompareArrows } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/link";
+import { TitleLetters } from "@/components/title-letters";
 import { localizedUrl } from "@/lib/seo";
 import { pageHead } from "@/lib/route-seo";
 import { useI18n } from "@/lib/i18n";
@@ -25,7 +26,10 @@ export const Route = createFileRoute("/compare")({
     const slugs = [
       ...new Set((deps.models ?? "").split(",").filter(Boolean)),
     ].slice(0, 4);
-    return fetchCompareData({ data: slugs });
+    const data = await fetchCompareData({ data: slugs });
+    // Streamed: the comparison renders without waiting for every leaderboard.
+    const benchmarkResults = fetchCompareBenchmarkResults({ data: data.selected.map((model) => model.slug) });
+    return { ...data, benchmarkResults };
   },
   pendingMs: 200,
   pendingMinMs: 0,
@@ -67,7 +71,7 @@ function ComparePending() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-2xl font-semibold tracking-tight">
-                  {t.compare.title}
+                  <TitleLetters text={t.compare.title} />
                 </h1>
                 <Badge variant="secondary">{t.compare.selectedCount(0)}</Badge>
               </div>
@@ -115,7 +119,7 @@ function ComparePending() {
 }
 
 function ComparePage() {
-  const { allModels, selected, families, popularPairs } = Route.useLoaderData();
+  const { allModels, selected, families, popularPairs, benchmarkResults } = Route.useLoaderData();
   const { t } = useI18n();
 
   return (
@@ -126,7 +130,7 @@ function ComparePage() {
         tabIndex={-1}
         className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-6 pb-20 sm:px-6 sm:py-8 lg:px-8"
       >
-        <CompareWorkspace models={selected} allModels={allModels} families={families} />
+        <CompareWorkspace models={selected} allModels={allModels} families={families} benchmarkResults={benchmarkResults} />
         {selected.length === 0 && (
           <>
             <section aria-labelledby="compare-intro" className="mt-10 border-t pt-6">

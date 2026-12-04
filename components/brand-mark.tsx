@@ -1,12 +1,14 @@
 import type { SVGProps } from "react";
 
-export function BrandMark(props: SVGProps<SVGSVGElement>) {
+/** The mark is a sieve seen from the side: pointed at in a link, its rows shake once (globals.css, "Pointing"). */
+export function BrandMark({ className, ...props }: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
       focusable="false"
+      className={className ? `brand-mark ${className}` : "brand-mark"}
       {...props}
     >
       <path d="M4 4h14.5l-2.25 4H4V4Z" />

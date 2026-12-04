@@ -46,6 +46,10 @@ disagree with this file, correct this file in the same change.
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
 | Translations, locale, SEO | `lib/i18n.tsx`, `lib/locale.ts`, `lib/seo.ts`, `lib/route-seo.ts` |
 | Shared UI | `components/ui/`, `components/benchmark-page.tsx`, `src/styles/globals.css` |
+| Page themes (colours, manner of arriving) | `lib/page-theme.ts`, `src/styles/globals.css` (`data-page-theme`, `data-page-motion`) |
+| Motion (arrivals, presses, what opens, rows that change rank, list-to-page travel) | `src/styles/globals.css` ("Motion": how things move), `lib/motion.ts` (when), `components/motion.tsx`, `components/title-letters.tsx` |
+| 3D scenes (pages, errors, footer wordmark) | `components/diorama/` (WebGL engine, cat, `scenes/` with one file per page), inks in `src/styles/globals.css` (`.diorama`) |
+| Benchmark logos | `components/benchmark-logo.tsx`, `public/logos/benchmarks/` (sources in `public/licenses/NOTICE.txt`) |
 
 [README.md](README.md) covers setup, [PRODUCT.md](PRODUCT.md) the product and
 visual direction, [DOKPLOY.md](DOKPLOY.md) and
@@ -103,6 +107,9 @@ the source does not publish.
   measurement. Skip the row otherwise; do not pad it.
 - Reuse `components/benchmark-page.tsx` for the header, stat tiles, and
   methodology disclosure before writing new layout.
+- Show the official logo of the organisation behind the benchmark, never a
+  generic icon: add it to `components/benchmark-logo.tsx` and its source to
+  `public/licenses/NOTICE.txt`.
 - Register the route everywhere it is listed: `components/nav-links.ts`,
   `src/routes/sitemap[.]xml.ts`, `components/webmcp-provider.tsx`,
   `lib/agent-discovery.ts`, `server/plugins/logging.ts`, and the `nav`, `seo`,
@@ -147,6 +154,86 @@ the source does not publish.
   page to another. No inline scripts or inline event handlers unless
   technically required.
 
+## Motion
+
+How a thing moves is written once, in the "Motion" section of
+`src/styles/globals.css`, and a thing is found by its markup: a new page, list
+or control moves like the others without asking for it.
+
+- Never give a component a movement of its own (an entrance class, an inline
+  delay, an animation package). Change the rule in the stylesheet, or mark the
+  page up so the rule finds it.
+- What the stylesheet looks for: the blocks standing directly in
+  `#main-content` or in its one column (`flex-col`, one of the `space-y-*`
+  steps the stylesheet names, or an only child); rows (`tbody > tr`, `ol > li`,
+  `ul > li`, `dl > div`); tiles (`.fall-in`); controls, by element and role;
+  icons that say where they point (`data-points`, set in
+  `components/icons.tsx`); what opens (Radix `data-slot` and `data-state`, or
+  `.unfolds`).
+- What opens goes out the way it came in. Radix keeps its own on the page
+  until their way out has played; what the site opens by itself (a suggestion,
+  a dock, a banner, the list under a field) is wrapped in `<Leaves>`
+  (`components/motion.tsx`), which gives it the same `data-state` and the same
+  reprieve. Shown with `{open && …}`, a thing is gone at once. The lines of a
+  menu stand directly in it: they are dealt as its children.
+- A page's `<h1>` is set with `<TitleLetters>`, or is the subject that travels
+  from a list (`data-subject="title"`).
+- An arrival moves `transform`, `translate`, `scale`, and `opacity`, fills
+  `backwards`, and leaves nothing on its element once over. Only the first
+  rows of a list are dealt: a long list costs no more than a short one.
+- A rule there is tried on every element of the page, so it starts with its
+  cheapest test and never:
+  - hangs what stands in a block on what the block holds (`&:has(…) thing`):
+    the whole block is then restyled at every element the page adds;
+  - begins with what a thing comes after (`… ~ *`): it is then tried against
+    every earlier sibling, row after row down a list;
+  - reads a part of a class name (`[class*=…]`): everything under an element
+    is then restyled whenever its classes change.
+
+  What a block has to tell what stands in it goes down as a custom property
+  (`--block-delay`, `--deals`).
+- `lib/motion.ts` decides when, never how: it reads the page's own CSS
+  animations, holds those out of sight until they are seen, and deals a list
+  once. Under `prefers-reduced-motion: reduce` nothing moves and nothing
+  waits.
+- A page themed after a source arrives in that source's manner (`PAGE_MOTION`
+  in `lib/page-theme.ts`, `[data-page-motion]` in the stylesheet).
+- `lib/motion.test.mjs` keeps this true: every title, no entrance of a
+  component's own, a `@keyframes` for every name played, the three selector
+  forms above, a way out for what the site opens, reduced motion.
+
+## 3D scenes
+
+A scene is a toy the visitor can spin and watch frame by frame: it has to hold
+together from every side.
+
+- What acts on something meets it: a paw comes down on the key it presses, a
+  robot's hand is on its button, a claw holds the crown by its band. Derive
+  the place of one from the reach of the other (`pawReach`, `cat.stance`,
+  `cat.touches`, `grasp`) instead of typing coordinates that happen to fit.
+- Nothing passes through anything, on its way there either: move the waypoint,
+  go round, or jump the obstacle. The cat's own moves (`paw`, `hop`, `walk`,
+  its poses) keep its paws on the ground and out of what it reaches for; fix a
+  shared move there, not in one scene.
+- A story ends where the scene rests, and nothing it moves leaves the picture.
+- What a scene costs is the browser showing its frames, far more than drawing
+  them: a page with one triangle pays as much per frame, through WebGL or
+  WebGPU alike. `stage.ts` alone decides how often a scene is drawn (`LIVELY`,
+  `CALM`) and wakes the page only for those frames. A scene never runs
+  a loop of its own, and what it moves is a function of the time it is given,
+  so a story plays the same at any rate.
+- A scene is lit in one place, `renderer.ts`, and sets no light of its own:
+  one sun, whose shadow is sharp at the foot of what throws it and softens
+  with distance, and a sky that dims the ground around whatever stands on a
+  tile. That fine picture, with as many pixels as the screen shows, asks the
+  graphics card for about twice the plain one. `stage.ts` alone decides who
+  gets it: not a machine with few cores or little memory (`modest`), nor a
+  scene whose first frames keep the card too long (`DEAR`).
+- `components/diorama/stories.test.mjs` plays every scene registered in
+  `scenes/index.ts` and checks these rules on the triangles it draws: the
+  cat's front paws and the robots' hands are covered for every scene. A
+  hand-over made by anything else (a claw, a hook) gets a focused test there.
+
 ## Verification
 
 Run the checks that match the change, then repeat them only for new changes or
@@ -159,12 +246,17 @@ failures.
 | Parsing, matching, filtering, ranking, cache, normalization | The above, plus focused `lib/*.test.mjs` coverage of the changed rule |
 | Routes or server behavior | The above, plus a smoke test of the affected HTTP/SSR path on the production build (`bun run build`, `bun run start`) |
 | Responsive UI | Both themes and both languages at 390 px, tablet, and desktop widths; keyboard navigation, `scrollWidth`, and the bounds of critical elements |
+| 3D scenes | `bun run test` (it plays every scene), plus the changed story watched frame by frame at the moments things touch; when how often a scene is drawn changes, the page's CPU as for Motion, and how evenly its frames follow one another; when how a scene is lit or drawn changes, every scene in both themes on the fine picture and on the plain one, and what a frame costs the graphics card |
+| Motion | `bun run test`, the changed movement watched frame by frame in both themes and under reduced motion, and on the production build, in a real browser window: the page's memory and CPU, and what adding one element to the heaviest page costs in style |
 | Dependencies or lockfile | `bun install --frozen-lockfile` with the Bun version used by Docker |
 
 - A data-backed view is verified against a real cache or live source data. An
   empty shell is not evidence.
 - A parser for an external page is checked against the current live payload,
   not only against a fixture.
+- CPU is read on the browser's page, GPU, and main processes together, over
+  several runs: the dev server and a browser without a window both mislead,
+  and the same work reads a third higher or lower from one run to the next.
 
 ## Handoff
 

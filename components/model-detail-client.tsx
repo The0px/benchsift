@@ -8,6 +8,7 @@ import {
   MediaBenchmarksCard,
   NoBenchmarksCard,
   NoBenchmarksUnlessDecision,
+  OtherBenchmarksCard,
   StandardBenchmarksCard,
 } from "@/components/model-detail/benchmark-sections";
 import { ModelHero } from "@/components/model-detail/model-hero";
@@ -23,6 +24,7 @@ import { useI18n } from "@/lib/i18n";
 import { modelAccessRestriction } from "@/lib/model-availability";
 import { hasAnyBenchmarkData } from "@/lib/model-metrics";
 import type { ModelDecisionIndex } from "@/lib/decision-index-catalog";
+import type { ModelBenchmarkResult } from "@/lib/model-benchmark-results";
 import type { ModelInsights } from "@/lib/model-insights";
 import type { ModelReasoningVariantOption } from "@/lib/model-reasoning";
 import { cn } from "@/lib/utils";
@@ -46,6 +48,7 @@ export function ModelDetailClient({
   insights,
   capabilitiesPromise,
   decisionIndexPromise,
+  benchmarkResultsPromise,
 }: {
   model: LLMModel;
   familyName: string;
@@ -53,6 +56,7 @@ export function ModelDetailClient({
   insights: ModelInsights;
   capabilitiesPromise?: Promise<Caps>;
   decisionIndexPromise?: Promise<ModelDecisionIndex | null>;
+  benchmarkResultsPromise?: Promise<ModelBenchmarkResult[]>;
 }) {
   const { t } = useI18n();
   const [section, setSection] = useState<Section>("benchmarks");
@@ -104,6 +108,11 @@ export function ModelDetailClient({
           {decisionIndexPromise && (
             <Suspense>
               <DecisionIndexCard promise={decisionIndexPromise} />
+            </Suspense>
+          )}
+          {benchmarkResultsPromise && (
+            <Suspense>
+              <OtherBenchmarksCard promise={benchmarkResultsPromise} />
             </Suspense>
           )}
           <StandardBenchmarksCard model={model} ranks={insights.ranks} />

@@ -5,7 +5,8 @@ import { InfoTip } from "@/components/info-tip";
 import { Link } from "@/components/link";
 import { RankNote } from "@/components/model-detail/detail-primitives";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
+import { creatorTheme } from "@/components/diorama/creator-tint";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SourceLink } from "@/components/source-link";
 import { Badge } from "@/components/ui/badge";
@@ -132,15 +133,15 @@ export function CreatorProfileView({
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="relative mt-3 flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6">
-        <PageCat kind="detail" className="absolute bottom-[calc(100%+1px)] right-8 sm:right-12" />
+      <header className="relative mt-30 flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6 lg:mt-40">
+        <PageCat kind="detail" className="page-cat-compact absolute bottom-full right-4 sm:right-10" theme={creatorTheme(data.slug)} />
         <div className="flex min-w-0 items-start gap-4">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-muted">
+          <span data-subject="logo" className="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-muted">
             <ModelProviderIcon provider={providerKey} size={44} />
           </span>
           <div className="min-w-0">
             <p className="text-sm text-muted-foreground">{t.creator.eyebrow}</p>
-            <h1 className="mt-0.5 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{data.name}</h1>
+            <h1 data-subject="title" className="mt-0.5 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{data.name}</h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">{t.creator.description(data.name)}</p>
             {(data.huggingFace?.organizations.length || otherSlugs.length > 0) && (
               <div className="mt-3 flex flex-wrap items-center gap-2">

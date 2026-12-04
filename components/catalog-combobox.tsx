@@ -1,5 +1,6 @@
 import { useState, useRef, useId, useMemo, useEffect } from "react";
 import { Search, ChevronDown, Check } from "@/components/icons";
+import { Leaves } from "@/components/motion";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 
@@ -169,8 +170,8 @@ export function Combobox({
         />
       </button>
 
-      {open && (
-        <div className="absolute top-full left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 origin-top animate-in fade-in-0 zoom-in-95 slide-in-from-top-1 duration-200 ease-(--ease-out) motion-reduce:animate-none">
+      <Leaves open={open}>
+        <div className="absolute top-full left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 unfolds origin-top">
           {withSearch && (
             <div className="border-b p-1">
               <div className="relative">
@@ -233,7 +234,7 @@ export function Combobox({
             )}
           </div>
         </div>
-      )}
+      </Leaves>
     </div>
   );
 }

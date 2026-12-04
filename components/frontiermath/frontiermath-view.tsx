@@ -1,9 +1,10 @@
 import { useMemo, type ReactNode } from "react";
-import { Brain, Trophy } from "@/components/icons";
+import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { PageCat } from "@/components/diorama/page-cat";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Badge } from "@/components/ui/badge";
@@ -75,7 +76,7 @@ export function FrontierMathView({
   if (allRows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={Brain} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="frontiermath" />} logo="epochAi" title={copy.title} description={copy.description} source={source} />
         {data.tiers.tiers_1_3.length + data.tiers.tier_4.length > 0 && tierControl}
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
@@ -93,33 +94,35 @@ export function FrontierMathView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={Brain} title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader scene={<PageCat kind="frontiermath" />} logo="epochAi" title={copy.title} description={copy.description} source={source} summary={summary} />
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col items-start gap-2">
         <span className="text-xs font-medium text-muted-foreground">{copy.tierLabel}</span>
         {tierControl}
         <p className="max-w-3xl text-xs leading-5 text-muted-foreground">{copy.tierHint[tier]}</p>
       </div>
 
-      <StatTiles
-        tiles={[
-          { key: "models", label: copy.stats.runs, value: formatNumber(allRows.length, lang, 0), hint: copy.stats.runsHint },
-          {
-            key: "best",
-            label: copy.stats.best,
-            value: formatPercent(top.score, lang),
-            detail: leaders > 1 ? copy.stats.tied(name(top), leaders - 1) : name(top),
-            hint: copy.scoreHint,
-          },
-          {
-            key: "newest",
-            label: copy.stats.newest,
-            value: newest ? name(newest) : "—",
-            detail: newest ? `${formatDate(newest.release_date, lang)} · ${formatPercent(newest.score, lang)}` : undefined,
-          },
-          { key: "version", label: copy.stats.version, value: "v2", detail: copy.stats.versionDetail },
-        ]}
-      />
+      <div className="relative">
+        <StatTiles
+          tiles={[
+            { key: "models", label: copy.stats.runs, value: formatNumber(allRows.length, lang, 0), hint: copy.stats.runsHint },
+            {
+              key: "best",
+              label: copy.stats.best,
+              value: formatPercent(top.score, lang),
+              detail: leaders > 1 ? copy.stats.tied(name(top), leaders - 1) : name(top),
+              hint: copy.scoreHint,
+            },
+            {
+              key: "newest",
+              label: copy.stats.newest,
+              value: newest ? name(newest) : "—",
+              detail: newest ? `${formatDate(newest.release_date, lang)} · ${formatPercent(newest.score, lang)}` : undefined,
+            },
+            { key: "version", label: copy.stats.version, value: "v2", detail: copy.stats.versionDetail },
+          ]}
+        />
+      </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />

@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Shield, Trophy } from "@/components/icons";
+import { Trophy } from "@/components/icons";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
 import { CatalogSelect } from "@/components/catalog-select";
 import { Link } from "@/components/link";
@@ -27,7 +27,7 @@ import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
 import { AccessRestrictionBadge } from "@/components/model-availability";
-import { PageCat } from "@/components/pixel-art/page-cats";
+import { PageCat } from "@/components/diorama/page-cat";
 import { CyberBenchmarkScore, CyberLegend, CyberOutcomeBar, formatCyberScore } from "./cyber-outcome";
 
 const AA_CYBER_URL = "https://artificialanalysis.ai/evaluations/artificial-analysis-cyber-index";
@@ -113,7 +113,7 @@ export function CyberIndexView({
   if (data.rows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader icon={Shield} title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader scene={<PageCat kind="cyber" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -145,7 +145,7 @@ export function CyberIndexView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader icon={Shield} title={copy.title} description={copy.description} source={source} summary={summary}>
+      <BenchmarkHeader scene={<PageCat kind="cyber" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           {data.version && <Badge variant="outline" className="font-mono text-xs">{copy.version(data.version)}</Badge>}
           {data.benchmarks.map((benchmark) => (
@@ -155,7 +155,6 @@ export function CyberIndexView({
       </BenchmarkHeader>
 
       <div className="relative">
-        <PageCat kind="cyber" className="absolute bottom-[calc(100%+1px)] right-6" />
         <StatTiles
           tiles={[
             { key: "configs", label: copy.stats.configs, value: formatNumber(data.rows.length, lang, 0) },
