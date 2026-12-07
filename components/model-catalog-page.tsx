@@ -1,11 +1,10 @@
 import {
-  Check,
   ChevronLeft,
   ChevronRight,
   LibraryBig,
-  Plus,
   SlidersHorizontal,
 } from "@/components/icons";
+import { CompareToggle } from "@/components/compare-toggle";
 import { CreatorName } from "@/components/creator-name";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
@@ -66,7 +65,7 @@ function formatPrice(value: number | null): string {
 
 function CatalogModelRow({ model }: { model: CatalogModelSummary }) {
   const { t } = useI18n();
-  const { toggle, isSelected, isFull } = useCompare();
+  const { isSelected } = useCompare();
   const selected = isSelected(model.slug);
   const providerKey = getModelLogoKey(model.slug, model.model_creator.slug);
 
@@ -123,19 +122,7 @@ function CatalogModelRow({ model }: { model: CatalogModelSummary }) {
         {formatPrice(model.blended_price)}
       </span>
 
-      <Button
-        type="button"
-        variant={selected ? "default" : "ghost"}
-        size="icon-sm"
-        onClick={() => toggle(model.slug)}
-        disabled={!selected && isFull}
-        aria-pressed={selected}
-        aria-label={selected ? t.card.removeCompare : t.card.addCompare}
-        title={!selected && isFull ? t.compare.maxReached : selected ? t.card.removeCompare : t.card.addCompare}
-        className="touch-target size-11 justify-self-end sm:size-9"
-      >
-        {selected ? <Check /> : <Plus />}
-      </Button>
+      <CompareToggle slug={model.slug} name={model.name} className="justify-self-end" />
     </li>
   );
 }

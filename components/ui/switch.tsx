@@ -18,7 +18,8 @@ function Switch({
     >
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
-        className="pointer-events-none block size-4 rounded-full bg-background shadow-sm ring-0 transition-transform duration-200 ease-[cubic-bezier(.23,1,.32,1)] data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0.5"
+        // Off, on a dark page, the track and the page are both dark: the thumb takes the text's colour to be seen.
+        className="pointer-events-none block size-4 rounded-full bg-background shadow-sm ring-0 dark:data-[state=unchecked]:bg-foreground transition-transform duration-200 ease-[cubic-bezier(.23,1,.32,1)] data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0.5"
       />
     </SwitchPrimitive.Root>
   )

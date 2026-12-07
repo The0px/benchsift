@@ -99,13 +99,13 @@ export function WebMcpProvider() {
       {
         name: "open_benchsift_page",
         description:
-          "Navigate to a primary BenchSift page for model discovery, comparison, the benchmark hub, coding benchmarks, FrontierMath, CursorBench, the Hermes Index, Android Bench, AA-3D, the Decision Index, the Cyber Index, the Safety Index, AA-Robotics, or AA-PersonalityBench.",
+          "Navigate to a primary BenchSift page for model discovery, comparison, the benchmark hub, coding benchmarks, FrontierMath, CursorBench, the Hermes Index, Android Bench, AA-3D, the Decision Index, the Cyber Index, the Safety Index, AA-Robotics, AA-PersonalityBench, the Open ASR Leaderboard, or the Harness Leaderboard.",
         inputSchema: {
           type: "object",
           properties: {
             page: {
               type: "string",
-              enum: ["home", "compare", "benchmarks", "coding_agents", "deepswe", "frontiercode", "frontiermath", "cursorbench", "hermes_index", "android_bench", "aa_3d", "decision_index", "cyber", "safety", "robotics", "personality"],
+              enum: ["home", "compare", "benchmarks", "coding_agents", "deepswe", "frontiercode", "frontiermath", "cursorbench", "hermes_index", "android_bench", "aa_3d", "decision_index", "cyber", "safety", "robotics", "personality", "open_asr", "harness_leaderboard", "lmarena", "mteb", "arc_agi", "matharena"],
             },
           },
           required: ["page"],
@@ -129,6 +129,12 @@ export function WebMcpProvider() {
             safety: "/benchmarks/safety",
             robotics: "/benchmarks/robotics",
             personality: "/benchmarks/personality",
+            open_asr: "/benchmarks/open-asr",
+            harness_leaderboard: "/benchmarks/harness-leaderboard",
+            lmarena: "/benchmarks/lmarena",
+            mteb: "/benchmarks/mteb",
+            arc_agi: "/benchmarks/arc-agi",
+            matharena: "/benchmarks/matharena",
           };
           const path = paths[typeof page === "string" ? page : ""] ?? "/";
           window.location.assign(path);

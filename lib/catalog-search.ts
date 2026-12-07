@@ -47,7 +47,11 @@ function preset(value: unknown, key: ThresholdKey): number | undefined {
   return (THRESHOLD_PRESETS[key] as readonly number[]).includes(number) ? number : undefined;
 }
 
-const RANKS = ["coding", "math", "speed", "price_asc", "cyber"] as const;
+const RANKS = [
+  "coding", "math", "speed", "price_asc", "cyber", "arena", "arc_agi",
+  "image", "image_editing", "image_arena", "video", "image_to_video", "video_arena",
+  "tts", "stt", "voice", "voice_dynamics", "voice_agent",
+] as const;
 const SORTS = [
   "coding", "math", "frontiercode", "frontiermath", "frontiermath_t4", "agentic", "cyber", "gpqa", "mmlu_pro", "hle", "livecodebench", "math_500", "aime_25",
   "speed", "ttft", "openrouter_popular", "price", "input_price", "output_price", "cost_per_task", "context", "newest", "name",
@@ -62,7 +66,7 @@ const WEIGHTS = ["open", "closed"] as const;
 const AVAILABILITY = ["public", "restricted"] as const;
 const TYPES = [
   "new", "stealth", "text", "image", "embeddings", "audio", "video", "rerank",
-  "speech", "transcription", "decisions",
+  "speech", "transcription", "voice", "decisions",
 ] as const;
 const MAX_QUERY_LENGTH = 80;
 const PROVIDER_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;

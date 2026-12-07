@@ -284,7 +284,7 @@ export function openRouterCapabilities(or: OpenRouterModel): Partial<LLMModel> {
     input_modality_video: has(inp, "video"),
     output_modality_text: has(out, "text"),
     output_modality_image: has(out, "image"),
-    output_modality_speech: has(out, "audio", "speech", "transcription"),
+    output_modality_speech: has(out, "audio", "speech"),
     output_modality_video: has(out, "video"),
     openrouter_input_modalities: inp,
     openrouter_output_modalities: out,

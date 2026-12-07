@@ -8,10 +8,10 @@ import type { DisplayLang } from "@/lib/format";
 
 /** Groups of the hub, in display order; every benchmark page belongs to one. */
 export const BENCHMARK_HUB_GROUPS = [
-  { key: "coding", hrefs: ["/agents/coding", "/benchmarks/deepswe", "/benchmarks/frontiercode", "/benchmarks/cursorbench", "/benchmarks/android-bench"] },
-  { key: "reasoning", hrefs: ["/benchmarks/frontiermath", "/benchmarks/hermes-index", "/benchmarks/decision-index"] },
+  { key: "coding", hrefs: ["/agents/coding", "/benchmarks/harness-leaderboard", "/benchmarks/deepswe", "/benchmarks/frontiercode", "/benchmarks/cursorbench", "/benchmarks/android-bench"] },
+  { key: "reasoning", hrefs: ["/benchmarks/lmarena", "/benchmarks/arc-agi", "/benchmarks/frontiermath", "/benchmarks/matharena", "/benchmarks/hermes-index", "/benchmarks/decision-index"] },
   { key: "safety", hrefs: ["/benchmarks/safety", "/benchmarks/cyber"] },
-  { key: "beyond", hrefs: ["/benchmarks/aa-3d", "/benchmarks/robotics", "/benchmarks/personality"] },
+  { key: "beyond", hrefs: ["/benchmarks/aa-3d", "/benchmarks/robotics", "/benchmarks/personality", "/benchmarks/open-asr", "/benchmarks/mteb"] },
 ] as const;
 
 export type BenchmarkHubGroup = (typeof BENCHMARK_HUB_GROUPS)[number]["key"];

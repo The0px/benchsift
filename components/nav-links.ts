@@ -16,6 +16,12 @@ export const BENCHMARK_LINKS: ReadonlyArray<{ href: string; logo: BenchmarkLogoK
   { href: "/benchmarks/safety", logo: "artificialAnalysis", label: (t) => t.nav.safety },
   { href: "/benchmarks/robotics", logo: "artificialAnalysis", label: (t) => t.nav.robotics },
   { href: "/benchmarks/personality", logo: "artificialAnalysis", label: (t) => t.nav.personality },
+  { href: "/benchmarks/open-asr", logo: "huggingFace", label: (t) => t.nav.openAsr },
+  { href: "/benchmarks/harness-leaderboard", logo: "huggingFace", label: (t) => t.nav.harnessLeaderboard },
+  { href: "/benchmarks/lmarena", logo: "lmArena", label: (t) => t.nav.lmArena },
+  { href: "/benchmarks/mteb", logo: "mteb", label: (t) => t.nav.mteb },
+  { href: "/benchmarks/arc-agi", logo: "arcPrize", label: (t) => t.nav.arcAgi },
+  { href: "/benchmarks/matharena", logo: "mathArena", label: (t) => t.nav.mathArena },
 ];
 
 export const DATA_SOURCE_LINKS: ReadonlyArray<{ href: string; label: (t: Translations) => string }> = [

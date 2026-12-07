@@ -7,8 +7,10 @@ import {
   AA_INDEX_PAGE_FRACTION_KEYS,
   AA_INDEX_V5_FRACTION_KEYS,
   EPOCH_FRACTION_KEYS,
+  ARC_FRACTION_KEYS,
   ELO_BENCHMARK_KEYS,
   AA_MEDIA_BENCHMARK_DEFS,
+  AA_SPEECH_SCORE_DEFS,
   TEXT_BENCHMARK_KEYS,
   applicableExtraBenchmarkEntries,
   textMetricValue,
@@ -181,6 +183,7 @@ export function buildComparisonRows(
   const percentages = [
     ...AA_INDEX_V5_FRACTION_KEYS,
     ...EPOCH_FRACTION_KEYS,
+    ...ARC_FRACTION_KEYS,
     "mmlu_pro",
     "gpqa",
     "hle",
@@ -265,6 +268,14 @@ export function buildComparisonRows(
       "benchmarks",
       (m) => numericEval(m.evaluations, def.eloKey),
       { direction: "higher", format: "elo", essential: true },
+    );
+  for (const def of AA_SPEECH_SCORE_DEFS)
+    add(
+      def.key,
+      def.label[lang],
+      "benchmarks",
+      (m) => numericEval(m.evaluations, def.key),
+      { direction: def.lowerIsBetter ? "lower" : "higher", format: "percent", essential: true },
     );
   const extra = new Map(
     models.map((model) => [

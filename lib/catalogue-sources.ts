@@ -10,6 +10,10 @@ export const RANKING_SOURCE_STATS = {
   coding: "indexV5FetchedAt",
   math: "frontierMathFetchedAt",
   cyber: "cyberIndexFetchedAt",
+  arena: "lmArenaTextFetchedAt",
+  image_arena: "lmArenaImageFetchedAt",
+  video_arena: "lmArenaVideoFetchedAt",
+  arc_agi: "arcAgiFetchedAt",
 } as const;
 export type SourcedRanking = keyof typeof RANKING_SOURCE_STATS;
 

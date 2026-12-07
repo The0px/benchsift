@@ -14,8 +14,9 @@ Data comes from [Artificial Analysis](https://artificialanalysis.ai), [OpenRoute
 ## Features
 
 - **Model catalogue** — browse text, image, voice, video and utility models with key stats at a glance
+- **A ranking per kind of model** — text, image, video and speech (text to speech, transcription, voice conversation), each on the measure Artificial Analysis publishes for it
 - **Side-by-side comparison** — pick up to several models and compare them on every metric
-- **Detailed model pages** — context window, output speed, pricing, text benchmarks (MMLU, HumanEval, MATH…) and media ELO benchmarks when Artificial Analysis exposes them
+- **Detailed model pages** — context window, output speed, pricing, text benchmarks (MMLU, HumanEval, MATH…) and media benchmarks when Artificial Analysis exposes them (arena Elo, AA-WER for transcription, Big Bench Audio, Full Duplex Bench and τ-Voice for voice conversation)
 - **Search & filter** — find models by name or provider instantly
 - **Light/dark theme** — persisted across sessions
 - **French & English** — every page has its own address in each language (`/models`, `/fr/models`); the browser language is only suggested, never forced

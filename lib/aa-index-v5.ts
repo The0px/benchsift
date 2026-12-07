@@ -84,6 +84,16 @@ function score(key: AAIndexV5Key, value: unknown): number | null {
   return ELO_KEYS.has(key) || value <= 1 ? value : null;
 }
 
+/** The scores one Artificial Analysis model record publishes, by catalogue key. */
+export function aaIndexV5Scores(model: Record<string, unknown>): AAIndexV5Entry["scores"] {
+  const scores: AAIndexV5Entry["scores"] = {};
+  for (const [key, path] of Object.entries(AA_INDEX_V5_FIELDS) as [AAIndexV5Key, string | readonly string[]][]) {
+    const value = score(key, field(model, path));
+    if (value !== null) scores[key] = value;
+  }
+  return scores;
+}
+
 /**
  * Parses the published scores. A configuration needs a valid slug and at least
  * one score; a measured zero is kept and duplicates keep their first occurrence.
@@ -96,11 +106,7 @@ export function parseAAIndexV5(payload: string): AAIndexV5Entry[] {
     if (!isProps(model)) return [];
     const slug = text(model.slug);
     if (!slug || !SLUG_PATTERN.test(slug) || seen.has(slug)) return [];
-    const scores: AAIndexV5Entry["scores"] = {};
-    for (const [key, path] of Object.entries(AA_INDEX_V5_FIELDS) as [AAIndexV5Key, string | readonly string[]][]) {
-      const value = score(key, field(model, path));
-      if (value !== null) scores[key] = value;
-    }
+    const scores = aaIndexV5Scores(model);
     if (!Object.keys(scores).length) return [];
     seen.add(slug);
     return [{ aa_id: text(model.id), slug, scores }];

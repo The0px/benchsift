@@ -35,6 +35,18 @@ export interface Evaluations {
   // Epoch AI FrontierMath v2 (private sets), 0-1
   frontiermath_tiers_1_3?: number | null;
   frontiermath_tier_4?: number | null;
+  // Epoch AI's other own evaluations, 0-1
+  // ARC Prize's own run on the ARC-AGI-2 semi-private set, 0-1
+  arc_agi_2?: number | null;
+  // Arena (LMArena) ratings from blind votes
+  lmarena_text?: number | null;
+  lmarena_text_to_image?: number | null;
+  lmarena_text_to_video?: number | null;
+  epoch_gpqa_diamond?: number | null;
+  epoch_otis_mock_aime?: number | null;
+  epoch_simpleqa_verified?: number | null;
+  epoch_chess_puzzles?: number | null;
+  epoch_mirrorcode?: number | null;
   // Catch-all for any other field returned by the API / pour tout autre champ
   [key: string]: number | null | undefined;
 }

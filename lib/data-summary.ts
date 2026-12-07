@@ -45,6 +45,8 @@ export interface RankingSummary {
 
 export interface SummaryOptions {
   value?: "ratio" | "cheapest";
+  /** Which end of the scale leads; "lower" for an error rate. A score per dollar then means nothing and is left out. */
+  better?: "higher" | "lower";
 }
 
 const finite = (value: number | null | undefined): value is number =>
@@ -67,11 +69,12 @@ export function upperHalf<T>(sorted: T[]): T[] {
 }
 
 export function summarizeRanking(entries: SummaryEntry[], options: SummaryOptions = {}): RankingSummary {
+  const lowerLeads = options.better === "lower";
   // Stable: ties keep the source order, which is the published ranking.
   const scored = entries
     .filter((entry): entry is SummaryEntry & { score: number } => finite(entry.score))
     .map((entry, index) => ({ entry, index }))
-    .sort((a, b) => b.entry.score - a.entry.score || a.index - b.index)
+    .sort((a, b) => (lowerLeads ? a.entry.score - b.entry.score : b.entry.score - a.entry.score) || a.index - b.index)
     .map(({ entry }) => entry);
   const pool = upperHalf(scored);
 
@@ -80,7 +83,7 @@ export function summarizeRanking(entries: SummaryEntry[], options: SummaryOption
     for (const entry of pool) {
       if (finite(entry.cost) && entry.cost >= 0 && (value === null || entry.cost < value.cost!)) value = entry;
     }
-  } else {
+  } else if (!lowerLeads) {
     let best = -Infinity;
     for (const entry of pool) {
       // A free run has no meaningful ratio; it is left to the cheapest view.

@@ -11,7 +11,7 @@ export const LLMS_FULL_TXT_PATH = "/llms-full.txt";
 
 /** The site's main pages, as agents and language models are told about them. */
 export const SITE_PAGES: ReadonlyArray<{ path: string; title: string; description: string }> = [
-  { path: "/", title: "AI model ranking", description: "Every catalogue model ranked by the Artificial Analysis Intelligence Index, with price, output speed, latency and context window." },
+  { path: "/", title: "AI model ranking", description: "Every catalogue model ranked by the Artificial Analysis Intelligence Index, with price, output speed, latency and context window. Image, video and speech models (text to speech, transcription, voice conversation) have rankings of their own." },
   { path: "/models", title: "All models", description: "Directory of the indexed model pages, grouped by creator." },
   { path: "/compare", title: "Compare models", description: "Up to four models side by side: benchmarks, prices, speed, latency, context window and capabilities." },
   { path: "/benchmarks", title: "All benchmarks", description: "Every independent benchmark BenchSift follows, grouped by coding, reasoning, safety and beyond, with each leaderboard's current leader and size." },
@@ -28,6 +28,13 @@ export const SITE_PAGES: ReadonlyArray<{ path: string; title: string; descriptio
   { path: "/benchmarks/safety", title: "Safety Index", description: "Artificial Analysis Safety Index: how reliably models refuse harmful requests without over-refusing harmless ones, across five safety evaluations." },
   { path: "/benchmarks/robotics", title: "AA-Robotics", description: "Language models driving a robot arm on tabletop tasks, compared with a human baseline." },
   { path: "/benchmarks/personality", title: "AA-PersonalityBench", description: "30 personality traits rated with an Elo per model; an Elo measures how strongly a trait shows, not quality." },
+  { path: "/benchmarks/harness-leaderboard", title: "Harness Leaderboard", description: "harness-hub's leaderboard of agent harnesses (Claude Code, Codex, OpenClaw, Hermes Agent and others) with the model held fixed: resolve rate on Terminal-Bench and DeepSWE with its confidence interval, cost, tokens and time per trial, and three-attempt reliability." },
+  { path: "/benchmarks/lmarena", title: "LMArena", description: "Arena (LMArena) ratings from blind pairwise human votes, with confidence intervals and vote counts: text, vision, web development, search, document, image and video arenas." },
+  { path: "/benchmarks/mteb", title: "MTEB", description: "The Massive Text Embedding Benchmark leaderboard: embedding models by mean score over all tasks, on the multilingual, English and retrieval (RTEB) benchmarks, with size and vector dimensions." },
+  { path: "/benchmarks/arc-agi", title: "ARC-AGI", description: "ARC Prize Foundation results on the semi-private sets of ARC-AGI-1, ARC-AGI-2 and ARC-AGI-3: score and cost per task of each model and reasoning setting." },
+  { path: "/benchmarks/matharena", title: "MathArena", description: "MathArena's overall ranking on recent mathematics competitions: expected performance with its 95% interval and expected cost per problem." },
+  { path: "/benchmarks/open-asr", title: "Open ASR Leaderboard", description: "Hugging Face's speech recognition leaderboard: average word error rate (lower is better) and speed factor of open and proprietary models, on English short-form, multilingual and long-form audio." },
+  { path: "/examples", title: "Official examples", description: "Sample images and audio that model creators publish in their Hugging Face repositories, shown as they are, pinned to a commit, for the catalogue models that have them." },
   { path: "/about", title: "About and data sources", description: "Where the data comes from and how BenchSift relates to Artificial Analysis." },
 ];
 
@@ -471,6 +478,11 @@ Entrypoints:
 - CursorBench: ${absoluteUrl("/benchmarks/cursorbench")}
 - Hermes Index: ${absoluteUrl("/benchmarks/hermes-index")}
 - Android Bench: ${absoluteUrl("/benchmarks/android-bench")}
+- Harness Leaderboard: ${absoluteUrl("/benchmarks/harness-leaderboard")}
+- LMArena: ${absoluteUrl("/benchmarks/lmarena")}
+- MTEB: ${absoluteUrl("/benchmarks/mteb")}
+- ARC-AGI: ${absoluteUrl("/benchmarks/arc-agi")}
+- MathArena: ${absoluteUrl("/benchmarks/matharena")}
 
 Use these pages when an agent needs coding-specific rankings rather than general model rankings.
 `,

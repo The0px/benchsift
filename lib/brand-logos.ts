@@ -1,10 +1,22 @@
 import { aaLogoAssets } from "./aa-logo-assets";
 import { providerLogoAssets } from "./provider-logo-assets";
-import { modelFamilyLogoAssets, openRouterLogoAssets, supplementalLogoAssets } from "./supplemental-logo-assets";
+import { hostedLogoAssets, modelFamilyLogoAssets, openRouterLogoAssets, supplementalLogoAssets } from "./supplemental-logo-assets";
 import { getCanonicalCreatorSlug, getProviderKey } from "./provider-map";
 
 const aliases: Record<string, string> = {
   "liquid-ai": "liquidai",
+  mongodb: "voyage",
+  kwaipilot: "kwaikat",
+  hexgrad: "kokoro",
+  togethercomputer: "togetherai",
+  fireworks: "fireworks-ai",
+  abacusai: "abacus",
+  allenai: "ai2",
+  kt: "korea-telecom",
+  "inference-net": "inference",
+  coherelabs: "cohere",
+  "hf-audio": "huggingface",
+  "salesforce-sovereign-intelligence": "salesforce",
   "institute-of-foundation-models": "ifm",
   ai9stars: "ai9star",
   "allen-institute-for-ai": "ai2",
@@ -76,6 +88,8 @@ export function getBrandLogo(provider: string) {
   const openRouter = openRouterLogoAssets[canonical] ?? openRouterLogoAssets[key];
   if (openRouter)
     return { src: `/logos/${openRouter.file}`, color: undefined, monochrome: openRouter.monochrome };
+  const hosted = hostedLogoAssets[canonical] ?? hostedLogoAssets[key];
+  if (hosted) return { src: `/logos/${hosted.file}`, color: undefined, monochrome: hosted.monochrome };
   const fallback = [canonical, getProviderKey(canonical), key].find((name) =>
     providerLogoAssets.has(name),
   );

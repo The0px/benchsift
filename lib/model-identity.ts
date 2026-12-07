@@ -46,6 +46,16 @@ export function mergeIdentityMetadata(primary: LLMModel, extra: LLMModel): LLMMo
   };
 }
 
+/**
+ * A row an earlier scraper built from an Artificial Analysis page that was not
+ * a model's own. It took the table header "Model Name", or a list page's title,
+ * for the name, and its figures from whichever model the page listed first:
+ * none of it can be kept, and a refresh rebuilds the real models among them.
+ */
+export function isPlaceholderModel(model: Pick<LLMModel, "id" | "slug" | "name">): boolean {
+  return model.id === model.slug && (model.name === "Model Name" || model.name === "Models");
+}
+
 export function resolveModelSlug(models: LLMModel[], slug: string): string {
   if (models.some((model) => model.slug === slug)) return slug;
   const alias = models.find((model) => model.alias_slugs?.includes(slug))?.slug;

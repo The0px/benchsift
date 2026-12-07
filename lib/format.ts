@@ -110,12 +110,12 @@ export function formatDuration(seconds: number | null | undefined, lang: Display
 }
 
 /** A 0–1 fraction as a percentage with one decimal. */
-export function formatPercent(fraction: number | null | undefined, lang: DisplayLang): string {
+export function formatPercent(fraction: number | null | undefined, lang: DisplayLang, decimals = 1): string {
   if (!isPresent(fraction)) return MISSING;
   return formatter(localeFor(lang), {
     style: "percent",
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
   }).format(fraction);
 }
 

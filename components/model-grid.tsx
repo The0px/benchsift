@@ -17,9 +17,16 @@ import { isSourcedRanking, type SourcedRanking } from "@/lib/catalogue-sources";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import {
+  KIND_RANKINGS,
   advancedSortValue,
   hasNormalRankingValue,
+  BENCHMARK_RANKING_KEYS,
+  type NormalRankingKey,
+  hasBenchmarkPage,
+  isMediaRanking,
+  RANKING_BENCHMARK_PAGES,
   normalRankingValue,
+  rankingKind,
   matchesCategory,
   matchesSearch,
   matchesThresholds,
@@ -33,7 +40,8 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName } from "@/lib/provider-m
 import { cn } from "@/lib/utils";
 import { CatalogFilters } from "./catalog/catalog-filters";
 import { ActiveFilters } from "./catalog/active-filters";
-import { NORMAL_RANKING_OPTIONS } from "./catalog/catalog-options";
+import { MODEL_KIND_OPTIONS, NORMAL_RANKING_OPTIONS } from "./catalog/catalog-options";
+import { SourceLink } from "@/components/source-link";
 import { SortControls } from "./catalog/sort-controls";
 import { ColumnPicker, ExportCsvButton, useTableColumns } from "./catalog/table-columns";
 import { useAdvancedModels } from "./catalog/use-advanced-models";
@@ -46,6 +54,19 @@ const INITIAL_ROWS = HOME_PREVIEW_SIZE;
 const BATCH = 32;
 
 type RankedEntry = { model: HomeCatalogModel; rank?: number };
+
+/** The Artificial Analysis leaderboard behind each image, video and speech ranking. */
+const MEDIA_SOURCE_PAGES = {
+  image: "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+  image_editing: "https://artificialanalysis.ai/image/leaderboard/editing",
+  video: "https://artificialanalysis.ai/video/leaderboard/text-to-video",
+  image_to_video: "https://artificialanalysis.ai/video/leaderboard/image-to-video",
+  tts: "https://artificialanalysis.ai/text-to-speech",
+  stt: "https://artificialanalysis.ai/speech-to-text",
+  voice: "https://artificialanalysis.ai/speech-to-speech",
+  voice_dynamics: "https://artificialanalysis.ai/speech-to-speech",
+  voice_agent: "https://artificialanalysis.ai/speech-to-speech",
+} as const;
 
 function matchesProvider(provider: string, creatorSlug: string): boolean {
   return provider === "all" || getCanonicalCreatorSlug(creatorSlug) === provider;
@@ -112,6 +133,7 @@ export function ModelGrid({
     [minScore, maxPrice, minContext, minSpeed, reasoning],
   );
   const advanced = state.viewMode === "advanced";
+  const kind = rankingKind(state.ranking);
   const advancedData = useAdvancedModels(advanced);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [columns, setColumns] = useTableColumns();
@@ -156,6 +178,12 @@ export function ModelGrid({
   const missingSortValue = useMemo(
     () => state.sort === "name" ? 0 : advancedResults.filter((model) => advancedSortValue(model, state.sort) === null).length,
     [advancedResults, state.sort],
+  );
+
+  // A ranking fed by a source the catalogue has not read yet would open on an empty list: it waits for its scores.
+  const unfilledRankings = useMemo(
+    () => new Set((Object.keys(BENCHMARK_RANKING_KEYS) as NormalRankingKey[]).filter((ranking) => !models.some((model) => hasNormalRankingValue(model, ranking)))),
+    [models],
   );
 
   // Global ranks are computed before filtering, so filters never renumber them.
@@ -272,17 +300,35 @@ export function ModelGrid({
         </div>
       ) : (
         <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="w-full min-w-0 sm:w-auto">
-          <span className="mb-2 block text-xs font-medium text-muted-foreground">{t.grid.ranking.label}</span>
-          <SegmentedControl
-            value={state.ranking}
-            onChange={(value) => update("ranking", value)}
-            label={t.grid.ranking.label}
-            stretch
-            stackOnMobile
-            className="flex w-full sm:inline-flex sm:w-auto"
-            options={NORMAL_RANKING_OPTIONS.map((option) => ({ value: option.value, label: t.grid.ranking[option.label], icon: option.icon }))}
-          />
+        <div className="flex w-full min-w-0 flex-col gap-3 sm:w-auto">
+          <div>
+            <span className="mb-2 block text-xs font-medium text-muted-foreground">{t.grid.ranking.kindLabel}</span>
+            <SegmentedControl
+              value={kind}
+              // A kind opens on its first ranking; the ranking alone is kept in the URL.
+              onChange={(value) => update("ranking", KIND_RANKINGS[value][0])}
+              label={t.grid.ranking.kindLabel}
+              stretch
+              stackOnMobile
+              className="flex w-full sm:inline-flex sm:w-auto"
+              options={MODEL_KIND_OPTIONS.map((option) => ({ value: option.value, label: t.grid.ranking.kinds[option.value], icon: option.icon }))}
+            />
+          </div>
+          {/* A kind measured one way has nothing to choose between. */}
+          {KIND_RANKINGS[kind].length > 1 && <div>
+            <span className="mb-2 block text-xs font-medium text-muted-foreground">{t.grid.ranking.label}</span>
+            <SegmentedControl
+              value={state.ranking}
+              onChange={(value) => update("ranking", value)}
+              label={t.grid.ranking.label}
+              stretch
+              stackOnMobile
+              className="flex w-full sm:inline-flex sm:w-auto"
+              options={NORMAL_RANKING_OPTIONS
+                .filter((option) => KIND_RANKINGS[kind].includes(option.value) && (!unfilledRankings.has(option.value) || option.value === state.ranking))
+                .map((option) => ({ value: option.value, label: t.grid.ranking[option.label], icon: option.icon }))}
+            />
+          </div>}
         </div>
         {inlineFilters}
         </div>
@@ -356,15 +402,26 @@ export function ModelGrid({
             </p>
           )}
           {!advanced && <p className="hidden text-xs text-muted-foreground sm:block">{t.trust.catalogNote}</p>}
-          {!advanced && (state.ranking === "coding" || state.ranking === "math") && (
+          {!advanced && hasBenchmarkPage(state.ranking) && (
             <p className="text-xs text-muted-foreground">
               {t.grid.ranking.sources[state.ranking]}{" "}
               <Link
-                href={state.ranking === "coding" ? "/benchmarks/frontiercode" : "/benchmarks/frontiermath"}
+                href={RANKING_BENCHMARK_PAGES[state.ranking]}
                 className="font-medium text-foreground underline underline-offset-4"
               >
                 {t.grid.ranking.sourceLink}
               </Link>
+            </p>
+          )}
+          {!advanced && isMediaRanking(state.ranking) && (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <span>{t.grid.ranking.mediaSources[state.ranking]}</span>
+              <SourceLink href={MEDIA_SOURCE_PAGES[state.ranking]} label={t.grid.ranking.mediaSourceLink} />
+              {state.ranking === "stt" && (
+                <Link href="/benchmarks/open-asr" className="rounded-sm font-medium text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {t.grid.ranking.openAsrLink}
+                </Link>
+              )}
             </p>
           )}
           {!advanced && isSourcedRanking(state.ranking) && carriedScores?.[state.ranking] && (

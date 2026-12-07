@@ -4,6 +4,11 @@ import { mergeAAIndexV5, parseAAIndexV5, type AAIndexV5Entry } from "@/lib/aa-in
 import { getFrontierMathData } from "@/lib/frontiermath";
 import { datedSourceStats, type SourcedRanking } from "@/lib/catalogue-sources";
 import { mergeFrontierMath } from "@/lib/frontiermath-catalog";
+import { getLmArenaData } from "@/lib/lmarena";
+import { LMARENA_EVALUATION_KEYS } from "@/lib/lmarena-data";
+import { getArcAgiData } from "@/lib/arc-agi";
+import { ARC_AGI_EVALUATION_KEYS } from "@/lib/arc-agi-data";
+import { mergeLeaderboardScores } from "@/lib/leaderboard-catalog";
 import { enrichModelsWithModelsDev } from "@/lib/models-dev-source";
 import { mergeModelsDev } from "@/lib/models-dev";
 import { cached } from "@/lib/revalidate-cache";
@@ -39,7 +44,7 @@ import {
   getFetchRetryCount,
 } from "@/lib/fetch-with-retry";
 import { mergeModelHistory } from "@/lib/model-history";
-import { mergeIdentityMetadata, mergeRevealedStealthModels, restoreStealthIdentity } from "./model-identity";
+import { isPlaceholderModel, mergeIdentityMetadata, mergeRevealedStealthModels, restoreStealthIdentity } from "./model-identity";
 import { enrichStealthModels } from "./stealth-source";
 import { errorReason, logEvent } from "./logger";
 import { isExcludedOpenRouterModelId, isOpenRouterFreeVariantId } from "@/lib/openrouter-model-filter";
@@ -215,7 +220,7 @@ const SITEMAP_EXCLUDED_SLUGS = new Set([
   "multilingual", "open-source", "capabilities",
   "multimodal",
   "caching", "recommend",
-  "leaderboard", "ranking", "benchmark",
+  "leaderboard", "ranking", "benchmark", "releases",
 ]);
 
 function isSafeModelSlug(slug: string): boolean {
@@ -269,7 +274,10 @@ async function scrapeAllModelSlugs(): Promise<string[]> {
  * Used for models that exist on AA but are not yet in their API.
  * Called only inside the cached getLLMModels refresh to avoid per-slug KV writes.
  */
-async function buildPartialModel(slug: string, includeCapabilities = true): Promise<LLMModel | null> {
+/** A sitemap page that is read correctly and is not a model's: a release grouping models listed under their own slugs, a list. */
+const NOT_A_MODEL_PAGE = Symbol("not a model page");
+
+async function buildPartialModel(slug: string, includeCapabilities = true): Promise<LLMModel | typeof NOT_A_MODEL_PAGE | null> {
   try {
     if (!isSafeModelSlug(slug)) return null;
     const res = await fetchWithTimeout(
@@ -281,6 +289,7 @@ async function buildPartialModel(slug: string, includeCapabilities = true): Prom
     const html = await res.text();
     const document = parseAAHtmlDocument(html);
     const parsedModelData = extractAAPartialModelData(document, slug);
+    if (!parsedModelData) return NOT_A_MODEL_PAGE;
     const creatorSlug = resolveCreatorFromModelSlug(
       slug,
       parsedModelData.model_creator.slug,
@@ -556,7 +565,7 @@ interface CronFetchResult {
 async function fetchModelsForCron(): Promise<CronFetchResult> {
   logEvent("info", "refresh.sources_started");
   const retriesBefore = getFetchRetryCount();
-  const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath] = await Promise.all([
+  const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi] = await Promise.all([
     atStage("aa_language", fetchAALanguageModels()),
     atStage("aa_sitemap", scrapeAllModelSlugs()),
     atStage("aa_media", fetchAAMediaModels(apiFetchPreferred)),
@@ -564,13 +573,20 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
     fetchAAIndexV5(),
     // Optional sources: on an outage the catalogue keeps their previous scores.
     getFrontierMathData(),
+    getLmArenaData(),
+    getArcAgiData(),
   ]);
+  const arenaBoards = new Set(lmArena.boards.map((board) => board.id));
   const sources = {
     fetchedAt: Date.now(),
     answered: {
       coding: indexV5Entries.length > 0,
       math: frontierMath.tiers.tiers_1_3.length + frontierMath.tiers.tier_4.length > 0,
       cyber: cyberEntries.length > 0,
+      arena: arenaBoards.has("text"),
+      image_arena: arenaBoards.has("text_to_image"),
+      video_arena: arenaBoards.has("text_to_video"),
+      arc_agi: arcAgi.boards.some((board) => Object.hasOwn(ARC_AGI_EVALUATION_KEYS, board.id)),
     },
   };
 
@@ -594,7 +610,9 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
     const cyber = mergeAACyberIndex(apiAndMediaModels, cyberEntries);
     const indexV5 = mergeAAIndexV5(cyber.models, indexV5Entries);
     const math = mergeFrontierMath(indexV5.models, frontierMath);
-    const models = await atStage("enrichment", enrichCronModelsWithSources(math.models, validSlugSet));
+    const arena = mergeLeaderboardScores(math.models, lmArena, LMARENA_EVALUATION_KEYS);
+    const arc = mergeLeaderboardScores(arena.models, arcAgi, ARC_AGI_EVALUATION_KEYS);
+    const models = await atStage("enrichment", enrichCronModelsWithSources(arc.models, validSlugSet));
     return {
       models,
       sources,
@@ -604,31 +622,40 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
         cyberIndexModels: cyber.matched,
         indexV5Models: indexV5.matched,
       frontierMathModels: math.matched,
+      lmArenaModels: arena.matched,
+      arcAgiModels: arc.matched,
         transientRetries: getFetchRetryCount() - retriesBefore,
       },
     };
   }
 
   const extraModels: LLMModel[] = [];
+  let pagesWithoutModel = 0;
   for (let i = 0; i < missingSlugs.length; i += PARTIAL_MODEL_CHUNK_SIZE) {
     const chunk = missingSlugs.slice(i, i + PARTIAL_MODEL_CHUNK_SIZE);
     const settled = await Promise.allSettled(chunk.map((slug) => buildPartialModel(slug)));
     for (const r of settled) {
-      if (r.status === "fulfilled" && r.value) extraModels.push(r.value);
+      if (r.status !== "fulfilled" || !r.value) continue;
+      if (r.value === NOT_A_MODEL_PAGE) pagesWithoutModel++;
+      else extraModels.push(r.value);
     }
   }
 
-  if (extraModels.length < missingSlugs.length * 0.5) {
-    logEvent("error", "refresh.incomplete_sitemap_models", { built: extraModels.length, expected: missingSlugs.length });
+  // A page read and found not to be a model's is an answer, not a failure: only the others are expected.
+  const expectedModels = missingSlugs.length - pagesWithoutModel;
+  if (extraModels.length < expectedModels * 0.5) {
+    logEvent("error", "refresh.incomplete_sitemap_models", { built: extraModels.length, expected: expectedModels });
     throw new Error(
-      `Only built ${extraModels.length}/${missingSlugs.length} partial sitemap models`,
+      `Only built ${extraModels.length}/${expectedModels} partial sitemap models`,
     );
   }
 
   const cyber = mergeAACyberIndex([...apiAndMediaModels, ...extraModels], cyberEntries);
   const indexV5 = mergeAAIndexV5(cyber.models, indexV5Entries);
   const math = mergeFrontierMath(indexV5.models, frontierMath);
-  const models = await atStage("enrichment", enrichCronModelsWithSources(math.models, validSlugSet));
+  const arena = mergeLeaderboardScores(math.models, lmArena, LMARENA_EVALUATION_KEYS);
+  const arc = mergeLeaderboardScores(arena.models, arcAgi, ARC_AGI_EVALUATION_KEYS);
+  const models = await atStage("enrichment", enrichCronModelsWithSources(arc.models, validSlugSet));
   return {
     models,
     sources,
@@ -638,6 +665,8 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
       cyberIndexModels: cyber.matched,
       indexV5Models: indexV5.matched,
       frontierMathModels: math.matched,
+      lmArenaModels: arena.matched,
+      arcAgiModels: arc.matched,
       transientRetries: getFetchRetryCount() - retriesBefore,
     },
   };
@@ -774,7 +803,7 @@ const normalizedSnapshots = new WeakMap<LLMModel[], LLMModel[]>();
 function normaliseCatalogModels(models: LLMModel[]): LLMModel[] {
   const existing = normalizedSnapshots.get(models);
   if (existing) return existing;
-  const restored = models.map(restoreStealthIdentity);
+  const restored = models.filter((model) => !isPlaceholderModel(model)).map(restoreStealthIdentity);
   const primary = restored.filter((model) => !model.id.startsWith("modelsdev:"));
   const supplemental = restored.filter((model) => model.id.startsWith("modelsdev:"));
   const merged = mergeModelsDev(primary, supplemental);

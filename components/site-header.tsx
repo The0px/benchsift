@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   Coffee,
   ExternalLink,
+  ImageIcon,
   Info,
   LibraryBig,
   MessageSquarePlus,
@@ -103,6 +104,13 @@ export function SiteHeader({ backHref, modelCount }: SiteHeaderProps) {
             >
               <LibraryBig className="size-3" />
               {t.nav.allModels}
+            </Link>
+            <Link
+              href="/examples"
+              className="flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground data-[status=active]:text-foreground"
+            >
+              <ImageIcon className="size-3" />
+              {t.nav.examples}
             </Link>
             <Link
               href="/about"

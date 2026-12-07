@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { Link } from "@/components/link";
-import { BarChart3, Coffee, ExternalLink, GitCompareArrows, Info, LibraryBig, Menu, MessageSquarePlus, PanelsTopLeft, Trophy } from "@/components/icons";
+import { BarChart3, Coffee, ExternalLink, GitCompareArrows, ImageIcon, Info, LibraryBig, Menu, MessageSquarePlus, PanelsTopLeft, Trophy } from "@/components/icons";
 import { MobileSheet } from "@/components/mobile-sheet";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
 import { BENCHMARK_LINKS, DATA_SOURCE_LINKS } from "@/components/nav-links";
@@ -55,7 +55,7 @@ export function MobileTabBar() {
   const onHome = pathname === "/";
   const onCompare = pathname.startsWith("/compare");
   const onBenchmark = pathname === "/benchmarks" || BENCHMARK_LINKS.some((link) => pathname === link.href);
-  const onMore = pathname.startsWith("/models") || pathname === "/about";
+  const onMore = pathname.startsWith("/models") || pathname === "/examples" || pathname === "/about";
   const compareSearch = selected.length ? { models: selected.join(",") } : {};
 
   return (
@@ -139,6 +139,10 @@ export function MobileTabBar() {
           <SheetLink href="/models" active={pathname.startsWith("/models")} onNavigate={close}>
             <LibraryBig aria-hidden="true" className="size-5 shrink-0" />
             {t.nav.allModels}
+          </SheetLink>
+          <SheetLink href="/examples" active={pathname === "/examples"} onNavigate={close}>
+            <ImageIcon aria-hidden="true" className="size-5 shrink-0" />
+            {t.nav.examples}
           </SheetLink>
           <SheetLink href="/about" active={pathname === "/about"} onNavigate={close}>
             <Info aria-hidden="true" className="size-5 shrink-0" />

@@ -460,4 +460,121 @@ export const aaLogoAssets: Record<string, { file: string; color?: string }> = {
   subquadratic: {
     file: "subquadratic.svg",
   },
+  sourceful: {
+    file: "sourceful.svg",
+  },
+  reson8: {
+    file: "reson8.svg",
+  },
+  "leonardo-ai": {
+    file: "leonardoai.png",
+  },
+  heygen: {
+    file: "heygen.svg",
+  },
+  "video-rebirth": {
+    file: "video-rebirth.jpg",
+  },
+  speechmatics: {
+    file: "speechmatics.png",
+  },
+  salesforce: {
+    file: "salesforce.svg",
+  },
+  yoob: {
+    file: "yoob.svg",
+  },
+  zoom: {
+    file: "zoom.svg",
+  },
+  gladia: {
+    file: "gladia.svg",
+  },
+  modulate: {
+    file: "modulate.svg",
+  },
+  lokutor: {
+    file: "lokutor.svg",
+  },
+  imagineart: {
+    file: "imagineart.png",
+  },
+  inflection: {
+    file: "inflection.svg",
+  },
+  phonic: {
+    file: "phonic.svg",
+  },
+  canva: {
+    file: "canva.svg",
+  },
+  "eigen-ai": {
+    file: "eigenai.svg",
+  },
+  "china-telecom-ai": {
+    file: "china-telecom.svg",
+  },
+  deepslate: {
+    file: "deepslate.png",
+  },
+  "lingx-intelligence": {
+    file: "lingx.svg",
+  },
+  "cofe-ai": {
+    file: "cofe-ai.jpg",
+  },
+  kyutai: {
+    file: "kyutai.svg",
+  },
+  "vita-mllm": {
+    file: "vita-mllm.jpg",
+  },
+  apple: {
+    file: "apple.svg",
+  },
+  "joy-future-academy": {
+    file: "joy-ai.svg",
+  },
+  vectorspacelab: {
+    file: "vectorspacelab.png",
+  },
+  "newport-ai": {
+    file: "newport-ai.svg",
+  },
+  "utopai-studios": {
+    file: "utopai.svg",
+  },
+  "sand-ai": {
+    file: "sandai.svg",
+  },
+  creatify: {
+    file: "creatify.svg",
+  },
+  kugelaudio: {
+    file: "kugelaudio.svg",
+  },
+  parallel: {
+    file: "parallel.svg",
+  },
+  "silma-ai": {
+    file: "silma.svg",
+  },
+  "rev-ai": {
+    file: "revai.png",
+  },
+  sesame: {
+    file: "sesame.svg",
+  },
+  moonvalley: {
+    file: "moonvalley.svg",
+  },
+  "swe-agent": {
+    file: "mini-swe-agent.svg",
+  },
+  earendil: {
+    file: "pi.svg",
+  },
+  sprag: {
+    file: "sprag.svg",
+  },
 };

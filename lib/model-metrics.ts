@@ -48,15 +48,26 @@ export const AA_INDEX_PAGE_FRACTION_KEYS = [
   "enterprise_ops_gym_aa", "mka_aa", "frontierphysics",
 ] as const;
 
-/** Epoch AI FrontierMath v2 scores, 0–1 fractions written by the catalogue refresh. */
-export const EPOCH_FRACTION_KEYS = ["frontiermath_tiers_1_3", "frontiermath_tier_4"] as const;
+/** Epoch AI's own runs (FrontierMath v2, then its other evaluations), 0–1 fractions written by the catalogue refresh. */
+export const EPOCH_FRACTION_KEYS = [
+  "frontiermath_tiers_1_3", "frontiermath_tier_4",
+  "epoch_gpqa_diamond", "epoch_otis_mock_aime", "epoch_simpleqa_verified", "epoch_chess_puzzles", "epoch_mirrorcode",
+] as const;
 
-/** Elo-rated text benchmarks; every other text benchmark is a 0–1 fraction. */
-export const ELO_BENCHMARK_KEYS = ["gdpval", "aa_briefcase", "code2video_aa"] as const;
+/** ARC Prize's own runs on its semi-private set, a 0–1 fraction written by the catalogue refresh. */
+export const ARC_FRACTION_KEYS = ["arc_agi_2"] as const;
+
+/** Arena (LMArena) ratings from blind votes, written by the catalogue refresh; each reads within its own arena only. */
+export const LMARENA_RATING_KEYS = ["lmarena_text", "lmarena_text_to_image", "lmarena_text_to_video"] as const;
+
+/** Elo-rated benchmarks; every other text benchmark is a 0–1 fraction. */
+export const ELO_BENCHMARK_KEYS = ["gdpval", "aa_briefcase", "code2video_aa", ...LMARENA_RATING_KEYS] as const;
 
 export const TEXT_BENCHMARK_KEYS = new Set([
   ...AA_INDEX_V5_FRACTION_KEYS,
   ...EPOCH_FRACTION_KEYS,
+  ...ARC_FRACTION_KEYS,
+  ...LMARENA_RATING_KEYS,
   ...AA_INDEX_PAGE_FRACTION_KEYS,
   "aa_briefcase",
   "code2video_aa",
@@ -127,10 +138,46 @@ export const AA_MEDIA_BENCHMARK_DEFS = [
   },
 ] as const;
 
+/**
+ * Artificial Analysis speech measurements that are scores, not arena Elos:
+ * 0–1 fractions. AA-WER is an error rate, so the lowest is the best.
+ */
+export const AA_SPEECH_SCORE_DEFS = [
+  {
+    kind: "speech_to_text",
+    key: "artificial_analysis_media_speech_to_text_wer",
+    shortLabel: "AA-WER",
+    lowerIsBetter: true,
+    label: { fr: "AA-WER (mots mal transcrits)", en: "AA-WER (words transcribed wrongly)" },
+  },
+  {
+    kind: "speech_to_speech",
+    key: "artificial_analysis_media_speech_to_speech_bba",
+    shortLabel: "Big Bench Audio",
+    lowerIsBetter: false,
+    label: { fr: "Raisonnement vocal (Big Bench Audio)", en: "Speech reasoning (Big Bench Audio)" },
+  },
+  {
+    kind: "speech_to_speech",
+    key: "artificial_analysis_media_speech_to_speech_fdb",
+    shortLabel: "Full Duplex Bench",
+    lowerIsBetter: false,
+    label: { fr: "Dynamique de conversation (Full Duplex Bench)", en: "Conversational dynamics (Full Duplex Bench)" },
+  },
+  {
+    kind: "speech_to_speech",
+    key: "artificial_analysis_media_speech_to_speech_tau_voice",
+    shortLabel: "τ-Voice",
+    lowerIsBetter: false,
+    label: { fr: "Tâches d'agent vocal (τ-Voice)", en: "Voice agent tasks (τ-Voice)" },
+  },
+] as const;
+
 /** Benchmarks published as 0–1 fractions, in display order. */
 export const FRACTION_BENCHMARK_KEYS = [
   ...AA_INDEX_V5_FRACTION_KEYS,
   ...EPOCH_FRACTION_KEYS,
+  ...ARC_FRACTION_KEYS,
   "mmlu_pro", "gpqa", "hle", "livecodebench", "scicode", "math_500", "aime", "aime_25",
   "ifbench", "lcr", "terminalbench_hard", "terminalbench_v2_1", "terminalbench_v4_0", "tau2", "tau_banking",
   "humaneval", "omniscience", "multilingual_aa", "mmmu_pro", "critpt", "gdpval_normalized",
@@ -189,7 +236,9 @@ export function outputModalities(model: LLMModel): Set<string> {
   }
   if (model.output_modality_text) modalities.add("text");
   if (model.output_modality_image) modalities.add("image");
-  if (model.output_modality_speech) modalities.add("speech");
+  // A transcription model writes text from speech. Caches written before this
+  // was told apart flag it as speaking: only a source naming speech counts.
+  if (model.output_modality_speech && !modalities.has("transcription")) modalities.add("speech");
   if (model.output_modality_video) modalities.add("video");
   return modalities;
 }
@@ -298,8 +347,15 @@ export function mediaBenchmarkValues(model: LLMModel) {
     .filter((row): row is NonNullable<typeof row> => row !== null);
 }
 
+export function speechScoreValues(model: LLMModel) {
+  return AA_SPEECH_SCORE_DEFS.flatMap((def) => {
+    const value = numericEval(model.evaluations, def.key);
+    return value === null ? [] : [{ ...def, value }];
+  });
+}
+
 export function hasMediaBenchmarks(model: LLMModel): boolean {
-  return mediaBenchmarkValues(model).length > 0;
+  return mediaBenchmarkValues(model).length > 0 || speechScoreValues(model).length > 0;
 }
 
 export function hasPricingData(model: LLMModel): boolean {

@@ -11,6 +11,7 @@ import {
   OtherBenchmarksCard,
   StandardBenchmarksCard,
 } from "@/components/model-detail/benchmark-sections";
+import { ModelExamplesCard } from "@/components/model-detail/model-examples";
 import { ModelHero } from "@/components/model-detail/model-hero";
 import { ModelSummary } from "@/components/model-detail/model-summary";
 import { ReasoningLevelsCard, reasoningVariantLabel } from "@/components/model-detail/reasoning-levels";
@@ -101,6 +102,7 @@ export function ModelDetailClient({
 
       <div className="grid min-w-0 items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]">
         <div id="detail-benchmarks" className={panel("benchmarks")}>
+          <ModelExamplesCard model={model} />
           <AAIndicesCard model={model} variantLabel={variants.length > 1 ? variantLabel : undefined} ranks={insights.ranks} />
           {variants.length > 1 && <ReasoningLevelsCard points={insights.familyPoints} currentSlug={model.slug} />}
           <CapabilityIndexesCard model={model} ranks={insights.ranks} />

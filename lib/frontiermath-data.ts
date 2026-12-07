@@ -23,6 +23,22 @@ export const FRONTIERMATH_EVALUATION_KEYS = {
   tier_4: "frontiermath_tier_4",
 } as const satisfies Record<FrontierMathTier, string>;
 
+/**
+ * Other evaluations Epoch runs itself and publishes in the same archive, in
+ * the same CSV shape: the catalogue key each writes, as a 0–1 fraction, and
+ * its file as listed in `benchmark_metadata.csv`. Epoch's copies of other
+ * leaderboards (`*_external.csv`) are not read: they are not its measurements.
+ */
+export const EPOCH_RUN_FILES = {
+  epoch_gpqa_diamond: "gpqa_diamond.csv",
+  epoch_otis_mock_aime: "otis_mock_aime_2024_2025.csv",
+  epoch_simpleqa_verified: "simpleqa_verified.csv",
+  epoch_chess_puzzles: "chess_puzzles.csv",
+  epoch_mirrorcode: "mirrorcode.csv",
+} as const;
+export type EpochRunKey = keyof typeof EPOCH_RUN_FILES;
+export const EPOCH_RUN_KEYS = Object.keys(EPOCH_RUN_FILES) as EpochRunKey[];
+
 import { catalogSlug } from "./catalog-slug";
 
 const EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
@@ -49,6 +65,8 @@ export interface FrontierMathRow {
 
 export interface FrontierMathData {
   tiers: Record<FrontierMathTier, FrontierMathRow[]>;
+  /** Epoch's other own evaluations, by catalogue key; absent from a snapshot taken before they were read. */
+  runs?: Partial<Record<EpochRunKey, FrontierMathRow[]>>;
   /** When BenchSift retrieved this snapshot from the source (ISO 8601). */
   fetched_at?: string;
 }
