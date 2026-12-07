@@ -1,5 +1,6 @@
 node_modules
 .git
+.github
 .output
 dist
 build
@@ -9,13 +10,25 @@ build
 .open-next
 .wrangler
 .data
+.claude
+.agents
 
+# Secrets : aucun fichier d'environnement ni clé ne doit entrer dans le contexte de build.
 .env
-.env.local
+.env.*
+!.env.example
 .dev.vars
 .dev.vars.*
+*.pem
+*.key
+*.p12
+*.crt
+.npmrc
 
+Dockerfile
+docker-compose.yml
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .DS_Store
+*.png
