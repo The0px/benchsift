@@ -13,7 +13,14 @@ Use a Dokploy **Application** with the **Dockerfile** build type:
 - Health check route: `/health`
 
 Dokploy Applications are a good fit here because BenchSift is one web service.
-Use Docker Compose only if you later add sidecar services.
+
+To run BenchSift with its own Redis instead, use a Dokploy **Compose** service
+with the included `docker-compose.yml`. It builds the same `Dockerfile`, keeps
+`.data/` and Redis data in named volumes, sets `REDIS_URL` to the private
+`redis` service, and publishes no port: point the domain at service
+`benchsift`, port `3000`. Set the variables below in the Compose Environment
+tab; `ARTIFICIAL_ANALYSIS_API_KEY` and `CRON_SECRET` are required, the others
+optional.
 
 ## Runtime Variables
 

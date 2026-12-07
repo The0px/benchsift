@@ -1,0 +1,46 @@
+services:
+  benchsift:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      ARTIFICIAL_ANALYSIS_API_KEY: ${ARTIFICIAL_ANALYSIS_API_KEY}
+      ARTIFICIAL_ANALYSIS_FALLBACK_API_KEY: ${ARTIFICIAL_ANALYSIS_FALLBACK_API_KEY:-}
+      ARTIFICIAL_ANALYSIS_FALLBACK_API_KEY_2: ${ARTIFICIAL_ANALYSIS_FALLBACK_API_KEY_2:-}
+      ARTIFICIAL_ANALYSIS_FALLBACK_API_KEY_3: ${ARTIFICIAL_ANALYSIS_FALLBACK_API_KEY_3:-}
+      ARTIFICIAL_ANALYSIS_FALLBACK_API_KEY_4: ${ARTIFICIAL_ANALYSIS_FALLBACK_API_KEY_4:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      HUGGINGFACE_API_KEY: ${HUGGINGFACE_API_KEY:-}
+      CRON_SECRET: ${CRON_SECRET}
+      REFRESH_CACHE_TIMEOUT_MS: ${REFRESH_CACHE_TIMEOUT_MS:-}
+      MODELS_CACHE_FILE: /app/.data/models-cache.json
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - benchsift-data:/app/.data
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bun", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  redis:
+    image: redis:8.12.1
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  benchsift-data:
+  redis-data:
