@@ -3,12 +3,12 @@ import { getCanonicalCreatorSlug } from "./provider-map";
 
 /*
  * Nous Research's Hermes Index, read from the `models` prop of the
- * `portal.nousresearch.com/bench` RSC payload. Every run uses the Hermes Agent
+ * `hermesagent.com/bench` RSC payload. Every run uses the Hermes Agent
  * harness; Nous publishes, per model, a score (0–100) and an average cost per
  * task on four suites, and defines the index as their mean.
  */
 
-export const HERMES_INDEX_SOURCE_URL = "https://portal.nousresearch.com/bench";
+export const HERMES_INDEX_SOURCE_URL = "https://hermesagent.com/bench";
 
 /** Suites in the order Nous lists them. */
 export const HERMES_SUITES = ["hermes_bench", "terminalbench_4", "terminalbench_science", "skillsbench"] as const;

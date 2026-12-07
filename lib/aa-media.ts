@@ -1,5 +1,6 @@
 import type { LLMModel, ModelCreator, Pricing } from "@/lib/api";
-import { createEmptyEvaluations } from "@/lib/model-metrics";
+import { mergeIdentityMetadata } from "@/lib/model-identity";
+import { createEmptyEvaluations, outputModalities } from "@/lib/model-metrics";
 import {
   getCanonicalCreatorSlug,
   getCreatorDisplayName,
@@ -10,7 +11,9 @@ type AAMediaKind =
   | "image_editing"
   | "text_to_video"
   | "image_to_video"
-  | "text_to_speech";
+  | "text_to_speech"
+  | "speech_to_text"
+  | "speech_to_speech";
 
 type AAFetcher = <T>(freeEndpoint: string, proEndpoint: string) => Promise<T>;
 
@@ -32,7 +35,23 @@ interface AAMediaRow {
   appearances?: number;
   release_date?: string | null;
   open_weights_url?: string | null;
+  /** Speech to Text: AA-WER Index, the share of words transcribed wrongly (0–1). */
+  aa_wer_index?: number | null;
+  /** Speech to Speech: Big Bench Audio, Full Duplex Bench and τ-Voice, each 0–1. */
+  bba_score?: number | null;
+  fdb_score?: number | null;
+  tau_voice_score?: number | null;
 }
+
+/** Scores of the endpoints that publish measurements instead of an arena Elo. */
+const SCORE_FIELDS: Partial<Record<AAMediaKind, ReadonlyArray<[field: keyof AAMediaRow, metric: string]>>> = {
+  speech_to_text: [["aa_wer_index", "wer"]],
+  speech_to_speech: [
+    ["bba_score", "bba"],
+    ["fdb_score", "fdb"],
+    ["tau_voice_score", "tau_voice"],
+  ],
+};
 
 const MEDIA_ENDPOINTS: Array<{
   freeEndpoint: string;
@@ -64,7 +83,20 @@ const MEDIA_ENDPOINTS: Array<{
     proEndpoint: "/media/text-to-speech/models",
     kind: "text_to_speech",
   },
+  {
+    freeEndpoint: "/media/speech-to-text/models/free",
+    proEndpoint: "/media/speech-to-text/models",
+    kind: "speech_to_text",
+  },
+  {
+    freeEndpoint: "/media/speech-to-speech/models/free",
+    proEndpoint: "/media/speech-to-speech/models",
+    kind: "speech_to_speech",
+  },
 ];
+
+/** Marks a row whose slug BenchSift derived from its name: the source gave none. */
+const DERIVED_ID_PREFIX = "aa-media:derived:";
 
 const EMPTY_PRICING: Pricing = {
   price_1m_blended_3_to_1: null,
@@ -152,12 +184,45 @@ function mediaCapabilities(kind: AAMediaKind): Partial<LLMModel> {
       openrouter_output_modalities: ["video"],
     };
   }
+  if (kind === "speech_to_text") {
+    return {
+      input_modality_speech: true,
+      openrouter_input_modalities: ["audio"],
+      openrouter_output_modalities: ["transcription"],
+    };
+  }
+  if (kind === "speech_to_speech") {
+    return {
+      input_modality_speech: true,
+      output_modality_speech: true,
+      openrouter_input_modalities: ["audio"],
+      openrouter_output_modalities: ["speech"],
+    };
+  }
   return {
     input_modality_text: true,
     output_modality_speech: true,
     openrouter_input_modalities: ["text"],
     openrouter_output_modalities: ["speech"],
   };
+}
+
+function finiteScore(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/**
+ * The Speech to Text endpoint names a model with its creator after a comma
+ * ("Whisper Large v3, OpenAI"); the creator already has its own field.
+ */
+function modelName(row: AAMediaRow): string {
+  const name = row.name?.trim() ?? "";
+  const creator = row.model_creator?.name?.trim();
+  if (!creator) return name;
+  const suffix = `, ${creator}`;
+  return name.toLocaleLowerCase().endsWith(suffix.toLocaleLowerCase())
+    ? name.slice(0, -suffix.length).trim()
+    : name;
 }
 
 function mediaEvaluations(row: AAMediaRow, kind: AAMediaKind) {
@@ -172,17 +237,28 @@ function mediaEvaluations(row: AAMediaRow, kind: AAMediaKind) {
   if (typeof samples === "number") {
     evaluations[metricKey(kind, "appearances")] = samples;
   }
+  for (const [field, metric] of SCORE_FIELDS[kind] ?? []) {
+    const score = finiteScore(row[field]);
+    if (score !== null) evaluations[metricKey(kind, metric)] = score;
+  }
   return evaluations;
 }
 
 function mediaModelFromRow(row: AAMediaRow, kind: AAMediaKind): LLMModel | null {
-  if (!row.slug || !row.name) return null;
+  const name = modelName(row);
+  if (!name) return null;
+  const scores = SCORE_FIELDS[kind];
+  // A score endpoint also lists models it has not measured yet: without a
+  // score the row says nothing the catalogue can show.
+  if (scores && !scores.some(([field]) => finiteScore(row[field]) !== null)) return null;
+  const slug = row.slug?.trim() || slugify(name);
+  if (!row.slug && !/^[a-z0-9][a-z0-9._-]{1,119}$/.test(slug)) return null;
   const creator = creatorFromRow(row);
   const openWeightsUrl = row.open_weights_url?.trim();
   return {
-    id: row.id || `aa-media:${kind}:${row.slug}`,
-    name: row.name,
-    slug: row.slug,
+    id: row.slug ? row.id || `aa-media:${kind}:${slug}` : `${DERIVED_ID_PREFIX}${kind}:${slug}`,
+    name,
+    slug,
     release_date: normaliseReleaseDate(row.release_date),
     model_creator: creator,
     evaluations: mediaEvaluations(row, kind),
@@ -211,36 +287,54 @@ function mergeModalities(a: string[] | undefined, b: string[] | undefined): stri
   return [...new Set(values)];
 }
 
+/** `base`, with the values of `patch` wherever it has none: null and undefined are gaps. */
+function fillGaps<T extends object>(base: T, patch: T): T {
+  const filled = { ...base };
+  for (const key of Object.keys(patch) as Array<keyof T>) {
+    if (patch[key] != null && filled[key] == null) filled[key] = patch[key];
+  }
+  return filled;
+}
+
+/**
+ * One model seen twice. `base` keeps its identity and whatever it measured;
+ * `patch` brings its own measurements and fills what `base` lacks. Its slug
+ * stays an alias, so an address that led to it still reaches the model.
+ */
 function mergeModel(base: LLMModel, patch: LLMModel): LLMModel {
-  return {
-    ...base,
-    release_date: base.release_date ?? patch.release_date,
+  const measured = Object.fromEntries(
+    Object.entries(patch.evaluations).filter(([, value]) => value != null),
+  );
+  const merged: LLMModel = {
+    ...fillGaps(base, patch),
     model_creator:
       base.model_creator.name === "Unknown" ? patch.model_creator : base.model_creator,
     evaluations: {
       ...base.evaluations,
-      ...patch.evaluations,
+      ...measured,
     },
-    input_modality_text: base.input_modality_text ?? patch.input_modality_text,
-    input_modality_image: base.input_modality_image ?? patch.input_modality_image,
-    input_modality_speech: base.input_modality_speech ?? patch.input_modality_speech,
-    input_modality_video: base.input_modality_video ?? patch.input_modality_video,
-    output_modality_text: base.output_modality_text ?? patch.output_modality_text,
-    output_modality_image: base.output_modality_image ?? patch.output_modality_image,
-    output_modality_speech: base.output_modality_speech ?? patch.output_modality_speech,
-    output_modality_video: base.output_modality_video ?? patch.output_modality_video,
+    pricing: fillGaps(base.pricing, patch.pricing),
     openrouter_input_modalities:
       mergeModalities(base.openrouter_input_modalities, patch.openrouter_input_modalities),
     openrouter_output_modalities:
       mergeModalities(base.openrouter_output_modalities, patch.openrouter_output_modalities),
   };
+  return patch.slug === base.slug ? merged : mergeIdentityMetadata(merged, patch);
 }
 
+/**
+ * One creator and one name, however a source writes them: OpenRouter puts the
+ * creator before a colon ("Microsoft AI: MAI-Transcribe 2"), and sources
+ * differ on case, hyphens and spaces ("MAI-Transcribe-2").
+ */
 function mediaIdentityKey(model: LLMModel): string {
-  return [
-    getCanonicalCreatorSlug(model.model_creator.slug),
-    model.name.trim().toLocaleLowerCase().replace(/\s+/g, " "),
-  ].join(":");
+  const creator = getCanonicalCreatorSlug(model.model_creator.slug);
+  let name = model.name.trim();
+  const colon = name.indexOf(": ");
+  if (colon > 0 && getCanonicalCreatorSlug(slugify(name.slice(0, colon))) === creator) {
+    name = name.slice(colon + 2);
+  }
+  return `${creator}:${name.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()}`;
 }
 
 function canonicalMediaSlugScore(model: LLMModel): number {
@@ -250,18 +344,14 @@ function canonicalMediaSlugScore(model: LLMModel): number {
   return 2 + model.slug.length / 1_000;
 }
 
+const MEDIA_OUTPUTS = ["image", "video", "speech", "audio", "transcription"];
+
 function isAAMediaModel(model: LLMModel): boolean {
-  return Object.entries(model.evaluations).some(
-    ([key, value]) =>
-      key.startsWith("artificial_analysis_media_") && value != null,
-  ) || (
-    model.output_modality_text !== true &&
-    (
-      model.output_modality_image === true ||
-      model.output_modality_video === true ||
-      model.output_modality_speech === true
-    )
-  );
+  if (Object.entries(model.evaluations).some(
+    ([key, value]) => key.startsWith("artificial_analysis_media_") && value != null,
+  )) return true;
+  const output = outputModalities(model);
+  return !output.has("text") && MEDIA_OUTPUTS.some((modality) => output.has(modality));
 }
 
 /**
@@ -305,8 +395,21 @@ export function mergeAAMediaModels(
   const bySlug = new Map<string, LLMModel>();
   for (const model of models) bySlug.set(model.slug, model);
 
-  for (const mediaModel of mergeAAMediaDuplicateModels(mediaModels)) {
-    const existing = bySlug.get(mediaModel.slug);
+  for (const row of mergeAAMediaDuplicateModels(mediaModels)) {
+    let mediaModel = row;
+    let existing = bySlug.get(mediaModel.slug);
+    // A slug derived from a name can be the slug of another model, such as a
+    // reasoning variant: only the same creator and name make it the same
+    // model. Otherwise the row takes a slug of its own, named after its board.
+    if (
+      existing &&
+      mediaModel.id.startsWith(DERIVED_ID_PREFIX) &&
+      mediaIdentityKey(existing) !== mediaIdentityKey(mediaModel)
+    ) {
+      const board = mediaModel.id.slice(DERIVED_ID_PREFIX.length).split(":")[0].replace(/_/g, "-");
+      mediaModel = { ...mediaModel, slug: `${mediaModel.slug}-${board}` };
+      existing = bySlug.get(mediaModel.slug);
+    }
     bySlug.set(
       mediaModel.slug,
       existing ? mergeModel(existing, mediaModel) : mediaModel,

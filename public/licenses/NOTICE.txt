@@ -24,6 +24,16 @@ Reflection, Nace AI and Subquadratic logos (reflection.svg, nace.svg,
 subquadratic.svg): /agents/coding-agents and /models, retrieved 2026-11-04.
 Mistral logo (mistral.svg): the SVG Artificial Analysis now publishes in place of
 mistral_small.png, retrieved 2026-10-14.
+Additional Artificial Analysis creator and harness logos, retrieved 2026-12-07
+from https://artificialanalysis.ai/img/logos/ under their published file
+names: apple.svg, canva.svg, china-telecom.svg, cofe-ai.jpg, creatify.svg,
+deepslate.png, eigenai.svg, gladia.svg, heygen.svg, imagineart.png,
+inflection.svg, joy-ai.svg, kugelaudio.svg, kyutai.svg, leonardoai.png,
+lingx.svg, lokutor.svg, mini-swe-agent.svg, modulate.svg, moonvalley.svg,
+newport-ai.svg, parallel.svg, phonic.svg, pi.svg, reson8.svg, revai.png,
+salesforce.svg, sandai.svg, sesame.svg, silma.svg, sourceful.svg,
+speechmatics.png, sprag.svg, utopai.svg, vectorspacelab.png, video-
+rebirth.jpg, vita-mllm.jpg, yoob.svg, zoom.svg.
 Additional local brand SVGs from Lobe Icons, commit
 2e76c48721e91b9aaa40803a0fa2eb8aca7399c4, packages/static-svg/icons.
 MIT license: /licenses/lobe-icons.txt. Trademarks belong to their owners.
@@ -40,6 +50,39 @@ standard SpaceX logo since its October 2026 rename, so the SpaceXAI and xAI mark
 are no longer bundled.
 The SpaceX mark is a trademark of its owner.
 
+Additional Lobe Icons marks (/logos/lobe/), from the npm package
+@lobehub/icons-static-svg 1.107.0 (MIT, same licence file), retrieved
+2026-12-07: adobe.svg, alephalpha.svg, antgroup-color.svg, assemblyai-
+color.svg, baichuan-color.svg, cline.svg, essentialai-color.svg, huawei-
+color.svg, openclaw-color.svg, openhands-color.svg, perceptron.svg.
+Additional Models.dev logos (/logos/models-dev/), retrieved 2026-12-07 from
+https://models.dev/logos/: meragpt.svg, unbiased.svg, vispark.svg.
+
+Harness logos (/logos/harness-hub/): oh-my-pi.svg and reasonix.svg, the logos
+the Harness Leaderboard publishes for these harnesses, https://harness-hub-
+harness-leaderboard.hf.space/static/logos/, retrieved 2026-12-07 and
+unchanged.
+
+Hugging Face account avatars (/logos/huggingface/): the avatar each
+organisation or user shows on its own Hugging Face profile, served by cdn-
+avatars.huggingface.co as WebP, retrieved 2026-12-07 and unchanged. They stand
+for the account that publishes a model, named after its lower-cased account or
+catalogue creator: abr-ai, ai4bharat, aisingapore, anthracite-org, artpark-
+iisc, banafo, bharatgenai, buzzasr, canopylabs, distil-whisper, edge0, espnet,
+fermionresearch, fluidvoice-labs, fonada, freetranscribe, funaudiollm, futo-
+org, genmo, gryphe, ishiki-labs, jaredpalmer, lightonai, mixedbread, nlpearl,
+opendatalab, opengvlab, openllm-france, openmoss-team, oruk, otterai, p99lab,
+playground-ai, prism-ml, ricursiveai, sao10k, speedaudio261119, thedrummer,
+thenlper, thestageai, trendyol, udgamlabs, undi95, writer. No licence is
+stated for them; they are the accounts' own marks or pictures, not covered by
+the application's MIT licence, and are removed on request.
+Added the same day for the organisations of the MTEB leaderboard (organisations
+only, no personal account): alibaba-nlp, bidirlm, bigscience, codefuse-ai,
+deeppavlov, deepvk, encord-team, gritlm, hit-tmg, ieityuan, jinaai, kalm-
+embedding, kingsoft-llm, kitefishai, lajavaness, lco-embedding, linq-ai-
+research, mcgill-nlp, minishlab, mixedbread-ai, mteb, nomic-ai, novasearch,
+octen, opensearch-project, ordalietech, tarka-air, vplabs, zeroentropy.
+
 OpenRouter marks (/logos/openrouter/): stealth.svg is the icon OpenRouter shows
 for anonymous previews, https://openrouter.ai/images/icons/Stealth.svg, and
 moondream.png is the Moondream favicon OpenRouter shows on moondream/* models,
@@ -55,9 +98,15 @@ application's MIT licence:
   Artificial Analysis shows for FrontierCode
 - epoch-ai.svg: https://epoch.ai/favicon.svg
 - datacurve.svg: https://deepswe.datacurve.ai/favicon.svg
-- hermes-agent.png: the Hermes Agent icon of https://portal.nousresearch.com/bench
+- hermes-agent.png: the Hermes Agent icon of https://hermesagent.com/bench (formerly portal.nousresearch.com/bench)
   (Nous Research)
 - android.svg: the Android favicon of https://developer.android.com/bench
   (Google), served from www.gstatic.com/devrel-devsite
+- lmarena.webp, mteb.webp, arc-prize.webp, matharena.webp: the avatars of the
+  Hugging Face organisations lmarena-ai (Arena), mteb, arcprize (ARC Prize
+  Foundation) and MathArena, served by cdn-avatars.huggingface.co as WebP,
+  retrieved 2026-12-07 and unchanged
 CursorBench uses the Cursor logo from the Artificial Analysis set above
 (/logos/artificial-analysis/cursor_small.svg).
+The Open ASR Leaderboard uses the Hugging Face logo from the Models.dev set
+above (/logos/models-dev/huggingface.svg).

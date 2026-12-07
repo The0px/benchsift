@@ -28,6 +28,19 @@ import { getFrontierMathData, type FrontierMathData } from "@/lib/frontiermath";
 import { matchFrontierMathModels, type FrontierMathModelInfo } from "@/lib/frontiermath-catalog";
 import { getCursorBenchData, type CursorBenchData } from "@/lib/cursorbench";
 import { matchCursorBenchModels } from "@/lib/cursorbench-catalog";
+import { getOpenAsrData, type OpenAsrData } from "@/lib/open-asr";
+import { matchOpenAsrModels } from "@/lib/open-asr-catalog";
+import { getHarnessLeaderboardData, type HarnessLeaderboardData } from "@/lib/harness-leaderboard";
+import type { LeaderboardData } from "@/lib/leaderboard-data";
+import { matchLeaderboardNames, matchLeaderboardRepositories } from "@/lib/leaderboard-catalog";
+import { getLmArenaData } from "@/lib/lmarena";
+import { LMARENA_SPEC } from "@/lib/lmarena-data";
+import { getMtebData } from "@/lib/mteb";
+import { MTEB_SPEC } from "@/lib/mteb-data";
+import { getArcAgiData } from "@/lib/arc-agi";
+import { ARC_AGI_SPEC } from "@/lib/arc-agi-data";
+import { getMathArenaData } from "@/lib/matharena";
+import { MATHARENA_SPEC } from "@/lib/matharena-data";
 import { getHermesIndexData, type HermesIndexData } from "@/lib/hermes-index";
 import { matchHermesIndexModels } from "@/lib/hermes-index-catalog";
 import { getAndroidBenchData, type AndroidBenchData } from "@/lib/android-bench";
@@ -54,6 +67,9 @@ import {
   frontierCodeSummary,
   frontierMathSummary,
   hermesIndexSummary,
+  openAsrSummary,
+  harnessLeaderboardSummary,
+  leaderboardSummary,
   roboticsSummary,
 } from "@/lib/benchmark-summaries";
 import { deepSweCatalogKey } from "@/lib/deepswe-catalog";
@@ -93,6 +109,7 @@ import {
 import { resolveModelSlug } from "./model-identity";
 import { withinRenderBudget } from "@/lib/html-cache";
 import { creatorProfile, type CreatorProfile } from "@/lib/creator-profile";
+import { exampleModels, type ExampleModel } from "@/lib/model-examples";
 
 // Loaders also run inside cookie-personalised SSR documents. Never mark those
 // documents public; the server snapshot already avoids repeated data work.
@@ -180,6 +197,12 @@ export const fetchModelCapabilities = createServerFn({ method: "GET" })
     // these details and is rendered again, with them, about 30 s later.
     return withinRenderBudget(getLLMModelSupplementary(data), {});
   });
+
+/** The catalogue models whose creator publishes reviewed examples. */
+export const fetchExampleModels = createServerFn({ method: "GET" }).handler(async (): Promise<ExampleModel[]> => {
+  setResponseCache();
+  return exampleModels(await getLLMModels());
+});
 
 /** A creator's profile from the catalogue, with the date of the catalogue it reads. */
 export const fetchCreatorProfile = createServerFn({ method: "GET" })
@@ -333,6 +356,62 @@ export const fetchCursorBenchData = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/** harness-hub's Harness Leaderboard: harnesses ranked with the model held fixed. It names no catalogue model as a row. */
+export const fetchHarnessLeaderboardData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<HarnessLeaderboardData> => {
+    setResponseCache();
+    return getHarnessLeaderboardData();
+  },
+);
+
+/** A ranked-table leaderboard with the catalogue models its rows name. */
+export type CatalogLeaderboard = LeaderboardData & { catalog: Record<string, CatalogRunInfo> };
+
+/** Arena (LMArena) ratings from blind votes, matched to the catalogue by name and reasoning effort. */
+export const fetchLmArenaData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getLmArenaData(), getLLMModels()]);
+    return { ...data, catalog: matchLeaderboardNames(models, data) };
+  },
+);
+
+/** The MTEB embedding leaderboard, matched to the catalogue by Hugging Face repository. */
+export const fetchMtebData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getMtebData(), getLLMModels()]);
+    return { ...data, catalog: matchLeaderboardRepositories(models, data) };
+  },
+);
+
+/** ARC Prize results on the semi-private ARC-AGI sets, matched to the catalogue by name and reasoning effort. */
+export const fetchArcAgiData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getArcAgiData(), getLLMModels()]);
+    return { ...data, catalog: matchLeaderboardNames(models, data) };
+  },
+);
+
+/** MathArena's overall ranking, matched to the catalogue by name and reasoning effort. */
+export const fetchMathArenaData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getMathArenaData(), getLLMModels()]);
+    return { ...data, catalog: matchLeaderboardNames(models, data) };
+  },
+);
+
+/** The Hugging Face Open ASR Leaderboard, matched to the catalogue by Hugging Face repository. */
+export const fetchOpenAsrData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<OpenAsrData & { catalog: Record<string, CatalogRunInfo> }> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getOpenAsrData(), getLLMModels()]);
+    return { ...data, catalog: matchOpenAsrModels(models, data.tables) };
+  },
+);
+
 /** Nous Research's Hermes Index, matched to the catalogue by model at high reasoning effort. */
 export const fetchHermesIndexData = createServerFn({ method: "GET" }).handler(
   async (): Promise<HermesIndexData & { catalog: Record<string, CatalogRunInfo> }> => {
@@ -426,6 +505,7 @@ type BenchmarkSnapshots = [
   AaSafetyData,
   Aa3dData,
   RoboticsData,
+  OpenAsrData,
 ];
 
 const benchmarkRefs = new WeakMap<LLMModel[], { snapshots: BenchmarkSnapshots; refs: Record<ModelBenchmarkKey, BenchmarkRunRef[]> }>();
@@ -437,7 +517,7 @@ const benchmarkRefs = new WeakMap<LLMModel[], { snapshots: BenchmarkSnapshots; r
 function benchmarkRunRefs(models: LLMModel[], snapshots: BenchmarkSnapshots): Record<ModelBenchmarkKey, BenchmarkRunRef[]> {
   const known = benchmarkRefs.get(models);
   if (known && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.refs;
-  const [agents, deepSwe, cursorBench, hermes, android, safety, aa3d, robotics] = snapshots;
+  const [agents, deepSwe, cursorBench, hermes, android, safety, aa3d, robotics, openAsr] = snapshots;
   const bySlug = new Set(models.map((model) => model.slug));
   const deepSweRows = deepSwe.leaderboards[0]?.rows ?? [];
   const deepSweCatalog = matchDeepSweModels(models, deepSweRows);
@@ -447,6 +527,7 @@ function benchmarkRunRefs(models: LLMModel[], snapshots: BenchmarkSnapshots): Re
   const safetyCatalog = matchFrontierCodeModels(models, safety.rows);
   const aa3dCatalog = matchFrontierCodeModels(models, aa3d.rows);
   const roboticsCatalog = matchFrontierCodeModels(models, robotics.rows);
+  const openAsrCatalog = matchOpenAsrModels(models, openAsr.tables);
   const refs: Record<ModelBenchmarkKey, BenchmarkRunRef[]> = {
     codingAgents: agents.map((agent) => {
       const slug = resolveModelSlug(models, agent.model_slug);
@@ -463,6 +544,8 @@ function benchmarkRunRefs(models: LLMModel[], snapshots: BenchmarkSnapshots): Re
     safety: safety.rows.map((row) => ({ slug: safetyCatalog[row.slug]?.slug ?? null, score: row.index, detail: row.name.match(/\(([^()]+)\)$/)?.[1] ?? null })),
     aa3d: aa3d.rows.map((row) => ({ slug: aa3dCatalog[row.slug]?.slug ?? null, score: row.elo, detail: row.configuration })),
     robotics: robotics.rows.map((row) => ({ slug: roboticsCatalog[row.slug]?.slug ?? null, score: row.score, detail: runDetail(row.harness) })),
+    // The English short-form average, the table the leaderboard opens on.
+    openAsr: openAsr.tables.english.rows.map((row) => ({ slug: openAsrCatalog[row.id]?.slug ?? null, score: row.average, detail: null })),
   };
   benchmarkRefs.set(models, { snapshots, refs });
   return refs;
@@ -505,6 +588,7 @@ async function benchmarkResultsOf(slugs: string[]): Promise<Record<string, Model
       getAaSafetyData(),
       getAa3dData(),
       getRoboticsData(),
+      getOpenAsrData(),
     ]),
   ]);
   const refs = benchmarkRunRefs(models, snapshots as BenchmarkSnapshots);
@@ -529,6 +613,12 @@ type HubSnapshots = [
   Aa3dData,
   RoboticsData,
   PersonalityData,
+  OpenAsrData,
+  HarnessLeaderboardData,
+  LeaderboardData,
+  LeaderboardData,
+  LeaderboardData,
+  LeaderboardData,
 ];
 
 const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedAt: string | null; entries: BenchmarkHubEntry[] }>();
@@ -540,9 +630,10 @@ const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedA
 function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: string | null): BenchmarkHubEntry[] {
   const known = hubEntries.get(models);
   if (known && known.refreshedAt === refreshedAt && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.entries;
-  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality] = snapshots;
+  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openAsr, harness, lmArena, mteb, arcAgi, mathArena] = snapshots;
   const entries: BenchmarkHubEntry[] = [
     benchmarkHubEntry("/agents/coding", codingAgentsSummary(agents)),
+    benchmarkHubEntry("/benchmarks/harness-leaderboard", harnessLeaderboardSummary(harness)),
     benchmarkHubEntry("/benchmarks/deepswe", deepSweSummary({ ...deepSwe, catalog: matchDeepSweModels(models, deepSwe.leaderboards[0]?.rows ?? []) })),
     benchmarkHubEntry("/benchmarks/frontiercode", frontierCodeSummary({ ...frontierCode, catalog: matchFrontierCodeModels(models, frontierCode.rows) })),
     benchmarkHubEntry("/benchmarks/cursorbench", cursorBenchSummary({ ...cursorBench, catalog: matchCursorBenchModels(models, cursorBench.rows) })),
@@ -556,6 +647,11 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     benchmarkHubEntry("/benchmarks/robotics", roboticsSummary({ ...robotics, catalog: matchFrontierCodeModels(models, robotics.rows) })),
     // Personality rates traits, so it has no leader: only its rated models.
     { href: "/benchmarks/personality", leader: null, count: personality.rows.length, unit: "models", updatedAt: personality.fetched_at ?? null },
+    benchmarkHubEntry("/benchmarks/open-asr", openAsrSummary({ ...openAsr, catalog: matchOpenAsrModels(models, openAsr.tables) })),
+    benchmarkHubEntry("/benchmarks/lmarena", leaderboardSummary("LMArena", "lmArena", { ...lmArena, catalog: matchLeaderboardNames(models, lmArena) }, LMARENA_SPEC)),
+    benchmarkHubEntry("/benchmarks/mteb", leaderboardSummary("MTEB", "mteb", { ...mteb, catalog: matchLeaderboardRepositories(models, mteb) }, MTEB_SPEC)),
+    benchmarkHubEntry("/benchmarks/arc-agi", leaderboardSummary("ARC-AGI", "arcAgi", { ...arcAgi, catalog: matchLeaderboardNames(models, arcAgi) }, ARC_AGI_SPEC)),
+    benchmarkHubEntry("/benchmarks/matharena", leaderboardSummary("MathArena", "mathArena", { ...mathArena, catalog: matchLeaderboardNames(models, mathArena) }, MATHARENA_SPEC)),
   ];
   hubEntries.set(models, { snapshots, refreshedAt, entries });
   return entries;
@@ -581,6 +677,12 @@ export const fetchBenchmarkHub = createServerFn({ method: "GET" }).handler(
         getAa3dData(),
         getRoboticsData(),
         getPersonalityData(),
+        getOpenAsrData(),
+        getHarnessLeaderboardData(),
+        getLmArenaData(),
+        getMtebData(),
+        getArcAgiData(),
+        getMathArenaData(),
       ]),
     ]);
     return benchmarkHub(models, snapshots as HubSnapshots, refreshedAt);

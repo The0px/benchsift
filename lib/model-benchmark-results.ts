@@ -16,17 +16,23 @@ export const MODEL_BENCHMARK_PAGES = [
   { key: "safety", href: "/benchmarks/safety", scale: "index" },
   { key: "aa3d", href: "/benchmarks/aa-3d", scale: "elo" },
   { key: "robotics", href: "/benchmarks/robotics", scale: "index" },
+  { key: "openAsr", href: "/benchmarks/open-asr", scale: "wer" },
 ] as const;
 
 export type ModelBenchmarkKey = (typeof MODEL_BENCHMARK_PAGES)[number]["key"];
-/** `percent` and `index` are on 0–100; `elo` is unbounded. */
+/** `percent` and `index` are on 0–100; `elo` is unbounded; `wer` is a word error rate in %. */
 export type ModelBenchmarkScale = (typeof MODEL_BENCHMARK_PAGES)[number]["scale"];
+
+/** An error rate is the one scale where the lower figure is the better result. */
+export function lowerIsBetter(scale: ModelBenchmarkScale): boolean {
+  return scale === "wer";
+}
 
 /** One leaderboard row, joined to the catalogue. */
 export interface BenchmarkRunRef {
   /** Catalogue page the row matched; null when it matched none. */
   slug: string | null;
-  /** Score on the page's scale; null when unpublished. */
+  /** Result on the page's scale; null when unpublished. */
   score: number | null;
   /** Configuration the source names: reasoning level, agent, harness. */
   detail: string | null;
@@ -66,19 +72,23 @@ export function modelBenchmarkResult(
 ): ModelBenchmarkResult | null {
   const page = MODEL_BENCHMARK_PAGES.find((candidate) => candidate.key === key)!;
   const scored = rows.filter((row): row is BenchmarkRunRef & { score: number } => row.score !== null && Number.isFinite(row.score));
-  const scores = scored.map((row) => row.score).sort((a, b) => b - a);
-  const rankOf = (score: number) => scores.findIndex((value) => value <= score) + 1;
+  // Best first, whichever end of the scale that is.
+  const lower = lowerIsBetter(page.scale);
+  const byBest = (a: number, b: number) => (lower ? a - b : b - a);
+  const scores = scored.map((row) => row.score).sort(byBest);
+  const rankOf = (score: number) => scores.findIndex((value) => byBest(value, score) >= 0) + 1;
   const own = scored
     .filter((row): row is BenchmarkRunRef & { score: number; slug: string } => row.slug !== null && family.has(row.slug))
     .map((row, order) => ({ row, order }))
-    .sort((a, b) => b.row.score - a.row.score || a.order - b.order)
+    .sort((a, b) => byBest(a.row.score, b.row.score) || a.order - b.order)
     .map(({ row }) => ({ slug: row.slug, detail: row.detail, score: row.score, rank: rankOf(row.score) }));
   if (own.length === 0) return null;
   return { key, href: page.href, scale: page.scale, total: scored.length, entries: own.slice(0, MAX_ENTRIES), more: Math.max(0, own.length - MAX_ENTRIES) };
 }
 
-/** A score on its page's scale, as the page writes it. */
+/** A result on its page's scale, as the page writes it. An error rate says what it is: a bare percentage would read as a score. */
 export function formatBenchmarkScore(value: number, scale: ModelBenchmarkScale, lang: DisplayLang): string {
+  if (scale === "wer") return `${formatPercent(value / 100, lang, 2)} WER`;
   if (scale === "percent") return formatPercent(value / 100, lang);
   return formatNumber(value, lang, scale === "elo" ? 0 : 1);
 }

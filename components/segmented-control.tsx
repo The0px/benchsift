@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { RuneIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 
+/** How many stacked options one row of a phone holds with their labels whole. */
+const MOBILE_ROW = 6;
+
 /**
  * A row of mutually exclusive buttons whose highlight slides to the active
  * option. Each option stays a native button with `aria-pressed`, so keyboard
@@ -25,18 +28,26 @@ export function SegmentedControl<T extends string>({
   size?: "default" | "sm";
   /** Options share the full width in equal columns. */
   stretch?: boolean;
-  /** Below `sm`, each icon sits above its label so several options fit a phone. */
+  /**
+   * Below `sm`, each icon sits above its label so several options fit a phone;
+   * past six, they stand in two rows rather than be cut to a few letters.
+   */
   stackOnMobile?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
+  const [indicator, setIndicator] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
+  const rows = stackOnMobile && options.length > MOBILE_ROW;
 
   useLayoutEffect(() => {
     const container = root.current;
     if (!container) return;
     const measure = () => {
       const active = container.querySelector<HTMLElement>('[aria-pressed="true"]');
-      setIndicator(active ? { left: active.offsetLeft, width: active.offsetWidth } : null);
+      setIndicator(
+        active
+          ? { left: active.offsetLeft, top: active.offsetTop, width: active.offsetWidth, height: active.offsetHeight }
+          : null,
+      );
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -54,14 +65,20 @@ export function SegmentedControl<T extends string>({
       className={cn(
         "segmented relative inline-flex h-11 max-w-full items-stretch rounded-lg bg-muted/60 px-1 ring-1 ring-input ring-inset",
         stackOnMobile && "max-sm:h-auto",
+        rows && "max-sm:grid! max-sm:grid-cols-4",
         className,
       )}
     >
       {indicator && (
         <span
           aria-hidden="true"
-          className="segmented-indicator absolute inset-y-1 rounded-md bg-card shadow-sm ring-1 ring-input"
-          style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width, left: 0 }}
+          className="segmented-indicator absolute top-1 left-0 rounded-md bg-card shadow-sm ring-1 ring-input"
+          // Inset by the track's 4px above and below, on whichever row the option stands.
+          style={{
+            transform: `translate(${indicator.left}px, ${indicator.top}px)`,
+            width: indicator.width,
+            height: indicator.height - 8,
+          }}
         />
       )}
       {options.map((option) => {
@@ -88,7 +105,7 @@ export function SegmentedControl<T extends string>({
           >
             <span className={cn("flex items-center justify-center gap-1.5", stackOnMobile && "max-sm:flex-col max-sm:gap-1")}>
               {option.icon && <option.icon aria-hidden="true" className="size-4 shrink-0" />}
-              <span className={cn(stackOnMobile && "max-sm:truncate")}>{option.label}</span>
+              <span className={cn("whitespace-nowrap", stackOnMobile && "max-sm:max-w-full max-sm:truncate")}>{option.label}</span>
             </span>
           </button>
         );

@@ -16,13 +16,17 @@ import type { FrontierMathModelInfo } from "@/lib/frontiermath-catalog";
 import type { FrontierMathData } from "@/lib/frontiermath-data";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import type { CursorBenchData } from "@/lib/cursorbench-data";
+import type { OpenAsrData } from "@/lib/open-asr-data";
+import { HARNESS_ALL, selectHarnessView, type HarnessLeaderboardData } from "@/lib/harness-leaderboard-data";
 import type { HermesIndexData } from "@/lib/hermes-index-data";
+import type { LeaderboardData, LeaderboardSpec } from "@/lib/leaderboard-data";
 import type { AndroidBenchData } from "@/lib/android-bench-data";
 import type { AaSafetyData } from "@/lib/aa-safety-data";
 import type { CodingAgent } from "@/lib/coding-agents";
 import type { TakeawayKey } from "@/lib/i18n";
 import { summarizeRanking, type RankingSummary } from "@/lib/data-summary";
 import { formatDuration, formatNumber, formatSeconds, formatPercent, formatSpeed, type DisplayLang } from "@/lib/format";
+import { formatBenchmarkScore } from "@/lib/model-benchmark-results";
 
 export interface BenchmarkSummary {
   /** Name the page and its description use for the benchmark. */
@@ -103,6 +107,24 @@ export function cursorBenchSummary(data: CursorBenchData & { catalog: Record<str
     costUnit: "perTask",
     formatScore: (value, lang) => formatPercent(value, lang),
     formatSpeed: secondsPerTask,
+  };
+}
+
+/** Summary of the English short-form table, the default view: the lowest average word error rate leads. */
+export function openAsrSummary(data: OpenAsrData & { catalog: Record<string, CatalogRunInfo> }): BenchmarkSummary {
+  return {
+    benchmark: "Open ASR Leaderboard",
+    page: "openAsr",
+    summary: summarizeRanking(data.tables.english.rows.map((row) => ({
+      name: row.id,
+      href: modelHref(data.catalog[row.id]?.slug),
+      score: row.average,
+    })), { better: "lower" }),
+    updatedAt: data.fetched_at ?? null,
+    unit: "models",
+    costUnit: "perTask",
+    formatScore: (value, lang) => formatBenchmarkScore(value, "wer", lang),
+    formatSpeed: () => null,
   };
 }
 
@@ -284,6 +306,51 @@ export function codingAgentsSummary(agents: CodingAgent[]): BenchmarkSummary {
     costUnit: "perTask",
     formatScore: (value, lang) => formatNumber(value, lang, 1),
     formatSpeed: secondsPerTask,
+  };
+}
+
+/** Summary of the source's aggregate over every model and effort, the default view. */
+export function harnessLeaderboardSummary(data: HarnessLeaderboardData): BenchmarkSummary {
+  const rows = selectHarnessView(data, { model: HARNESS_ALL })?.rows ?? [];
+  return {
+    benchmark: "Harness Leaderboard",
+    page: "harnessLeaderboard",
+    summary: summarizeRanking(rows.map((row) => ({
+      name: row.name,
+      score: row.rate,
+      cost: row.cost_per_trial_usd,
+      time: row.seconds_per_trial,
+    }))),
+    updatedAt: data.generated_at ?? data.fetched_at ?? null,
+    unit: "results",
+    costUnit: "perTask",
+    formatScore: (value, lang) => formatPercent(value, lang),
+    formatSpeed: secondsPerTask,
+  };
+}
+
+/** Summary of a ranked-table leaderboard's first board, its default view. */
+export function leaderboardSummary(
+  benchmark: string,
+  page: TakeawayKey,
+  data: LeaderboardData & { catalog: Record<string, CatalogRunInfo> },
+  spec: Pick<LeaderboardSpec, "formatScore">,
+): BenchmarkSummary {
+  const board = data.boards[0];
+  return {
+    benchmark,
+    page,
+    summary: summarizeRanking((board?.rows ?? []).map((row) => ({
+      name: data.catalog[row.id]?.name ?? row.name,
+      href: modelHref(data.catalog[row.id]?.slug),
+      score: row.score,
+      cost: row.cost_usd,
+    }))),
+    updatedAt: board?.updated_at ?? data.fetched_at ?? null,
+    unit: "results",
+    costUnit: "perTask",
+    formatScore: spec.formatScore,
+    formatSpeed: () => null,
   };
 }
 

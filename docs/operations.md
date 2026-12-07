@@ -109,6 +109,20 @@ headline score; the pass@1, verifier and per-domain breakdowns are left out) is
 read from the same array. The page's cyber fields (`cweBench`, `deepsecBench`,
 `cybergymE2e`) stay out: the Cyber Index page supplies them.
 
+A model the sitemap lists but the API does not is read from its own page
+(`extractAAPartialModelData`). Those pages embed a record for every model they
+chart or list, so the model is read only from the record that carries the
+page's slug: its name, creator, release date, prices and the evaluations
+above, plus the Intelligence Index and the plain fractions (`gpqa`, `hle`,
+`scicode`, `lcr`, `ifbench`, `livecodebench`, `tau2`, `aime25`,
+`terminalbenchHard`). Its headline speed figures and the net Omniscience
+Index are left out. A page with records but none of its own is not a model's
+page: a release page (`/models/gpt-3-5-turbo`, whose model is listed as
+`gpt-35-turbo`) or a list (`/models/releases`) yields no row. Rows an earlier
+parser built from such pages, named "Model Name" or "Models" after a table
+label, are dropped when a cache is read (`isPlaceholderModel`); the real
+models among them return at the next refresh.
+
 Speed and latency follow Performance Benchmarking v3: when a model carries the
 `performance_v3` key, its means replace the earlier medians and
 `time_per_task_seconds` is read when the tier publishes it. A null block means
@@ -116,6 +130,44 @@ AA has no measurement in the latest window, and `performance` does not fill
 it, since it uses the earlier methodology. Responses
 without the key keep the medians. The 500-token end-to-end time still comes
 from `performance`.
+
+Image, video and speech models come from the V2 media endpoints
+(`/media/<board>/models`, or `/models/free` on the free tier): text-to-image,
+image-editing, text-to-video, image-to-video and text-to-speech publish an
+arena Elo; speech-to-text publishes the AA-WER Index (`aa_wer_index`, the share
+of words transcribed wrongly, stored as `artificial_analysis_media_speech_to_text_wer`);
+speech-to-speech publishes Big Bench Audio, a Full Duplex Bench subset and
+τ-Voice (`bba_score`, `fdb_score`, `tau_voice_score`, stored under
+`artificial_analysis_media_speech_to_speech_`). All four scores are 0–1
+fractions. A model one of these two boards lists without a score is left out.
+The API gives τ-Voice no version, so none is shown. The Speech to Speech
+Index, speed factor, time to first audio, prices per audio hour, the
+per-dataset WER and the streaming board are on the site only and stay out. Speech-to-text
+rows carry no slug: theirs is derived from the name, minus the creator the
+board writes after a comma. Such a slug joins an existing model only under the
+same creator and name; otherwise the row keeps a slug ending in
+`-speech-to-text`, as for a reasoning variant the board does not name. A model
+listed under two slugs keeps the other one as an alias, so its address still
+answers. Artificial Analysis's terms do not allow reproducing the audio and
+images of its site (Speech Explorer, arenas): none is shown.
+
+A model page shows the sample outputs its creator publishes in the official
+Hugging Face repository (`lib/model-examples.ts`). Hugging Face has no
+structured field for them on base-model repositories (the `widget` outputs of a
+model card are a LoRA convention), only loose files a card points at, so the
+list is curated by hand: each file was opened, is cited by the repository's own
+card as an output of the model, and suits every audience. To add a set, review
+the files, pin the repository's current commit (never a branch, so a later
+change cannot put an unreviewed file on a page), copy the licence identifier,
+sizes and dimensions, and describe each file in both languages; a set stays
+under 8 MB. Left out: gated repositories (their files answer 401 without an
+account), repositories tagged `not-for-all-audiences`, charts, diagrams,
+input images, and files a card does not present as outputs (reference voices).
+No prompt is shown, since the sources publish none. Files are linked at
+`huggingface.co/<repo>/resolve/<commit>/<path>`, never copied, and the browser
+asks for them only once the visitor clicks to show them: the privacy page says
+so. The same sets are listed together on `/examples`, one card per catalogue
+model, and a model with a set carries an "Examples" badge in the rankings.
 
 `https://models.dev/models.json` provides canonical, provider-independent models.
 The source is fetched server-side during a cold catalogue build or scheduled
@@ -191,6 +243,19 @@ family's unqualified default entry, never on another explicit configuration;
 when several runs land on one entry, the listed configuration wins, then the
 higher score. Hosting suffixes (`-together`) are not stripped.
 
+The same refresh reads, from the same archive and by the same matching, five
+other evaluations Epoch runs itself (`EPOCH_RUN_FILES`): GPQA Diamond
+(`epoch_gpqa_diamond`), OTIS Mock AIME 2024-2025 (`epoch_otis_mock_aime`),
+SimpleQA Verified (`epoch_simpleqa_verified`), Chess Puzzles
+(`epoch_chess_puzzles`) and MirrorCode (`epoch_mirrorcode`), each a 0–1
+fraction shown on model pages and in comparisons with "(Epoch AI)" in its
+label. An Artificial Analysis key of the same benchmark (`gpqa`) is another
+run and keeps its own value. Left out: Epoch's copies of other leaderboards
+(`*_external.csv`), which are not its measurements; its v1 and stale files;
+and the Epoch Capabilities Index, published per model without a setting, which
+the per-configuration matching cannot place yet. A missing file leaves its key
+empty and does not fail the source.
+
 FrontierMath, the Intelligence Index page and the Cyber Index are optional
 sources. When one returns nothing, the refresh still succeeds and the history
 merge keeps the previous catalogue's values for its keys. The refresh stats
@@ -218,7 +283,7 @@ benchmark. The AA Coding and Math indices stay available as Advanced sorts and
 columns under their own names.
 
 The Hermes Index reads the `models` prop of Nous Research's
-`https://portal.nousresearch.com/bench` RSC response (`RSC: 1`). Each model
+`https://hermesagent.com/bench` RSC response (the page moved there from `portal.nousresearch.com/bench`, which redirects) (`RSC: 1`). Each model
 carries a score (0–100) and an average cost per task on four suites, all run
 pass@1 in the Hermes Agent harness: Hermes Bench (`eval`), TerminalBench 4
 without its GPU tasks (`tb4`), TerminalBench Science (`tbSci`) and SkillsBench
@@ -246,6 +311,108 @@ join. Task counts come from the column hints. A row needs a name and a score in
 [0, 100]; per-task results, the agent filter and the changelog are left out.
 The page is cached for 6 h and writes no catalogue field.
 
+LMArena, MTEB, ARC-AGI and MathArena share one ranked-table page
+(`lib/leaderboard-data.ts`, `components/leaderboard/`): each has only its own
+parser and fetch. They are cached for 6 h and tie a row to a catalogue model
+for its name, logo and link. A board with more than 100 rows shows the first
+100 until the visitor asks for the rest.
+
+Two of them also write scores to the catalogue during a refresh
+(`mergeLeaderboardScores`), as optional sources: on an outage the catalogue
+keeps the previous scores. LMArena writes the rating of its text,
+text-to-image and text-to-video arenas (`lmarena_text`,
+`lmarena_text_to_image`, `lmarena_text_to_video`) and ARC Prize the ARC-AGI-2
+score (`arc_agi_2`, 0–1). A model several rows name keeps the row that ran its
+own reasoning configuration, then the best score. These keys feed the home
+rankings "Votes" and "ARC-AGI" (text), and the LMArena rankings of images and
+video; a ranking with no score yet is not offered. MTEB and MathArena write
+nothing: MTEB names few catalogue models, and FrontierMath already ranks
+mathematics.
+
+- **LMArena** reads the dataset `lmarena-ai/leaderboard-dataset` (CC BY 4.0)
+  through the dataset viewer API (`datasets-server.huggingface.co/filter`,
+  split `latest`, category `overall`, 100 rows a page): the configurations
+  `text`, `vision`, `webdev`, `search`, `document`, `text_to_image`,
+  `image_edit`, `text_to_video`, `image_to_video` and `video_edit`. A row
+  needs a name, a rating and a rank; it keeps the rating interval, the vote
+  count, the licence and the publication date. An arena that does not answer
+  is left out until the next refresh; without the text arena nothing is
+  cached. Left out: the per-topic and per-style categories, and the `agent`
+  configurations, scored on another scale. Names match the catalogue by slug
+  and reasoning effort ("Model (High)"); any other bracket matches nothing.
+- **MTEB** reads the leaderboard's backend
+  (`https://mteb-leaderboard-backend.hf.space/v1/benchmarks/<name>/scores`,
+  about 2 MB each; results under CC0 1.0): `MTEB(Multilingual, v2)`,
+  `MTEB(eng, v2)` and `RTEB(beta)`. A row needs a model name and a mean over
+  the tasks (`meanTask`, 0–1); the source gives none to a model that has not
+  run every task, and that model is left out. Rows are ordered by that mean:
+  the source's rank is a Borda count over all its models and is not carried
+  over. Kept: the mean over task types, parameters, vector dimensions and
+  maximum tokens. Left out: per-task scores and the other benchmarks. A row
+  matches the catalogue when its name is the Hugging Face repository of
+  exactly one catalogue model.
+- **ARC-AGI** reads `https://arcprize.org/media/data/evaluations.json` and
+  `models.json` (no licence stated; figures only, with attribution). Boards
+  are the semi-private sets `v2_Semi_Private`, `v3_Semi_Private` and
+  `v1_Semi_Private`. A row needs a system the models file describes, a score
+  in [0, 1] and `display: true`; it keeps the cost per task. The source
+  publishes no rank: rows are ordered by score and ties share theirs. Left
+  out: public and private sets, entries with `rankingEligible: false` (Kaggle
+  competition results scored on another set) and human panels.
+- **MathArena** reads the table of `https://matharena.ai/models` (HTML, about
+  500 KB; no licence stated). A row needs a name, the site's rank and an
+  expected performance; it keeps the 95 % margin as an interval and the
+  expected cost per problem. Systems listed without a figure are skipped;
+  per-competition tables are left out.
+
+The Harness Leaderboard reads the JSON index of harness-hub's Space on Hugging
+Face (`https://harness-hub-harness-leaderboard.hf.space/api/index`, about 1 MB,
+Apache-2.0). The harness is what is ranked: every harness runs the same
+open-weight models on the same tasks, three attempts each, at an enforced
+reasoning effort. A view is one model at one effort, or the source's `_all`
+aggregate over models or efforts; only the `full` stage is read, not the
+`smoke` and `pilot` rehearsals. Per harness the page keeps the macro-average
+resolve rate (`macro`, 0–1) with its 95 % interval, the source's `rank` and tie
+`group` (harnesses it cannot tell apart share a rank, so several rows read 1),
+cost, tokens and agent time per trial, the share of tasks passed on all three
+attempts, the rate of each scored benchmark, and the pinned harness version. A
+row needs a known harness name, a rate in [0, 1] and a rank. Left out: the
+`overall` composite (its weighting is the visitor's choice on the source),
+unscored benchmarks, pricing tables, per-trial runs and alerts. Right after
+the Space restarts the index carries `generated_at: null` and no table: that
+payload is refused like an unavailable source. The page is cached for
+6 h, joins no catalogue model and writes no catalogue field. PinchBench (models
+inside OpenClaw) is not read: its documented API host no longer resolves, it
+has had no submission since October 2026, and its headline figure is a best
+run. ShellBench, OpenClaw's own benchmark, publishes its model × harness matrix
+as images only.
+
+The Open ASR Leaderboard reads the Gradio configuration of Hugging Face's
+`hf-audio/open_asr_leaderboard` Space
+(`https://hf-audio-open-asr-leaderboard.hf.space/config`); the result datasets
+behind it are private. Three of its `dataframe` components are kept, found by
+`elem_id`: `leaderboard-table` (English short-form), `multilingual-table` and
+`longform-table`. Columns are found by their header, whatever arrows or flags
+it carries: the average error rate the table is ranked by, RTFx (seconds of
+audio per second of compute, higher is faster), VoiceCodeBench Entity Match,
+the multilingual `Coverage` ("3/8"), and one error rate per dataset or
+language. Error rates are percentages where lower is better: the page draws no
+score bar for them, and `summarizeRanking` and the model-page results rank
+them lowest first (`better: "lower"`, scale `wer`). The model cell is HTML: only
+its text ("org/name", sometimes with a note in brackets), its `https` link and
+its "Open weights" and "Ensemble" badges are read, never the markup. A row
+needs an "org/name" id and one figure; "NA" and "—" are null; a multilingual
+model without every language keeps a null rank and average, as published. The
+version and its date come from the "Last updated on … (vX.Y.Z)" line, else from
+the first entry of the version menu. The configuration carries the default
+selection only: the other languages, the optional columns (license, size,
+architecture), older versions and the `private-data-table`,
+`rendering-fitting-table` and `ref-error-table` tabs are left out. A row joins
+the catalogue for its name, logo and link only when its id is exactly, whatever
+the case, the `huggingface_id` of a single catalogue model and carries no note;
+it writes no catalogue field. Column names published in English only are
+translated in `lib/open-asr-fr.ts`. The configuration is cached for 6 h.
+
 The Safety Index reads the `initialModels` prop of Artificial Analysis's
 `/evaluations/artificial-analysis-safety-index` RSC response: `safetyIndex`
 (0–100), the refusal rate on harmful tasks and the compliance rate on harmless
@@ -259,7 +426,8 @@ left out. Cached for 6 h; it writes no catalogue field.
 
 Model pages stream the model's results on the standalone leaderboards (Coding
 Agent Index, DeepSWE, CursorBench, Hermes Index, Android Bench long-horizon,
-Safety Index, AA-3D, AA-Robotics) through `fetchModelBenchmarkResults`, which
+Safety Index, AA-3D, AA-Robotics, Open ASR English short-form) through
+`fetchModelBenchmarkResults`, which
 reads the same caches and matchers as the pages: every reasoning level of the
 family is listed with its place on the published leaderboard. The comparator
 streams the same results for each compared model through
@@ -354,7 +522,12 @@ uses the browser animation API, with cancellation and reduced-motion support;
 navigation does not wait for a decorative exit animation.
 
 Provider and agent logos use locally hosted Artificial Analysis assets first,
-with Models.dev and bundled Lobe SVG fallbacks. Compound Devin Fusion configurations use the creator
+with Models.dev and bundled Lobe SVG fallbacks, then the marks of
+`hostedLogoAssets` (colour Lobe marks, the Harness Leaderboard's own harness
+logos, and the avatar an account shows on Hugging Face, for organisations no
+logo set draws). All are files under `public/logos/`: no page asks another
+site for a logo. A creator or organisation without any of these keeps its
+initials. Compound Devin Fusion configurations use the creator
 mapping published by Artificial Analysis; unknown component creators stay
 unassigned. Original logo artwork is preserved, including monochrome brands.
 Source colours tint the surrounding tiles, with semantic accents on controls.

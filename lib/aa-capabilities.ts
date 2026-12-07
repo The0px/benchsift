@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio/slim";
+import { aaIndexV5Scores } from "./aa-index-v5";
 
 export interface AAHtmlDocument {
   structuredSources: string[];
@@ -181,10 +182,10 @@ function extractModelName(input: AAHtmlInput, slug: string): string {
   const heading = typeof input === "string" ? null : input.heading;
   const title = typeof input === "string" ? null : input.title;
   const cleanHeading = heading
-    ?.replace(/\s+Intelligence,\s*Performance\s*&\s*Price Analysis$/i, "")
+    ?.replace(/[:\s]+Intelligence,\s*Performance\s*&\s*Price Analysis$/i, "")
     .trim();
   return (
-    extractJsonString(input, "model_name", "modelName", "short_name") ??
+    extractJsonString(input, "model_name", "short_name") ??
     cleanHeading ??
     title?.split(/\s+-\s+/)[0]?.trim() ??
     slugToName(slug)
@@ -287,10 +288,82 @@ function extractPerformance(input: AAHtmlInput) {
   };
 }
 
-/** Parses the base model record embedded in an Artificial Analysis page. */
+const RELEASE_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const CREATOR_SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
+
+/** Benchmarks a model record publishes as a 0–1 fraction, by catalogue key. */
+const RECORD_FRACTIONS = {
+  gpqa: "gpqa",
+  hle: "hle",
+  scicode: "scicode",
+  lcr: "lcr",
+  ifbench: "ifbench",
+  livecodebench: "livecodebench",
+  tau2: "tau2",
+  aime_25: "aime25",
+  terminalbench_hard: "terminalbenchHard",
+} as const;
+
+function recordText(value: unknown): string | null {
+  return typeof value === "string" && value.trim() && value.length <= 200 ? value.trim() : null;
+}
+
+function recordNumber(value: unknown, max = Number.POSITIVE_INFINITY): number | null {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max ? value : null;
+}
+
+/**
+ * A model from its own record on its page: nothing is read from the rest of
+ * the page, which lists other models. Speed and latency stay empty: the
+ * record's headline figures are not the medians the API publishes.
+ */
+function recordModelData(record: Record<string, unknown>) {
+  const creator = record.creator && typeof record.creator === "object" ? (record.creator as Record<string, unknown>) : null;
+  const name = recordText(record.name);
+  const creatorSlug = typeof creator?.slug === "string" && CREATOR_SLUG.test(creator.slug) ? creator.slug : null;
+  const creatorName = recordText(creator?.name);
+  if (!name || !creatorSlug || !creatorName) return null;
+  const fractions = Object.fromEntries(
+    Object.entries(RECORD_FRACTIONS).map(([key, field]) => [key, recordNumber(record[field], 1)]),
+  );
+  const index = recordNumber(record.intelligenceIndex, 100);
+  return {
+    name,
+    release_date: typeof record.releaseDate === "string" && RELEASE_DATE.test(record.releaseDate) ? record.releaseDate : null,
+    model_creator: { id: creatorSlug, name: creatorName, slug: creatorSlug },
+    evaluations: {
+      ...extractEvaluations(""),
+      ...fractions,
+      ...aaIndexV5Scores(record),
+      // The index is never zero for a model that was run.
+      artificial_analysis_intelligence_index: index !== null && index > 0 ? index : null,
+    },
+    pricing: {
+      price_1m_blended_3_to_1: recordNumber(record.price1mBlended0To3To1),
+      price_1m_input_tokens: recordNumber(record.price1mInputTokens),
+      price_1m_output_tokens: recordNumber(record.price1mOutputTokens),
+      price_1m_cache_hit_tokens: recordNumber(record.cacheHitPrice),
+      price_1m_blended_7_2_1: recordNumber(record.price1mBlended7To2To1),
+    },
+    ...extractPerformance(""),
+  };
+}
+
+/**
+ * Parses the model of an Artificial Analysis page. Today's pages embed a
+ * record per model they chart or list: the page's model is the record that
+ * carries its slug, and a page with records but none of its own is not a
+ * model's page (a release that groups models listed under their own slugs, a
+ * list), so it yields nothing rather than a model pieced together from the
+ * others. A page with no record is read by its fields, as older pages were.
+ */
 export function extractAAPartialModelData(input: AAHtmlInput, slug: string) {
   const document =
     typeof input === "string" ? parseAAHtmlDocument(input) : input;
+  const record = extractPageModelRecord(document, slug);
+  if (record) return recordModelData(record);
+  const embedded = new RegExp(AA_MODEL_OBJECT_START);
+  if (structuredSources(document).some((source) => embedded.test(source))) return null;
   return {
     name: extractModelName(document, slug),
     release_date: extractReleaseDate(document),

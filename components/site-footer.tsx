@@ -20,6 +20,7 @@ export function SiteFooter() {
           <ul className="grid grid-cols-2 gap-x-4 text-sm text-muted-foreground sm:grid-cols-1">
             <li><Link href="/">{t.mobile.ranking}</Link></li>
             <li><Link href="/compare">{t.compare.compare}</Link></li>
+            <li><Link href="/examples">{t.nav.examples}</Link></li>
             <li><Link href="/about">{t.nav.about}</Link></li>
           </ul>
         </nav>

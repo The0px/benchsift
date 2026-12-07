@@ -58,6 +58,13 @@ const HARNESS_PROVIDERS: Record<string, string> = {
   "devin-fusion-cli": "cognition",
   "muse-code": "meta",
   opencode: "opencode",
+  hermes: "nousresearch",
+  fx: "vercel",
+  zcode: "zai",
+  "qwen-code": "alibaba",
+  "mini-swe-agent": "swe-agent",
+  pi: "earendil",
+  "openhands-sdk": "openhands",
 };
 
 /**

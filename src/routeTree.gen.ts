@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AuthDotmdRouteImport } from './routes/auth[.]md'
 import { Route as CompareRouteImport } from './routes/compare'
+import { Route as ExamplesRouteImport } from './routes/examples'
 import { Route as HealthRouteImport } from './routes/health'
 import { Route as LegalRouteImport } from './routes/legal'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
@@ -28,13 +29,19 @@ import { Route as AgentsCodingRouteImport } from './routes/agents/coding'
 import { Route as BenchmarksIndexRouteImport } from './routes/benchmarks/index'
 import { Route as BenchmarksAa3dRouteImport } from './routes/benchmarks/aa-3d'
 import { Route as BenchmarksAndroidBenchRouteImport } from './routes/benchmarks/android-bench'
+import { Route as BenchmarksArcAgiRouteImport } from './routes/benchmarks/arc-agi'
 import { Route as BenchmarksCursorbenchRouteImport } from './routes/benchmarks/cursorbench'
 import { Route as BenchmarksCyberRouteImport } from './routes/benchmarks/cyber'
 import { Route as BenchmarksDecisionIndexRouteImport } from './routes/benchmarks/decision-index'
 import { Route as BenchmarksDeepsweRouteImport } from './routes/benchmarks/deepswe'
 import { Route as BenchmarksFrontiercodeRouteImport } from './routes/benchmarks/frontiercode'
 import { Route as BenchmarksFrontiermathRouteImport } from './routes/benchmarks/frontiermath'
+import { Route as BenchmarksHarnessLeaderboardRouteImport } from './routes/benchmarks/harness-leaderboard'
 import { Route as BenchmarksHermesIndexRouteImport } from './routes/benchmarks/hermes-index'
+import { Route as BenchmarksLmarenaRouteImport } from './routes/benchmarks/lmarena'
+import { Route as BenchmarksMatharenaRouteImport } from './routes/benchmarks/matharena'
+import { Route as BenchmarksMtebRouteImport } from './routes/benchmarks/mteb'
+import { Route as BenchmarksOpenAsrRouteImport } from './routes/benchmarks/open-asr'
 import { Route as BenchmarksPersonalityRouteImport } from './routes/benchmarks/personality'
 import { Route as BenchmarksRoboticsRouteImport } from './routes/benchmarks/robotics'
 import { Route as BenchmarksSafetyRouteImport } from './routes/benchmarks/safety'
@@ -75,6 +82,11 @@ const AuthDotmdRoute = AuthDotmdRouteImport.update({
 const CompareRoute = CompareRouteImport.update({
   id: '/compare',
   path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamplesRoute = ExamplesRouteImport.update({
+  id: '/examples',
+  path: '/examples',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HealthRoute = HealthRouteImport.update({
@@ -149,6 +161,11 @@ const BenchmarksAndroidBenchRoute = BenchmarksAndroidBenchRouteImport.update({
   path: '/benchmarks/android-bench',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BenchmarksArcAgiRoute = BenchmarksArcAgiRouteImport.update({
+  id: '/benchmarks/arc-agi',
+  path: '/benchmarks/arc-agi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BenchmarksCursorbenchRoute = BenchmarksCursorbenchRouteImport.update({
   id: '/benchmarks/cursorbench',
   path: '/benchmarks/cursorbench',
@@ -179,9 +196,35 @@ const BenchmarksFrontiermathRoute = BenchmarksFrontiermathRouteImport.update({
   path: '/benchmarks/frontiermath',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BenchmarksHarnessLeaderboardRoute =
+  BenchmarksHarnessLeaderboardRouteImport.update({
+    id: '/benchmarks/harness-leaderboard',
+    path: '/benchmarks/harness-leaderboard',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BenchmarksHermesIndexRoute = BenchmarksHermesIndexRouteImport.update({
   id: '/benchmarks/hermes-index',
   path: '/benchmarks/hermes-index',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenchmarksLmarenaRoute = BenchmarksLmarenaRouteImport.update({
+  id: '/benchmarks/lmarena',
+  path: '/benchmarks/lmarena',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenchmarksMatharenaRoute = BenchmarksMatharenaRouteImport.update({
+  id: '/benchmarks/matharena',
+  path: '/benchmarks/matharena',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenchmarksMtebRoute = BenchmarksMtebRouteImport.update({
+  id: '/benchmarks/mteb',
+  path: '/benchmarks/mteb',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenchmarksOpenAsrRoute = BenchmarksOpenAsrRouteImport.update({
+  id: '/benchmarks/open-asr',
+  path: '/benchmarks/open-asr',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenchmarksPersonalityRoute = BenchmarksPersonalityRouteImport.update({
@@ -276,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/accessibility': typeof AccessibilityRoute
   '/auth.md': typeof AuthDotmdRoute
   '/compare': typeof CompareRoute
+  '/examples': typeof ExamplesRoute
   '/health': typeof HealthRoute
   '/legal': typeof LegalRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -289,13 +333,19 @@ export interface FileRoutesByFullPath {
   '/agents/coding': typeof AgentsCodingRoute
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
+  '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
   '/benchmarks/deepswe': typeof BenchmarksDeepsweRoute
   '/benchmarks/frontiercode': typeof BenchmarksFrontiercodeRoute
   '/benchmarks/frontiermath': typeof BenchmarksFrontiermathRoute
+  '/benchmarks/harness-leaderboard': typeof BenchmarksHarnessLeaderboardRoute
   '/benchmarks/hermes-index': typeof BenchmarksHermesIndexRoute
+  '/benchmarks/lmarena': typeof BenchmarksLmarenaRoute
+  '/benchmarks/matharena': typeof BenchmarksMatharenaRoute
+  '/benchmarks/mteb': typeof BenchmarksMtebRoute
+  '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
@@ -320,6 +370,7 @@ export interface FileRoutesByTo {
   '/accessibility': typeof AccessibilityRoute
   '/auth.md': typeof AuthDotmdRoute
   '/compare': typeof CompareRoute
+  '/examples': typeof ExamplesRoute
   '/health': typeof HealthRoute
   '/legal': typeof LegalRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -333,13 +384,19 @@ export interface FileRoutesByTo {
   '/agents/coding': typeof AgentsCodingRoute
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
+  '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
   '/benchmarks/deepswe': typeof BenchmarksDeepsweRoute
   '/benchmarks/frontiercode': typeof BenchmarksFrontiercodeRoute
   '/benchmarks/frontiermath': typeof BenchmarksFrontiermathRoute
+  '/benchmarks/harness-leaderboard': typeof BenchmarksHarnessLeaderboardRoute
   '/benchmarks/hermes-index': typeof BenchmarksHermesIndexRoute
+  '/benchmarks/lmarena': typeof BenchmarksLmarenaRoute
+  '/benchmarks/matharena': typeof BenchmarksMatharenaRoute
+  '/benchmarks/mteb': typeof BenchmarksMtebRoute
+  '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
@@ -365,6 +422,7 @@ export interface FileRoutesById {
   '/accessibility': typeof AccessibilityRoute
   '/auth.md': typeof AuthDotmdRoute
   '/compare': typeof CompareRoute
+  '/examples': typeof ExamplesRoute
   '/health': typeof HealthRoute
   '/legal': typeof LegalRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -378,13 +436,19 @@ export interface FileRoutesById {
   '/agents/coding': typeof AgentsCodingRoute
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
+  '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
   '/benchmarks/deepswe': typeof BenchmarksDeepsweRoute
   '/benchmarks/frontiercode': typeof BenchmarksFrontiercodeRoute
   '/benchmarks/frontiermath': typeof BenchmarksFrontiermathRoute
+  '/benchmarks/harness-leaderboard': typeof BenchmarksHarnessLeaderboardRoute
   '/benchmarks/hermes-index': typeof BenchmarksHermesIndexRoute
+  '/benchmarks/lmarena': typeof BenchmarksLmarenaRoute
+  '/benchmarks/matharena': typeof BenchmarksMatharenaRoute
+  '/benchmarks/mteb': typeof BenchmarksMtebRoute
+  '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
@@ -411,6 +475,7 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/auth.md'
     | '/compare'
+    | '/examples'
     | '/health'
     | '/legal'
     | '/llms-full.txt'
@@ -424,13 +489,19 @@ export interface FileRouteTypes {
     | '/agents/coding'
     | '/benchmarks/aa-3d'
     | '/benchmarks/android-bench'
+    | '/benchmarks/arc-agi'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/decision-index'
     | '/benchmarks/deepswe'
     | '/benchmarks/frontiercode'
     | '/benchmarks/frontiermath'
+    | '/benchmarks/harness-leaderboard'
     | '/benchmarks/hermes-index'
+    | '/benchmarks/lmarena'
+    | '/benchmarks/matharena'
+    | '/benchmarks/mteb'
+    | '/benchmarks/open-asr'
     | '/benchmarks/personality'
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
@@ -455,6 +526,7 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/auth.md'
     | '/compare'
+    | '/examples'
     | '/health'
     | '/legal'
     | '/llms-full.txt'
@@ -468,13 +540,19 @@ export interface FileRouteTypes {
     | '/agents/coding'
     | '/benchmarks/aa-3d'
     | '/benchmarks/android-bench'
+    | '/benchmarks/arc-agi'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/decision-index'
     | '/benchmarks/deepswe'
     | '/benchmarks/frontiercode'
     | '/benchmarks/frontiermath'
+    | '/benchmarks/harness-leaderboard'
     | '/benchmarks/hermes-index'
+    | '/benchmarks/lmarena'
+    | '/benchmarks/matharena'
+    | '/benchmarks/mteb'
+    | '/benchmarks/open-asr'
     | '/benchmarks/personality'
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
@@ -499,6 +577,7 @@ export interface FileRouteTypes {
     | '/accessibility'
     | '/auth.md'
     | '/compare'
+    | '/examples'
     | '/health'
     | '/legal'
     | '/llms-full.txt'
@@ -512,13 +591,19 @@ export interface FileRouteTypes {
     | '/agents/coding'
     | '/benchmarks/aa-3d'
     | '/benchmarks/android-bench'
+    | '/benchmarks/arc-agi'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/decision-index'
     | '/benchmarks/deepswe'
     | '/benchmarks/frontiercode'
     | '/benchmarks/frontiermath'
+    | '/benchmarks/harness-leaderboard'
     | '/benchmarks/hermes-index'
+    | '/benchmarks/lmarena'
+    | '/benchmarks/matharena'
+    | '/benchmarks/mteb'
+    | '/benchmarks/open-asr'
     | '/benchmarks/personality'
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
@@ -544,6 +629,7 @@ export interface RootRouteChildren {
   AccessibilityRoute: typeof AccessibilityRoute
   AuthDotmdRoute: typeof AuthDotmdRoute
   CompareRoute: typeof CompareRoute
+  ExamplesRoute: typeof ExamplesRoute
   HealthRoute: typeof HealthRoute
   LegalRoute: typeof LegalRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
@@ -557,13 +643,19 @@ export interface RootRouteChildren {
   AgentsCodingRoute: typeof AgentsCodingRoute
   BenchmarksAa3dRoute: typeof BenchmarksAa3dRoute
   BenchmarksAndroidBenchRoute: typeof BenchmarksAndroidBenchRoute
+  BenchmarksArcAgiRoute: typeof BenchmarksArcAgiRoute
   BenchmarksCursorbenchRoute: typeof BenchmarksCursorbenchRoute
   BenchmarksCyberRoute: typeof BenchmarksCyberRoute
   BenchmarksDecisionIndexRoute: typeof BenchmarksDecisionIndexRoute
   BenchmarksDeepsweRoute: typeof BenchmarksDeepsweRoute
   BenchmarksFrontiercodeRoute: typeof BenchmarksFrontiercodeRoute
   BenchmarksFrontiermathRoute: typeof BenchmarksFrontiermathRoute
+  BenchmarksHarnessLeaderboardRoute: typeof BenchmarksHarnessLeaderboardRoute
   BenchmarksHermesIndexRoute: typeof BenchmarksHermesIndexRoute
+  BenchmarksLmarenaRoute: typeof BenchmarksLmarenaRoute
+  BenchmarksMatharenaRoute: typeof BenchmarksMatharenaRoute
+  BenchmarksMtebRoute: typeof BenchmarksMtebRoute
+  BenchmarksOpenAsrRoute: typeof BenchmarksOpenAsrRoute
   BenchmarksPersonalityRoute: typeof BenchmarksPersonalityRoute
   BenchmarksRoboticsRoute: typeof BenchmarksRoboticsRoute
   BenchmarksSafetyRoute: typeof BenchmarksSafetyRoute
@@ -618,6 +710,13 @@ declare module '@tanstack/react-router' {
       path: '/compare'
       fullPath: '/compare'
       preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/examples': {
+      id: '/examples'
+      path: '/examples'
+      fullPath: '/examples'
+      preLoaderRoute: typeof ExamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/health': {
@@ -718,6 +817,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BenchmarksAndroidBenchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/benchmarks/arc-agi': {
+      id: '/benchmarks/arc-agi'
+      path: '/benchmarks/arc-agi'
+      fullPath: '/benchmarks/arc-agi'
+      preLoaderRoute: typeof BenchmarksArcAgiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/benchmarks/cursorbench': {
       id: '/benchmarks/cursorbench'
       path: '/benchmarks/cursorbench'
@@ -760,11 +866,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BenchmarksFrontiermathRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/benchmarks/harness-leaderboard': {
+      id: '/benchmarks/harness-leaderboard'
+      path: '/benchmarks/harness-leaderboard'
+      fullPath: '/benchmarks/harness-leaderboard'
+      preLoaderRoute: typeof BenchmarksHarnessLeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/benchmarks/hermes-index': {
       id: '/benchmarks/hermes-index'
       path: '/benchmarks/hermes-index'
       fullPath: '/benchmarks/hermes-index'
       preLoaderRoute: typeof BenchmarksHermesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/lmarena': {
+      id: '/benchmarks/lmarena'
+      path: '/benchmarks/lmarena'
+      fullPath: '/benchmarks/lmarena'
+      preLoaderRoute: typeof BenchmarksLmarenaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/matharena': {
+      id: '/benchmarks/matharena'
+      path: '/benchmarks/matharena'
+      fullPath: '/benchmarks/matharena'
+      preLoaderRoute: typeof BenchmarksMatharenaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/mteb': {
+      id: '/benchmarks/mteb'
+      path: '/benchmarks/mteb'
+      fullPath: '/benchmarks/mteb'
+      preLoaderRoute: typeof BenchmarksMtebRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/open-asr': {
+      id: '/benchmarks/open-asr'
+      path: '/benchmarks/open-asr'
+      fullPath: '/benchmarks/open-asr'
+      preLoaderRoute: typeof BenchmarksOpenAsrRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benchmarks/personality': {
@@ -888,6 +1029,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccessibilityRoute: AccessibilityRoute,
   AuthDotmdRoute: AuthDotmdRoute,
   CompareRoute: CompareRoute,
+  ExamplesRoute: ExamplesRoute,
   HealthRoute: HealthRoute,
   LegalRoute: LegalRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
@@ -901,13 +1043,19 @@ const rootRouteChildren: RootRouteChildren = {
   AgentsCodingRoute: AgentsCodingRoute,
   BenchmarksAa3dRoute: BenchmarksAa3dRoute,
   BenchmarksAndroidBenchRoute: BenchmarksAndroidBenchRoute,
+  BenchmarksArcAgiRoute: BenchmarksArcAgiRoute,
   BenchmarksCursorbenchRoute: BenchmarksCursorbenchRoute,
   BenchmarksCyberRoute: BenchmarksCyberRoute,
   BenchmarksDecisionIndexRoute: BenchmarksDecisionIndexRoute,
   BenchmarksDeepsweRoute: BenchmarksDeepsweRoute,
   BenchmarksFrontiercodeRoute: BenchmarksFrontiercodeRoute,
   BenchmarksFrontiermathRoute: BenchmarksFrontiermathRoute,
+  BenchmarksHarnessLeaderboardRoute: BenchmarksHarnessLeaderboardRoute,
   BenchmarksHermesIndexRoute: BenchmarksHermesIndexRoute,
+  BenchmarksLmarenaRoute: BenchmarksLmarenaRoute,
+  BenchmarksMatharenaRoute: BenchmarksMatharenaRoute,
+  BenchmarksMtebRoute: BenchmarksMtebRoute,
+  BenchmarksOpenAsrRoute: BenchmarksOpenAsrRoute,
   BenchmarksPersonalityRoute: BenchmarksPersonalityRoute,
   BenchmarksRoboticsRoute: BenchmarksRoboticsRoute,
   BenchmarksSafetyRoute: BenchmarksSafetyRoute,

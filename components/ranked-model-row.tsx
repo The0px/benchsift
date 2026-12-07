@@ -1,15 +1,22 @@
 import { StealthBadge } from "./stealth-history";
-import { Brain, Check, Plus, Unlock } from "@/components/icons";
+import { CompareToggle } from "@/components/compare-toggle";
+import { Brain, ImageIcon, Unlock } from "@/components/icons";
 import { AccessRestrictionBadge } from "@/components/model-availability";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { CreatorName } from "@/components/creator-name";
-import { Button } from "@/components/ui/button";
 import { useCompare } from "@/lib/compare-store";
 import { formatMoney, formatNumber, formatPercent, formatSpeed, formatTokens } from "@/lib/format";
 import type { HomeCatalogModel } from "@/lib/home-catalog";
 import { useI18n, type Lang, type Translations } from "@/lib/i18n";
-import { normalRankingValue, type NormalRankingKey } from "@/lib/model-grid-logic";
+import {
+  isLowestFirstRanking,
+  isMediaRanking,
+  normalRankingValue,
+  rankingKind,
+  type MediaRankingKey,
+  type NormalRankingKey,
+} from "@/lib/model-grid-logic";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
 
@@ -19,9 +26,44 @@ const ROW_GRID =
 
 /** Context columns that sit beside the ranked metric on wider screens. */
 const SECONDARY_POOL: NormalRankingKey[] = ["intelligence", "price_asc", "speed"];
+const SECONDARY_COLUMNS = 2;
 
+/**
+ * Measures of the same models that sit beside an image, video or speech
+ * ranking. A voice that reads and a model that transcribes share none.
+ */
+const MEDIA_COMPANIONS: Record<MediaRankingKey, NormalRankingKey[]> = {
+  image: ["image_editing"],
+  image_editing: ["image"],
+  video: ["image_to_video"],
+  image_to_video: ["video"],
+  tts: [],
+  stt: [],
+  voice: ["voice_dynamics", "voice_agent"],
+  voice_dynamics: ["voice", "voice_agent"],
+  voice_agent: ["voice", "voice_dynamics"],
+};
+
+/** Text rankings sit beside intelligence, price and speed, which other kinds of model do not have. */
 function secondaryMetrics(primary: NormalRankingKey): NormalRankingKey[] {
-  return SECONDARY_POOL.filter((key) => key !== primary).slice(0, 2);
+  if (isMediaRanking(primary)) return MEDIA_COMPANIONS[primary];
+  return SECONDARY_POOL.filter((key) => key !== primary).slice(0, SECONDARY_COLUMNS);
+}
+
+/**
+ * Empty cells standing before the ranked column, so every row keeps the same
+ * columns and a ranking with fewer measures ends beside the compare button.
+ */
+function SpareColumns({ metric }: { metric: NormalRankingKey }) {
+  const text = rankingKind(metric) === "text";
+  const spare = SECONDARY_COLUMNS - secondaryMetrics(metric).length;
+  return (
+    <>
+      {Array.from({ length: spare }, (_, index) => <span key={index} aria-hidden="true" className="hidden md:block" />)}
+      {/* A context window is a measure of text models only. */}
+      {!text && <span aria-hidden="true" className="hidden lg:block" />}
+    </>
+  );
 }
 
 function metricLabel(metric: NormalRankingKey, t: Translations): string {
@@ -30,14 +72,30 @@ function metricLabel(metric: NormalRankingKey, t: Translations): string {
   // Name the benchmark itself, so a score is never read as another methodology's.
   if (metric === "coding") return t.nav.frontierCode;
   if (metric === "math") return t.nav.frontierMath;
+  if (metric === "arena" || metric === "image_arena" || metric === "video_arena") return t.nav.lmArena;
+  if (metric === "arc_agi") return "ARC-AGI-2";
   return t.grid.ranking[metric];
+}
+
+/** Heading of the ranked column: an image, video or speech ranking names its measure. */
+function primaryLabel(metric: NormalRankingKey, t: Translations): string {
+  if (!isMediaRanking(metric)) return metricLabel(metric, t);
+  const measures = t.grid.ranking.measures;
+  return metric === "stt" || metric === "voice" || metric === "voice_dynamics" || metric === "voice_agent"
+    ? measures[metric]
+    : measures.elo;
 }
 
 function formatMetric(metric: NormalRankingKey, value: number | null, lang: Lang): string {
   if (metric === "speed") return formatSpeed(value, lang);
   if (metric === "price_asc") return formatMoney(value, lang);
   if (metric === "cyber") return formatPercent(value == null ? null : value / 100, lang);
-  if (metric === "coding" || metric === "math") return formatPercent(value, lang);
+  if (metric === "coding" || metric === "math" || metric === "arc_agi") return formatPercent(value, lang);
+  if (metric === "arena" || metric === "image_arena" || metric === "video_arena") return formatNumber(value, lang, 0);
+  // An error rate of a few percent is told apart by its hundredths.
+  if (metric === "stt") return formatPercent(value, lang, 2);
+  if (metric === "voice" || metric === "voice_dynamics" || metric === "voice_agent") return formatPercent(value, lang);
+  if (isMediaRanking(metric)) return formatNumber(value, lang, 0);
   return formatNumber(value, lang);
 }
 
@@ -48,9 +106,10 @@ export function RankedListHeader({ metric }: { metric: NormalRankingKey }) {
       <span className="text-center">#</span>
       <span />
       <span>{t.grid.modelColumn}</span>
-      <span className="text-right text-foreground">{metricLabel(metric, t)}</span>
+      <SpareColumns metric={metric} />
+      <span className="text-right text-foreground">{primaryLabel(metric, t)}</span>
       {secondaryMetrics(metric).map((key) => <span key={key} className="text-right">{metricLabel(key, t)}</span>)}
-      <span className="hidden text-right lg:block">{t.grid.contextShort}</span>
+      {rankingKind(metric) === "text" && <span className="hidden text-right lg:block">{t.grid.contextShort}</span>}
       <span />
     </div>
   );
@@ -69,6 +128,7 @@ function RowBadges({ model }: { model: HomeCatalogModel }) {
     isNew && { key: "new", label: t.card.newBadge, icon: null },
     model.reasoning_model && { key: "reasoning", label: t.detail.reasoning, icon: Brain },
     model.is_open_weights && { key: "open", label: t.card.openWeightsBadge, icon: Unlock },
+    model.has_examples && { key: "examples", label: t.card.examplesBadge, icon: ImageIcon },
   ].filter(Boolean) as Array<{ key: string; label: string; icon: typeof Brain | null }>;
   if (!badges.length && !model.access_restriction) return null;
   return (
@@ -103,13 +163,14 @@ export function RankedModelRow({
   best?: number | null;
 }) {
   const { t, lang } = useI18n();
-  const { toggle, isSelected, isFull } = useCompare();
+  const { isSelected } = useCompare();
   const selected = isSelected(model.slug);
-  const primaryLabel = metricLabel(metric, t);
+  const text = rankingKind(metric) === "text";
+  const rankedLabel = isMediaRanking(metric) ? `${metricLabel(metric, t)} · ${primaryLabel(metric, t)}` : metricLabel(metric, t);
   const primaryRaw = normalRankingValue(model, metric);
   const primaryValue = formatMetric(metric, primaryRaw, lang);
-  // Price ranks cheapest first, so a bar against the top value would read backwards.
-  const share = metric !== "price_asc" && best && primaryRaw != null ? Math.min(Math.max(primaryRaw / best, 0), 1) : null;
+  // A price or an error rate ranks the lowest first, so a bar against the top value would read backwards.
+  const share = !isLowestFirstRanking(metric) && best && primaryRaw != null ? Math.min(Math.max(primaryRaw / best, 0), 1) : null;
 
   return (
     <li
@@ -144,17 +205,20 @@ export function RankedModelRow({
           {/* Phones hide the extra columns, so their values join the creator line. */}
           {secondaryMetrics(metric).map((key) => {
             const value = normalRankingValue(model, key);
-            return value == null ? null : <span key={key} className="md:hidden"> · {formatMetric(key, value, lang)}</span>;
+            // An Elo or a share says nothing alone: beside another kind of ranking it keeps its name.
+            const name = isMediaRanking(key) ? `${metricLabel(key, t)} ` : "";
+            return value == null ? null : <span key={key} className="md:hidden"> · {name}{formatMetric(key, value, lang)}</span>;
           })}
         </span>
         <RowBadges model={model} />
         <StealthBadge model={model} />
       </div>
 
+      <SpareColumns metric={metric} />
       <span
         className="flex flex-col items-end gap-1 text-right text-sm font-semibold tabular-nums tracking-tight sm:text-base"
-        aria-label={`${primaryLabel}: ${primaryValue}`}
-        title={primaryLabel}
+        aria-label={`${rankedLabel}: ${primaryValue}`}
+        title={rankedLabel}
       >
         {primaryValue}
         {share != null && (
@@ -173,23 +237,13 @@ export function RankedModelRow({
           </span>
         );
       })}
-      <span className="hidden text-right text-sm tabular-nums text-muted-foreground lg:block" aria-label={`${t.detail.contextWindow}: ${formatTokens(model.context_window_tokens, lang)}`}>
-        {formatTokens(model.context_window_tokens, lang)}
-      </span>
+      {text && (
+        <span className="hidden text-right text-sm tabular-nums text-muted-foreground lg:block" aria-label={`${t.detail.contextWindow}: ${formatTokens(model.context_window_tokens, lang)}`}>
+          {formatTokens(model.context_window_tokens, lang)}
+        </span>
+      )}
 
-      <Button
-        type="button"
-        variant={selected ? "default" : "ghost"}
-        size="icon-sm"
-        onClick={() => toggle(model.slug)}
-        disabled={!selected && isFull}
-        aria-pressed={selected}
-        aria-label={`${selected ? t.card.removeCompare : t.card.addCompare} · ${model.name}`}
-        title={!selected && isFull ? t.compare.maxReached : selected ? t.card.removeCompare : t.card.addCompare}
-        className="selection-button touch-target size-11 justify-self-end sm:size-8"
-      >
-        {selected ? <Check /> : <Plus />}
-      </Button>
+      <CompareToggle slug={model.slug} name={model.name} className="justify-self-end" />
     </li>
   );
 }

@@ -7,6 +7,7 @@ import { BENCHMARK_LINKS } from "@/components/nav-links";
 import { useI18n } from "@/lib/i18n";
 import {
   formatBenchmarkScore,
+  lowerIsBetter,
   MODEL_BENCHMARK_PAGES,
   type ModelBenchmarkEntry,
   type ModelBenchmarkResult,
@@ -51,7 +52,7 @@ function BenchmarkRows({ models, promise }: { models: LLMModel[]; promise: Promi
       link: BENCHMARK_LINKS.find((link) => link.href === result.href),
       cells,
       // A best mark needs two measured models to mean anything.
-      best: scores.length > 1 ? Math.max(...scores) : null,
+      best: scores.length > 1 ? (lowerIsBetter(result.scale) ? Math.min : Math.max)(...scores) : null,
     }];
   });
   if (!rows.length) return null;

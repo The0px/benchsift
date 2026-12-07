@@ -19,6 +19,7 @@ import {
   ELO_BENCHMARK_KEYS,
   FRACTION_BENCHMARK_KEYS,
   mediaBenchmarkValues,
+  speechScoreValues,
   numericEval,
   textMetricValue,
 } from "@/lib/model-metrics";
@@ -339,7 +340,8 @@ export function StandardBenchmarksCard({ model, ranks }: { model: LLMModel; rank
 export function MediaBenchmarksCard({ model }: { model: LLMModel }) {
   const { t, lang } = useI18n();
   const rows = mediaBenchmarkValues(model);
-  if (!rows.length) return null;
+  const scores = speechScoreValues(model);
+  if (!rows.length && !scores.length) return null;
   return (
     <DetailCard icon={BarChart3} title={t.detail.mediaBenchmarks}>
       <TwoColumnRows>
@@ -351,6 +353,10 @@ export function MediaBenchmarksCard({ model }: { model: LLMModel }) {
           ].filter(Boolean);
           return <BenchmarkRow key={row.eloKey} label={row.label[lang]} value={details.join(" · ")} share={row.elo / MEDIA_ELO_SCALE} />;
         })}
+        {scores.map((row) => (
+          // An error rate fills the bar with what was transcribed right.
+          <BenchmarkRow key={row.key} label={row.label[lang]} value={formatPercent(row.value, lang, row.lowerIsBetter ? 2 : 1)} share={row.lowerIsBetter ? 1 - row.value : row.value} />
+        ))}
       </TwoColumnRows>
     </DetailCard>
   );

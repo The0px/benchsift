@@ -51,7 +51,8 @@ export function matchCatalogRun(
   return null;
 }
 
-function catalogRunInfo(model: LLMModel): CatalogRunInfo {
+/** What a benchmark row shows of the catalogue model it matched. */
+export function catalogRunInfo(model: LLMModel): CatalogRunInfo {
   return {
     slug: model.slug,
     name: model.name,

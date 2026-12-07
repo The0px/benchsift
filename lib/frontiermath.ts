@@ -5,6 +5,8 @@ import { cached } from "@/lib/revalidate-cache";
 import { readZipTextEntries } from "./zip-entries";
 import {
   EPOCH_MODEL_METADATA_FILE,
+  EPOCH_RUN_FILES,
+  EPOCH_RUN_KEYS,
   FRONTIERMATH_FILES,
   FRONTIERMATH_TIERS,
   parseEpochModelMetadata,
@@ -33,16 +35,20 @@ async function fetchFrontierMathData(): Promise<FrontierMathData> {
   const archive = new Uint8Array(await res.arrayBuffer());
   if (archive.byteLength > MAX_ARCHIVE_BYTES) throw new Error("FrontierMath source unavailable");
 
-  const files = readZipTextEntries(archive, [EPOCH_MODEL_METADATA_FILE, ...Object.values(FRONTIERMATH_FILES)]);
+  const files = readZipTextEntries(archive, [EPOCH_MODEL_METADATA_FILE, ...Object.values(FRONTIERMATH_FILES), ...Object.values(EPOCH_RUN_FILES)]);
   const metadata = parseEpochModelMetadata(files.get(EPOCH_MODEL_METADATA_FILE) ?? "");
   const tiers = Object.fromEntries(
     FRONTIERMATH_TIERS.map((tier) => [tier, parseFrontierMathCsv(files.get(FRONTIERMATH_FILES[tier]) ?? "", metadata)]),
   ) as FrontierMathData["tiers"];
   if (!tiers.tiers_1_3.length && !tiers.tier_4.length) throw new Error("FrontierMath source unavailable");
-  return { tiers, fetched_at: new Date().toISOString() };
+  // A file Epoch drops or renames leaves its key empty; FrontierMath alone decides whether the source answered.
+  const runs = Object.fromEntries(
+    EPOCH_RUN_KEYS.map((key) => [key, parseFrontierMathCsv(files.get(EPOCH_RUN_FILES[key]) ?? "", metadata)]),
+  ) as FrontierMathData["runs"];
+  return { tiers, runs, fetched_at: new Date().toISOString() };
 }
 
-const getFrontierMathDataCached = cached(fetchFrontierMathData, ["epoch-frontiermath-v2"], { revalidate: CACHE_SECONDS });
+const getFrontierMathDataCached = cached(fetchFrontierMathData, ["epoch-frontiermath-v3"], { revalidate: CACHE_SECONDS });
 
 let retryAt = 0;
 /** Never throws: an unavailable source yields empty tiers, retried after 30 s. */

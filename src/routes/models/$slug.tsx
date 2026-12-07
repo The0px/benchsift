@@ -12,6 +12,7 @@ import {
   hasPricingData,
   isTextOutputModel,
   mediaBenchmarkValues,
+  speechScoreValues,
   shouldIndexModelPage,
   textMetricValue,
 } from "@/lib/model-metrics";
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/models/$slug")({
     const categoryLabel = t.seo.model.categories[category];
     const hasBenchmarks = hasAnyBenchmarkData(model);
     const hasPricing = hasPricingData(model);
-    const mediaBenchmark = mediaBenchmarkValues(model)[0];
+    const mediaBenchmark = mediaBenchmarkValues(model)[0] ?? speechScoreValues(model)[0];
     const creator = model.model_creator.name;
     // A measured score makes each description unique; without one the page
     // falls back to what it covers.

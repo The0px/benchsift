@@ -1,0 +1,148 @@
+import type { DisplayLang } from "./format";
+
+/*
+ * What the leaderboards published as plain ranked tables have in common
+ * (LMArena, MTEB, ARC-AGI, MathArena): one or several boards, each a list of
+ * rows the source ranks by one score. Each benchmark supplies its own parser;
+ * the selection, the URL state and the view are shared.
+ */
+
+export interface BoardRow {
+  /** The source's own name for the entry, unique within its board. */
+  id: string;
+  name: string;
+  organisation: string | null;
+  /** The source's rank, or its order by score when it publishes none. */
+  rank: number;
+  /** In the source's unit. */
+  score: number;
+  /** Confidence interval, in the unit of the score. */
+  interval: [number, number] | null;
+  cost_usd: number | null;
+  /** The source's other figures, by column key. */
+  values: Record<string, number | null>;
+  /** A short fact the source states about the entry: its licence, its kind. */
+  note: string | null;
+  url: string | null;
+}
+
+export interface Board {
+  id: string;
+  rows: BoardRow[];
+  /** When the source dated this board, ISO 8601. */
+  updated_at: string | null;
+}
+
+export interface LeaderboardData {
+  boards: Board[];
+  fetched_at?: string;
+}
+
+export const EMPTY_LEADERBOARD: LeaderboardData = { boards: [] };
+
+export type LeaderboardSort = "rank" | "cost";
+
+export interface LeaderboardSearch {
+  board?: string;
+  q?: string;
+  sort?: "cost";
+}
+
+/** How a page reads the figures of its source. */
+export interface LeaderboardSpec {
+  formatScore: (score: number, lang: DisplayLang) => string;
+  /** Where a score stands on its bar, between 0 and 1. */
+  bar: (score: number, board: Board) => number;
+  /** The other figures a row carries, in display order. */
+  columns: ReadonlyArray<{ key: string; format: (value: number, lang: DisplayLang) => string }>;
+}
+
+export type Json = Record<string, unknown>;
+
+const MAX_NAME_LENGTH = 120;
+const MAX_QUERY_LENGTH = 80;
+export const BOARD_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+export function record(value: unknown): Json | null {
+  return value != null && typeof value === "object" && !Array.isArray(value) ? (value as Json) : null;
+}
+
+export function text(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const cleaned = value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+  return cleaned && cleaned.length <= MAX_NAME_LENGTH ? cleaned : null;
+}
+
+export function finite(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+export function httpsUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 300) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function isoDate(value: unknown): string | null {
+  return typeof value === "string" && value.length <= 40 && Number.isFinite(Date.parse(value)) ? value : null;
+}
+
+/**
+ * Orders rows by score and numbers them for a source that publishes no rank:
+ * equal scores share a rank and the next one skips, as in a competition.
+ */
+export function rankByScore<Row extends { score: number }>(rows: readonly Row[]): Array<Row & { rank: number }> {
+  const ordered = [...rows].sort((a, b) => b.score - a.score);
+  let rank = 0;
+  return ordered.map((row, index) => {
+    if (index === 0 || row.score !== ordered[index - 1].score) rank = index + 1;
+    return { ...row, rank };
+  });
+}
+
+/** Keeps the first row of each id: a source that repeats one would break the list's keys. */
+export function uniqueRows<Row extends { id: string }>(rows: readonly Row[]): Row[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => !seen.has(row.id) && seen.add(row.id));
+}
+
+/** The board a URL asks for; an unknown one falls back to the first. */
+export function selectBoard(data: LeaderboardData, id: string | undefined): Board | null {
+  return data.boards.find((board) => board.id === id) ?? data.boards[0] ?? null;
+}
+
+/** Filters and orders rows for display; ranks stay the source's. A missing cost sorts last. */
+export function selectBoardRows(rows: readonly BoardRow[], options: { query: string; sort: LeaderboardSort; names?: Record<string, string> }): BoardRow[] {
+  const query = options.query.trim().toLowerCase();
+  const selected = query
+    ? rows.filter((row) => [row.id, row.name, row.organisation, options.names?.[row.id]].some((value) => value?.toLowerCase().includes(query)))
+    : [...rows];
+  if (options.sort !== "cost") return selected;
+  return selected
+    .map((row, index) => ({ row, index }))
+    .sort((a, b) => (a.row.cost_usd ?? Number.POSITIVE_INFINITY) - (b.row.cost_usd ?? Number.POSITIVE_INFINITY) || a.index - b.index)
+    .map(({ row }) => row);
+}
+
+/** URL state of a leaderboard page; default values are omitted. */
+export function parseLeaderboardSearch(raw: Record<string, unknown>): LeaderboardSearch {
+  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const board = typeof raw.board === "string" && BOARD_ID_PATTERN.test(raw.board) ? raw.board : null;
+  return {
+    ...(board ? { board } : {}),
+    ...(q ? { q } : {}),
+    ...(raw.sort === "cost" ? { sort: "cost" as const } : {}),
+  };
+}
+
+/** A score read against the board's own lowest and highest, for ratings with no fixed scale. */
+export function barWithinBoard(score: number, board: Board): number {
+  const scores = board.rows.map((row) => row.score);
+  const low = Math.min(...scores);
+  const high = Math.max(...scores);
+  return high > low ? (score - low) / (high - low) : 1;
+}

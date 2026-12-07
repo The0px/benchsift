@@ -1,6 +1,7 @@
 import type { LLMModel } from "./model-types";
 import { matchCatalogRun, matchCatalogRuns, type CatalogRunInfo } from "./benchmark-run-catalog";
 import {
+  EPOCH_RUN_KEYS,
   FRONTIERMATH_EVALUATION_KEYS,
   FRONTIERMATH_TIERS,
   frontierMathSlugCandidates,
@@ -23,7 +24,7 @@ export function matchFrontierMathModels(
 }
 
 /**
- * Writes each tier's score on its catalogue model, as a 0–1 fraction under
+ * Writes each tier's score, and each of Epoch's other own evaluations, on its catalogue model, as a 0–1 fraction under
  * its own key. When several Epoch runs land on one model, the run of the
  * configuration the catalogue lists wins, then the higher score: a default
  * entry carries the best setting Epoch measured for it.
@@ -34,9 +35,12 @@ export function mergeFrontierMath(
 ): { models: LLMModel[]; matched: number } {
   const bySlug = new Map(models.map((model) => [model.slug, model]));
   const scores = new Map<LLMModel, Record<string, { score: number; exact: boolean }>>();
-  for (const tier of FRONTIERMATH_TIERS) {
-    const key = FRONTIERMATH_EVALUATION_KEYS[tier];
-    for (const row of data.tiers[tier] ?? []) {
+  const sets: Array<[string, readonly FrontierMathRow[]]> = [
+    ...FRONTIERMATH_TIERS.map((tier): [string, readonly FrontierMathRow[]] => [FRONTIERMATH_EVALUATION_KEYS[tier], data.tiers[tier] ?? []]),
+    ...EPOCH_RUN_KEYS.map((key): [string, readonly FrontierMathRow[]] => [key, data.runs?.[key] ?? []]),
+  ];
+  for (const [key, rows] of sets) {
+    for (const row of rows) {
       const match = matchCatalogRun(models, bySlug, target(row));
       if (!match) continue;
       const entry = scores.get(match.model) ?? {};

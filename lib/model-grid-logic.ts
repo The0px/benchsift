@@ -1,6 +1,6 @@
 import type { LLMModel } from "@/lib/api";
 import type { HomeCatalogModel } from "@/lib/home-catalog";
-import { outputModalities, textMetricValue } from "@/lib/model-metrics";
+import { inputModalities, outputModalities, textMetricValue } from "@/lib/model-metrics";
 
 export type SortKey =
   | "intelligence"
@@ -36,7 +36,47 @@ export type NormalRankingKey =
   | "math"
   | "speed"
   | "price_asc"
-  | "cyber";
+  | "cyber"
+  | "arena"
+  | "arc_agi"
+  | "image"
+  | "image_editing"
+  | "image_arena"
+  | "video"
+  | "image_to_video"
+  | "video_arena"
+  | "tts"
+  | "stt"
+  | "voice"
+  | "voice_dynamics"
+  | "voice_agent";
+
+/**
+ * What a model does: write, draw, film, read aloud (text to speech),
+ * transcribe (speech to text) or hold a conversation by voice. Each kind has
+ * rankings of its own.
+ */
+export type ModelKind = "text" | "image" | "video" | "tts" | "stt" | "voice";
+
+/** The kinds in display order, each with its rankings; the first is the kind's default. */
+export const KIND_RANKINGS: Record<ModelKind, readonly NormalRankingKey[]> = {
+  text: ["intelligence", "arena", "coding", "math", "arc_agi", "speed", "price_asc", "cyber"],
+  image: ["image", "image_editing", "image_arena"],
+  video: ["video", "image_to_video", "video_arena"],
+  tts: ["tts"],
+  stt: ["stt"],
+  voice: ["voice", "voice_dynamics", "voice_agent"],
+};
+
+export function rankingKind(ranking: NormalRankingKey): ModelKind {
+  const kinds = Object.keys(KIND_RANKINGS) as ModelKind[];
+  return kinds.find((kind) => KIND_RANKINGS[kind].includes(ranking)) ?? "text";
+}
+
+/** Rankings where the lowest value leads: a price, an error rate. */
+export function isLowestFirstRanking(ranking: NormalRankingKey): boolean {
+  return ranking === "price_asc" || ranking === "stt";
+}
 
 export type WeightAccessFilter = "all" | "open" | "closed";
 
@@ -52,6 +92,7 @@ export type CategoryFilter =
   | "rerank"
   | "speech"
   | "transcription"
+  | "voice"
   | "decisions";
 
 type ModelComparator<T> = (left: T, right: T) => number;
@@ -195,14 +236,55 @@ export function sortAdvancedModels(
 
 function homeMetric(
   model: HomeCatalogModel,
-  key:
-    | "artificial_analysis_intelligence_index"
-    | "artificial_analysis_coding_index"
-    | "frontiercode_2_0"
-    | "frontiermath_tiers_1_3"
-    | "cyber_index",
+  key: keyof HomeCatalogModel["evaluations"],
 ): number | null {
   return model.evaluations[key] ?? null;
+}
+
+/** The Artificial Analysis measurement behind each ranking of images, video and speech. */
+export const MEDIA_RANKING_KEYS = {
+  image: "artificial_analysis_media_text_to_image_elo",
+  image_editing: "artificial_analysis_media_image_editing_elo",
+  video: "artificial_analysis_media_text_to_video_elo",
+  image_to_video: "artificial_analysis_media_image_to_video_elo",
+  tts: "artificial_analysis_media_text_to_speech_elo",
+  stt: "artificial_analysis_media_speech_to_text_wer",
+  voice: "artificial_analysis_media_speech_to_speech_bba",
+  voice_dynamics: "artificial_analysis_media_speech_to_speech_fdb",
+  voice_agent: "artificial_analysis_media_speech_to_speech_tau_voice",
+} as const satisfies Partial<Record<NormalRankingKey, keyof HomeCatalogModel["evaluations"]>>;
+
+export type MediaRankingKey = keyof typeof MEDIA_RANKING_KEYS;
+
+/**
+ * Rankings that follow a leaderboard other than Artificial Analysis's: the
+ * score the source publishes, and the page here that shows the whole board.
+ */
+export const BENCHMARK_RANKING_KEYS = {
+  arena: "lmarena_text",
+  arc_agi: "arc_agi_2",
+  image_arena: "lmarena_text_to_image",
+  video_arena: "lmarena_text_to_video",
+} as const satisfies Partial<Record<NormalRankingKey, keyof HomeCatalogModel["evaluations"]>>;
+
+export type BenchmarkRankingKey = keyof typeof BENCHMARK_RANKING_KEYS;
+
+/** The benchmark page behind each ranking that names its benchmark. */
+export const RANKING_BENCHMARK_PAGES = {
+  coding: "/benchmarks/frontiercode",
+  math: "/benchmarks/frontiermath",
+  arena: "/benchmarks/lmarena",
+  arc_agi: "/benchmarks/arc-agi",
+  image_arena: "/benchmarks/lmarena?board=text_to_image",
+  video_arena: "/benchmarks/lmarena?board=text_to_video",
+} as const satisfies Partial<Record<NormalRankingKey, string>>;
+
+export function hasBenchmarkPage(ranking: NormalRankingKey): ranking is keyof typeof RANKING_BENCHMARK_PAGES {
+  return Object.hasOwn(RANKING_BENCHMARK_PAGES, ranking);
+}
+
+export function isMediaRanking(ranking: NormalRankingKey): ranking is MediaRankingKey {
+  return Object.hasOwn(MEDIA_RANKING_KEYS, ranking);
 }
 
 const NORMAL_RANKING_VALUES: Record<
@@ -218,19 +300,26 @@ const NORMAL_RANKING_VALUES: Record<
   speed: (model) => model.median_output_tokens_per_second ?? null,
   price_asc: (model) => model.pricing.price_1m_blended_3_to_1 ?? null,
   cyber: (model) => homeMetric(model, "cyber_index"),
+  ...(Object.fromEntries(
+    Object.entries(BENCHMARK_RANKING_KEYS).map(([ranking, key]) => [
+      ranking,
+      (model: HomeCatalogModel) => homeMetric(model, key),
+    ]),
+  ) as Record<BenchmarkRankingKey, (model: HomeCatalogModel) => number | null>),
+  ...(Object.fromEntries(
+    Object.entries(MEDIA_RANKING_KEYS).map(([ranking, key]) => [
+      ranking,
+      (model: HomeCatalogModel) => homeMetric(model, key),
+    ]),
+  ) as Record<MediaRankingKey, (model: HomeCatalogModel) => number | null>),
 };
 
-const NORMAL_MODEL_COMPARATORS: Record<
-  NormalRankingKey,
-  ModelComparator<HomeCatalogModel>
-> = {
-  intelligence: descendingMetric(NORMAL_RANKING_VALUES.intelligence),
-  coding: descendingMetric(NORMAL_RANKING_VALUES.coding),
-  math: descendingMetric(NORMAL_RANKING_VALUES.math),
-  speed: descendingMetric(NORMAL_RANKING_VALUES.speed),
-  price_asc: ascendingMetric(NORMAL_RANKING_VALUES.price_asc),
-  cyber: descendingMetric(NORMAL_RANKING_VALUES.cyber),
-};
+const NORMAL_MODEL_COMPARATORS = Object.fromEntries(
+  (Object.keys(NORMAL_RANKING_VALUES) as NormalRankingKey[]).map((ranking) => [
+    ranking,
+    (isLowestFirstRanking(ranking) ? ascendingMetric : descendingMetric)(NORMAL_RANKING_VALUES[ranking]),
+  ]),
+) as Record<NormalRankingKey, ModelComparator<HomeCatalogModel>>;
 
 export function sortHomeModels(
   models: HomeCatalogModel[],
@@ -306,6 +395,11 @@ export function matchesCategory(
     return age <= NEW_MODELS_DAYS * 24 * 60 * 60 * 1_000;
   }
   const output = outputModalities(model);
+  if (category === "voice") {
+    // A conversation by voice: the model listens and answers out loud.
+    const input = inputModalities(model);
+    return (output.has("speech") || output.has("audio")) && (input.has("audio") || input.has("speech"));
+  }
   return CATEGORY_MODALITIES[category]?.some((modality) => output.has(modality)) ?? false;
 }
 

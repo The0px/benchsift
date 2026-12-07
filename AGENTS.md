@@ -41,8 +41,11 @@ disagree with this file, correct this file in the same change.
 | Catalogue ingestion and merge | `lib/api.ts`, `lib/aa-v2.ts`, `lib/openrouter.ts`, `lib/models-dev.ts`, `lib/huggingface.ts` |
 | Caches | `lib/revalidate-cache.ts`, `lib/cron-cache.ts`, `lib/redis-cache.ts`, `lib/html-cache.ts` |
 | Benchmark pages | `lib/<benchmark>-data.ts` (parser, client-safe), `lib/<benchmark>.ts` (server-only fetch), `components/<benchmark>/`, `src/routes/benchmarks/` |
+| Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source, `lib/leaderboard-data.test.mjs` |
 | Artificial Analysis page payloads | `lib/aa-flight.ts` |
 | Identity and exclusions | `lib/provider-map.ts`, `lib/openrouter-model-filter.ts`, `lib/model-identity.ts` |
+| Official examples (model page, `/examples` gallery, row badge) | `lib/model-examples.ts` (curated list pinned to commits, client-safe), `components/model-detail/model-examples.tsx`, `components/examples/`, `src/routes/examples.tsx` |
+| Compare button of a listed model | `components/compare-toggle.tsx` |
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
 | Translations, locale, SEO | `lib/i18n.tsx`, `lib/locale.ts`, `lib/seo.ts`, `lib/route-seo.ts` |
 | Shared UI | `components/ui/`, `components/benchmark-page.tsx`, `src/styles/globals.css` |
@@ -73,7 +76,12 @@ matches the task. For shadcn components, follow
   - Hugging Face provides official repository metadata and evidence about open
     weights.
   - Epoch AI owns the FrontierMath keys (`frontiermath_tiers_1_3`,
-    `frontiermath_tier_4`); it supplies no other field.
+    `frontiermath_tier_4`) and the `epoch_*` keys of its other own runs
+    (`EPOCH_RUN_FILES` in `lib/frontiermath-data.ts`); it supplies no other
+    field.
+  - Arena (LMArena) owns the `lmarena_*` ratings and the ARC Prize Foundation
+    owns `arc_agi_2` (`LMARENA_EVALUATION_KEYS`, `ARC_AGI_EVALUATION_KEYS`);
+    they supply no other field.
 - Resolve duplicate models by field ownership: keep first-party identity and
   Artificial Analysis measurements, update OpenRouter-owned fields from the
   matching entry, fill remaining gaps, then remove the redundant row. Hiding it

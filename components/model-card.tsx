@@ -1,7 +1,8 @@
 import { Link } from "@/components/link";
-import { ArrowRight, Plus, Check, Brain, Unlock } from "@/components/icons";
+import { CompareToggle } from "@/components/compare-toggle";
+import { ArrowRight, Brain, ImageIcon, Unlock } from "@/components/icons";
+import { modelExamples } from "@/lib/model-examples";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { useCompare } from "@/lib/compare-store";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
@@ -9,8 +10,8 @@ import { CreatorName } from "@/components/creator-name";
 import { ModelAvailabilityBadge } from "@/components/model-availability";
 import { StealthBadge } from "./stealth-history";
 import { getModelLogoKey } from "@/lib/provider-map";
-import { formatCatalogPrice, formatNumber, formatSeconds, formatSpeed, formatTokens } from "@/lib/format";
-import { isOpenWeightsModel, mediaBenchmarkValues, textMetricValue } from "@/lib/model-metrics";
+import { formatCatalogPrice, formatNumber, formatPercent, formatSeconds, formatSpeed, formatTokens } from "@/lib/format";
+import { isOpenWeightsModel, mediaBenchmarkValues, speechScoreValues, textMetricValue } from "@/lib/model-metrics";
 import type { LLMModel } from "@/lib/model-types";
 import type { SortKey } from "@/lib/model-grid-logic";
 import { formatSortValue } from "@/components/catalog/sort-controls";
@@ -24,7 +25,7 @@ const PROMINENT_SORTS = new Set<SortKey>(["intelligence", "coding", "math", "nam
 /** Advanced catalogue entry below the desktop breakpoint, where the table does not fit. */
 export function ModelCard({ model, sort }: { model: LLMModel; sort?: SortKey }) {
   const { t, lang } = useI18n();
-  const { toggle, isSelected, isFull } = useCompare();
+  const { isSelected } = useCompare();
   const selected = isSelected(model.slug);
   const creator = model.model_creator.slug === "stealth" ? t.stealth.unknownCreator : model.model_creator.name;
   const isNew = Boolean(model.release_date && new Date(model.release_date).getTime() >= Date.now() - NEW_MODEL_DAYS * DAY_MS);
@@ -35,9 +36,11 @@ export function ModelCard({ model, sort }: { model: LLMModel; sort?: SortKey }) 
     [t.card.math, textMetricValue(model, "artificial_analysis_math_index")],
   ] as const;
   const media = mediaBenchmarkValues(model)[0];
+  const speech = speechScoreValues(model)[0];
   const scores = indices.some(([, value]) => value != null)
     ? indices.filter(([, value]) => value != null).map(([label, value]) => [label, formatNumber(value, lang)])
-    : media ? [[media.label[lang], `${formatNumber(media.elo, lang, 0)} Elo`]] : [];
+    : media ? [[media.label[lang], `${formatNumber(media.elo, lang, 0)} Elo`]]
+      : speech ? [[speech.label[lang], formatPercent(speech.value, lang, speech.lowerIsBetter ? 2 : 1)]] : [];
   const specs = [
     [t.card.speed, formatSpeed(model.median_output_tokens_per_second, lang)],
     [t.card.price1m, formatCatalogPrice(model.pricing, lang)],
@@ -64,25 +67,14 @@ export function ModelCard({ model, sort }: { model: LLMModel; sort?: SortKey }) 
           </h3>
           <p className="mt-1 text-xs text-muted-foreground"><CreatorName slug={model.model_creator.slug} name={model.model_creator.name} className="relative z-10" /></p>
         </div>
-        <Button
-          type="button"
-          variant={selected ? "default" : "outline"}
-          size="icon-lg"
-          onClick={() => toggle(model.slug)}
-          disabled={!selected && isFull}
-          aria-pressed={selected}
-          aria-label={`${selected ? t.card.removeCompare : t.card.addCompare} · ${model.name}`}
-          title={!selected && isFull ? t.compare.maxReached : undefined}
-          className="selection-button relative z-10 size-11 shrink-0 rounded-lg"
-        >
-          {selected ? <Check className="size-4" /> : <Plus className="size-4" />}
-        </Button>
+        <CompareToggle slug={model.slug} name={model.name} className="relative z-10 rounded-lg sm:size-11" />
       </div>
 
       <div className="mt-3 flex min-h-5 flex-wrap items-center gap-1.5 px-4">
         {isNew && <Badge variant="secondary" className="text-[11px]">{t.card.newBadge}</Badge>}
         {model.reasoning_model && <Badge variant="secondary" className="gap-1 text-[11px]"><Brain className="size-3" />{t.detail.reasoning}</Badge>}
         {isOpenWeightsModel(model) && <Badge variant="outline" className="gap-1 text-[11px]"><Unlock className="size-3" />{t.card.openWeightsBadge}</Badge>}
+        {modelExamples(model) && <Badge variant="outline" className="gap-1 text-[11px]"><ImageIcon className="size-3" />{t.card.examplesBadge}</Badge>}
         <ModelAvailabilityBadge model={model} compact />
         <StealthBadge model={model} />
       </div>

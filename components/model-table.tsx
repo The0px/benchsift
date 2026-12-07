@@ -1,14 +1,13 @@
 import { directionLabel } from "@/components/catalog/sort-controls";
+import { CompareToggle } from "@/components/compare-toggle";
 import { columnLabel, columnValue } from "@/components/catalog/table-columns";
 import type { ColumnKey } from "@/lib/catalog-columns";
-import { Check, Plus } from "@/components/icons";
 import { SortButton } from "@/components/sort-button";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { CreatorName } from "@/components/creator-name";
 import { ModelAvailabilityBadge } from "@/components/model-availability";
 import { StealthBadge } from "@/components/stealth-history";
-import { Button } from "@/components/ui/button";
 import type { LLMModel } from "@/lib/model-types";
 import { useCompare } from "@/lib/compare-store";
 import { useI18n } from "@/lib/i18n";
@@ -43,7 +42,7 @@ export function ModelTable({
   onSort: (sort: SortKey) => void;
 }) {
   const { t, lang } = useI18n();
-  const { toggle, isSelected, isFull } = useCompare();
+  const { isSelected } = useCompare();
   const columns: Column[] = columnKeys.map((key) => ({
     key,
     label: columnLabel(key, t),
@@ -113,19 +112,7 @@ export function ModelTable({
                   );
                 })}
                 <td className="pr-3 text-right">
-                  <Button
-                    type="button"
-                    variant={selected ? "default" : "ghost"}
-                    size="icon-sm"
-                    onClick={() => toggle(model.slug)}
-                    disabled={!selected && isFull}
-                    aria-pressed={selected}
-                    aria-label={`${selected ? t.card.removeCompare : t.card.addCompare} · ${model.name}`}
-                    title={!selected && isFull ? t.compare.maxReached : undefined}
-                    className="selection-button size-8"
-                  >
-                    {selected ? <Check /> : <Plus />}
-                  </Button>
+                  <CompareToggle slug={model.slug} name={model.name} className="sm:size-8" />
                 </td>
               </tr>
             );

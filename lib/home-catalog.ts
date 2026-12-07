@@ -1,11 +1,25 @@
 import type { Evaluations, LLMModel, ModelCreator, Pricing } from "@/lib/api";
 import type { RankingSummary } from "@/lib/data-summary";
 import { modelAccessRestriction, type ModelAccessRestriction } from "@/lib/model-availability";
+import { modelExamples } from "@/lib/model-examples";
 import { isOpenWeightsModel, textMetricValue } from "@/lib/model-metrics";
 import { modelReleaseTime } from "@/lib/model-release";
 import { collapseReasoningVariants } from "@/lib/model-reasoning";
 import { hasNormalRankingValue, sortHomeModels } from "@/lib/model-grid-logic";
 import type { SourcedRanking } from "@/lib/catalogue-sources";
+
+/** Artificial Analysis measurements of image, video and speech models that a home ranking follows. */
+const HOME_MEDIA_EVALUATION_KEYS = [
+  "artificial_analysis_media_text_to_image_elo",
+  "artificial_analysis_media_image_editing_elo",
+  "artificial_analysis_media_text_to_video_elo",
+  "artificial_analysis_media_image_to_video_elo",
+  "artificial_analysis_media_text_to_speech_elo",
+  "artificial_analysis_media_speech_to_text_wer",
+  "artificial_analysis_media_speech_to_speech_bba",
+  "artificial_analysis_media_speech_to_speech_fdb",
+  "artificial_analysis_media_speech_to_speech_tau_voice",
+] as const;
 
 /** Rows of the default ranking sent with the first render; the rest loads after hydration. */
 export const HOME_PREVIEW_SIZE = 20;
@@ -26,14 +40,20 @@ export interface HomeCatalogModel {
     | "artificial_analysis_math_index"
     | "frontiercode_2_0"
     | "frontiermath_tiers_1_3"
+    | "arc_agi_2"
+    | "lmarena_text"
+    | "lmarena_text_to_image"
+    | "lmarena_text_to_video"
     | "agentic_index"
     | "cyber_index"
-  >>;
+  > & Record<(typeof HOME_MEDIA_EVALUATION_KEYS)[number], number>>;
   pricing: Partial<Pick<Pricing, "price_1m_blended_3_to_1">>;
   median_output_tokens_per_second?: number;
   context_window_tokens?: number;
   release_date?: string;
   is_open_weights?: true;
+  /** Its creator publishes examples the site shows. */
+  has_examples?: true;
   reasoning_model?: true;
   is_stealth?: true;
   /** Present when Artificial Analysis marks the model as not publicly available. */
@@ -136,17 +156,23 @@ function compactModel(model: LLMModel, creator: Pick<ModelCreator, "name" | "slu
     "artificial_analysis_math_index",
     "frontiercode_2_0",
     "frontiermath_tiers_1_3",
+    "arc_agi_2",
+    "lmarena_text",
+    "lmarena_text_to_image",
+    "lmarena_text_to_video",
     "agentic_index",
     "cyber_index",
+    ...HOME_MEDIA_EVALUATION_KEYS,
   ] as const) {
     const value = model.evaluations[key];
-    if (present(value)) row.evaluations[key] = value;
+    if (typeof value === "number" && present(value)) row.evaluations[key] = value;
   }
   if (present(model.pricing.price_1m_blended_3_to_1)) row.pricing.price_1m_blended_3_to_1 = model.pricing.price_1m_blended_3_to_1;
   if (present(model.median_output_tokens_per_second)) row.median_output_tokens_per_second = model.median_output_tokens_per_second;
   if (present(model.context_window_tokens)) row.context_window_tokens = model.context_window_tokens;
   if (model.release_date) row.release_date = model.release_date;
   if (isOpenWeightsModel(model)) row.is_open_weights = true;
+  if (modelExamples(model)) row.has_examples = true;
   if (model.reasoning_model) row.reasoning_model = true;
   if (model.is_stealth) row.is_stealth = true;
   const restriction = modelAccessRestriction(model);

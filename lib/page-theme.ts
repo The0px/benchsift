@@ -6,7 +6,7 @@
  * with, and for how its cards arrive (`data-page-motion`). Client-safe.
  */
 
-export type PageTheme = "benchsift" | "aa" | "datacurve" | "cognition" | "epoch" | "cursor" | "nous" | "android" | "creator";
+export type PageTheme = "benchsift" | "aa" | "datacurve" | "cognition" | "epoch" | "cursor" | "nous" | "android" | "huggingface" | "creator";
 
 /** How cards arrive: dropped, risen, slid in from the left, popped, or flickered on like a screen. */
 export type PageMotion = "fall" | "rise" | "slide" | "pop" | "flicker";
@@ -18,6 +18,13 @@ const BY_PATH: ReadonlyArray<readonly [prefix: string, theme: PageTheme]> = [
   ["/benchmarks/cursorbench", "cursor"],
   ["/benchmarks/hermes-index", "nous"],
   ["/benchmarks/android-bench", "android"],
+  ["/benchmarks/open-asr", "huggingface"],
+  ["/benchmarks/harness-leaderboard", "huggingface"],
+  ["/benchmarks/mteb", "huggingface"],
+  // Sources with no palette of their own keep BenchSift's, rather than wear Artificial Analysis's.
+  ["/benchmarks/lmarena", "benchsift"],
+  ["/benchmarks/arc-agi", "benchsift"],
+  ["/benchmarks/matharena", "benchsift"],
   ["/benchmarks/", "aa"],
   ["/agents/", "aa"],
   ["/models/", "creator"],
@@ -44,5 +51,6 @@ export const PAGE_MOTION: Record<PageTheme, PageMotion> = {
   cognition: "slide",
   cursor: "slide",
   android: "pop",
+  huggingface: "rise",
   nous: "flicker",
 };

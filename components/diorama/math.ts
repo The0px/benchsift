@@ -102,6 +102,9 @@ export function turn(matrix: Mat4, [x, y, z]: Vec3): [number, number, number] {
   ];
 }
 
+/** The way from one place on the ground to another, in degrees right of facing the viewer: what an actor standing at the first faces to look at the second. */
+export const bearing = ([x, z]: readonly [number, number], [toX, toZ]: readonly [number, number]) => (Math.atan2(toX - x, toZ - z) * 180) / Math.PI;
+
 export const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 export const mix = (from: number, to: number, amount: number) => from + (to - from) * amount;
 

@@ -26,6 +26,13 @@ export const SCENES = {
   aa3d: () => import("./aa3d"),
   robotics: () => import("./robotics"),
   android: () => import("./android"),
+  openasr: () => import("./openasr"),
+  harness: () => import("./harness"),
+  lmarena: () => import("./lmarena"),
+  mteb: () => import("./mteb"),
+  arcagi: () => import("./arcagi"),
+  matharena: () => import("./matharena"),
+  examples: () => import("./examples"),
 } satisfies Record<string, SceneLoader>;
 
 export type SceneKind = keyof typeof SCENES;

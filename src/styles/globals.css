@@ -238,6 +238,10 @@
     min-width: 44px;
     min-height: 44px;
   }
+  /* A labelled button is tall enough for a finger wherever it stands. */
+  [data-slot="button"]:is([data-size="default"], [data-size="lg"]) {
+    min-height: 44px;
+  }
 }
 
 input[type="search"]::-webkit-search-cancel-button,
@@ -425,6 +429,27 @@ input[type="search"]::-ms-clear {
   --accent: #1c3a27; --accent-foreground: #c4eed0; --border: #3c4043; --input: #5f6368;
 }
 
+/* Hugging Face (Open ASR Leaderboard): white page, black ink, its cool greys, rounded buttons, the yellow and
+   amber of its mark, the amber deepened on white so links stay legible. The ink and the field rules are kept
+   neutral, as the accent is mixed with them: a grey with a blue cast would pull it towards pink. */
+[data-page-theme="huggingface"] {
+  --theme-1: #ffd21e; --theme-2: #e17100; --theme-3: #7b3306;
+  --background: #ffffff; --foreground: #000000;
+  --card: #ffffff; --card-foreground: #000000; --popover: #ffffff; --popover-foreground: #000000;
+  --primary: #101828; --primary-foreground: #ffffff;
+  --secondary: #f3f4f6; --secondary-foreground: #101828; --muted: #f3f4f6; --muted-foreground: #4a5565;
+  --accent: #e5e7eb; --accent-foreground: #101828; --border: #e5e7eb; --input: #d4d4d4;
+  --radius: 0.5rem; --button-radius: 0.5rem; --heading-weight: 600; --heading-tracking: -0.01em;
+}
+.dark[data-page-theme="huggingface"] {
+  --theme-2: #ff9d00; --theme-3: #fee685;
+  --background: #0b0f19; --foreground: #e6e6e6;
+  --card: #101828; --card-foreground: #e6e6e6; --popover: #101828; --popover-foreground: #e6e6e6;
+  --primary: #f3f4f6; --primary-foreground: #0b0f19;
+  --secondary: #1e2939; --secondary-foreground: #e6e6e6; --muted: #1e2939; --muted-foreground: #99a1af;
+  --accent: #364153; --accent-foreground: #e6e6e6; --border: #1e2939; --input: #4d4d4d;
+}
+
 /* What every theme derives from its three colours. */
 [data-page-theme]:not([data-page-theme="benchsift"]) {
   --ramp-1: var(--theme-1);
@@ -516,6 +541,7 @@ input[type="search"]::-ms-clear {
 .diorama.hue-cursor { --hue: #f54e00; }
 .diorama.hue-nous { --hue: #2626e8; }
 .diorama.hue-android { --hue: #34a853; }
+.diorama.hue-huggingface { --hue: #ff9d00; }
 .dark .diorama.hue-aa { --hue: #9d6bff; }
 .dark .diorama.hue-cognition { --hue: #6a55ff; }
 .dark .diorama.hue-cursor { --hue: #ff6a24; }

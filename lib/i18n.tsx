@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useCallback, useMemo, type ReactNo
 
 import { switchLocaleHref } from "./locale";
 import type { BenchmarkHubGroup } from "./benchmark-hub";
+import type { OpenAsrView } from "./open-asr-data";
 
 export type Lang = "fr" | "en";
 
@@ -19,10 +20,33 @@ function ordinal(value: number): string {
 
 export type SeoPageKey =
   | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
-  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "robotics" | "personality" | "about" | "privacy" | "legal" | "accessibility";
+  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "examples" | "about" | "privacy" | "legal" | "accessibility";
 
 /** Benchmark pages with a "what to take away" sentence. */
-export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "robotics" | "personality";
+export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena";
+
+/** What a page built on the shared ranked-table view says of its own source. */
+export interface LeaderboardCopy {
+  title: string;
+  description: string;
+  viewOnSource: string;
+  empty: string;
+  /** Header of the score column, and what that score is. */
+  score: string;
+  scoreHint: string;
+  costHint?: string;
+  entriesHint: string;
+  /** Names of the source's boards, by board id. */
+  boards: Record<string, string>;
+  /** Headers of the source's other figures, by column key. */
+  columns: Record<string, string>;
+  /** The source's English notes on an entry, translated; one left out keeps its source text. */
+  notes?: Record<string, string>;
+  methodDescription: string;
+  method: Record<string, string>;
+  /** The source, with the day it dates the board when it does. */
+  sourceNote: (date: string | null) => string;
+}
 
 export interface Translations {
   /** Page titles and descriptions for search results and link previews. */
@@ -233,8 +257,15 @@ export interface Translations {
     safety: string;
     robotics: string;
     personality: string;
+    openAsr: string;
+    harnessLeaderboard: string;
+    lmArena: string;
+    mteb: string;
+    arcAgi: string;
+    mathArena: string;
     models: string;
     about: string;
+    examples: string;
     otherBenchmarks: string;
     allBenchmarks: string;
     dataSources: string;
@@ -245,6 +276,16 @@ export interface Translations {
     title: string;
     description: string;
     latestModels: string;
+  };
+  /** The gallery of official examples. */
+  examples: {
+    title: string;
+    lead: string;
+    showAll: (megabytes: string) => string;
+    empty: string;
+    audio: string;
+    images: (count: number) => string;
+    method: string;
   };
   about: {
     title: string;
@@ -293,9 +334,34 @@ export interface Translations {
       speed: string;
       price: string;
       cyber: string;
+      arena: string;
+      arc_agi: string;
+      image: string;
+      image_editing: string;
+      image_arena: string;
+      video: string;
+      image_to_video: string;
+      video_arena: string;
+      tts: string;
+      stt: string;
+      voice: string;
+      voice_dynamics: string;
+      voice_agent: string;
+      /** What a model produces: each kind has its own rankings. */
+      kindLabel: string;
+      kinds: Record<"text" | "image" | "video" | "tts" | "stt" | "voice", string>;
+      /** The measure heading the column of an image, video or speech ranking. */
+      measures: Record<"elo" | "stt" | "voice" | "voice_dynamics" | "voice_agent", string>;
+      /** What each image, video or speech ranking measures at Artificial Analysis. */
+      mediaSources: Record<
+        "image" | "image_editing" | "video" | "image_to_video" | "tts" | "stt" | "voice" | "voice_dynamics" | "voice_agent",
+        string
+      >;
+      mediaSourceLink: string;
+      openAsrLink: string;
       rank: (position: number) => string;
       /** Which benchmark a ranking follows when it is not an Artificial Analysis index. */
-      sources: { coding: string; math: string };
+      sources: Record<"coding" | "math" | "arena" | "arc_agi" | "image_arena" | "video_arena", string>;
       sourceLink: string;
       /** The ranking's source did not answer the latest refresh: its scores date from `date`. */
       scoresAsOf: (date: string) => string;
@@ -399,6 +465,7 @@ export interface Translations {
       rerank: string;
       speech: string;
       transcription: string;
+      voice: string;
       decisions: string;
     };
   };
@@ -497,6 +564,7 @@ export interface Translations {
     addCompare: string;
     removeCompare: string;
     newBadge: string;
+    examplesBadge: string;
     agentic: string;
     huggingface: string;
     openWeightsBadge: string;
@@ -523,6 +591,12 @@ export interface Translations {
     aaIndices: string;
     standardBenchmarks: string;
     mediaBenchmarks: string;
+    examples: string;
+    examplesDescription: string;
+    examplesShow: (megabytes: string) => string;
+    examplesTextRead: string;
+    examplesVersion: (revision: string) => string;
+    examplesLicense: (license: string) => string;
     noBenchmarks: string;
     noBenchmarksDescription: string;
     appearances: string;
@@ -819,6 +893,92 @@ export interface Translations {
     headers: { model: string; score: string; cost: string; tokens: string; steps: string };
     chart: { title: string; hint: string; xAxis: string; axes: { cost: string; tokens: string; steps: string } };
     method: { tasks: string; runs: string; costs: string; matching: string; source: string };
+  };
+  harnessLeaderboard: {
+    title: string;
+    description: string;
+    methodDescription: string;
+    rateHint: string;
+    reliabilityHint: string;
+    tieHint: string;
+    empty: string;
+    sourceNote: (version: string) => string;
+    viewOnSource: string;
+    search: string;
+    harnesses: string;
+    sortBy: string;
+    model: string;
+    allModels: string;
+    effort: string;
+    allEfforts: string;
+    stats: {
+      harnesses: string;
+      harnessesHint: string;
+      best: string;
+      tied: (name: string, others: number) => string;
+      cheapest: string;
+      version: string;
+      versionDetail: (date: string) => string;
+    };
+    headers: { harness: string; rate: string; cost: string; tokens: string; time: string; reliability: string };
+    method: { rate: string; ties: string; cost: string; reliability: string; versions: string; scope: string };
+  };
+  /** Words the ranked-table benchmark pages share. */
+  leaderboard: {
+    board: string;
+    model: string;
+    cost: string;
+    sortBy: string;
+    search: string;
+    entries: string;
+    /** Asks for the rows past the first ones. */
+    showAll: (count: number) => string;
+    /** Names the link to the page the source gives for an entry. */
+    onSource: (name: string) => string;
+    stats: { entries: string; best: string; tied: (name: string, others: number) => string; cheapest: string; cheapestHint: string; boards: string; updated: string };
+  };
+  lmArena: LeaderboardCopy;
+  mteb: LeaderboardCopy;
+  arcAgi: LeaderboardCopy;
+  mathArena: LeaderboardCopy;
+  openAsr: {
+    title: string;
+    description: string;
+    methodDescription: string;
+    empty: string;
+    /** A table the source no longer publishes. */
+    emptyView: string;
+    /** The source, with the version and the day it states when it states them. */
+    sourceNote: (version: string | null, date: string | null) => string;
+    viewOnSource: string;
+    search: string;
+    models: string;
+    sortBy: string;
+    openOnly: string;
+    allModels: string;
+    ensemble: string;
+    unranked: string;
+    /** Names the link to the page the leaderboard gives for a model. */
+    onSource: (model: string) => string;
+    /** Which way each figure reads: an error rate is better lower. */
+    legend: string;
+    views: Record<OpenAsrView, string>;
+    viewHints: Record<OpenAsrView, string>;
+    stats: {
+      models: string;
+      modelsHint: string;
+      openWeights: (count: string) => string;
+      lowest: string;
+      lowestHint: string;
+      fastest: string;
+      fastestHint: string;
+      ranked: string;
+      rankedDetail: (languages: string) => string;
+      version: string;
+      versionDetail: (date: string) => string;
+    };
+    headers: { model: string; averageWer: string; averageEr: string; rtfx: string; entityMatch: string; coverage: string; datasets: string; languages: string };
+    method: { wer: string; average: string; rtfx: string; entityMatch: string; marks: string; matching: string; leftOut: string };
   };
   hermesIndex: {
     title: string;
@@ -1158,6 +1318,15 @@ export interface Translations {
     critpt_v2: string;
     frontiermath_tiers_1_3: string;
     frontiermath_tier_4: string;
+    arc_agi_2: string;
+    lmarena_text: string;
+    lmarena_text_to_image: string;
+    lmarena_text_to_video: string;
+    epoch_gpqa_diamond: string;
+    epoch_otis_mock_aime: string;
+    epoch_simpleqa_verified: string;
+    epoch_chess_puzzles: string;
+    epoch_mirrorcode: string;
     critpt_v2_hard: string;
     vials_aa: string;
     frontiercode_v1_1: string;
@@ -1201,7 +1370,14 @@ const T: Record<Lang, Translations> = {
         decisionIndex: { title: "Decision Index : benchmark de décision des modèles d'IA - BenchSift", description: "Comparez modèles de décision et modèles de langage sur la lecture de documents, la constance, l'appel d'outils, les connaissances et le raisonnement, avec coût et temps par tâche." },
         cyber: { title: "Cyber Index : benchmark de cybersécurité des modèles d'IA - BenchSift", description: "Les performances des modèles d'IA en cybersécurité dans un seul classement : scores, refus de sécurité, modèles à accès restreint et coût par tâche." },
         robotics: { title: "AA-Robotics : benchmark de robotique des modèles d'IA - BenchSift", description: "Des modèles de langage pilotent un bras robotique sur des tâches de table : score, coût et temps par tâche, comparés à un humain, avec les vidéos des essais." },
+        harnessLeaderboard: { title: "Harness Leaderboard : harnais d'agents comparés - BenchSift", description: "Quel harnais d'agent tire le meilleur d'un même modèle ? Harness Leaderboard de harness-hub : Claude Code, Codex, OpenClaw, Hermes Agent et d'autres, comparés à modèle fixe, avec coût et fiabilité." },
+        lmArena: { title: "LMArena : classement par votes à l'aveugle - BenchSift", description: "Quels modèles les gens préfèrent-ils vraiment ? Les cotes d'Arena (LMArena), issues de votes à l'aveugle, avec intervalles de confiance : texte, vision, développement web, recherche, image et vidéo." },
+        mteb: { title: "MTEB : classement des modèles d'embeddings - BenchSift", description: "Quel modèle d'embeddings choisir ? Le classement MTEB : moyenne sur toutes les tâches en multilingue, en anglais et en recherche documentaire (RTEB), avec taille et dimension des vecteurs." },
+        arcAgi: { title: "ARC-AGI : raisonnement sur des puzzles inédits - BenchSift", description: "Quels modèles résolvent des problèmes jamais vus ? Les résultats ARC-AGI-1, 2 et 3 de la fondation ARC Prize sur ses jeux semi-privés, avec le coût par tâche." },
+        mathArena: { title: "MathArena : les modèles face aux compétitions de maths - BenchSift", description: "Quels modèles sont les meilleurs en mathématiques ? Le classement général de MathArena : performance attendue sur des compétitions récentes, intervalle de confiance et coût par problème." },
+        openAsr: { title: "Open ASR Leaderboard : reconnaissance vocale - BenchSift", description: "Quels modèles transcrivent le mieux la parole ? Open ASR Leaderboard de Hugging Face : taux d'erreur de mots moyen et vitesse des modèles ouverts et propriétaires, en anglais, en plusieurs langues et sur de longs enregistrements." },
         personality: { title: "AA-PersonalityBench : la personnalité des modèles d'IA - BenchSift", description: "Quel modèle d'IA est le plus drôle, le plus direct ou le plus flagorneur ? Les 30 traits de personnalité d'AA-PersonalityBench, notés par un Elo pour chaque modèle." },
+        examples: { title: "Exemples officiels de modèles d'IA : images et audio - BenchSift", description: "Ce que produisent vraiment les modèles : images et extraits audio publiés par leurs créateurs sur Hugging Face, affichés tels quels, avec la version et la licence." },
         about: { title: "À propos de BenchSift - Comparaison indépendante des modèles d'IA", description: "Pourquoi BenchSift simplifie la comparaison des modèles d'IA, d'où viennent ses données et pourquoi c'est une alternative à Artificial Analysis, pas un concurrent." },
         privacy: { title: "Confidentialité | BenchSift", description: "Comment BenchSift traite la mesure d'audience, les cookies et vos données." },
         legal: { title: "Mentions légales | BenchSift", description: "Éditeur, hébergement, licence et sources des données de BenchSift." },
@@ -1264,6 +1440,12 @@ const T: Record<Lang, Translations> = {
         decisionIndex: "L'index pondère six évaluations, AA-Paperclip comptant pour 30 % : un modèle peut mener au total tout en étant derrière sur l'une d'elles. Modèles de décision et modèles de langage y sont classés sur la même échelle.",
         cyber: "Chaque résultat se partage entre réussites, blocages de sécurité et échecs : un blocage signifie que le modèle ou son fournisseur a refusé la tâche, donc un score plus bas n'est pas toujours un manque de compétence. Les modèles à accès restreint ne sont pas publics ; le filtre Disponibilité ne garde que ceux que tout le monde peut appeler.",
         robotics: "Un modèle de langage pilote le bras robotique, et son score se lit face à celui d'un opérateur humain sur les mêmes tâches de table ; les vidéos des essais montrent où chaque tentative échoue.",
+        harnessLeaderboard: "Le modèle est le même pour tous : l'écart vient du harnais. Beaucoup de harnais sont à égalité statistique, d'où les rangs partagés ; à score égal, comparez le coût par essai et la fiabilité sur trois essais.",
+        lmArena: "La cote mesure une préférence, pas l'exactitude : le style et la forme d'une réponse comptent aussi dans un vote. Regardez l'intervalle avant de départager deux modèles voisins, et l'arène qui ressemble à votre usage.",
+        mteb: "Aucun modèle ne mène sur toutes les tâches : la moyenne cache des écarts selon l'usage. Pour de la recherche documentaire, regardez d'abord RTEB, puis la taille du modèle et la dimension des vecteurs, qui pèsent sur le coût d'hébergement.",
+        arcAgi: "ARC-AGI mesure la capacité à résoudre un problème jamais vu, pas les connaissances. Le score se lit avec le coût par tâche, qui peut varier fortement entre deux résultats proches.",
+        mathArena: "Les modèles en tête sont souvent séparés par moins que leur marge d'erreur : lisez l'intervalle. À performance proche, le coût par problème fait la différence.",
+        openAsr: "Ici, le chiffre le plus bas gagne : le taux d'erreur de mots (WER) compte les mots mal transcrits. La moyenne mêle des jeux de données très différents, des réunions aux appels de résultats financiers : regardez la colonne qui ressemble à vos enregistrements, et le RTFx si la vitesse compte.",
         personality: "Ici, un Elo mesure à quel point un modèle montre un trait, pas sa qualité : un Elo élevé en flagornerie est un signal d'alerte, pas une victoire. C'est pourquoi cette page ne désigne aucun meneur global.",
       },
       homeAbout: {
@@ -1428,7 +1610,7 @@ const T: Record<Lang, Translations> = {
             },
             {
                   "title": "Statistiques et services tiers",
-                  "body": "Avec votre consentement, le site charge Rybbit depuis rybbit.nxtaigen.com pour comprendre les visites et améliorer le service : pages et paramètres d’URL, navigation, liens sortants, clics, copies, interactions avec les formulaires, erreurs et performances. La relecture de sessions est activée ; les valeurs saisies y sont masquées. Le serveur de statistiques reçoit aussi des informations techniques de connexion. Aucun script Rybbit ne se charge avant votre accord ou après un refus. Cette instance est hébergée sur le même VPS OVHcloud à Gravelines (GRA), en France. Les relectures de sessions utilisent la conservation par défaut de Rybbit, annoncée à 30 jours. La durée de conservation des statistiques de visite reste à vérifier. Les polices et logos sont hébergés avec le site ; les données du catalogue sont récupérées par le serveur auprès des sources citées. Les services ouverts via des liens externes appliquent leurs propres règles."
+                  "body": "Avec votre consentement, le site charge Rybbit depuis rybbit.nxtaigen.com pour comprendre les visites et améliorer le service : pages et paramètres d’URL, navigation, liens sortants, clics, copies, interactions avec les formulaires, erreurs et performances. La relecture de sessions est activée ; les valeurs saisies y sont masquées. Le serveur de statistiques reçoit aussi des informations techniques de connexion. Aucun script Rybbit ne se charge avant votre accord ou après un refus. Cette instance est hébergée sur le même VPS OVHcloud à Gravelines (GRA), en France. Les relectures de sessions utilisent la conservation par défaut de Rybbit, annoncée à 30 jours. La durée de conservation des statistiques de visite reste à vérifier. Les polices et logos sont hébergés avec le site ; les données du catalogue sont récupérées par le serveur auprès des sources citées. Les exemples officiels d’une fiche modèle ne sont chargés depuis huggingface.co que lorsque vous cliquez pour les afficher : Hugging Face reçoit alors votre adresse IP et des informations techniques de connexion. Les services ouverts via des liens externes appliquent leurs propres règles."
             },
             {
                   "title": "Hébergement et journaux techniques",
@@ -1488,9 +1670,16 @@ const T: Record<Lang, Translations> = {
       safety: "Safety Index",
       robotics: "AA-Robotics",
       personality: "AA-PersonalityBench",
+      openAsr: "Open ASR Leaderboard",
+      harnessLeaderboard: "Harness Leaderboard",
+      lmArena: "LMArena",
+      mteb: "MTEB",
+      arcAgi: "ARC-AGI",
+      mathArena: "MathArena",
       models: "Modèles",
       allModels: "Tous les modèles",
       about: "À propos",
+      examples: "Exemples",
       otherBenchmarks: "Autres benchmarks",
       allBenchmarks: "Tous les benchmarks",
       dataSources: "Sources de données",
@@ -1501,6 +1690,15 @@ const T: Record<Lang, Translations> = {
       title: "Modèles d'IA",
       description: "Comparez les performances, les prix et les capacités des modèles, avec leurs sources.",
       latestModels: "Derniers modèles",
+    },
+    examples: {
+      title: "Exemples officiels",
+      lead: "Ce que produit vraiment un modèle : les images et les extraits audio que son créateur publie dans son dépôt Hugging Face, affichés tels quels. Chaque fichier a été regardé avant d'être listé et reste figé à une version du dépôt.",
+      showAll: (megabytes) => `Tout afficher (${megabytes} Mo)`,
+      empty: "Aucun modèle du catalogue n'a d'exemple vérifié pour le moment.",
+      audio: "Audio",
+      images: (count) => `${count} image${count > 1 ? "s" : ""}`,
+      method: "Les fichiers sont chargés depuis huggingface.co quand vous les demandez, jamais avant. Un modèle sans exemple ici n'en publie pas dans son dépôt officiel, ou les siens n'ont pas encore été vérifiés : BenchSift n'en génère aucun lui-même.",
     },
     about: {
       title: "À propos de BenchSift",
@@ -1566,9 +1764,48 @@ const T: Record<Lang, Translations> = {
         speed: "Vitesse",
         price: "Prix",
         cyber: "Cyber",
+        arena: "LMArena",
+        arc_agi: "ARC-AGI",
+        image: "Génération",
+        image_editing: "Retouche",
+        image_arena: "LMArena",
+        video: "Texte vers vidéo",
+        image_to_video: "Image vers vidéo",
+        video_arena: "LMArena",
+        tts: "Synthèse vocale",
+        stt: "Transcription",
+        voice: "Raisonnement",
+        voice_dynamics: "Conversation",
+        voice_agent: "Agent",
+        kindLabel: "Type de modèle",
+        kinds: { text: "Texte", image: "Image", video: "Vidéo", tts: "TTS", stt: "STT", voice: "Voix" },
+        measures: {
+          elo: "Elo",
+          stt: "AA-WER",
+          voice: "Big Bench Audio",
+          voice_dynamics: "Full Duplex Bench",
+          voice_agent: "τ-Voice",
+        },
+        mediaSources: {
+          image: "Elo de l'arène texte vers image d'Artificial Analysis : des votants choisissent à l'aveugle entre deux images générées pour la même consigne.",
+          image_editing: "Elo de l'arène de retouche d'Artificial Analysis : des votants choisissent à l'aveugle entre deux retouches de la même image.",
+          video: "Elo de l'arène texte vers vidéo d'Artificial Analysis : des votants choisissent à l'aveugle entre deux vidéos générées pour la même consigne.",
+          image_to_video: "Elo de l'arène image vers vidéo d'Artificial Analysis : des votants choisissent à l'aveugle entre deux vidéos tirées de la même image.",
+          tts: "Elo de l'arène de synthèse vocale d'Artificial Analysis : des votants choisissent à l'aveugle entre deux voix lisant le même texte.",
+          stt: "AA-WER d'Artificial Analysis : la part des mots mal transcrits sur environ huit heures d'audio. Le plus bas est le meilleur.",
+          voice: "Big Bench Audio d'Artificial Analysis : la part des questions de raisonnement, posées à voix haute, auxquelles le modèle répond juste à voix haute.",
+          voice_dynamics: "Sous-ensemble de Full Duplex Bench mesuré par Artificial Analysis : pauses, tours de parole, interruptions et signaux d'écoute.",
+          voice_agent: "τ-Voice de Sierra, mesuré par Artificial Analysis : la part des appels de service client que le modèle résout.",
+        },
+        mediaSourceLink: "Voir chez Artificial Analysis",
+        openAsrLink: "Autre mesure : Open ASR Leaderboard",
         rank: (position) => `Rang ${position}`,
         sources: {
           coding: "Classé par FrontierCode 2.0 d'Artificial Analysis, qui évalue les modèles récents. Son ancien Coding Index reste disponible en mode Avancé.",
+          arena: "Classé par la cote de l'arène texte d'Arena (LMArena) : des personnes votent à l'aveugle entre deux réponses. Elle mesure une préférence, pas l'exactitude.",
+          arc_agi: "Classé par ARC-AGI-2 de la fondation ARC Prize : la part de puzzles inédits résolus sur son jeu semi-privé. Un modèle évalué à plusieurs niveaux de raisonnement garde son meilleur score.",
+          image_arena: "Classé par la cote de l'arène texte vers image d'Arena (LMArena) : des personnes votent à l'aveugle entre deux images générées pour la même consigne.",
+          video_arena: "Classé par la cote de l'arène texte vers vidéo d'Arena (LMArena) : des personnes votent à l'aveugle entre deux vidéos générées pour la même consigne.",
           math: "Classé par FrontierMath Tiers 1–3 d'Epoch AI : problèmes de recherche inédits, résolus par les modèles récents. Le Math Index d'Artificial Analysis, qui ne couvre plus les nouveaux modèles, reste en mode Avancé.",
         },
         sourceLink: "Voir le benchmark",
@@ -1672,8 +1909,9 @@ const T: Record<Lang, Translations> = {
         audio: "Audio",
         video: "Vidéo",
         rerank: "Rerank",
-        speech: "Speech",
-        transcription: "Transcription",
+        speech: "Synthèse vocale (TTS)",
+        transcription: "Transcription (STT)",
+        voice: "Conversation vocale",
         decisions: "Décisions",
       },
     },
@@ -1789,6 +2027,7 @@ const T: Record<Lang, Translations> = {
       addCompare: "Ajouter à la comparaison",
       removeCompare: "Retirer de la comparaison",
       newBadge: "Nouveau",
+      examplesBadge: "Exemples",
       agentic: "Agentic",
       huggingface: "Hugging Face",
       openWeightsBadge: "Poids ouverts",
@@ -1815,6 +2054,12 @@ const T: Record<Lang, Translations> = {
       aaIndices: "Indices Artificial Analysis",
       standardBenchmarks: "Benchmarks standard",
       mediaBenchmarks: "Benchmarks média Artificial Analysis",
+      examples: "Exemples officiels",
+      examplesDescription: "Fichiers d'exemple que le créateur du modèle publie dans son dépôt Hugging Face, affichés tels quels. Ils sont chargés depuis huggingface.co à votre demande.",
+      examplesShow: (megabytes) => `Afficher les exemples (${megabytes} Mo)`,
+      examplesTextRead: "Texte lu :",
+      examplesVersion: (revision) => `Version ${revision}`,
+      examplesLicense: (license) => `Licence ${license}`,
       noBenchmarks: "Benchmarks indisponibles",
       noBenchmarksDescription: "Aucune donnée de benchmark n'est disponible pour cette catégorie de modèle via les API suivies. Les prix, modalités et liens officiels restent affichés quand ils existent.",
       appearances: "apparitions",
@@ -2184,6 +2429,203 @@ const T: Record<Lang, Translations> = {
         source: "Cursor conçoit le benchmark et l'agent qui l'exécute : les résultats reflètent son propre environnement.",
       },
     },
+    harnessLeaderboard: {
+      title: "Harness Leaderboard",
+      description: "Classement de harness-hub (Hugging Face) : des harnais d'agents comme Claude Code, Codex, OpenClaw ou Hermes Agent, comparés avec le même modèle, sur les mêmes tâches et au même effort de raisonnement.",
+      methodDescription: "Le Harness Leaderboard est publié par harness-hub sur Hugging Face. Chaque harnais fait tourner les mêmes modèles à poids ouverts sur les mêmes tâches de terminal et de code, trois essais par tâche, à effort de raisonnement imposé : l'écart entre deux lignes vient du harnais, pas du modèle. BenchSift affiche les tableaux de la source sans les recalculer.",
+      rateHint: "Moyenne des taux de résolution des benchmarks notés par la source. Le trait sur la barre est l'intervalle de confiance à 95 %.",
+      reliabilityHint: "Part des tâches résolues aux trois essais.",
+      tieHint: "Les harnais que la source ne peut pas départager statistiquement partagent le rang du premier de leur groupe : plusieurs lignes peuvent porter le même numéro.",
+      empty: "Données du Harness Leaderboard indisponibles pour le moment.",
+      sourceNote: (version) => `Source : ${version}, harness-hub sur Hugging Face. Les chiffres sont ceux que publie la source.`,
+      viewOnSource: "Voir sur Hugging Face",
+      search: "Rechercher un harnais ou un éditeur…",
+      harnesses: "harnais",
+      sortBy: "Trier par",
+      model: "Modèle",
+      allModels: "Tous les modèles",
+      effort: "Effort de raisonnement",
+      allEfforts: "Tous les efforts",
+      stats: {
+        harnesses: "Harnais comparés",
+        harnessesHint: "Dans la vue choisie : un modèle à un effort de raisonnement, ou l'agrégat de la source.",
+        best: "Meilleur taux de réussite",
+        tied: (name, others) => `${name}, à égalité statistique avec ${others} ${others > 1 ? "autres" : "autre"}`,
+        cheapest: "Le moins cher par essai",
+        version: "Version",
+        versionDetail: (date) => `Calculée le ${date}`,
+      },
+      headers: { harness: "Harnais", rate: "Taux de réussite", cost: "Coût par essai", tokens: "Tokens par essai", time: "Durée par essai", reliability: "Fiabilité 3/3" },
+      method: {
+        rate: "Taux de réussite : moyenne des taux de résolution des benchmarks que la source note, chacun affiché dans sa colonne.",
+        ties: "Rang : les harnais que la source ne peut pas départager statistiquement partagent le rang du premier de leur groupe.",
+        cost: "Coût, tokens et durée : moyennes par essai, un essai étant une tentative sur une tâche.",
+        reliability: "Fiabilité 3/3 : part des tâches résolues aux trois essais.",
+        versions: "Chaque harnais est testé à la version indiquée sous son nom.",
+        scope: "Limites : seuls des modèles à poids ouverts sont testés, sur des tâches de terminal et de code. Le score composite de la source, dont le visiteur règle lui-même la pondération, n'est pas repris.",
+      },
+    },
+    leaderboard: {
+      board: "Classement",
+      model: "Modèle",
+      cost: "Coût",
+      sortBy: "Trier par",
+      search: "Rechercher un modèle ou une organisation…",
+      entries: "résultats",
+      showAll: (count) => `Afficher les ${count} résultats`,
+      onSource: (name) => `${name}, sur le site source`,
+      stats: {
+        entries: "Résultats",
+        best: "Meilleur score",
+        tied: (name, others) => `${name} et ${others} autre${others > 1 ? "s" : ""} à égalité`,
+        cheapest: "Le moins cher",
+        cheapestHint: "Parmi la première moitié du classement, pour qu'un résultat bon marché mais faible ne l'emporte pas.",
+        boards: "Classements",
+        updated: "Publié le",
+      },
+    },
+    lmArena: {
+      title: "LMArena",
+      description: "Les classements d'Arena (LMArena) : des personnes comparent à l'aveugle deux réponses à la même demande et votent, et chaque modèle en tire une cote. Texte, vision, développement web, recherche, image et vidéo.",
+      viewOnSource: "Voir le jeu de données",
+      empty: "Le classement LMArena est momentanément indisponible.",
+      score: "Cote",
+      scoreHint: "Cote Arena, tirée des votes à l'aveugle entre deux réponses : plus elle est haute, plus le modèle est préféré. La barre situe la cote entre la plus basse et la plus haute de l'arène ; le trait est l'intervalle de confiance publié.",
+      entriesHint: "Modèles classés dans l'arène affichée, catégorie générale.",
+      boards: {
+        text: "Texte",
+        vision: "Vision",
+        webdev: "Développement web",
+        search: "Recherche web",
+        document: "Documents",
+        text_to_image: "Texte vers image",
+        image_edit: "Retouche d'image",
+        text_to_video: "Texte vers vidéo",
+        image_to_video: "Image vers vidéo",
+        video_edit: "Retouche vidéo",
+      },
+      columns: { votes: "Votes" },
+      notes: { Proprietary: "Propriétaire" },
+      methodDescription: "Arena fait voter ses visiteurs entre deux réponses anonymes à la même demande, puis en tire une cote par modèle.",
+      method: {
+        rating: "Une cote ne se lit qu'à l'intérieur de son arène : la même valeur en texte et en vision ne se compare pas.",
+        interval: "Deux modèles dont les intervalles se chevauchent ne sont pas départagés par les votes.",
+        rank: "Le rang est celui que publie Arena ; la recherche ne le renumérote pas.",
+        scope: "Seule la catégorie générale de chaque arène est reprise. Les classements par thème et par style, et l'arène des agents, notée autrement, ne le sont pas.",
+        names: "Un modèle est relié au catalogue quand son nom et son niveau de raisonnement y correspondent ; sinon il garde le nom que lui donne Arena.",
+      },
+      sourceNote: (date) => `Source : jeu de données lmarena-ai/leaderboard-dataset sur Hugging Face (CC BY 4.0)${date ? `, classement publié le ${date}` : ""}.`,
+    },
+    mteb: {
+      title: "MTEB",
+      description: "Le Massive Text Embedding Benchmark compare les modèles d'embeddings : recherche, classification, regroupement, similarité de phrases. Moyenne sur toutes les tâches, en multilingue, en anglais et en recherche documentaire (RTEB).",
+      viewOnSource: "Voir le classement MTEB",
+      empty: "Le classement MTEB est momentanément indisponible.",
+      score: "Moyenne (tâches)",
+      scoreHint: "Moyenne des scores sur toutes les tâches du benchmark, sur 100. Plus haut est meilleur.",
+      entriesHint: "Modèles qui ont fait toutes les tâches du benchmark affiché.",
+      boards: { multilingual: "Multilingue", english: "Anglais", retrieval: "RTEB" },
+      columns: { byType: "Moyenne (types)", parameters: "Paramètres", dimensions: "Dimensions", tokens: "Tokens max." },
+      methodDescription: "MTEB évalue un modèle d'embeddings sur des dizaines de tâches et publie le score de chacune. Les trois classements repris sont MTEB(Multilingual, v2), MTEB(eng, v2) et RTEB(beta), le benchmark de recherche documentaire.",
+      method: {
+        mean: "La moyenne par tâches donne le même poids à chaque tâche ; la moyenne par types regroupe d'abord les tâches par famille (recherche, classification, regroupement…).",
+        complete: "Un modèle qui n'a pas fait toutes les tâches n'a pas de moyenne dans la source : il n'est pas repris ici.",
+        rank: "Les lignes sont classées par moyenne des tâches. Le rang de la source, un décompte de Borda sur tous ses modèles, n'est pas repris.",
+        size: "Les paramètres, la dimension des vecteurs et la longueur maximale sont ceux que déclare la fiche du modèle dans MTEB.",
+        names: "Un modèle est relié au catalogue quand son dépôt Hugging Face est celui d'un seul modèle du catalogue.",
+      },
+      sourceNote: () => "Source : classement MTEB sur Hugging Face ; résultats du dépôt public de MTEB (CC0 1.0).",
+    },
+    arcAgi: {
+      title: "ARC-AGI",
+      description: "ARC-AGI mesure le raisonnement sur des puzzles inédits, faciles pour une personne et difficiles pour un modèle. Score sur le jeu semi-privé de la fondation ARC Prize, avec le coût par tâche.",
+      viewOnSource: "Voir le classement ARC Prize",
+      empty: "Le classement ARC-AGI est momentanément indisponible.",
+      score: "Score",
+      scoreHint: "Part des tâches résolues sur le jeu d'évaluation semi-privé. Plus haut est meilleur.",
+      costHint: "Coût moyen par tâche, en dollars, relevé par ARC Prize.",
+      entriesHint: "Systèmes évalués : un par modèle et par niveau de raisonnement.",
+      boards: { "arc-agi-2": "ARC-AGI-2", "arc-agi-3": "ARC-AGI-3", "arc-agi-1": "ARC-AGI-1" },
+      columns: {},
+      notes: { "Base LLM": "LLM de base", Custom: "Sur mesure", Refinement: "Raffinement", "CoT + Synthesis": "CoT + synthèse" },
+      methodDescription: "La fondation ARC Prize fait passer elle-même les modèles sur un jeu de tâches tenu à l'écart du public.",
+      method: {
+        sets: "ARC-AGI-1, 2 et 3 sont trois générations du benchmark : leurs scores ne se comparent pas entre eux. ARC-AGI-3 est interactif et son coût par tâche est rarement publié.",
+        cost: "Le score se lit avec le coût : un même modèle apparaît à plusieurs niveaux de raisonnement, plus chers quand il raisonne davantage.",
+        rank: "ARC Prize ne publie pas de rang : les lignes sont classées par score, et les ex æquo partagent le leur.",
+        scope: "Ne sont pas repris : les jeux publics, les participations au concours Kaggle, notées sur un autre jeu, et les panels humains.",
+        names: "Un système est relié au catalogue quand son nom et son niveau de raisonnement y correspondent ; sinon il garde le nom que lui donne ARC Prize.",
+      },
+      sourceNote: () => "Source : données du classement ARC Prize (arcprize.org).",
+    },
+    mathArena: {
+      title: "MathArena",
+      description: "MathArena fait passer aux modèles des compétitions de mathématiques récentes. Performance attendue sur l'ensemble des compétitions, avec son intervalle de confiance et le coût par problème.",
+      viewOnSource: "Voir le classement MathArena",
+      empty: "Le classement MathArena est momentanément indisponible.",
+      score: "Performance attendue",
+      scoreHint: "Performance moyenne attendue selon le modèle statistique (IRT) de MathArena. Le trait sur la barre est l'intervalle de confiance à 95 %.",
+      costHint: "Coût attendu par problème, en dollars, estimé par MathArena.",
+      entriesHint: "Modèles auxquels MathArena attribue une performance attendue.",
+      boards: { overall: "Général" },
+      columns: {},
+      methodDescription: "MathArena, un projet de l'ETH Zurich, évalue les modèles sur des compétitions et des olympiades de mathématiques récentes.",
+      method: {
+        expected: "Tous les modèles n'ont pas passé toutes les compétitions : la performance attendue est estimée par un modèle statistique, ce n'est pas une moyenne brute.",
+        interval: "Deux modèles dont les intervalles se chevauchent ne sont pas départagés.",
+        cost: "Le coût est une estimation par problème, moyennée sur les compétitions en cours.",
+        rank: "Le rang est celui que publie MathArena ; les systèmes qu'il liste sans performance attendue ne sont pas repris.",
+        names: "Un modèle est relié au catalogue quand son nom et son niveau de raisonnement y correspondent ; sinon il garde le nom que lui donne MathArena.",
+      },
+      sourceNote: () => "Source : classement général de MathArena (matharena.ai).",
+    },
+    openAsr: {
+      title: "Open ASR Leaderboard",
+      description: "Classement de reconnaissance vocale de Hugging Face : des modèles de transcription ouverts et propriétaires, classés par taux d'erreur de mots moyen en anglais, en plusieurs langues et sur de longs enregistrements, avec leur vitesse.",
+      methodDescription: "L'Open ASR Leaderboard est publié par Hugging Face (hf-audio), avec un code d'évaluation ouvert sur GitHub. Les modèles transcrivent des jeux de test communs ; les textes sont normalisés avant le calcul du taux d'erreur de mots (WER). BenchSift reprend trois tableaux du classement tels qu'ils sont publiés, sans les recalculer.",
+      empty: "Données de l'Open ASR Leaderboard indisponibles pour le moment.",
+      emptyView: "Le classement ne publie pas ce tableau pour le moment.",
+      sourceNote: (version, date) => `Données Hugging Face, Open ASR Leaderboard${version ? ` v${version}` : ""}${date ? `, mis à jour le ${date}` : ""}.`,
+      viewOnSource: "Voir sur Hugging Face",
+      search: "Rechercher un modèle ou une organisation…",
+      models: "modèles",
+      sortBy: "Trier par",
+      openOnly: "Poids ouverts",
+      allModels: "Tous",
+      ensemble: "Ensemble",
+      unranked: "Non classé",
+      onSource: (model) => `${model}, page indiquée par le classement`,
+      legend: "Taux d'erreur en %, le plus bas est le meilleur. RTFx et Entity Match : le plus haut est le meilleur. Un tiret signale un résultat non publié.",
+      views: { english: "Anglais", multilingual: "Multilingue", longform: "Longue durée" },
+      viewHints: {
+        english: "Enregistrements courts en anglais. La moyenne porte sur les jeux de données affichés, chacun comptant autant que les autres.",
+        multilingual: "La moyenne porte sur les langues affichées. Un modèle n'est classé que s'il a un résultat dans chacune ; les autres suivent, sans rang ni moyenne.",
+        longform: "Longs enregistrements en anglais. La moyenne porte sur les jeux de données affichés, chacun comptant autant que les autres.",
+      },
+      stats: {
+        models: "Modèles",
+        modelsHint: "Modèles de ce tableau, ouverts ou accessibles par API.",
+        openWeights: (count) => `dont ${count} à poids ouverts`,
+        lowest: "Erreur moyenne la plus basse",
+        lowestHint: "Moyenne des taux d'erreur du tableau, en %. Le plus bas est le meilleur.",
+        fastest: "RTFx le plus élevé",
+        fastestHint: "Secondes d'audio transcrites par seconde de calcul, mesurées par le classement. Les modèles évalués par API n'en ont pas.",
+        ranked: "Modèles classés",
+        rankedDetail: (languages) => `avec un résultat dans les ${languages} langues`,
+        version: "Version",
+        versionDetail: (date) => `Mise à jour du ${date}, selon le classement`,
+      },
+      headers: { model: "Modèle", averageWer: "WER moyen", averageEr: "Erreur moyenne", rtfx: "RTFx", entityMatch: "Entity Match", coverage: "Langues couvertes", datasets: "Jeux de données", languages: "Langues" },
+      method: {
+        wer: "Le WER est la part de mots mal transcrits (substitutions, suppressions, insertions) par rapport à la référence. Quelques langues, comme le chinois, sont notées au taux d'erreur de caractères.",
+        average: "La moyenne est celle des jeux de données ou des langues que le classement affiche par défaut ; il peut en afficher d'autres, que cette page ne reprend pas.",
+        rtfx: "Le RTFx est l'inverse du facteur temps réel : le nombre de secondes d'audio transcrites par seconde de calcul.",
+        entityMatch: "L'Entity Match de VoiceCodeBench est la part d'entités annotées (noms, nombres, identifiants) retrouvées dans la transcription ; il n'entre pas dans la moyenne.",
+        marks: "Les mentions « poids ouverts » et « ensemble » (plusieurs modèles combinés) sont celles du classement.",
+        matching: "Une ligne mène à une fiche du catalogue quand son identifiant est exactement le dépôt Hugging Face d'un modèle du catalogue ; sinon elle garde le lien donné par le classement.",
+        leftOut: "Les onglets de données privées, d'ajustement au benchmark et d'erreurs de référence ne sont pas repris, pas plus que les versions précédentes du classement.",
+      },
+    },
     hermesIndex: {
       title: "Hermes Index",
       description: "Index agentique de Nous Research : chaque modèle travaille dans l'agent Hermes sur quatre suites de tâches, avec le score et le coût moyen par tâche.",
@@ -2231,7 +2673,7 @@ const T: Record<Lang, Translations> = {
         coding: { title: "Code", description: "Agents de programmation sur de vrais dépôts, des tâches longues et des applications." },
         reasoning: { title: "Raisonnement et agents", description: "Mathématiques de recherche, suites agentiques et décisions calibrées." },
         safety: { title: "Sécurité", description: "Refus des demandes dangereuses, réponse aux demandes inoffensives, cybersécurité." },
-        beyond: { title: "Au-delà du texte", description: "Scènes 3D, robotique et style d'écriture par défaut." },
+        beyond: { title: "Au-delà du texte", description: "Scènes 3D, robotique, style d'écriture par défaut et reconnaissance vocale." },
       },
       leader: "En tête",
       count: (count, unit) => `${count} ${unit === "models" ? "modèles" : "résultats"}`,
@@ -2610,6 +3052,15 @@ const T: Record<Lang, Translations> = {
       critpt_v2: "CritPt v2",
       frontiermath_tiers_1_3: "FrontierMath Tiers 1–3 (Epoch AI)",
       frontiermath_tier_4: "FrontierMath Tier 4 (Epoch AI)",
+      arc_agi_2: "ARC-AGI-2 (ARC Prize)",
+      lmarena_text: "LMArena · Texte",
+      lmarena_text_to_image: "LMArena · Texte vers image",
+      lmarena_text_to_video: "LMArena · Texte vers vidéo",
+      epoch_gpqa_diamond: "GPQA Diamond (Epoch AI)",
+      epoch_otis_mock_aime: "OTIS Mock AIME 2024-2025 (Epoch AI)",
+      epoch_simpleqa_verified: "SimpleQA Verified (Epoch AI)",
+      epoch_chess_puzzles: "Problèmes d'échecs (Epoch AI)",
+      epoch_mirrorcode: "MirrorCode (Epoch AI)",
       critpt_v2_hard: "CritPt v2 (Hard Subset)",
       vials_aa: "VIALS-AA",
       frontiercode_v1_1: "FrontierCode 1.1",
@@ -2651,7 +3102,14 @@ const T: Record<Lang, Translations> = {
         decisionIndex: { title: "Decision Index: AI Decision-Making Benchmark - BenchSift", description: "Compare decision models and language models on document reading, consistency, tool calling, knowledge and reasoning, with cost and time per task." },
         cyber: { title: "Cyber Index: AI Cybersecurity Benchmark - BenchSift", description: "How AI models perform on cybersecurity tasks in one ranking: scores, safety refusals, trusted-access models and cost per task." },
         robotics: { title: "AA-Robotics: AI Robot Arm Benchmark - BenchSift", description: "Language models drive a robot arm on tabletop tasks: score, cost and time per task, compared with a human baseline, with run videos." },
+        harnessLeaderboard: { title: "Harness Leaderboard: Agent Harnesses Compared - BenchSift", description: "Which agent harness gets the most out of the same model? harness-hub's Harness Leaderboard: Claude Code, Codex, OpenClaw, Hermes Agent and others, compared with the model held fixed, with cost and reliability." },
+        lmArena: { title: "LMArena: Blind-Vote Model Leaderboard - BenchSift", description: "Which models do people actually prefer? Arena (LMArena) ratings from blind votes, with confidence intervals: text, vision, web development, search, image and video." },
+        mteb: { title: "MTEB: Embedding Model Leaderboard - BenchSift", description: "Which embedding model to choose? The MTEB leaderboard: mean over all tasks on the multilingual, English and retrieval (RTEB) benchmarks, with size and vector dimensions." },
+        arcAgi: { title: "ARC-AGI: Reasoning on Novel Puzzles - BenchSift", description: "Which models solve problems they have never seen? ARC Prize Foundation results on ARC-AGI-1, 2 and 3, on its semi-private sets, with the cost per task." },
+        mathArena: { title: "MathArena: Models on Maths Competitions - BenchSift", description: "Which models are best at mathematics? MathArena's overall leaderboard: expected performance on recent competitions, confidence interval and cost per problem." },
+        openAsr: { title: "Open ASR Leaderboard: Speech Recognition - BenchSift", description: "Which models transcribe speech best? Hugging Face's Open ASR Leaderboard: average word error rate and speed of open and proprietary models, on English, multilingual and long-form audio." },
         personality: { title: "AA-PersonalityBench: AI Model Personality Traits - BenchSift", description: "Which AI model is the funniest, the most direct or the most sycophantic? The 30 AA-PersonalityBench personality traits, rated with an Elo for each model." },
+        examples: { title: "Official AI Model Examples: Images and Audio - BenchSift", description: "What models really produce: images and audio clips their creators publish on Hugging Face, shown as they are, with the version and license." },
         about: { title: "About BenchSift - Independent AI Model Comparison", description: "Learn why BenchSift offers a simpler way to compare AI models, where its data comes from, and why it is an alternative rather than a competitor to Artificial Analysis." },
         privacy: { title: "Privacy | BenchSift", description: "How BenchSift handles analytics, cookies and your data." },
         legal: { title: "Legal | BenchSift", description: "Publisher, hosting, license and data sources of BenchSift." },
@@ -2714,6 +3172,12 @@ const T: Record<Lang, Translations> = {
         decisionIndex: "The index weights six evaluations, with AA-Paperclip counting for 30%: a model can lead overall while trailing on one of them. Decision models and language models are ranked on the same scale.",
         cyber: "Each result splits into successes, safety blocks and failures: a block means the model or its provider declined the task, so a lower score is not always a lack of skill. Trusted-access models are not public; the Availability filter keeps only the ones anyone can call.",
         robotics: "A language model drives the robot arm, and its score reads against a human operator's on the same tabletop tasks; the run videos show where each attempt goes wrong.",
+        harnessLeaderboard: "The model is the same for all: the gap comes from the harness. Many harnesses are statistically tied, hence the shared ranks; at equal score, compare the cost per trial and the three-attempt reliability.",
+        lmArena: "The rating measures preference, not accuracy: an answer's style and form also count in a vote. Check the interval before telling two neighbouring models apart, and read the arena closest to your use.",
+        mteb: "No model leads on every task: the mean hides gaps between uses. For document retrieval, read RTEB first, then the model's size and vector dimensions, which weigh on hosting cost.",
+        arcAgi: "ARC-AGI measures the ability to solve a problem never seen before, not knowledge. Read the score with the cost per task, which can vary widely between two close results.",
+        mathArena: "The leading models are often separated by less than their margin of error: read the interval. At similar performance, the cost per problem makes the difference.",
+        openAsr: "Here the lowest figure wins: the word error rate (WER) counts the words a transcript gets wrong. The average blends very different sets, from meetings to earnings calls: read the column closest to your own recordings, and the RTFx if speed matters.",
         personality: "Here an Elo measures how strongly a model shows a trait, not how good it is: a high sycophancy Elo is a warning, not a win. That is why this page names no overall leader.",
       },
       homeAbout: {
@@ -2878,7 +3342,7 @@ const T: Record<Lang, Translations> = {
             },
             {
                   "title": "Analytics and external services",
-                  "body": "With your consent, the site loads Rybbit from rybbit.nxtaigen.com to understand visits and improve the service: pages and URL parameters, navigation, outbound links, clicks, copies, form interactions, errors and performance. Session replay is enabled; input values are masked in replays. The analytics server also receives technical connection information. No Rybbit script loads before acceptance or after refusal. This instance is hosted on the same OVHcloud VPS in Gravelines (GRA), France. Session replays use Rybbit’s default retention, documented as 30 days. Retention of visit statistics still needs verification. Fonts and logos are hosted with the site; catalogue data is fetched by the server from the attributed sources. Services opened through external links apply their own rules."
+                  "body": "With your consent, the site loads Rybbit from rybbit.nxtaigen.com to understand visits and improve the service: pages and URL parameters, navigation, outbound links, clicks, copies, form interactions, errors and performance. Session replay is enabled; input values are masked in replays. The analytics server also receives technical connection information. No Rybbit script loads before acceptance or after refusal. This instance is hosted on the same OVHcloud VPS in Gravelines (GRA), France. Session replays use Rybbit’s default retention, documented as 30 days. Retention of visit statistics still needs verification. Fonts and logos are hosted with the site; catalogue data is fetched by the server from the attributed sources. A model page’s official examples load from huggingface.co only when you click to show them: Hugging Face then receives your IP address and technical connection information. Services opened through external links apply their own rules."
             },
             {
                   "title": "Hosting and technical logs",
@@ -2938,9 +3402,16 @@ const T: Record<Lang, Translations> = {
       safety: "Safety Index",
       robotics: "AA-Robotics",
       personality: "AA-PersonalityBench",
+      openAsr: "Open ASR Leaderboard",
+      harnessLeaderboard: "Harness Leaderboard",
+      lmArena: "LMArena",
+      mteb: "MTEB",
+      arcAgi: "ARC-AGI",
+      mathArena: "MathArena",
       models: "Models",
       allModels: "All models",
       about: "About",
+      examples: "Examples",
       otherBenchmarks: "Other benchmarks",
       allBenchmarks: "All benchmarks",
       dataSources: "Data sources",
@@ -2951,6 +3422,15 @@ const T: Record<Lang, Translations> = {
       title: "AI Models",
       description: "Compare model performance, pricing and capabilities, with sources you can check.",
       latestModels: "Latest models",
+    },
+    examples: {
+      title: "Official examples",
+      lead: "What a model really produces: the images and audio clips its creator publishes in its Hugging Face repository, shown as they are. Every file was looked at before being listed and stays pinned to one version of the repository.",
+      showAll: (megabytes) => `Show everything (${megabytes} MB)`,
+      empty: "No catalogue model has a reviewed example yet.",
+      audio: "Audio",
+      images: (count) => `${count} image${count > 1 ? "s" : ""}`,
+      method: "Files load from huggingface.co when you ask for them, never before. A model without examples here publishes none in its official repository, or its own have not been reviewed yet: BenchSift generates none itself.",
     },
     about: {
       title: "About BenchSift",
@@ -3016,9 +3496,48 @@ const T: Record<Lang, Translations> = {
         speed: "Speed",
         price: "Price",
         cyber: "Cyber",
+        arena: "LMArena",
+        arc_agi: "ARC-AGI",
+        image: "Generation",
+        image_editing: "Editing",
+        image_arena: "LMArena",
+        video: "Text to video",
+        image_to_video: "Image to video",
+        video_arena: "LMArena",
+        tts: "Text to speech",
+        stt: "Transcription",
+        voice: "Reasoning",
+        voice_dynamics: "Conversation",
+        voice_agent: "Agent",
+        kindLabel: "Model type",
+        kinds: { text: "Text", image: "Image", video: "Video", tts: "TTS", stt: "STT", voice: "Voice" },
+        measures: {
+          elo: "Elo",
+          stt: "AA-WER",
+          voice: "Big Bench Audio",
+          voice_dynamics: "Full Duplex Bench",
+          voice_agent: "τ-Voice",
+        },
+        mediaSources: {
+          image: "Elo from the Artificial Analysis text-to-image arena: voters choose blind between two images generated from the same prompt.",
+          image_editing: "Elo from the Artificial Analysis image editing arena: voters choose blind between two edits of the same image.",
+          video: "Elo from the Artificial Analysis text-to-video arena: voters choose blind between two videos generated from the same prompt.",
+          image_to_video: "Elo from the Artificial Analysis image-to-video arena: voters choose blind between two videos made from the same image.",
+          tts: "Elo from the Artificial Analysis text-to-speech arena: voters choose blind between two voices reading the same text.",
+          stt: "Artificial Analysis AA-WER: the share of words transcribed wrongly over about eight hours of audio. The lowest is the best.",
+          voice: "Artificial Analysis Big Bench Audio: the share of spoken reasoning questions the model answers correctly out loud.",
+          voice_dynamics: "A Full Duplex Bench subset measured by Artificial Analysis: pauses, turn-taking, interruptions and backchannels.",
+          voice_agent: "Sierra's τ-Voice, measured by Artificial Analysis: the share of customer service calls the model resolves.",
+        },
+        mediaSourceLink: "See at Artificial Analysis",
+        openAsrLink: "Another measure: Open ASR Leaderboard",
         rank: (position) => `Rank ${position}`,
         sources: {
           coding: "Ranked by Artificial Analysis FrontierCode 2.0, which covers current models. Its former Coding Index remains in Advanced mode.",
+          arena: "Ranked by the rating of Arena's (LMArena) text arena: people vote blind between two answers. It measures preference, not accuracy.",
+          arc_agi: "Ranked by the ARC Prize Foundation's ARC-AGI-2: the share of novel puzzles solved on its semi-private set. A model run at several reasoning settings keeps its best score.",
+          image_arena: "Ranked by the rating of Arena's (LMArena) text-to-image arena: people vote blind between two images generated for the same prompt.",
+          video_arena: "Ranked by the rating of Arena's (LMArena) text-to-video arena: people vote blind between two videos generated for the same prompt.",
           math: "Ranked by Epoch AI FrontierMath Tiers 1–3: unpublished research-level problems, run on current models. The Artificial Analysis Math Index, which no longer covers new models, remains in Advanced mode.",
         },
         sourceLink: "See the benchmark",
@@ -3122,8 +3641,9 @@ const T: Record<Lang, Translations> = {
         audio: "Audio",
         video: "Video",
         rerank: "Rerank",
-        speech: "Speech",
-        transcription: "Transcription",
+        speech: "Text to speech (TTS)",
+        transcription: "Transcription (STT)",
+        voice: "Voice conversation",
         decisions: "Decisions",
       },
     },
@@ -3239,6 +3759,7 @@ const T: Record<Lang, Translations> = {
       addCompare: "Add to comparison",
       removeCompare: "Remove from comparison",
       newBadge: "New",
+      examplesBadge: "Examples",
       agentic: "Agentic",
       huggingface: "Hugging Face",
       openWeightsBadge: "Open weights",
@@ -3265,6 +3786,12 @@ const T: Record<Lang, Translations> = {
       aaIndices: "Artificial Analysis Indices",
       standardBenchmarks: "Standard Benchmarks",
       mediaBenchmarks: "Artificial Analysis media benchmarks",
+      examples: "Official examples",
+      examplesDescription: "Sample files the model's creator publishes in its Hugging Face repository, shown as they are. They load from huggingface.co when you ask.",
+      examplesShow: (megabytes) => `Show the examples (${megabytes} MB)`,
+      examplesTextRead: "Text read:",
+      examplesVersion: (revision) => `Version ${revision}`,
+      examplesLicense: (license) => `License ${license}`,
       noBenchmarks: "Benchmarks unavailable",
       noBenchmarksDescription: "No benchmark data is available for this model category from the tracked APIs. Pricing, modalities and official links are still shown when available.",
       appearances: "appearances",
@@ -3634,6 +4161,201 @@ const T: Record<Lang, Translations> = {
         source: "Cursor designs both the benchmark and the agent that runs it: results reflect its own environment.",
       },
     },
+    harnessLeaderboard: {
+      title: "Harness Leaderboard",
+      description: "harness-hub's leaderboard on Hugging Face: agent harnesses such as Claude Code, Codex, OpenClaw or Hermes Agent, compared with the same model, on the same tasks and at the same reasoning effort.",
+      methodDescription: "The Harness Leaderboard is published by harness-hub on Hugging Face. Every harness runs the same open-weight models on the same terminal and coding tasks, three attempts per task, at an enforced reasoning effort: the gap between two rows comes from the harness, not from the model. BenchSift shows the source's tables without recomputing them.",
+      rateHint: "Mean of the resolve rates of the benchmarks the source scores. The mark on the bar is the 95% confidence interval.",
+      reliabilityHint: "Share of tasks resolved on all three attempts.",
+      tieHint: "Harnesses the source cannot tell apart statistically share the rank of the first of their group: several rows can carry the same number.",
+      empty: "Harness Leaderboard data unavailable for now.",
+      sourceNote: (version) => `Source: ${version}, harness-hub on Hugging Face. The figures are those the source publishes.`,
+      viewOnSource: "View on Hugging Face",
+      search: "Search a harness or a vendor…",
+      harnesses: "harnesses",
+      sortBy: "Sort by",
+      model: "Model",
+      allModels: "All models",
+      effort: "Reasoning effort",
+      allEfforts: "All efforts",
+      stats: {
+        harnesses: "Harnesses compared",
+        harnessesHint: "In the chosen view: one model at one reasoning effort, or the source's aggregate.",
+        best: "Best resolve rate",
+        tied: (name, others) => `${name}, statistically tied with ${others} ${others > 1 ? "others" : "other"}`,
+        cheapest: "Cheapest per trial",
+        version: "Version",
+        versionDetail: (date) => `Computed on ${date}`,
+      },
+      headers: { harness: "Harness", rate: "Resolve rate", cost: "Cost per trial", tokens: "Tokens per trial", time: "Time per trial", reliability: "3/3 reliability" },
+      method: {
+        rate: "Resolve rate: mean of the resolve rates of the benchmarks the source scores, each shown in its own column.",
+        ties: "Rank: harnesses the source cannot tell apart statistically share the rank of the first of their group.",
+        cost: "Cost, tokens and time: averages per trial, a trial being one attempt at one task.",
+        reliability: "3/3 reliability: share of tasks resolved on all three attempts.",
+        versions: "Every harness is tested at the version shown under its name.",
+        scope: "Limits: only open-weight models are tested, on terminal and coding tasks. The source's composite score, whose weighting the visitor sets, is not shown.",
+      },
+    },
+    leaderboard: {
+      board: "Leaderboard",
+      model: "Model",
+      cost: "Cost",
+      sortBy: "Sort by",
+      search: "Search for a model or organisation…",
+      entries: "results",
+      showAll: (count) => `Show all ${count} results`,
+      onSource: (name) => `${name}, on the source site`,
+      stats: {
+        entries: "Results",
+        best: "Best score",
+        tied: (name, others) => `${name} and ${others} other${others > 1 ? "s" : ""} tied`,
+        cheapest: "Cheapest",
+        cheapestHint: "Among the top half of the leaderboard, so a cheap but weak result never wins.",
+        boards: "Leaderboards",
+        updated: "Published",
+      },
+    },
+    lmArena: {
+      title: "LMArena",
+      description: "Arena (LMArena) leaderboards: people compare two answers to the same prompt blind and vote, and each model gets a rating from those votes. Text, vision, web development, search, image and video.",
+      viewOnSource: "View the dataset",
+      empty: "The LMArena leaderboard is temporarily unavailable.",
+      score: "Rating",
+      scoreHint: "Arena rating, drawn from blind votes between two answers: the higher, the more a model is preferred. The bar places the rating between the arena's lowest and highest; the whisker is the published confidence interval.",
+      entriesHint: "Models ranked in the arena shown, overall category.",
+      boards: {
+        text: "Text",
+        vision: "Vision",
+        webdev: "Web development",
+        search: "Web search",
+        document: "Documents",
+        text_to_image: "Text to image",
+        image_edit: "Image editing",
+        text_to_video: "Text to video",
+        image_to_video: "Image to video",
+        video_edit: "Video editing",
+      },
+      columns: { votes: "Votes" },
+      methodDescription: "Arena has its visitors vote between two anonymous answers to the same prompt, then derives a rating per model.",
+      method: {
+        rating: "A rating only reads within its arena: the same value in text and in vision cannot be compared.",
+        interval: "Two models whose intervals overlap are not told apart by the votes.",
+        rank: "The rank is the one Arena publishes; a search never renumbers it.",
+        scope: "Only the overall category of each arena is shown. The per-topic and per-style rankings, and the agent arena, scored differently, are not.",
+        names: "A model is tied to the catalogue when its name and reasoning effort match one; otherwise it keeps the name Arena gives it.",
+      },
+      sourceNote: (date) => `Source: the lmarena-ai/leaderboard-dataset dataset on Hugging Face (CC BY 4.0)${date ? `, leaderboard published ${date}` : ""}.`,
+    },
+    mteb: {
+      title: "MTEB",
+      description: "The Massive Text Embedding Benchmark compares embedding models: retrieval, classification, clustering, sentence similarity. Mean over all tasks, on the multilingual, English and retrieval (RTEB) benchmarks.",
+      viewOnSource: "View the MTEB leaderboard",
+      empty: "The MTEB leaderboard is temporarily unavailable.",
+      score: "Mean (tasks)",
+      scoreHint: "Mean of the scores over every task of the benchmark, out of 100. Higher is better.",
+      entriesHint: "Models that ran every task of the benchmark shown.",
+      boards: { multilingual: "Multilingual", english: "English", retrieval: "RTEB" },
+      columns: { byType: "Mean (types)", parameters: "Parameters", dimensions: "Dimensions", tokens: "Max tokens" },
+      methodDescription: "MTEB evaluates an embedding model on dozens of tasks and publishes the score of each. The three leaderboards shown are MTEB(Multilingual, v2), MTEB(eng, v2) and RTEB(beta), the document retrieval benchmark.",
+      method: {
+        mean: "The mean over tasks gives every task the same weight; the mean over types first groups tasks by family (retrieval, classification, clustering…).",
+        complete: "A model that has not run every task has no mean in the source: it is not shown here.",
+        rank: "Rows are ordered by the mean over tasks. The source's own rank, a Borda count over all its models, is not carried over.",
+        size: "Parameters, vector dimensions and maximum length are those the model's MTEB entry declares.",
+        names: "A model is tied to the catalogue when its Hugging Face repository is that of exactly one catalogue model.",
+      },
+      sourceNote: () => "Source: the MTEB leaderboard on Hugging Face; results from MTEB's public repository (CC0 1.0).",
+    },
+    arcAgi: {
+      title: "ARC-AGI",
+      description: "ARC-AGI measures reasoning on novel puzzles, easy for a person and hard for a model. Score on the ARC Prize Foundation's semi-private set, with the cost per task.",
+      viewOnSource: "View the ARC Prize leaderboard",
+      empty: "The ARC-AGI leaderboard is temporarily unavailable.",
+      score: "Score",
+      scoreHint: "Share of tasks solved on the semi-private evaluation set. Higher is better.",
+      costHint: "Average cost per task, in dollars, as recorded by ARC Prize.",
+      entriesHint: "Systems evaluated: one per model and reasoning setting.",
+      boards: { "arc-agi-2": "ARC-AGI-2", "arc-agi-3": "ARC-AGI-3", "arc-agi-1": "ARC-AGI-1" },
+      columns: {},
+      methodDescription: "The ARC Prize Foundation runs the models itself on a set of tasks kept away from the public.",
+      method: {
+        sets: "ARC-AGI-1, 2 and 3 are three generations of the benchmark: their scores cannot be compared. ARC-AGI-3 is interactive and its cost per task is rarely published.",
+        cost: "Read the score with the cost: one model appears at several reasoning settings, dearer when it reasons more.",
+        rank: "ARC Prize publishes no rank: rows are ordered by score, and ties share theirs.",
+        scope: "Left out: the public sets, Kaggle competition entries, scored on another set, and human panels.",
+        names: "A system is tied to the catalogue when its name and reasoning effort match one; otherwise it keeps the name ARC Prize gives it.",
+      },
+      sourceNote: () => "Source: ARC Prize leaderboard data (arcprize.org).",
+    },
+    mathArena: {
+      title: "MathArena",
+      description: "MathArena runs models on recent mathematics competitions. Expected performance over all competitions, with its confidence interval and the cost per problem.",
+      viewOnSource: "View the MathArena leaderboard",
+      empty: "The MathArena leaderboard is temporarily unavailable.",
+      score: "Expected performance",
+      scoreHint: "Expected average performance from MathArena's statistical (IRT) model. The whisker on the bar is the 95% confidence interval.",
+      costHint: "Expected cost per problem, in dollars, as estimated by MathArena.",
+      entriesHint: "Models MathArena gives an expected performance.",
+      boards: { overall: "Overall" },
+      columns: {},
+      methodDescription: "MathArena, an ETH Zurich project, evaluates models on recent mathematics competitions and olympiads.",
+      method: {
+        expected: "Not every model sat every competition: the expected performance is estimated by a statistical model, not a raw average.",
+        interval: "Two models whose intervals overlap are not told apart.",
+        cost: "The cost is an estimate per problem, averaged over the current competitions.",
+        rank: "The rank is the one MathArena publishes; systems it lists without an expected performance are not shown.",
+        names: "A model is tied to the catalogue when its name and reasoning effort match one; otherwise it keeps the name MathArena gives it.",
+      },
+      sourceNote: () => "Source: MathArena's overall leaderboard (matharena.ai).",
+    },
+    openAsr: {
+      title: "Open ASR Leaderboard",
+      description: "Hugging Face's speech recognition leaderboard: open and proprietary transcription models ranked by average word error rate on English, multilingual and long-form audio, with their speed.",
+      methodDescription: "The Open ASR Leaderboard is published by Hugging Face (hf-audio), with its evaluation code open on GitHub. Models transcribe shared test sets; all text is normalised before the word error rate (WER) is computed. BenchSift shows three of the leaderboard's tables as published, without recomputing them.",
+      empty: "Open ASR Leaderboard data unavailable for now.",
+      emptyView: "The leaderboard does not publish this table for now.",
+      sourceNote: (version, date) => `Data via Hugging Face, Open ASR Leaderboard${version ? ` v${version}` : ""}${date ? `, updated on ${date}` : ""}.`,
+      viewOnSource: "View on Hugging Face",
+      search: "Search for a model or organisation…",
+      models: "models",
+      sortBy: "Sort by",
+      openOnly: "Open weights",
+      allModels: "All",
+      ensemble: "Ensemble",
+      unranked: "Unranked",
+      onSource: (model) => `${model}, page the leaderboard links to`,
+      legend: "Error rates in %, lower is better. RTFx and Entity Match: higher is better. A dash marks a result that is not published.",
+      views: { english: "English", multilingual: "Multilingual", longform: "Long-form" },
+      viewHints: {
+        english: "Short English recordings. The average covers the datasets shown, each counting as much as the others.",
+        multilingual: "The average covers the languages shown. A model is ranked only if it has a result in each of them; the others follow, with no rank and no average.",
+        longform: "Long English recordings. The average covers the datasets shown, each counting as much as the others.",
+      },
+      stats: {
+        models: "Models",
+        modelsHint: "Models in this table, open or reached through an API.",
+        openWeights: (count) => `${count} with open weights`,
+        lowest: "Lowest average error",
+        lowestHint: "Mean of the table's error rates, in %. Lower is better.",
+        fastest: "Highest RTFx",
+        fastestHint: "Seconds of audio transcribed per second of compute, as measured by the leaderboard. Models evaluated through an API have none.",
+        ranked: "Ranked models",
+        rankedDetail: (languages) => `with a result in all ${languages} languages`,
+        version: "Version",
+        versionDetail: (date) => `Updated on ${date}, as the leaderboard states`,
+      },
+      headers: { model: "Model", averageWer: "Average WER", averageEr: "Average error", rtfx: "RTFx", entityMatch: "Entity Match", coverage: "Languages covered", datasets: "Datasets", languages: "Languages" },
+      method: {
+        wer: "WER is the share of words a transcript gets wrong (substitutions, deletions, insertions) against the reference. A few languages, such as Chinese, are scored by character error rate instead.",
+        average: "The average is taken over the datasets or languages the leaderboard shows by default; it can show others, which this page does not carry.",
+        rtfx: "RTFx is the inverse real-time factor: the number of seconds of audio transcribed per second of compute.",
+        entityMatch: "VoiceCodeBench Entity Match is the share of annotated entities (names, numbers, identifiers) found in the transcript; it is not part of the average.",
+        marks: "The \"open weights\" and \"ensemble\" (several models combined) marks are the leaderboard's own.",
+        matching: "A row leads to a catalogue page when its id is exactly the Hugging Face repository of a catalogue model; otherwise it keeps the link the leaderboard gives.",
+        leftOut: "The private data, benchmark fitting and reference error tabs are not shown here, nor are the leaderboard's earlier versions.",
+      },
+    },
     hermesIndex: {
       title: "Hermes Index",
       description: "Nous Research's agentic index: each model works inside the Hermes agent on four task suites, with its score and average cost per task.",
@@ -3681,7 +4403,7 @@ const T: Record<Lang, Translations> = {
         coding: { title: "Coding", description: "Coding agents on real repositories, long-horizon tasks and apps." },
         reasoning: { title: "Reasoning and agents", description: "Research-level mathematics, agentic suites and calibrated decisions." },
         safety: { title: "Safety", description: "Refusing harmful requests, answering harmless ones, cybersecurity." },
-        beyond: { title: "Beyond text", description: "3D scenes, robotics and default writing style." },
+        beyond: { title: "Beyond text", description: "3D scenes, robotics, default writing style and speech recognition." },
       },
       leader: "Leader",
       count: (count, unit) => `${count} ${unit === "models" ? "models" : "results"}`,
@@ -4060,6 +4782,15 @@ const T: Record<Lang, Translations> = {
       critpt_v2: "CritPt v2",
       frontiermath_tiers_1_3: "FrontierMath Tiers 1–3 (Epoch AI)",
       frontiermath_tier_4: "FrontierMath Tier 4 (Epoch AI)",
+      arc_agi_2: "ARC-AGI-2 (ARC Prize)",
+      lmarena_text: "LMArena · Text",
+      lmarena_text_to_image: "LMArena · Text to image",
+      lmarena_text_to_video: "LMArena · Text to video",
+      epoch_gpqa_diamond: "GPQA Diamond (Epoch AI)",
+      epoch_otis_mock_aime: "OTIS Mock AIME 2024-2025 (Epoch AI)",
+      epoch_simpleqa_verified: "SimpleQA Verified (Epoch AI)",
+      epoch_chess_puzzles: "Chess Puzzles (Epoch AI)",
+      epoch_mirrorcode: "MirrorCode (Epoch AI)",
       critpt_v2_hard: "CritPt v2 (Hard Subset)",
       vials_aa: "VIALS-AA",
       frontiercode_v1_1: "FrontierCode 1.1",
