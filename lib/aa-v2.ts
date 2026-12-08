@@ -193,40 +193,45 @@ function record(value: unknown): Record<string, unknown> {
     : {};
 }
 
+/** Speed and latencies: what Artificial Analysis measures over its latest window. */
+const PERFORMANCE_FIELDS = [
+  "median_output_tokens_per_second",
+  "median_time_to_first_token_seconds",
+  "median_time_to_first_answer_token",
+  "end_to_end_response_time_seconds",
+  "time_per_task_seconds",
+  "performance_version",
+] as const satisfies ReadonlyArray<keyof LLMModel>;
+
+type Performance = Pick<LLMModel, (typeof PERFORMANCE_FIELDS)[number]>;
+
 /**
- * Speed and latency under Performance Benchmarking v3 when AA sends the
- * `performance_v3` key, else the earlier medians. A null v3 block means no
- * measurement in the latest window: the earlier medians follow another
- * methodology and must not stand in for it.
+ * Speed and latency under Performance Benchmarking v3, from `performance_v3`
+ * alone. A null block, a missing one or a missing field means AA has no
+ * measurement in the latest window: the medians of `performance` follow the
+ * earlier methodology and never stand in. The 500-token response time is the
+ * one figure `performance` still gives, since v3 publishes none: it goes when
+ * that block does, and `time_per_task_seconds` measures something else.
  */
-function normalisePerformance(raw: AAV2LanguageModel): Pick<
-  LLMModel,
-  | "median_output_tokens_per_second"
-  | "median_time_to_first_token_seconds"
-  | "median_time_to_first_answer_token"
-  | "end_to_end_response_time_seconds"
-  | "time_per_task_seconds"
-  | "performance_version"
-> {
-  const legacy = record(raw.performance);
-  const endToEnd = finiteNumber(legacy.median_end_to_end_response_time_seconds);
-  if (raw.performance_v3 === undefined) {
-    return {
-      median_output_tokens_per_second: finiteNumber(legacy.median_output_tokens_per_second),
-      median_time_to_first_token_seconds: finiteNumber(legacy.median_time_to_first_token_seconds),
-      median_time_to_first_answer_token: finiteNumber(legacy.median_time_to_first_answer_token_seconds),
-      end_to_end_response_time_seconds: endToEnd,
-    };
-  }
+function normalisePerformance(raw: AAV2LanguageModel): Performance {
   const v3 = record(raw.performance_v3);
   return {
     median_output_tokens_per_second: finiteNumber(v3.mean_output_tokens_per_second),
     median_time_to_first_token_seconds: finiteNumber(v3.mean_time_to_first_token_seconds),
     median_time_to_first_answer_token: finiteNumber(v3.mean_time_to_first_answer_token_seconds),
-    end_to_end_response_time_seconds: endToEnd,
+    end_to_end_response_time_seconds: finiteNumber(record(raw.performance).median_end_to_end_response_time_seconds),
     time_per_task_seconds: finiteNumber(v3.time_per_task_seconds),
     performance_version: 3,
   };
+}
+
+/**
+ * The speed and latencies of a refreshed model, whatever its earlier cache
+ * held: a window AA no longer measures is unavailable, and the cache's figure,
+ * often a median of the earlier methodology, must not come back in its place.
+ */
+export function refreshedPerformance(fresh: LLMModel): Performance {
+  return Object.fromEntries(PERFORMANCE_FIELDS.map((field) => [field, fresh[field]])) as Performance;
 }
 
 function modality(

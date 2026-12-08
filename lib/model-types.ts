@@ -91,8 +91,9 @@ export interface LLMModel {
   model_creator: ModelCreator;
   evaluations: Evaluations;
   pricing: Pricing;
-  // Performance (from the API) / depuis l'API. With `performance_version` 3
-  // these hold AA's Performance Benchmarking v3 means, not medians.
+  // Performance (from the API) / depuis l'API. These hold AA's Performance
+  // Benchmarking v3 means, marked by `performance_version` 3; a row cached
+  // before v3 has no version and holds the earlier medians.
   median_output_tokens_per_second: number | null;
   median_time_to_first_token_seconds: number | null;
   median_time_to_first_answer_token: number | null;

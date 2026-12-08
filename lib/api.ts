@@ -56,6 +56,7 @@ import {
   AA_LANGUAGE_MODELS_PRO_ENDPOINT,
   collectAAPaginatedData,
   normaliseAAV2LanguageModels,
+  refreshedPerformance,
   type AAApiEnvelope,
   type AAV2LanguageModel,
 } from "@/lib/aa-v2";
@@ -781,6 +782,7 @@ function mergeHistoricalModelData(
   const merged = mergeDefinedModel(previous, fresh);
   return mergeIdentityMetadata({
     ...merged,
+    ...refreshedPerformance(fresh),
     id: fresh.id,
     name: fresh.name,
     slug: fresh.slug,
@@ -941,6 +943,7 @@ function normaliseUnavailableModel(model: LLMModel): LLMModel {
     median_time_to_first_answer_token: nullIfZero(model.median_time_to_first_answer_token) ?? null,
     end_to_end_response_time_seconds:
       nullIfZero(model.end_to_end_response_time_seconds) ?? null,
+    time_per_task_seconds: nullIfZero(model.time_per_task_seconds),
   };
 }
 
