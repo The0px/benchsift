@@ -3,6 +3,7 @@ import { mergeAACyberIndex, parseAACyberIndex, type AACyberIndexEntry } from "@/
 import { mergeAAIndexV5, parseAAIndexV5, type AAIndexV5Entry } from "@/lib/aa-index-v5";
 import { getFrontierMathData } from "@/lib/frontiermath";
 import { datedSourceStats, type SourcedRanking } from "@/lib/catalogue-sources";
+import { checkPartialSitemapCoverage } from "@/lib/refresh-sitemap-coverage";
 import { mergeFrontierMath } from "@/lib/frontiermath-catalog";
 import { getLmArenaData } from "@/lib/lmarena";
 import { LMARENA_EVALUATION_KEYS } from "@/lib/lmarena-data";
@@ -282,15 +283,23 @@ async function scrapeAllModelSlugs(): Promise<string[]> {
 const NOT_A_MODEL_PAGE = Symbol("not a model page");
 
 async function buildPartialModel(slug: string, includeCapabilities = true): Promise<LLMModel | typeof NOT_A_MODEL_PAGE | null> {
+  if (!isSafeModelSlug(slug)) {
+    logEvent("warn", "source.aa_partial_model_failed", { stage: "invalid_slug" });
+    return null;
+  }
+  let stage: "fetch" | "parse" = "fetch";
   try {
-    if (!isSafeModelSlug(slug)) return null;
     const res = await fetchWithTimeout(
       aaModelPageUrl(slug),
       { headers: { "User-Agent": SCRAPE_USER_AGENT } },
       SCRAPE_FETCH_TIMEOUT_MS
     );
-    if (!res.ok) return null;
+    if (!res.ok) {
+      logEvent("warn", "source.aa_partial_model_failed", { slug, stage, status: res.status });
+      return null;
+    }
     const html = await res.text();
+    stage = "parse";
     const document = parseAAHtmlDocument(html);
     const parsedModelData = extractAAPartialModelData(document, slug);
     if (!parsedModelData) return NOT_A_MODEL_PAGE;
@@ -321,7 +330,8 @@ async function buildPartialModel(slug: string, includeCapabilities = true): Prom
       ...modelData,
       ...caps,
     };
-  } catch {
+  } catch (error) {
+    logEvent("warn", "source.aa_partial_model_failed", { slug, stage, reason: errorReason(error) });
     return null;
   }
 }
@@ -544,6 +554,7 @@ interface CronSourceStats extends Record<string, number> {
   apiModelsNotInSitemap: number;
   missingSitemapSlugs: number;
   builtPartialModels: number;
+  failedPartialModels: number;
   cyberIndexModels: number;
   indexV5Models: number;
   frontierMathModels: number;
@@ -566,7 +577,7 @@ interface CronFetchResult {
   sources: { fetchedAt: number; answered: Record<SourcedRanking, boolean> };
 }
 
-async function fetchModelsForCron(): Promise<CronFetchResult> {
+async function fetchModelsForCron(previousStats?: Record<string, number>): Promise<CronFetchResult> {
   logEvent("info", "refresh.sources_started");
   const retriesBefore = getFetchRetryCount();
   const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi, mteb, openAsr] = await Promise.all([
@@ -634,6 +645,7 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
       stats: {
         ...statsBase,
         builtPartialModels: 0,
+        failedPartialModels: 0,
         cyberIndexModels: cyber.matched,
         indexV5Models: indexV5.matched,
       frontierMathModels: math.matched,
@@ -659,11 +671,15 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
 
   // A page read and found not to be a model's is an answer, not a failure: only the others are expected.
   const expectedModels = missingSlugs.length - pagesWithoutModel;
-  if (extraModels.length < expectedModels * 0.5) {
+  const coverage = checkPartialSitemapCoverage(extraModels.length, expectedModels, statsBase, previousStats);
+  if (coverage === "reject") {
     logEvent("error", "refresh.incomplete_sitemap_models", { built: extraModels.length, expected: expectedModels });
     throw new Error(
       `Only built ${extraModels.length}/${expectedModels} partial sitemap models`,
     );
+  }
+  if (coverage === "degraded") {
+    logEvent("warn", "refresh.sitemap_partial", { built: extraModels.length, expected: expectedModels });
   }
 
   const cyber = mergeAACyberIndex([...apiAndMediaModels, ...extraModels], cyberEntries);
@@ -678,6 +694,7 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
     stats: {
       ...statsBase,
       builtPartialModels: extraModels.length,
+      failedPartialModels: expectedModels - extraModels.length,
       cyberIndexModels: cyber.matched,
       indexV5Models: indexV5.matched,
       frontierMathModels: math.matched,
@@ -750,9 +767,9 @@ export function refreshModelsCache(): Promise<{ count: number; stats: CronFetchS
   return refreshing;
 }
 async function performModelsRefresh(): Promise<{ count: number; stats: CronFetchStats }> {
-  const { models: rawModels, stats, sources } = await fetchModelsForCron();
-  const freshModels = normaliseCatalogModels(rawModels);
   const previous = await readModelsCache({ allowStale: true });
+  const { models: rawModels, stats, sources } = await fetchModelsForCron(previous?.stats);
+  const freshModels = normaliseCatalogModels(rawModels);
   const previousModels = previous
     ? normaliseCatalogModels(previous.models)
     : [];

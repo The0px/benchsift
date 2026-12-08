@@ -122,6 +122,14 @@ page: a release page (`/models/gpt-3-5-turbo`, whose model is listed as
 parser built from such pages, named "Model Name" or "Models" after a table
 label, are dropped when a cache is read (`isPlaceholderModel`); the real
 models among them return at the next refresh.
+An isolated `0/1` failure to build a sitemap model no longer blocks an otherwise
+healthy refresh if the previous cron snapshot supplies source counts and each
+core AA count is at least 90% of that baseline. The history merge carries over
+an existing row; it does not invent a missing row. Look for
+`source.aa_partial_model_failed` (slug and sanitized reason) and
+`refresh.sitemap_partial` in the logs. Cold starts and broader coverage failures
+still use the existing guard.
+
 
 Speed and latency follow Performance Benchmarking v3 and come from the
 `performance_v3` key alone: its means, and `time_per_task_seconds` when the
