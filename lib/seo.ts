@@ -4,8 +4,12 @@ import { LOCALES, OG_LOCALE, localizedPath, type Locale } from "./locale";
 export const SITE_NAME = "BenchSift";
 export const SITE_URL = "https://benchsift.nxtaigen.com";
 
-/** Link preview shared by every page; its source is scripts/og-image.html. */
-export const OG_IMAGE = { path: "/og-image.png", width: 1200, height: 630, alt: "BenchSift: compare AI models on real evidence" };
+/**
+ * Link preview shared by every page; its source is scripts/og-image.html. The
+ * name carries the start of the file's SHA-256: networks keep a preview by its
+ * address, so a redrawn image needs a new one.
+ */
+export const OG_IMAGE = { path: "/og-image-c000e5a8.png", width: 1200, height: 630, alt: "BenchSift: compare AI models on real evidence" };
 
 export const DEFAULT_DESCRIPTION =
     "Compare AI models with benchmarks, performance, pricing, coding scores and model capabilities.";
