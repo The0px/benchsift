@@ -123,13 +123,18 @@ parser built from such pages, named "Model Name" or "Models" after a table
 label, are dropped when a cache is read (`isPlaceholderModel`); the real
 models among them return at the next refresh.
 
-Speed and latency follow Performance Benchmarking v3: when a model carries the
-`performance_v3` key, its means replace the earlier medians and
-`time_per_task_seconds` is read when the tier publishes it. A null block means
-AA has no measurement in the latest window, and `performance` does not fill
-it, since it uses the earlier methodology. Responses
-without the key keep the medians. The 500-token end-to-end time still comes
-from `performance`.
+Speed and latency follow Performance Benchmarking v3 and come from the
+`performance_v3` key alone: its means, and `time_per_task_seconds` when the
+tier publishes it. A null block, a missing one or a missing field means AA has
+no measurement in the latest window: the value stays unavailable. The medians
+of `performance` follow the earlier methodology and are never read, and a
+refreshed model takes none of these figures from the previous cache.
+
+The 500-token end-to-end time is not part of v3. It is read from
+`performance` while AA sends that block, and from a model page only when the
+record carrying the page's own slug holds it: a figure standing elsewhere in
+the page belongs to another model. Otherwise it is `null` and hidden;
+`time_per_task_seconds` never stands in for it.
 
 Image, video and speech models come from the V2 media endpoints
 (`/media/<board>/models`, or `/models/free` on the free tier): text-to-image,

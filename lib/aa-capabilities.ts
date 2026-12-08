@@ -261,32 +261,17 @@ function extractEvaluations(input: AAHtmlInput) {
   };
 }
 
-function extractPerformance(input: AAHtmlInput) {
-  return {
-    median_output_tokens_per_second: extractJsonNumber(
-      input,
-      "median_output_tokens_per_second",
-      "median_output_speed",
-    ),
-    median_time_to_first_token_seconds: extractJsonNumber(
-      input,
-      "median_time_to_first_token_seconds",
-      "median_time_to_first_token",
-      "median_time_to_first_chunk",
-    ),
-    median_time_to_first_answer_token: extractJsonNumber(
-      input,
-      "median_time_to_first_answer_token",
-    ),
-    end_to_end_response_time_seconds: extractJsonNumber(
-      input,
-      "median_end_to_end_response_time_seconds",
-      "end_to_end_response_time_seconds",
-      "median_end_to_end_response_time",
-      "end_to_end_response_time",
-    ),
-  };
-}
+/**
+ * Speed and latencies are the API's, under Performance Benchmarking v3: a page
+ * charts many models under the earlier medians' names, and the first figure
+ * found in it is neither this model's for sure nor a v3 mean.
+ */
+const NO_PERFORMANCE = {
+  median_output_tokens_per_second: null,
+  median_time_to_first_token_seconds: null,
+  median_time_to_first_answer_token: null,
+  end_to_end_response_time_seconds: null,
+};
 
 const RELEASE_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const CREATOR_SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
@@ -313,9 +298,32 @@ function recordNumber(value: unknown, max = Number.POSITIVE_INFINITY): number | 
 }
 
 /**
+ * The time to receive a 500-token response, from the record of the page's own
+ * model and nowhere else: the same figure stands in the page for every model
+ * it charts. No record, or a record without it, leaves it unknown; the time
+ * per Intelligence Index task the record also carries measures another thing.
+ */
+function recordEndToEndResponseTime(record: Record<string, unknown> | null): number | null {
+  if (!record) return null;
+  const metrics = record.end_to_end_response_time_metrics ?? record.endToEndResponseTimeMetrics;
+  const block = metrics && typeof metrics === "object" ? (metrics as Record<string, unknown>) : {};
+  const candidates = [
+    block.total_time ?? block.totalTime,
+    record.median_end_to_end_response_time_seconds ?? record.medianEndToEndResponseTimeSeconds,
+    record.end_to_end_response_time_seconds ?? record.endToEndResponseTimeSeconds,
+  ];
+  for (const candidate of candidates) {
+    const seconds = recordNumber(candidate);
+    // A response is never received in no time: zero is the source's "not measured".
+    if (seconds !== null && seconds > 0) return seconds;
+  }
+  return null;
+}
+
+/**
  * A model from its own record on its page: nothing is read from the rest of
  * the page, which lists other models. Speed and latency stay empty: the
- * record's headline figures are not the medians the API publishes.
+ * record's headline figures are not the means the API publishes.
  */
 function recordModelData(record: Record<string, unknown>) {
   const creator = record.creator && typeof record.creator === "object" ? (record.creator as Record<string, unknown>) : null;
@@ -345,7 +353,8 @@ function recordModelData(record: Record<string, unknown>) {
       price_1m_cache_hit_tokens: recordNumber(record.cacheHitPrice),
       price_1m_blended_7_2_1: recordNumber(record.price1mBlended7To2To1),
     },
-    ...extractPerformance(""),
+    ...NO_PERFORMANCE,
+    end_to_end_response_time_seconds: recordEndToEndResponseTime(record),
   };
 }
 
@@ -355,7 +364,8 @@ function recordModelData(record: Record<string, unknown>) {
  * carries its slug, and a page with records but none of its own is not a
  * model's page (a release that groups models listed under their own slugs, a
  * list), so it yields nothing rather than a model pieced together from the
- * others. A page with no record is read by its fields, as older pages were.
+ * others. A page with no record is read by its fields, as older pages were,
+ * speed and latencies apart.
  */
 export function extractAAPartialModelData(input: AAHtmlInput, slug: string) {
   const document =
@@ -370,7 +380,7 @@ export function extractAAPartialModelData(input: AAHtmlInput, slug: string) {
     model_creator: extractModelCreator(document, slug),
     evaluations: extractEvaluations(document),
     pricing: extractPricing(document),
-    ...extractPerformance(document),
+    ...NO_PERFORMANCE,
   };
 }
 
@@ -602,22 +612,6 @@ function extractIntelligenceIndexCostPerTask(input: AAHtmlInput): number | null 
   return match ? Number.parseFloat(match[1]) : null;
 }
 
-function extractEndToEndResponseTime(input: AAHtmlInput): number | null {
-  const match = firstStructuredMatch(
-    input,
-    /\\?"end_to_end_response_time_metrics\\?"\s*:\s*\{[\s\S]{0,500}?\\?"total_time\\?"\s*:\s*([\d.]+)/,
-  );
-  if (match) {
-    const value = Number.parseFloat(match[1]);
-    return value > 0 ? value : null;
-  }
-  return extractJsonNumber(
-    input,
-    "median_end_to_end_response_time_seconds",
-    "end_to_end_response_time_seconds",
-  );
-}
-
 /** Parses the capability fields embedded in an Artificial Analysis model page. */
 export function extractAACapabilities(input: AAHtmlInput, slug?: string) {
   const document =
@@ -659,6 +653,6 @@ export function extractAACapabilities(input: AAHtmlInput, slug?: string) {
     intelligence_index_tokens: extractIntelligenceIndexTokens(document),
     intelligence_index_cost_usd: extractIntelligenceIndexCost(document),
     intelligence_index_cost_per_task_usd: extractIntelligenceIndexCostPerTask(document),
-    end_to_end_response_time_seconds: extractEndToEndResponseTime(document),
+    end_to_end_response_time_seconds: recordEndToEndResponseTime(record),
   };
 }
