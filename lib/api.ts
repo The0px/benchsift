@@ -4,6 +4,7 @@ import { mergeAAIndexV5, parseAAIndexV5, type AAIndexV5Entry } from "@/lib/aa-in
 import { getFrontierMathData } from "@/lib/frontiermath";
 import { datedSourceStats, type SourcedRanking } from "@/lib/catalogue-sources";
 import { checkPartialSitemapCoverage } from "@/lib/refresh-sitemap-coverage";
+import { extractAAModelSitemapSlugs, isSafeModelSlug } from "@/lib/aa-sitemap";
 import { mergeFrontierMath } from "@/lib/frontiermath-catalog";
 import { getLmArenaData } from "@/lib/lmarena";
 import { LMARENA_EVALUATION_KEYS } from "@/lib/lmarena-data";
@@ -216,22 +217,6 @@ async function apiFetchPreferred<T>(
 
 // ─── Scrape all model slugs from the sitemap ────────────────────────────────
 
-/**
- * Meta-pages that appear under /models/ in the sitemap but are NOT individual models.
- * These are category pages, comparison hubs, and feature pages.
- */
-const SITEMAP_EXCLUDED_SLUGS = new Set([
-  "comparisons", "compare",
-  "multilingual", "open-source", "capabilities",
-  "multimodal",
-  "caching", "recommend",
-  "leaderboard", "ranking", "benchmark", "releases",
-]);
-
-function isSafeModelSlug(slug: string): boolean {
-  return /^[a-z0-9][a-z0-9._-]{1,119}$/.test(slug) && !SITEMAP_EXCLUDED_SLUGS.has(slug);
-}
-
 function aaModelPageUrl(slug: string): string {
   return `https://artificialanalysis.ai/models/${encodeURIComponent(slug)}`;
 }
@@ -252,24 +237,14 @@ async function scrapeAllModelSlugs(): Promise<string[]> {
     throw new Error(`AA sitemap request failed with HTTP ${res.status}`);
   }
 
-  const xml = await res.text();
-  const slugs = new Set<string>();
-  for (const m of xml.matchAll(
-    /https:\/\/artificialanalysis\.ai\/models\/([a-z0-9][a-z0-9\-_.]+?)(?:<|\/|$)/g
-  )) {
-    const s = m[1];
-    // The capture pattern already excludes sub-pages; remove known meta-pages.
-    if (s.length > 2 && !SITEMAP_EXCLUDED_SLUGS.has(s)) {
-      slugs.add(s);
-    }
+  const slugs = extractAAModelSitemapSlugs(await res.text());
+
+  if (slugs.length < MIN_SITEMAP_MODEL_SLUGS) {
+    logEvent("error", "source.aa_sitemap_incomplete", { models: slugs.length, minimum: MIN_SITEMAP_MODEL_SLUGS });
+    throw new Error(`AA sitemap returned only ${slugs.length} model slugs`);
   }
 
-  if (slugs.size < MIN_SITEMAP_MODEL_SLUGS) {
-    logEvent("error", "source.aa_sitemap_incomplete", { models: slugs.size, minimum: MIN_SITEMAP_MODEL_SLUGS });
-    throw new Error(`AA sitemap returned only ${slugs.size} model slugs`);
-  }
-
-  return [...slugs];
+  return slugs;
 }
 
 // ─── Build partial models for slugs missing from the API ────────────────────

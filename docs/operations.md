@@ -109,6 +109,8 @@ headline score; the pass@1, verifier and per-domain breakdowns are left out) is
 read from the same array. The page's cyber fields (`cweBench`, `deepsecBench`,
 `cybergymE2e`) stay out: the Cyber Index page supplies them.
 
+The sitemap import accepts only direct `/models/<slug>` locations. Nested
+creator pages such as `/models/creators/xai` are never scraped as models.
 A model the sitemap lists but the API does not is read from its own page
 (`extractAAPartialModelData`). Those pages embed a record for every model they
 chart or list, so the model is read only from the record that carries the
