@@ -234,7 +234,7 @@ export function CursorBenchView({
 
           {/* As on Cursor's page: no card, hairline rows, small capitals for the headers, the model's dot after its name. */}
           <div className="mx-auto hidden w-full max-w-4xl lg:block">
-            <table className="w-full text-sm">
+            <table data-essential="3" className="w-full text-sm">
               <caption className="sr-only">{version}</caption>
               <thead>
                 <tr className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">

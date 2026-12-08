@@ -1,5 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { ExternalLink, Trophy } from "@/components/icons";
+import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
@@ -23,6 +23,7 @@ import {
 import { openAsrColumnLabel } from "@/lib/open-asr-fr";
 import { formatDate, formatNumber, formatPercent } from "@/lib/format";
 import { useI18n, type Translations } from "@/lib/i18n";
+import { InfoTip } from "@/components/info-tip";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey } from "@/lib/provider-map";
 
@@ -217,7 +218,7 @@ export function OpenAsrView({
             role="region"
             aria-label={caption}
           >
-            <table className="w-full text-sm">
+            <table data-essential="3" className="w-full text-sm">
               <caption className="sr-only">{caption}</caption>
               {/* Not sticky: inside a scroll container a sticky header would offset over the first row. */}
               <thead className="border-b bg-muted/30">
@@ -337,26 +338,18 @@ function RowNote({ row }: { row: OpenAsrRow }) {
  * The model's name on one line and who publishes it under it: the catalogue's
  * name with the leaderboard's id when the catalogue holds this very
  * repository, otherwise the repository's name as the leaderboard writes it.
- * It leads to the catalogue page, or to the page the leaderboard itself links.
+ * It leads to the catalogue page; a repository the catalogue does not hold
+ * leads nowhere, since a model's name never sends the visitor to another site.
  */
 function ModelName({ row, info, copy }: { row: OpenAsrRow; info: CatalogRunInfo | undefined; copy: Copy }) {
+  const { t } = useI18n();
   const { organisation, name } = idParts(row);
-  // A long name wraps at a hyphen, never between its last part and the icon after it.
-  const cut = name.lastIndexOf("-") + 1;
   const linked = "rounded-sm font-medium underline-offset-2 [overflow-wrap:anywhere] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   return (
     <>
       <span className="block min-w-0">
         {info ? (
           <Link href={`/models/${encodeURIComponent(info.slug)}`} className={linked}>{info.name}</Link>
-        ) : row.url ? (
-          <a href={row.url} target="_blank" rel="noopener noreferrer" aria-label={copy.onSource(row.model)} className={linked}>
-            {name.slice(0, cut)}
-            <span className="whitespace-nowrap">
-              {name.slice(cut)}
-              <ExternalLink aria-hidden="true" className="ml-1 inline size-3 align-baseline text-muted-foreground" />
-            </span>
-          </a>
         ) : (
           <span className="font-medium [overflow-wrap:anywhere]">{name}</span>
         )}
@@ -364,7 +357,12 @@ function ModelName({ row, info, copy }: { row: OpenAsrRow; info: CatalogRunInfo 
       <span className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         <span className="[overflow-wrap:anywhere]">{info ? row.model : organisation}</span>
         {row.open_weights && <Badge variant="secondary" className="text-[10px]">{copy.openOnly}</Badge>}
-        {row.ensemble && <Badge variant="outline" className="text-[10px]">{copy.ensemble}</Badge>}
+        {row.ensemble && (
+          <span className="inline-flex items-center gap-1">
+            <Badge variant="outline" className="text-[10px]">{copy.ensemble}</Badge>
+            <InfoTip label={`${t.glossary.infoLabel} · ${copy.ensemble}`} content={copy.ensembleHint} />
+          </span>
+        )}
       </span>
     </>
   );

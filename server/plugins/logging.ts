@@ -14,6 +14,7 @@ export default definePlugin((app) => {
     if (!failed && (path === "/health" || /^\/(?:assets|logos|fonts)\//.test(path) || /favicon/.test(path))) return;
     const route = path.startsWith("/models/") ? "/models/:slug"
       : path.startsWith("/creators/") ? "/creators/:slug"
+      : path.startsWith("/harnesses/") ? "/harnesses/:slug"
       : path.startsWith("/_serverFn/") ? "/_serverFn/:function"
       : ["/", "/compare", "/models", "/examples", "/about", "/privacy", "/legal", "/accessibility", "/api/cron/refresh", "/api/cron/status", "/health", "/benchmarks", "/agents/coding", "/benchmarks/deepswe", "/benchmarks/frontiercode", "/benchmarks/cursorbench", "/benchmarks/frontiermath", "/benchmarks/aa-3d", "/benchmarks/hermes-index", "/benchmarks/android-bench", "/benchmarks/safety", "/benchmarks/decision-index", "/benchmarks/cyber", "/benchmarks/robotics", "/benchmarks/personality", "/benchmarks/open-asr", "/benchmarks/harness-leaderboard", "/benchmarks/lmarena", "/benchmarks/mteb", "/benchmarks/arc-agi", "/benchmarks/matharena", "/llms.txt", "/llms-full.txt"].includes(path) ? path : "/other";
     logEvent(response.status >= 500 ? "error" : failed ? "warn" : "info", "http.response", {

@@ -20,7 +20,6 @@ import {
   KIND_RANKINGS,
   advancedSortValue,
   hasNormalRankingValue,
-  BENCHMARK_RANKING_KEYS,
   type NormalRankingKey,
   hasBenchmarkPage,
   isMediaRanking,
@@ -44,7 +43,8 @@ import { MODEL_KIND_OPTIONS, NORMAL_RANKING_OPTIONS } from "./catalog/catalog-op
 import { SourceLink } from "@/components/source-link";
 import { SortControls } from "./catalog/sort-controls";
 import { ColumnPicker, ExportCsvButton, useTableColumns } from "./catalog/table-columns";
-import { useAdvancedModels } from "./catalog/use-advanced-models";
+import { preloadAdvancedModels, useAdvancedModels } from "./catalog/use-advanced-models";
+import { useViewModeReach } from "@/lib/view-mode";
 import { useCatalogState } from "./catalog/use-catalog-state";
 
 const ModelCard = lazy(() => import("@/components/model-card").then((module) => ({ default: module.ModelCard })));
@@ -125,7 +125,7 @@ export function ModelGrid({
   onSearchChange: (search: CatalogSearch) => void;
 }) {
   const { t, lang } = useI18n();
-  const { state, update, sortBy, reverseSort, setViewMode, resetFilters, activeFilterCount } = useCatalogState(search, onSearchChange);
+  const { state, update, sortBy, reverseSort, resetFilters, activeFilterCount } = useCatalogState(search, onSearchChange);
   const appliedQuery = useDeferredValue(state.query).toLowerCase().trim();
   const { minScore, maxPrice, minContext, minSpeed, reasoning } = state;
   const thresholds = useMemo(
@@ -135,6 +135,7 @@ export function ModelGrid({
   const advanced = state.viewMode === "advanced";
   const kind = rankingKind(state.ranking);
   const advancedData = useAdvancedModels(advanced);
+  useViewModeReach(preloadAdvancedModels);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [columns, setColumns] = useTableColumns();
   const filtersButton = useRef<HTMLButtonElement>(null);
@@ -178,12 +179,6 @@ export function ModelGrid({
   const missingSortValue = useMemo(
     () => state.sort === "name" ? 0 : advancedResults.filter((model) => advancedSortValue(model, state.sort) === null).length,
     [advancedResults, state.sort],
-  );
-
-  // A ranking fed by a source the catalogue has not read yet would open on an empty list: it waits for its scores.
-  const unfilledRankings = useMemo(
-    () => new Set((Object.keys(BENCHMARK_RANKING_KEYS) as NormalRankingKey[]).filter((ranking) => !models.some((model) => hasNormalRankingValue(model, ranking)))),
-    [models],
   );
 
   // Global ranks are computed before filtering, so filters never renumber them.
@@ -259,22 +254,12 @@ export function ModelGrid({
 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
-      <div className="grid grid-cols-[1fr_auto] items-center gap-3 sm:grid-cols-[minmax(12rem,1fr)_auto_auto]">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <SearchField
           value={state.query}
           onChange={(value) => update("query", value)}
           placeholder={t.grid.search}
           clearLabel={t.compare.clear}
-          className="col-span-2 sm:col-span-1"
-        />
-        <SegmentedControl
-          value={state.viewMode}
-          onChange={setViewMode}
-          label={t.grid.viewModes.label}
-          options={[
-            { value: "normal", label: t.grid.viewModes.normal },
-            { value: "advanced", label: t.grid.viewModes.advanced },
-          ]}
         />
         <Button
           ref={filtersButton}
@@ -325,7 +310,7 @@ export function ModelGrid({
               stackOnMobile
               className="flex w-full sm:inline-flex sm:w-auto"
               options={NORMAL_RANKING_OPTIONS
-                .filter((option) => KIND_RANKINGS[kind].includes(option.value) && (!unfilledRankings.has(option.value) || option.value === state.ranking))
+                .filter((option) => KIND_RANKINGS[kind].includes(option.value))
                 .map((option) => ({ value: option.value, label: t.grid.ranking[option.label], icon: option.icon }))}
             />
           </div>}

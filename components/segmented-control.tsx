@@ -19,6 +19,7 @@ export function SegmentedControl<T extends string>({
   size = "default",
   stretch = false,
   stackOnMobile = false,
+  wrap = false,
 }: {
   value: T;
   onChange: (value: T) => void;
@@ -33,6 +34,8 @@ export function SegmentedControl<T extends string>({
    * past six, they stand in two rows rather than be cut to a few letters.
    */
   stackOnMobile?: boolean;
+  /** Options that do not fit one row go on to the next, for a choice among many. */
+  wrap?: boolean;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
@@ -65,6 +68,7 @@ export function SegmentedControl<T extends string>({
       className={cn(
         "segmented relative inline-flex h-11 max-w-full items-stretch rounded-lg bg-muted/60 px-1 ring-1 ring-input ring-inset",
         stackOnMobile && "max-sm:h-auto",
+        wrap && "h-auto flex-wrap",
         rows && "max-sm:grid! max-sm:grid-cols-4",
         className,
       )}
@@ -93,6 +97,7 @@ export function SegmentedControl<T extends string>({
             className={cn(
               "relative z-10 rounded-md",
               stretch ? "flex-1" : "shrink-0",
+              wrap && "min-h-11",
               // Stacked options get equal columns on phones; elsewhere none shrinks below its label.
               stackOnMobile && "max-sm:min-w-0",
               "font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
@@ -100,7 +105,7 @@ export function SegmentedControl<T extends string>({
               stackOnMobile && "max-sm:min-h-13 max-sm:px-1 max-sm:py-1.5 max-sm:text-xs",
               active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               // Without a measured indicator (first paint), the active option still reads as selected.
-              active && !indicator && "bg-card shadow-sm",
+              active && !indicator && "my-1 bg-card shadow-sm ring-1 ring-input",
             )}
           >
             <span className={cn("flex items-center justify-center gap-1.5", stackOnMobile && "max-sm:flex-col max-sm:gap-1")}>

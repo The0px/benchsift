@@ -36,6 +36,8 @@ export interface BenchmarkSummary {
   summary: RankingSummary;
   /** When the data was published or retrieved, ISO 8601; null when unknown. */
   updatedAt: string | null;
+  /** When the source itself says its leaderboard last changed; absent when it gives no date. */
+  sourceDate?: string | null;
   /** Whether entries are models (the catalogue) or configurations (runs). */
   unit: "models" | "results";
   /** What a cost is for: a task, a scene, a million tokens. */
@@ -121,6 +123,7 @@ export function openAsrSummary(data: OpenAsrData & { catalog: Record<string, Cat
       score: row.average,
     })), { better: "lower" }),
     updatedAt: data.fetched_at ?? null,
+    sourceDate: data.updated_on,
     unit: "models",
     costUnit: "perTask",
     formatScore: (value, lang) => formatBenchmarkScore(value, "wer", lang),
@@ -284,6 +287,7 @@ export function deepSweSummary(data: DeepSweData & { catalog: Record<string, Dee
       };
     })),
     updatedAt: leaderboard?.generated_at ?? leaderboard?.latest_job?.finished_at ?? null,
+    sourceDate: leaderboard?.generated_at ?? leaderboard?.latest_job?.finished_at ?? null,
     unit: "results",
     costUnit: "perTask",
     formatScore: (value, lang) => `${formatPercent(value, lang)} pass@1`,
@@ -322,6 +326,7 @@ export function harnessLeaderboardSummary(data: HarnessLeaderboardData): Benchma
       time: row.seconds_per_trial,
     }))),
     updatedAt: data.generated_at ?? data.fetched_at ?? null,
+    sourceDate: data.generated_at,
     unit: "results",
     costUnit: "perTask",
     formatScore: (value, lang) => formatPercent(value, lang),
@@ -347,6 +352,7 @@ export function leaderboardSummary(
       cost: row.cost_usd,
     }))),
     updatedAt: board?.updated_at ?? data.fetched_at ?? null,
+    sourceDate: board?.updated_at ?? null,
     unit: "results",
     costUnit: "perTask",
     formatScore: spec.formatScore,

@@ -450,6 +450,88 @@ input[type="search"]::-ms-clear {
   --accent: #364153; --accent-foreground: #e6e6e6; --border: #1e2939; --input: #4d4d4d;
 }
 
+/* Arena (LMArena): the cream paper and near-black line of its column mark, nothing else: a monochrome
+   page with serif headings. Its site refuses automated readers, so the dress is read from the mark. */
+[data-page-theme="lmarena"] {
+  --theme-1: #a8a8a0; --theme-2: #55554e; --theme-3: #202018;
+  --background: #f8f8f0; --foreground: #202018;
+  --card: #fcfcf7; --card-foreground: #202018; --popover: #fcfcf7; --popover-foreground: #202018;
+  --primary: #202018; --primary-foreground: #f8f8f0;
+  --secondary: #eeeee4; --secondary-foreground: #202018; --muted: #eeeee4; --muted-foreground: #66665e;
+  --accent: #e7e7dc; --accent-foreground: #202018; --border: #e0e0d4; --input: #cfcfc2;
+  --radius: 0.375rem; --button-radius: 0.375rem;
+  --heading-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --heading-weight: 500; --heading-tracking: -0.01em;
+}
+.dark[data-page-theme="lmarena"] {
+  --theme-1: #77776f; --theme-2: #c9c9bf; --theme-3: #f8f8f0;
+  --background: #161613; --foreground: #f8f8f0;
+  --card: #1d1d19; --card-foreground: #f8f8f0; --popover: #1d1d19; --popover-foreground: #f8f8f0;
+  --primary: #f8f8f0; --primary-foreground: #161613;
+  --secondary: #262621; --secondary-foreground: #f8f8f0; --muted: #262621; --muted-foreground: #a8a8a0;
+  --accent: #2e2e28; --accent-foreground: #f8f8f0; --border: #31312b; --input: #44443c;
+}
+
+/* ARC Prize (ARC-AGI): off-black and off-white, magenta, square corners, mono labels in capitals. Its
+   site is dark only; by day the same inks are turned over, the magenta deepened to stay legible. */
+[data-page-theme="arcprize"] {
+  --theme-1: #ff5fae; --theme-2: #ab3470; --theme-3: #0e0c0c;
+  --background: #f1efed; --foreground: #0e0c0c;
+  --card: #f8f7f5; --card-foreground: #0e0c0c; --popover: #f8f7f5; --popover-foreground: #0e0c0c;
+  --primary: #0e0c0c; --primary-foreground: #e3e1df;
+  --secondary: #e3e1df; --secondary-foreground: #0e0c0c; --muted: #e3e1df; --muted-foreground: #615d5a;
+  --accent: #dad7d4; --accent-foreground: #0e0c0c; --border: #d2cfcc; --input: #bebab6;
+  --radius: 0rem; --button-radius: 0;
+  --heading-weight: 600; --heading-tracking: -0.015em;
+  --label-font: var(--font-geist-mono); --label-case: uppercase;
+}
+.dark[data-page-theme="arcprize"] {
+  --theme-2: #e53aa3; --theme-3: #ff5fae;
+  --background: #0e0c0c; --foreground: #e3e1df;
+  --card: #161313; --card-foreground: #e3e1df; --popover: #161313; --popover-foreground: #e3e1df;
+  --primary: #e3e1df; --primary-foreground: #0e0c0c;
+  --secondary: #1f1b1b; --secondary-foreground: #e3e1df; --muted: #1f1b1b; --muted-foreground: #a39f9c;
+  --accent: #292424; --accent-foreground: #e3e1df; --border: #2c2727; --input: #403939;
+}
+
+/* MathArena: white page, near-black ink, cool blue-grey rules, its deep blue on links and bars. */
+[data-page-theme="matharena"] {
+  --theme-1: #7fa8e6; --theme-2: #0a4aa7; --theme-3: #0f243e;
+  --background: #ffffff; --foreground: #171717;
+  --card: #ffffff; --card-foreground: #171717; --popover: #ffffff; --popover-foreground: #171717;
+  --primary: #0f243e; --primary-foreground: #ffffff;
+  --secondary: #f7f9fc; --secondary-foreground: #171717; --muted: #f7f9fc; --muted-foreground: #586273;
+  --accent: #e5e8ef; --accent-foreground: #0f243e; --border: #e5e8ef; --input: #d8deea;
+  --radius: 0.5rem; --button-radius: 0.375rem; --heading-weight: 700; --heading-tracking: -0.015em;
+}
+.dark[data-page-theme="matharena"] {
+  --theme-2: #5b93e6; --theme-3: #b5cdf3;
+  --background: #0b1220; --foreground: #f1f4f9;
+  --card: #0f1a2c; --card-foreground: #f1f4f9; --popover: #0f1a2c; --popover-foreground: #f1f4f9;
+  --primary: #f1f4f9; --primary-foreground: #0f243e;
+  --secondary: #16233a; --secondary-foreground: #f1f4f9; --muted: #16233a; --muted-foreground: #9aa8bd;
+  --accent: #1d2d49; --accent-foreground: #f1f4f9; --border: #1f2f4b; --input: #304466;
+}
+
+/* MTEB: the two blues of its mark on the white page and cool greys of the Hugging Face Space that hosts it. */
+[data-page-theme="mteb"] {
+  --theme-1: #38b0e8; --theme-2: #1778c2; --theme-3: #0d4775;
+  --background: #ffffff; --foreground: #0b1620;
+  --card: #ffffff; --card-foreground: #0b1620; --popover: #ffffff; --popover-foreground: #0b1620;
+  --primary: #101828; --primary-foreground: #ffffff;
+  --secondary: #f3f4f6; --secondary-foreground: #101828; --muted: #f3f4f6; --muted-foreground: #4a5565;
+  --accent: #e3f1fb; --accent-foreground: #0d4775; --border: #e5e7eb; --input: #d1d5db;
+  --radius: 0.625rem; --button-radius: 0.5rem; --heading-weight: 600; --heading-tracking: -0.01em;
+}
+.dark[data-page-theme="mteb"] {
+  --theme-2: #38b0e8; --theme-3: #a5dcf7;
+  --background: #0a1119; --foreground: #e6edf3;
+  --card: #0f1924; --card-foreground: #e6edf3; --popover: #0f1924; --popover-foreground: #e6edf3;
+  --primary: #f3f4f6; --primary-foreground: #0a1119;
+  --secondary: #172433; --secondary-foreground: #e6edf3; --muted: #172433; --muted-foreground: #98a6b5;
+  --accent: #14324a; --accent-foreground: #cfeafb; --border: #1b2a3a; --input: #344659;
+}
+
 /* What every theme derives from its three colours. */
 [data-page-theme]:not([data-page-theme="benchsift"]) {
   --ramp-1: var(--theme-1);
@@ -500,8 +582,8 @@ input[type="search"]::-ms-clear {
   --ink-h3: var(--hue);
   --ink-h4: color-mix(in oklch, var(--hue) 74%, black);
   --ink-h5: color-mix(in oklch, var(--hue) 50%, black);
-  /* The cat's fur follows the theme: ink on the light page, chalk on the dark one. */
-  --ink-fur: #3a3c5c;
+  /* The cat's fur follows the theme (`--cat-fur`, below). */
+  --ink-fur: var(--cat-fur);
   --ink-eye: #fff3c4;
   --ink-patch: #8d8fa3;
   --ink-pink: #ff8fb0;
@@ -528,8 +610,10 @@ input[type="search"]::-ms-clear {
   --ink-wood2: #a86f3c;
 }
 .diorama.hue-ramp { --ink-h1: var(--ramp-1); --ink-h2: var(--ramp-2); --ink-h3: var(--ramp-3); --ink-h4: var(--ramp-4); --ink-h5: var(--ramp-5); }
+/* The cat's fur: ink on the light page, chalk on the dark one. Its paw is drawn with it outside the scenes. */
+:root { --cat-fur: #3a3c5c; }
+.dark { --cat-fur: #f6f3ea; }
 .dark .diorama {
-  --ink-fur: #f6f3ea;
   --ink-eye: #17172a;
   --ink-collar: var(--ramp-3);
 }
@@ -542,6 +626,11 @@ input[type="search"]::-ms-clear {
 .diorama.hue-nous { --hue: #2626e8; }
 .diorama.hue-android { --hue: #34a853; }
 .diorama.hue-huggingface { --hue: #ff9d00; }
+.diorama.hue-lmarena { --hue: color-mix(in oklch, var(--foreground) 42%, var(--background)); }
+.diorama.hue-arcprize { --hue: #e53aa3; }
+.diorama.hue-matharena { --hue: #0a4aa7; }
+.diorama.hue-mteb { --hue: #2090e0; }
+.dark .diorama.hue-matharena { --hue: #5b93e6; }
 .dark .diorama.hue-aa { --hue: #9d6bff; }
 .dark .diorama.hue-cognition { --hue: #6a55ff; }
 .dark .diorama.hue-cursor { --hue: #ff6a24; }
@@ -586,6 +675,22 @@ input[type="search"]::-ms-clear {
   }
 }
 
+/* ── Level of detail ───────────────────────────────────────────────────────
+   Normal is the simple reading of the site, Advanced the complete one
+   (lib/view-mode.tsx writes the choice on <html>). What a mode leaves out
+   stays in the document, so search engines and a later switch find it. */
+:root:not([data-view-mode="advanced"]) .advanced-only,
+:root[data-view-mode="advanced"] .normal-only {
+  display: none !important;
+}
+
+/* A leaderboard in Normal mode keeps its first columns: the rank, who is
+   ranked and the headline score. `data-essential` says how many. */
+:root:not([data-view-mode="advanced"]) table[data-essential="3"] :is(th, td):nth-child(n + 4),
+:root:not([data-view-mode="advanced"]) table[data-essential="4"] :is(th, td):nth-child(n + 5) {
+  display: none;
+}
+
 /* ── Motion ────────────────────────────────────────────────────────────────
    The page is put together the way its 3D scenes are (components/diorama):
    what arrives is set down and settles, what is pressed gives and springs
@@ -602,6 +707,8 @@ input[type="search"]::-ms-clear {
   --ease-click: cubic-bezier(.25, 1.1, .5, 1);
   --ease-bounce: cubic-bezier(.3, 1.3, .5, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);
+  /* A paw on its way from one thing to the next (lib/motion-detail.ts). */
+  --ease-reach: cubic-bezier(.45, 0, .2, 1);
   /* A sheet let go: quick off the edge, long to come to rest, and never past it. */
   --ease-sheet: cubic-bezier(.32, .72, 0, 1);
 }
@@ -694,6 +801,15 @@ input[type="search"]::-ms-clear {
 @keyframes enter-slide-near { from { opacity: 0; transform: translateX(-12px); } }
 @keyframes enter-swell { from { opacity: 0; transform: scale(.985); } }
 @keyframes enter-pop { 0% { opacity: 0; transform: scale(.86); } 70% { opacity: 1; transform: scale(1.03); } 100% { opacity: 1; transform: none; } }
+/* The paw that carries out a change of the level of detail (lib/motion-detail.ts moves it): the cat's own, in
+   its fur. It is placed by the tip of its toes, and its arm trails off towards the corner it reaches in from.
+   Its edge is the page's ground, so it stands out on whatever it passes over. */
+.paw { --paw-edge: #fbfaf7; --paw-line: color-mix(in oklch, var(--cat-fur) 64%, white); position: fixed; top: 0; left: 0; z-index: 70; width: 46px; height: 58px; margin: -3px 0 0 -23px; pointer-events: none; filter: drop-shadow(0 4px 7px rgb(0 0 0 / .3)); }
+.dark .paw { --paw-edge: #17171f; --paw-line: color-mix(in oklch, var(--cat-fur) 70%, black); }
+/* The marks its claws leave across the page, in the page's own ink: under the paw, over everything else. */
+.paw-marks { position: fixed; inset: 0; z-index: 69; pointer-events: none; color: var(--foreground); filter: drop-shadow(0 1px 0 color-mix(in oklch, var(--background) 70%, transparent)); }
+.paw-marks > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.paw > svg { display: block; width: 100%; height: 100%; rotate: -34deg; transform-origin: 50% 6%; }
 @keyframes enter-flicker { 0% { opacity: 0; } 20% { opacity: .9; } 35% { opacity: .25; } 55% { opacity: 1; } 70% { opacity: .6; } 100% { opacity: 1; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -896,7 +1012,9 @@ input[type="search"]::-ms-clear {
   :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="out"] { translate: 1.5px -1.5px; }
   :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="turn"] { rotate: 90deg; }
   :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="swap"] { rotate: 180deg; }
-  :where(a, tbody tr, li, article, .catalog-card):hover [data-shared="logo"] { scale: 1.12; translate: 0 -1px; }
+  /* A logo lifts and never grows: grown, whatever frames it (a line that cuts, a round mark) would cut it. */
+  :where(a, tbody tr, li, article, .catalog-card):hover [data-shared="logo"] { translate: 0 -1px; }
+  :where(.truncate) [data-shared="logo"] { translate: none; }
   .catalog-card:hover { border-color: color-mix(in oklch, var(--foreground) 30%, var(--border)); background-color: color-mix(in oklch, var(--card) 96%, var(--foreground)); box-shadow: 0 10px 26px -20px color-mix(in oklch, var(--foreground) 40%, transparent); translate: 0 -2px; }
   .info-tip:hover > svg { scale: 1.18; }
 }
@@ -1035,8 +1153,12 @@ dialog::backdrop { transition: opacity 240ms ease-out; }
 .mobile-tab:active { scale: 1; translate: none; }
 
 /* ── From page to page ──
-   One page gives way to the next in a short crossfade, in which what stays put
-   (the header, the bars) does not flicker. What the two pages share travels:
+   One page gives way to the next: it fades out, quickly, and the next one
+   fades in after it, so the two are never read through each other. What stays
+   put (the header, the bottom tabs) is carried apart and does not flicker.
+   Between Normal and Advanced (lib/view-mode.tsx) it is the same page read
+   two ways: the readings cross over, and what they share holds still. What
+   the two pages share travels:
    a model's logo and name go from its row to the head of its page, and back
    (lib/motion.ts), and the highlight of the bottom tabs slides to the new tab.
    A language swap loads the other language's page, which crossfades in as a
@@ -1046,12 +1168,16 @@ dialog::backdrop { transition: opacity 240ms ease-out; }
 }
 ::view-transition-old(root),
 ::view-transition-new(root) { mix-blend-mode: normal; }
-html:active-view-transition-type(page)::view-transition-old(root),
-html:active-view-transition-type(page)::view-transition-new(root) {
-  mix-blend-mode: plus-lighter;
-  animation-duration: 200ms;
-  animation-timing-function: linear;
-}
+html:active-view-transition-type(page)::view-transition-old(root) { animation: page-out 110ms var(--ease-in) both; }
+html:active-view-transition-type(page)::view-transition-new(root) { animation: page-in 260ms var(--ease-out) 90ms both; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; } }
+/* The bars every page has stay where they are while the page changes under them. */
+[data-stays="header"] { view-transition-name: site-header; }
+[data-mobile-tabs] { view-transition-name: site-tabs; }
+/* They stay over what travels: a title that was scrolled under the header comes back from under it. */
+::view-transition-group(site-header),
+::view-transition-group(site-tabs) { animation-duration: 200ms; z-index: 1; }
 [data-subject="logo"] { view-transition-name: shared-logo; }
 [data-subject="title"] { view-transition-name: shared-title; }
 .tab-here { view-transition-name: tab-here; }

@@ -25,6 +25,62 @@ export interface BenchmarkHubEntry {
   count: number;
   unit: "models" | "results";
   updatedAt: string | null;
+  /** When the source itself says its leaderboard last changed; null when it gives no date. */
+  sourceDate: string | null;
+}
+
+/** The day BenchSift opened each benchmark page. */
+export const BENCHMARK_ADDED_ON: Record<BenchmarkHubHref, string> = {
+  "/agents/coding": "2026-05-14",
+  "/benchmarks/deepswe": "2026-06-03",
+  "/benchmarks/cyber": "2026-10-08",
+  "/benchmarks/frontiercode": "2026-10-13",
+  "/benchmarks/decision-index": "2026-10-13",
+  "/benchmarks/aa-3d": "2026-10-14",
+  "/benchmarks/robotics": "2026-10-20",
+  "/benchmarks/personality": "2026-11-09",
+  "/benchmarks/frontiermath": "2026-11-19",
+  "/benchmarks/cursorbench": "2026-11-19",
+  "/benchmarks/android-bench": "2026-12-04",
+  "/benchmarks/hermes-index": "2026-12-04",
+  "/benchmarks/safety": "2026-12-04",
+  "/benchmarks/harness-leaderboard": "2026-12-08",
+  "/benchmarks/lmarena": "2026-12-08",
+  "/benchmarks/arc-agi": "2026-12-08",
+  "/benchmarks/matharena": "2026-12-08",
+  "/benchmarks/open-asr": "2026-12-08",
+  "/benchmarks/mteb": "2026-12-08",
+};
+
+/** A benchmark worth showing on the home page: a page just opened, or a leaderboard its source just updated. */
+export interface BenchmarkNews {
+  href: BenchmarkHubHref;
+  kind: "added" | "updated";
+  /** ISO 8601 day or instant. */
+  date: string;
+  leader: BenchmarkHubEntry["leader"];
+}
+
+/**
+ * The pages opened last, then the leaderboards whose source states the most
+ * recent update, each page once. A source that gives no date is never called
+ * updated: the day BenchSift fetched it says nothing about the leaderboard.
+ */
+export function benchmarkNews(entries: BenchmarkHubEntry[], perKind = 2): BenchmarkNews[] {
+  const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+  const hrefs = BENCHMARK_HUB_GROUPS.flatMap((group): BenchmarkHubHref[] => [...group.hrefs]);
+  const added = hrefs
+    .map((href, index) => ({ href, index, date: BENCHMARK_ADDED_ON[href] }))
+    .sort((a, b) => b.date.localeCompare(a.date) || a.index - b.index)
+    .slice(0, perKind)
+    .map(({ href, date }): BenchmarkNews => ({ href, kind: "added", date, leader: byHref.get(href)?.leader ?? null }));
+  const shown = new Set(added.map((news) => news.href));
+  const updated = entries
+    .flatMap((entry) => (entry.sourceDate && Number.isFinite(Date.parse(entry.sourceDate)) && !shown.has(entry.href) ? [{ entry, time: Date.parse(entry.sourceDate), date: entry.sourceDate }] : []))
+    .sort((a, b) => b.time - a.time)
+    .slice(0, perKind)
+    .map(({ entry, date }): BenchmarkNews => ({ href: entry.href, kind: "updated", date, leader: entry.leader }));
+  return [...added, ...updated];
 }
 
 /** The hub entry of a page, from the summary the page itself shows. */
@@ -38,5 +94,6 @@ export function benchmarkHubEntry(href: BenchmarkHubHref, data: BenchmarkSummary
     count: data.summary.count,
     unit: data.unit,
     updatedAt: data.updatedAt,
+    sourceDate: data.sourceDate ?? null,
   };
 }

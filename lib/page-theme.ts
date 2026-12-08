@@ -1,12 +1,12 @@
 /*
  * The theme of each page: BenchSift's blue on its own pages, the colours of
- * the publishing site on a benchmark page, and the creator's colour on a model
+ * the benchmark's own site (or of its mark) on a benchmark page, and the creator's colour on a model
  * or creator page. One home for the page's colour tokens (globals.css,
  * `data-page-theme`), which its 3D scene and the footer wordmark are painted
  * with, and for how its cards arrive (`data-page-motion`). Client-safe.
  */
 
-export type PageTheme = "benchsift" | "aa" | "datacurve" | "cognition" | "epoch" | "cursor" | "nous" | "android" | "huggingface" | "creator";
+export type PageTheme = "benchsift" | "aa" | "datacurve" | "cognition" | "epoch" | "cursor" | "nous" | "android" | "huggingface" | "lmarena" | "arcprize" | "matharena" | "mteb" | "creator";
 
 /** How cards arrive: dropped, risen, slid in from the left, popped, or flickered on like a screen. */
 export type PageMotion = "fall" | "rise" | "slide" | "pop" | "flicker";
@@ -20,11 +20,10 @@ const BY_PATH: ReadonlyArray<readonly [prefix: string, theme: PageTheme]> = [
   ["/benchmarks/android-bench", "android"],
   ["/benchmarks/open-asr", "huggingface"],
   ["/benchmarks/harness-leaderboard", "huggingface"],
-  ["/benchmarks/mteb", "huggingface"],
-  // Sources with no palette of their own keep BenchSift's, rather than wear Artificial Analysis's.
-  ["/benchmarks/lmarena", "benchsift"],
-  ["/benchmarks/arc-agi", "benchsift"],
-  ["/benchmarks/matharena", "benchsift"],
+  ["/benchmarks/mteb", "mteb"],
+  ["/benchmarks/lmarena", "lmarena"],
+  ["/benchmarks/arc-agi", "arcprize"],
+  ["/benchmarks/matharena", "matharena"],
   ["/benchmarks/", "aa"],
   ["/agents/", "aa"],
   ["/models/", "creator"],
@@ -52,5 +51,9 @@ export const PAGE_MOTION: Record<PageTheme, PageMotion> = {
   cursor: "slide",
   android: "pop",
   huggingface: "rise",
+  lmarena: "rise",
+  matharena: "rise",
+  mteb: "pop",
+  arcprize: "flicker",
   nous: "flicker",
 };

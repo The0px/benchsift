@@ -7,8 +7,8 @@ import {
   type CatalogSearch,
   type CatalogState,
 } from "@/lib/catalog-search";
+import { useViewMode } from "@/lib/view-mode";
 
-const VIEW_MODE_STORAGE_KEY = "benchsift-model-view-mode";
 const URL_QUERY_DELAY_MS = 300;
 
 /**
@@ -17,35 +17,35 @@ const URL_QUERY_DELAY_MS = 300;
  * and an external URL change (such as a link back to "/") resets the controls.
  */
 export function useCatalogState(search: CatalogSearch, onSearchChange: (search: CatalogSearch) => void) {
-  const [state, setState] = useState<CatalogState>(() => catalogStateFromSearch(search));
+  // The level of detail is the whole site's (lib/view-mode.tsx); an address that names Advanced asks for it.
+  const { mode, setMode } = useViewMode();
+  const [state, setState] = useState<CatalogState>(() => ({ ...catalogStateFromSearch(search), viewMode: search.view ?? mode }));
   const [urlQuery, setUrlQuery] = useState(state.query);
   const written = useRef(search);
-  const initialView = useRef(search.view);
 
   useEffect(() => {
     if (sameCatalogSearch(search, written.current)) return;
     written.current = search;
     const next = catalogStateFromSearch(search);
+    // A link back to "/" names no mode: the site's own stays.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState(next);
+    setState((current) => ({ ...next, viewMode: search.view ?? current.viewMode }));
     setUrlQuery(next.query);
   }, [search]);
 
-  // The last explicit choice of mode is remembered, unless the URL names one.
+  // The catalogue follows the site's mode, wherever it is switched; an address that opened in Advanced sets it.
+  const opened = useRef(search.view);
   useEffect(() => {
-    if (initialView.current) return;
-    try {
-      const stored = localStorage.getItem(VIEW_MODE_STORAGE_KEY);
-      if (stored === "advanced" || stored === "nerd") {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setState((current) => ({ ...current, viewMode: "advanced" }));
-        // "nerd" was the former name of Advanced mode.
-        if (stored === "nerd") localStorage.setItem(VIEW_MODE_STORAGE_KEY, "advanced");
-      }
-    } catch {
-      // Normal mode stays available when storage is blocked.
+    if (opened.current) {
+      opened.current = undefined;
+      if (mode !== "advanced") { setMode("advanced"); return; }
     }
-  }, []);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setState((current) => (current.viewMode === mode
+      ? current
+      // Model types exist only in Advanced mode, so Normal mode always shows all of them.
+      : { ...current, viewMode: mode, category: mode === "normal" ? "all" : current.category }));
+  }, [mode, setMode]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setUrlQuery(state.query), URL_QUERY_DELAY_MS);
@@ -84,13 +84,7 @@ export function useCatalogState(search: CatalogSearch, onSearchChange: (search: 
   }
 
   function setViewMode(viewMode: CatalogState["viewMode"]) {
-    // Model types exist only in Advanced mode, so Normal mode always shows all of them.
-    setState((current) => ({ ...current, viewMode, category: viewMode === "normal" ? "all" : current.category }));
-    try {
-      localStorage.setItem(VIEW_MODE_STORAGE_KEY, viewMode);
-    } catch {
-      // The choice still applies to this visit.
-    }
+    setMode(viewMode);
   }
 
   /** Clears the filters; the filter sheet also restores the default ordering, the results bar the search. */

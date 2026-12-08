@@ -8,6 +8,7 @@
  * - rows that change rank travel to their new place instead of jumping;
  * - content that was just replaced dims for an instant;
  * - a model picked for comparison goes to where the selection is kept;
+ * - a change of the level of detail is carried out by a paw (lib/motion-detail.ts);
  * - going from a list to the page of one of its items, and back, the item's
  *   logo and name travel to where the page shows them.
  *
@@ -46,7 +47,7 @@ const MOST = 160;
 /** The shadow under a row while it is lifted over the others. */
 const LIFTED = "0 14px 28px -14px rgb(0 0 0 / 0.38)";
 
-const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The stylesheet's animations of an element and of everything in it, those that end. */
 function arrivals(element: Element): CSSAnimation[] {
@@ -76,6 +77,17 @@ function arriving(scope: Element): Map<Element, CSSAnimation[]> {
     else things.set(outer, [animation]);
   }
   return things;
+}
+
+/** How many changes of the level of detail are under way (lib/motion-detail.ts). */
+let changing = 0;
+/** While the level of detail changes, that change is the movement: nothing the page adds arrives by itself. */
+export function changeBegins(): void { changing += 1; }
+export function changeEnds(): void { changing = Math.max(0, changing - 1); }
+
+/** What is arriving under `scope` is there at once; what is held until seen stays held. */
+export function settle(scope: Element): void {
+  for (const animation of arrivals(scope)) if (animation.playState !== "paused") animation.cancel();
 }
 
 const delayOf = (animation: Animation) => Number(animation.effect?.getTiming().delay ?? 0);
@@ -184,7 +196,9 @@ function awaitSight(root: HTMLElement): () => void {
       for (const node of nodes) {
         if (!node.isConnected) continue;
         const list = node.parentElement;
-        if (!list || !dealt.has(list)) late.push(...look(node));
+        // While the page changes its level of detail, the change is the movement: what it adds is simply there.
+        if (changing) settle(node);
+        else if (!list || !dealt.has(list)) late.push(...look(node));
         deal(node);
       }
       letGo(late, true);
@@ -200,7 +214,7 @@ function awaitSight(root: HTMLElement): () => void {
 }
 
 /** A curve of the stylesheet, by the name of its custom property. */
-function curve(name: string, otherwise: string): string {
+export function curve(name: string, otherwise: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || otherwise;
 }
 
@@ -365,8 +379,10 @@ export function refreshContent(element: HTMLElement | null): void {
  * from the link that was followed, so a new list needs nothing: its logo is
  * the first one (`data-shared="logo"`, set by the logo component) in the link
  * or in the row or card around it, its name the link itself when it is only
- * text. For the time of one transition, these borrow the names the subject's
- * parts carry in the stylesheet.
+ * text, with or without an icon. A page that shows no subject is its title:
+ * the name of the link that led there becomes it, in the page or in the
+ * header. For the time of one transition, these borrow the names the
+ * subject's parts carry in the stylesheet.
  */
 
 const SHARED = { logo: "shared-logo", title: "shared-title" } as const;
@@ -378,6 +394,10 @@ const BORROWED = 900;
 let followed: { link: HTMLAnchorElement; at: number } | null = null;
 let borrowed: HTMLElement[] = [];
 let returning = 0;
+/** Whether the link that was followed lent its name. */
+let named = false;
+/** Where a link back to the page that was left is looked for: the page first, then the header. */
+const BACK = "#main-content a[href], [data-stays=\"header\"] nav a[href]";
 
 function give(element: Element | null | undefined, name: string): void {
   if (!(element instanceof HTMLElement)) return;
@@ -394,12 +414,18 @@ function takeBack(): void {
 /** The page of a public address, without its language. */
 const pageOf = (link: HTMLAnchorElement) => splitLocale(new URL(link.href).pathname).path;
 
-function lend(link: HTMLAnchorElement): void {
+/** Lends the item of a link its subject's names; tells whether its name went. */
+function lend(link: HTMLAnchorElement): boolean {
   const logo = link.querySelector('[data-shared="logo"]') ?? link.closest(ITEM)?.querySelector('[data-shared="logo"]');
   give(logo, SHARED.logo);
-  // A link that is only a name is the name.
-  if (!logo || !link.contains(logo)) give(link.childElementCount === 0 ? link : null, SHARED.title);
+  // A link that is only a name, with or without an icon before it, is the name.
+  const named = (!logo || !link.contains(logo)) && [...link.children].every((child) => child.localName === "svg") && Boolean(link.textContent?.trim());
+  if (named) give(link, SHARED.title);
+  return named;
 }
+
+/** The title of a page that shows no subject: it stands for the page, as a subject's name does. */
+const pageTitle = () => (document.querySelector("[data-subject]") ? null : document.querySelector("#main-content h1"));
 
 /** Notes the link a visitor follows, for the page that is about to be left. */
 export function watchLinks(): () => void {
@@ -414,24 +440,36 @@ export function watchLinks(): () => void {
 /** Before leaving for the page at `to`: the item that led there lends its parts their names. */
 export function leaveFor(to: string): void {
   takeBack();
+  named = false;
   const link = followed && performance.now() - followed.at < 2000 ? followed.link : null;
   followed = null;
-  if (still() || !link?.isConnected || link.closest("[data-subject]") || pageOf(link) !== to) return;
+  if (still()) return;
+  if (!link) {
+    // Left without a link (the browser's own way back): the title may find the link that leads here again.
+    give(pageTitle(), SHARED.title);
+    return;
+  }
+  if (!link.isConnected || link.closest("[data-subject]") || pageOf(link) !== to) return;
   // The subject of the page being left stays behind.
   for (const own of document.querySelectorAll("[data-subject]")) give(own, "none");
-  lend(link);
+  named = lend(link);
 }
 
 /** Once the page is shown, coming from the page at `from`: an item in sight that leads back there takes its subject's parts. */
 export function arriveFrom(from: string): void {
   takeBack();
-  if (still() || document.querySelector("[data-subject]")) return;
-  for (const link of document.querySelectorAll<HTMLAnchorElement>("#main-content a[href]")) {
+  const led = named;
+  named = false;
+  if (still()) return;
+  returning = window.setTimeout(takeBack, BORROWED);
+  // The name that was followed becomes the title of a page with no subject of its own.
+  if (led) return give(pageTitle(), SHARED.title);
+  if (document.querySelector("[data-subject]")) return;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>(BACK)) {
     if (pageOf(link) !== from) continue;
     const box = link.getBoundingClientRect();
-    if (box.bottom < 0 || box.top > window.innerHeight) continue;
+    if (box.bottom <= 0 || box.top >= window.innerHeight || box.width === 0) continue;
     lend(link);
     break;
   }
-  returning = window.setTimeout(takeBack, BORROWED);
 }

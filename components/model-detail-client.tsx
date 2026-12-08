@@ -17,8 +17,10 @@ import { ModelHero } from "@/components/model-detail/model-hero";
 import { ModelSummary } from "@/components/model-detail/model-summary";
 import { ReasoningLevelsCard, reasoningVariantLabel } from "@/components/model-detail/reasoning-levels";
 import { SimilarModelsCard } from "@/components/model-detail/similar-models";
-import { CapabilitiesCard, MetaEvalCard, PerformanceCard, PricingCard } from "@/components/model-detail/spec-sections";
+import { CapabilitiesCard, HuggingFaceCard, MetaEvalCard, PerformanceCard, PricingCard } from "@/components/model-detail/spec-sections";
 import { ModelAvailabilityNotice } from "@/components/model-availability";
+import { MoreInAdvanced } from "@/components/more-in-advanced";
+import { useViewMode } from "@/lib/view-mode";
 import { SegmentedControl } from "@/components/segmented-control";
 import { StealthHistory } from "@/components/stealth-history";
 import type { LLMModel } from "@/lib/model-types";
@@ -66,7 +68,9 @@ export function ModelDetailClient({
   const variantLabel = selectedVariant
     ? reasoningVariantLabel(selectedVariant, t.detail.reasoningLevels)
     : t.detail.reasoningLevels.default;
-  const panel = (key: Section) => cn("detail-panel min-w-0 flex-col gap-4 sm:gap-6 lg:flex", section === key ? "flex" : "hidden");
+  const { advanced } = useViewMode();
+  // Normal mode is one short column: nothing to split into two tabs on a phone.
+  const panel = (key: Section) => cn("detail-panel min-w-0 flex-col gap-4 sm:gap-6 lg:flex", !advanced || section === key ? "flex" : "hidden");
 
   return (
     <div className="flex flex-col gap-4 pb-20 sm:gap-6 sm:pb-0">
@@ -79,7 +83,7 @@ export function ModelDetailClient({
         capabilitiesPromise={capabilitiesPromise}
       />
 
-      <ModelSummary model={model} insights={insights} />
+      <div className="advanced-only"><ModelSummary model={model} insights={insights} /></div>
 
       <ModelAvailabilityNotice model={model} />
       <StealthHistory model={model} />
@@ -94,34 +98,37 @@ export function ModelDetailClient({
         onChange={setSection}
         label={t.compareWorkspace.metrics}
         stretch
-        className="sticky top-[calc(var(--site-header-height)+0.5rem)] z-10 flex w-full bg-muted shadow-sm lg:hidden"
+        className={cn("sticky top-[calc(var(--site-header-height)+0.5rem)] z-10 w-full bg-muted shadow-sm lg:hidden", advanced ? "flex" : "hidden")}
         options={[
           { value: "benchmarks", label: t.mobile.overview, controls: "detail-benchmarks" },
           { value: "specifications", label: t.mobile.specifications, controls: "detail-specifications" },
         ]}
       />
 
-      <div className="grid min-w-0 items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]">
+      <div className={cn("grid min-w-0 items-start gap-4 sm:gap-6", advanced && "lg:grid-cols-[minmax(0,1fr)_minmax(20rem,25rem)]")}>
         <div id="detail-benchmarks" className={panel("benchmarks")}>
           <ModelExamplesCard model={model} />
-          <AAIndicesCard model={model} variantLabel={variants.length > 1 ? variantLabel : undefined} ranks={insights.ranks} />
-          {variants.length > 1 && <ReasoningLevelsCard points={insights.familyPoints} currentSlug={model.slug} />}
-          <CapabilityIndexesCard model={model} ranks={insights.ranks} />
-          <CyberIndexCard model={model} ranks={insights.ranks} counterparts={insights.cyberCounterparts} />
-          {decisionIndexPromise && (
-            <Suspense>
-              <DecisionIndexCard promise={decisionIndexPromise} />
-            </Suspense>
-          )}
-          {benchmarkResultsPromise && (
-            <Suspense>
-              <OtherBenchmarksCard promise={benchmarkResultsPromise} />
-            </Suspense>
-          )}
-          <StandardBenchmarksCard model={model} ranks={insights.ranks} />
           <MediaBenchmarksCard model={model} />
           <LeaderboardScoresCard model={model} />
-          <ExtraBenchmarks model={model} />
+          {/* Normal mode stops at the verdicts of the header; `contents` keeps these cards in the panel's own column. */}
+          <div className="advanced-only contents">
+            <AAIndicesCard model={model} variantLabel={variants.length > 1 ? variantLabel : undefined} ranks={insights.ranks} />
+            {benchmarkResultsPromise && (
+              <Suspense>
+                <OtherBenchmarksCard promise={benchmarkResultsPromise} />
+              </Suspense>
+            )}
+            {variants.length > 1 && <ReasoningLevelsCard points={insights.familyPoints} currentSlug={model.slug} />}
+            <CapabilityIndexesCard model={model} ranks={insights.ranks} />
+            <CyberIndexCard model={model} ranks={insights.ranks} counterparts={insights.cyberCounterparts} />
+            {decisionIndexPromise && (
+              <Suspense>
+                <DecisionIndexCard promise={decisionIndexPromise} />
+              </Suspense>
+            )}
+            <StandardBenchmarksCard model={model} ranks={insights.ranks} />
+            <ExtraBenchmarks model={model} />
+          </div>
           {!hasAnyBenchmarkData(model) && (decisionIndexPromise ? (
             <Suspense>
               <NoBenchmarksUnlessDecision promise={decisionIndexPromise} />
@@ -130,16 +137,23 @@ export function ModelDetailClient({
         </div>
 
         <aside id="detail-specifications" aria-label={t.mobile.specifications} className={panel("specifications")}>
-          <PricingCard model={model} ranks={insights.ranks} />
-          <PerformanceCard model={model} ranks={insights.ranks} />
+          <div className="advanced-only contents">
+            <PricingCard model={model} ranks={insights.ranks} />
+            <PerformanceCard model={model} ranks={insights.ranks} />
+          </div>
           {capabilitiesPromise && (
             <Suspense>
               <CapabilitiesCard promise={capabilitiesPromise} model={model} />
-              <MetaEvalCard promise={capabilitiesPromise} model={model} />
+              <div className="advanced-only contents">
+                <HuggingFaceCard promise={capabilitiesPromise} model={model} />
+                <MetaEvalCard promise={capabilitiesPromise} model={model} />
+              </div>
             </Suspense>
           )}
         </aside>
       </div>
+
+      <MoreInAdvanced />
 
       <SimilarModelsCard model={model} similar={insights.similar} />
     </div>

@@ -1,5 +1,5 @@
 import type { LLMModel, ModelCreator } from "@/lib/api";
-import { shouldIndexModelPage, textMetricValue } from "@/lib/model-metrics";
+import { isOpenWeightsModel, shouldIndexModelPage, textMetricValue } from "@/lib/model-metrics";
 import { collapseReasoningVariants } from "@/lib/model-reasoning";
 
 export const MODEL_CATALOG_PAGE_SIZE = 48;
@@ -64,7 +64,7 @@ export function getModelCatalogPage(
         output_speed: model.median_output_tokens_per_second,
         blended_price: model.pricing.price_1m_blended_3_to_1,
         reasoning_model: model.reasoning_model === true,
-        is_open_weights: model.is_open_weights === true,
+        is_open_weights: isOpenWeightsModel(model),
       })),
     page,
     totalModels: indexableModels.length,

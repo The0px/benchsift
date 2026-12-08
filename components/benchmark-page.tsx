@@ -3,12 +3,12 @@ import { BenchmarkLogo, type BenchmarkLogoKey } from "@/components/benchmark-log
 import { ChevronDown, ExternalLink } from "@/components/icons";
 import { InfoTip } from "@/components/info-tip";
 import { LinkPills } from "@/components/link-pills";
+import { MoreInAdvanced } from "@/components/more-in-advanced";
 import { BENCHMARK_LINKS } from "@/components/nav-links";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Odometer } from "@/components/odometer";
-import { TitleLetters } from "@/components/title-letters";
 
 /** Title block shared by the external benchmark pages, with the source link. */
 export function BenchmarkHeader({
@@ -36,11 +36,11 @@ export function BenchmarkHeader({
 }) {
   const header = (
     <header className={cn("flex min-w-0 flex-1 gap-3", centered ? "flex-col items-center text-center" : "items-start")}>
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card">
+      <span data-subject="logo" className="flex size-10 shrink-0 items-center justify-center rounded-lg border bg-card">
         <BenchmarkLogo logo={logo} size={24} />
       </span>
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl"><TitleLetters text={title} /></h1>
+        <h1 data-subject="title" className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
         <p className={cn("mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground", centered && "mx-auto")}>{description}</p>
         {children}
         {summary && <div className={cn("mt-3", centered && "mx-auto max-w-3xl text-left")}>{summary}</div>}
@@ -144,14 +144,16 @@ export function BenchmarkDisclosure({ title, children }: { title: string; childr
 export function RelatedBenchmarks({ current }: { current: string }) {
   const { t } = useI18n();
   return (
+    <>
+    <MoreInAdvanced className="mt-6" />
     <LinkPills
       id="related-benchmarks"
       title={t.nav.otherBenchmarks}
       links={[
         ...BENCHMARK_LINKS.filter((link) => link.href !== current).map((link) => ({ href: link.href, label: link.label(t) })),
-        { href: "/models", label: t.seoContent.relatedPages.models, secondary: true },
         { href: "/compare", label: t.seoContent.relatedPages.compare, secondary: true },
       ]}
     />
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { directionLabel } from "@/components/catalog/sort-controls";
 import { CompareToggle } from "@/components/compare-toggle";
+import { modelKind } from "@/lib/model-kind";
 import { columnLabel, columnValue } from "@/components/catalog/table-columns";
 import type { ColumnKey } from "@/lib/catalog-columns";
 import { SortButton } from "@/components/sort-button";
@@ -112,7 +113,7 @@ export function ModelTable({
                   );
                 })}
                 <td className="pr-3 text-right">
-                  <CompareToggle slug={model.slug} name={model.name} className="sm:size-8" />
+                  <CompareToggle slug={model.slug} name={model.name} kind={modelKind(model)} className="sm:size-8" />
                 </td>
               </tr>
             );

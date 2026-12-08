@@ -1,5 +1,6 @@
 import { Link } from "@/components/link";
 import { CompareToggle } from "@/components/compare-toggle";
+import { modelKind } from "@/lib/model-kind";
 import { ArrowRight, Brain, ImageIcon, Unlock } from "@/components/icons";
 import { modelExamples } from "@/lib/model-examples";
 import { Badge } from "@/components/ui/badge";
@@ -67,7 +68,7 @@ export function ModelCard({ model, sort }: { model: LLMModel; sort?: SortKey }) 
           </h3>
           <p className="mt-1 text-xs text-muted-foreground"><CreatorName slug={model.model_creator.slug} name={model.model_creator.name} className="relative z-10" /></p>
         </div>
-        <CompareToggle slug={model.slug} name={model.name} className="relative z-10 rounded-lg sm:size-11" />
+        <CompareToggle slug={model.slug} name={model.name} kind={modelKind(model)} className="relative z-10 rounded-lg sm:size-11" />
       </div>
 
       <div className="mt-3 flex min-h-5 flex-wrap items-center gap-1.5 px-4">

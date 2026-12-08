@@ -3,6 +3,7 @@ import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
 import { HarnessIcon } from "@/components/harness-icon";
+import { HarnessLink } from "@/components/harness-link";
 import { InfoTip } from "@/components/info-tip";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -229,7 +230,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
                   <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(agent.id)}</span>
                   <HarnessIcon slug={agent.agent_slug} creator={agent.agent_creator_slug} size={28} />
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{agent.agent_name}</p>
+                    <p className="font-medium"><HarnessLink slug={agent.agent_slug} name={agent.agent_name} /></p>
                     <AgentModels agent={agent} />
                   </div>
                   <ScoreBar value={agent.coding_agent_index == null ? null : agent.coding_agent_index / 100} label={formatNumber(agent.coding_agent_index, lang)} className="w-16" />
@@ -247,7 +248,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
           </ol>
 
           <div className="hidden overflow-clip rounded-xl border bg-card xl:block">
-            <table className="w-full text-sm">
+            <table data-essential="4" className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>
@@ -275,7 +276,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
                     <th scope="row" className="px-2 py-3 text-left font-medium">
                       <span className="flex items-center gap-2.5">
                         <HarnessIcon slug={agent.agent_slug} creator={agent.agent_creator_slug} size={24} />
-                        <span className="min-w-0">{agent.agent_name}</span>
+                        <HarnessLink slug={agent.agent_slug} name={agent.agent_name} className="min-w-0" />
                       </span>
                     </th>
                     <td className="px-2 py-3"><AgentModels agent={agent} /></td>

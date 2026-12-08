@@ -5,6 +5,7 @@ import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/com
 import { CatalogSelect } from "@/components/catalog-select";
 import { PageCat } from "@/components/diorama/page-cat";
 import { HarnessIcon } from "@/components/harness-icon";
+import { HarnessLink } from "@/components/harness-link";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SourceLink } from "@/components/source-link";
 import {
@@ -165,7 +166,7 @@ export function HarnessLeaderboardView({
           </ol>
 
           <div className="mx-auto hidden w-full max-w-5xl lg:block">
-            <table className="w-full text-sm">
+            <table data-essential="3" className="w-full text-sm">
               <caption className="sr-only">{version}</caption>
               <thead>
                 <tr className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
@@ -229,16 +230,5 @@ export function HarnessLeaderboardView({
 }
 
 function HarnessName({ row }: { row: HarnessRow }) {
-  return row.runs_url ? (
-    <a
-      href={row.runs_url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block truncate rounded-sm font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      {row.name}
-    </a>
-  ) : (
-    <span className="block truncate font-medium">{row.name}</span>
-  );
+  return <HarnessLink slug={row.id} name={row.name} className="block truncate font-medium" />;
 }

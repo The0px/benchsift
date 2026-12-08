@@ -19,6 +19,7 @@ import { SITE_NAME, seo, websiteJsonLd } from "@/lib/seo";
 import { localeFromPath } from "@/lib/locale";
 import { PAGE_MOTION, pageThemeOf, type PageTheme } from "@/lib/page-theme";
 import { creatorTheme } from "@/components/diorama/creator-tint";
+import type { ViewMode } from "@/lib/view-mode";
 import { LanguageSuggestion } from "@/components/language-suggestion";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
 import appCss from "../styles/globals.css?url";
@@ -71,11 +72,11 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const { theme, analyticsConsent } = Route.useLoaderData();
+  const { theme, viewMode, analyticsConsent } = Route.useLoaderData();
   const { lang } = Route.useRouteContext();
   return (
-    <RootDocument lang={lang}>
-      <Providers initialLang={lang} initialTheme={theme} initialAnalyticsConsent={analyticsConsent}>
+    <RootDocument lang={lang} viewMode={viewMode}>
+      <Providers initialLang={lang} initialTheme={theme} initialViewMode={viewMode} initialAnalyticsConsent={analyticsConsent}>
         <SkipLink />
         <LanguageSuggestion />
         <div className="flex flex-1 flex-col">
@@ -92,9 +93,12 @@ function RootComponent() {
 function RootDocument({
   children,
   lang = "en",
+  viewMode = "normal",
 }: {
   children: ReactNode;
   lang?: string;
+  /** The level of detail the server rendered; a change made in the page is written on <html> by `lib/view-mode.tsx`. */
+  viewMode?: ViewMode;
 }) {
   // The page's theme and, on a model or creator page, the creator's colour (lib/page-theme.ts).
   const [theme, tint] = useRouterState({
@@ -113,6 +117,7 @@ function RootDocument({
       className="h-full"
       data-page-theme={theme}
       data-page-motion={PAGE_MOTION[theme]}
+      data-view-mode={viewMode}
       style={tint ? ({ "--theme-tint": tint } as CSSProperties) : undefined}
       suppressHydrationWarning
     >

@@ -66,6 +66,11 @@ export interface Translations {
       title: (name: string) => string;
       description: (name: string, models: number, leader: string | null) => string;
     };
+    /** A harness profile: its title, and a description built from what was measured. */
+    harness: {
+      title: (name: string) => string;
+      description: (name: string, configs: number, tables: number) => string;
+    };
     /** Prepended to a benchmark page's description: the current leader. */
     leaderLead: (benchmark: string, leader: string, score: string) => string;
   };
@@ -242,6 +247,7 @@ export interface Translations {
   nav: {
     allModels: string;
     back: string;
+    home: string;
     source: string;
     feedback: string;
     codingAgents: string;
@@ -276,6 +282,10 @@ export interface Translations {
     title: string;
     description: string;
     latestModels: string;
+    latestBenchmarks: string;
+    benchmarkAdded: string;
+    benchmarkUpdated: string;
+    benchmarkLeader: (name: string) => string;
   };
   /** The gallery of official examples. */
   examples: {
@@ -334,14 +344,10 @@ export interface Translations {
       speed: string;
       price: string;
       cyber: string;
-      arena: string;
-      arc_agi: string;
       image: string;
       image_editing: string;
-      image_arena: string;
       video: string;
       image_to_video: string;
-      video_arena: string;
       tts: string;
       stt: string;
       voice: string;
@@ -361,7 +367,7 @@ export interface Translations {
       openAsrLink: string;
       rank: (position: number) => string;
       /** Which benchmark a ranking follows when it is not an Artificial Analysis index. */
-      sources: Record<"coding" | "math" | "arena" | "arc_agi" | "image_arena" | "video_arena", string>;
+      sources: Record<"coding" | "math", string>;
       sourceLink: string;
       /** The ranking's source did not answer the latest refresh: its scores date from `date`. */
       scoresAsOf: (date: string) => string;
@@ -528,7 +534,7 @@ export interface Translations {
     modelsHint: string;
     sortLabel: string;
     sort: { score: string; recent: string };
-    headers: { model: string; released: string; intelligence: string; price: string; speed: string };
+    headers: { model: string; released: string; intelligence: string; price: string; speed: string; measure: string };
     configurations: (count: number) => string;
     globalRank: (rank: number, total: number) => string;
     methodTitle: string;
@@ -656,9 +662,16 @@ export interface Translations {
     fableUnavailableDescription: string;
     unavailableSource: string;
     modalityLabels: { text: string; image: string; speech: string; video: string; decisions: string };
+    /** What the model produces, in a row of its capabilities. */
+    modelKind: string;
+    voices: string;
+    /** The creator's official repository on Hugging Face. */
+    hub: { repository: string; license: string; task: string; library: string; downloads: string; downloadsHint: string; likes: string; gated: string; gatedYes: string; updated: string; providers: string };
     rankOf: (rank: number, total: number) => string;
     rankLabel: (rank: number, total: number) => string;
     rankHint: string;
+    /** The model page in Normal: three verdicts in plain words, read from the ranks. */
+    plain: Record<"quality" | "speed" | "price", { label: string; hint: string; top: string; upper: string; lower: string }>;
     similarTitle: string;
     similarHint: string;
     compareWith: (name: string) => string;
@@ -684,7 +697,13 @@ export interface Translations {
     cyberCounterpartTrusted: string;
     cyberCounterpartPublic: string;
   };
+  /** The site-wide level of detail (lib/view-mode.tsx). */
+  viewMode: { moreHint: string; showAdvanced: string };
+  /** What a kind of model is called, as a heading or within a sentence. */
+  modelKinds: Record<import("./model-kind").CatalogueModelKind, string>;
   compare: {
+    otherKind: (kind: string) => string;
+    droppedKinds: (count: number, kind: string) => string;
     title: string;
     description: string;
     selectedCount: (n: number) => string;
@@ -895,6 +914,39 @@ export interface Translations {
     chart: { title: string; hint: string; xAxis: string; axes: { cost: string; tokens: string; steps: string } };
     method: { tasks: string; runs: string; costs: string; matching: string; source: string };
   };
+  /** The page of one harness, across both harness sources. */
+  harnessProfile: {
+    eyebrow: string;
+    description: (name: string) => string;
+    by: (vendor: string) => string;
+    version: (version: string) => string;
+    profileLink: (name: string) => string;
+    notMeasured: string;
+    stats: {
+      index: string;
+      rate: string;
+      rankOf: (rank: number, total: number) => string;
+      configs: string;
+      configsDetail: (tables: number) => string;
+      cost: string;
+    };
+    aaTitle: string;
+    aaHint: string;
+    hubTitle: string;
+    hubHint: string;
+    setup: string;
+    viewRuns: string;
+    openBoard: string;
+    sourceNote: string;
+    /** The harness's best configuration read against the median of all configurations. */
+    brief: {
+      best: (model: string, score: string, median: string | null, above: boolean) => string;
+      tested: (models: number) => string;
+      time: (time: string, median: string | null) => string;
+      cost: (cost: string, median: string | null) => string;
+    };
+    headers: { input: string; cached: string; cacheHit: string; steps: string };
+  };
   harnessLeaderboard: {
     title: string;
     description: string;
@@ -934,8 +986,6 @@ export interface Translations {
     entries: string;
     /** Asks for the rows past the first ones. */
     showAll: (count: number) => string;
-    /** Names the link to the page the source gives for an entry. */
-    onSource: (name: string) => string;
     stats: { entries: string; best: string; tied: (name: string, others: number) => string; cheapest: string; cheapestHint: string; boards: string; updated: string };
   };
   lmArena: LeaderboardCopy;
@@ -958,9 +1008,8 @@ export interface Translations {
     openOnly: string;
     allModels: string;
     ensemble: string;
+    ensembleHint: string;
     unranked: string;
-    /** Names the link to the page the leaderboard gives for a model. */
-    onSource: (model: string) => string;
     /** Which way each figure reads: an error rate is better lower. */
     legend: string;
     views: Record<OpenAsrView, string>;
@@ -1405,6 +1454,10 @@ const T: Record<Lang, Translations> = {
         },
       },
       breadcrumb: { home: "BenchSift", models: "Modèles", compare: "Comparer" },
+      harness: {
+        title: (name) => `${name} : scores, rangs et coût du harnais d'agent - BenchSift`,
+        description: (name, configs, tables) => `${name} sur BenchSift : ${configs} configuration${configs > 1 ? "s" : ""} du Coding Agent Index d'Artificial Analysis et ${tables} tableau${tables > 1 ? "x" : ""} du Harness Leaderboard de harness-hub, avec scores, rangs, coût et durée.`,
+      },
       creator: {
         title: (name) => `Modèles d'IA de ${name} : scores, rangs et prix - BenchSift`,
         description: (name, models, leader) => `Les ${models} modèle${models > 1 ? "s" : ""} de ${name} sur BenchSift${leader ? `, dont ${leader} en tête de ses scores` : ""} : benchmarks, rangs, prix, poids ouverts, capacités et dates de sortie.`,
@@ -1453,7 +1506,7 @@ const T: Record<Lang, Translations> = {
         title: "Qu'est-ce que BenchSift ?",
         paragraphs: (link) => [
           <>BenchSift est un catalogue indépendant et gratuit pour choisir un modèle d'IA. Il rassemble des mesures d'habitude éparpillées sur plusieurs sites : les benchmarks d'Artificial Analysis (intelligence, code, maths, vitesse et latence), les prix, capacités et classements d'usage d'OpenRouter, les fiches techniques de Models.dev et les preuves de poids ouverts publiées sur Hugging Face. Chaque chiffre renvoie à sa source, et une valeur que personne n'a publiée reste vide au lieu d'être estimée.</>,
-          <>Il s'adresse aux développeurs, aux équipes produit et aux curieux qui doivent choisir un modèle pour un vrai usage : un agent de code, un assistant conversationnel, le traitement de documents ou une tâche à gros volume au meilleur prix. Partez du classement ci-dessus, triez-le et filtrez-le, ouvrez la page d'un modèle pour voir son rang sur chaque benchmark, parcourez {link("/models", "tous les modèles")} ou placez jusqu'à quatre modèles côte à côte dans {link("/compare", "le comparateur")}.</>,
+          <>Il s'adresse aux développeurs, aux équipes produit et aux curieux qui doivent choisir un modèle pour un vrai usage : un agent de code, un assistant conversationnel, le traitement de documents ou une tâche à gros volume au meilleur prix. Partez du classement ci-dessus, triez-le et filtrez-le, ouvrez la page d'un modèle pour voir son rang sur chaque benchmark ou placez jusqu'à quatre modèles côte à côte dans {link("/compare", "le comparateur")}.</>,
           <>Là où beaucoup de comparateurs n'affichent qu'un classement ou les annonces des éditeurs, BenchSift garde visible la méthode de chaque source, regroupe les niveaux de raisonnement d'un même modèle sur une ligne et consacre des pages aux benchmarks que les tableaux habituels laissent de côté, comme {link("/benchmarks/deepswe", "DeepSWE")}, {link("/benchmarks/frontiercode", "FrontierCode")} ou le {link("/benchmarks/cyber", "Cyber Index")}. Tout le site existe en français et en anglais ; la page {link("/about", "À propos")} détaille les sources.</>,
         ],
       },
@@ -1607,7 +1660,7 @@ const T: Record<Lang, Translations> = {
             },
             {
                   "title": "Ce que le site conserve",
-                  "body": "La langue et le thème choisis sont mémorisés pendant un an dans des cookies fonctionnels. Le thème, le mode du catalogue et la sélection de comparaison peuvent aussi rester dans le stockage local du navigateur jusqu’à leur suppression. Ces données servent à retrouver vos choix ; elles ne servent pas à la publicité."
+                  "body": "La langue, le thème et le niveau de détail (Normal ou Avancé) choisis sont mémorisés pendant un an dans des cookies fonctionnels. Le thème et la sélection de comparaison peuvent aussi rester dans le stockage local du navigateur jusqu’à leur suppression. Ces données servent à retrouver vos choix ; elles ne servent pas à la publicité."
             },
             {
                   "title": "Statistiques et services tiers",
@@ -1656,6 +1709,7 @@ const T: Record<Lang, Translations> = {
     brand: "BenchSift",
     nav: {
       back: "Retour",
+      home: "Accueil BenchSift",
       source: "Artificial Analysis",
       feedback: "Feedback",
       codingAgents: "Coding Agents",
@@ -1691,6 +1745,10 @@ const T: Record<Lang, Translations> = {
       title: "Modèles d'IA",
       description: "Comparez les performances, les prix et les capacités des modèles, avec leurs sources.",
       latestModels: "Derniers modèles",
+      latestBenchmarks: "Derniers benchmarks",
+      benchmarkAdded: "Nouveau",
+      benchmarkUpdated: "Mis à jour",
+      benchmarkLeader: (name) => `En tête : ${name}`,
     },
     examples: {
       title: "Exemples officiels",
@@ -1765,14 +1823,10 @@ const T: Record<Lang, Translations> = {
         speed: "Vitesse",
         price: "Prix",
         cyber: "Cyber",
-        arena: "LMArena",
-        arc_agi: "ARC-AGI",
         image: "Génération",
         image_editing: "Retouche",
-        image_arena: "LMArena",
         video: "Texte vers vidéo",
         image_to_video: "Image vers vidéo",
-        video_arena: "LMArena",
         tts: "Synthèse vocale",
         stt: "Transcription",
         voice: "Raisonnement",
@@ -1803,10 +1857,6 @@ const T: Record<Lang, Translations> = {
         rank: (position) => `Rang ${position}`,
         sources: {
           coding: "Classé par FrontierCode 2.0 d'Artificial Analysis, qui évalue les modèles récents. Son ancien Coding Index reste disponible en mode Avancé.",
-          arena: "Classé par la cote de l'arène texte d'Arena (LMArena) : des personnes votent à l'aveugle entre deux réponses. Elle mesure une préférence, pas l'exactitude.",
-          arc_agi: "Classé par ARC-AGI-2 de la fondation ARC Prize : la part de puzzles inédits résolus sur son jeu semi-privé. Un modèle évalué à plusieurs niveaux de raisonnement garde son meilleur score.",
-          image_arena: "Classé par la cote de l'arène texte vers image d'Arena (LMArena) : des personnes votent à l'aveugle entre deux images générées pour la même consigne.",
-          video_arena: "Classé par la cote de l'arène texte vers vidéo d'Arena (LMArena) : des personnes votent à l'aveugle entre deux vidéos générées pour la même consigne.",
           math: "Classé par FrontierMath Tiers 1–3 d'Epoch AI : problèmes de recherche inédits, résolus par les modèles récents. Le Math Index d'Artificial Analysis, qui ne couvre plus les nouveaux modèles, reste en mode Avancé.",
         },
         sourceLink: "Voir le benchmark",
@@ -1989,10 +2039,10 @@ const T: Record<Lang, Translations> = {
       repositories: (count) => `${count} dépôt${count > 1 ? "s" : ""} officiel${count > 1 ? "s" : ""}`,
       licenses: "Licences",
       modelsTitle: "Modèles",
-      modelsHint: "Les niveaux de raisonnement sont réunis en une entrée. Le rang est celui du catalogue entier : le tri ne le change pas.",
+      modelsHint: "Chaque type de modèle a sa liste : ils ne se mesurent pas de la même façon. Les niveaux de raisonnement sont réunis en une entrée. Le rang est celui du catalogue entier : le tri ne le change pas.",
       sortLabel: "Trier les modèles",
       sort: { score: "Score", recent: "Plus récents" },
-      headers: { model: "Modèle", released: "Sortie", intelligence: "Intelligence", price: "Prix / 1M", speed: "Vitesse" },
+      headers: { model: "Modèle", released: "Sortie", intelligence: "Intelligence", price: "Prix / 1M", speed: "Vitesse", measure: "Mesure" },
       configurations: (count) => `${count} configurations`,
       globalRank: (rank, total) => `n° ${rank} sur ${total}`,
       methodTitle: "D'où viennent ces chiffres",
@@ -2096,6 +2146,9 @@ const T: Record<Lang, Translations> = {
       supportedParameters: "Paramètres OpenRouter",
       deprecationDate: "Fin OpenRouter",
       modalities: "Modalités",
+      modelKind: "Type de modèle",
+      voices: "Voix proposées",
+      hub: { repository: "Dépôt officiel", license: "Licence", task: "Tâche", library: "Bibliothèque", downloads: "Téléchargements", downloadsHint: "Téléchargements du dépôt sur les trente derniers jours, comptés par Hugging Face.", likes: "Mentions J'aime", gated: "Accès", gatedYes: "Sur demande", updated: "Dernière mise à jour", providers: "Fournisseurs d'inférence" },
       inputModality: "Entrée",
       outputModality: "Sortie",
       reasoning: "Raisonnement",
@@ -2122,6 +2175,11 @@ const T: Record<Lang, Translations> = {
       modalityLabels: { text: "texte", image: "image", speech: "audio", video: "vidéo", decisions: "décisions" },
       rankOf: (rank, total) => `n° ${rank} sur ${total}`,
       rankLabel: (rank, total) => `Rang ${rank} sur ${total} modèles mesurés`,
+      plain: {
+        quality: { label: "Qualité des réponses", hint: "D'après l'Intelligence Index d'Artificial Analysis, qui fait passer les mêmes épreuves à tous les modèles.", top: "Parmi les meilleurs", upper: "Meilleur que la moitié des modèles", lower: "Moins bon que la moitié des modèles" },
+        speed: { label: "Rapidité", hint: "Vitesse à laquelle le modèle écrit sa réponse, mesurée par Artificial Analysis.", top: "Parmi les plus rapides", upper: "Plus rapide que la moitié des modèles", lower: "Plus lent que la moitié des modèles" },
+        price: { label: "Prix", hint: "Prix d'usage par l'API, comparé à celui des autres modèles.", top: "Parmi les moins chers", upper: "Moins cher que la moitié des modèles", lower: "Plus cher que la moitié des modèles" },
+      },
       rankHint: "Rang parmi les modèles mesurés du catalogue, toutes configurations comprises. Le n° 1 est le meilleur : le plus haut score, le plus rapide ou le moins cher. Barre verte : 10 % les mieux classés ; bleue : premier tiers.",
       similarTitle: "Modèles de niveau proche",
       similarHint: "Les modèles les plus proches sur l'Intelligence Index, une configuration par famille.",
@@ -2157,7 +2215,25 @@ const T: Record<Lang, Translations> = {
       cyberCounterpartTrusted: "Version en accès restreint",
       cyberCounterpartPublic: "Version publique",
     },
+    viewMode: {
+      moreHint: "Mode Normal : l'essentiel, sans jargon. Le mode Avancé ajoute tous les benchmarks, les réglages et les spécifications.",
+      showAdvanced: "Passer en Avancé",
+    },
+    modelKinds: {
+      text: "Modèles de langage (LLM)",
+      image: "Génération d'images",
+      video: "Génération de vidéo",
+      tts: "Synthèse vocale (TTS)",
+      stt: "Transcription (STT)",
+      voice: "Voix conversationnelle",
+      embeddings: "Embeddings",
+      rerank: "Reranking",
+      decisions: "Décisions",
+      other: "Autres modèles",
+    },
     compare: {
+      otherKind: (kind) => `La comparaison en cours porte sur « ${kind} ». Seuls des modèles du même type se comparent.`,
+      droppedKinds: (count, kind) => `${count} modèle${count > 1 ? "s" : ""} d'un autre type ${count > 1 ? "ont été retirés" : "a été retiré"} : la comparaison porte sur « ${kind} ».`,
       title: "Comparateur de modèles",
       description: "Comparez les écarts utiles entre benchmarks, vitesse, prix et capacités, configuration par configuration.",
       selectedCount: (n) => `${n} modèle${n > 1 ? "s" : ""} comparé${n > 1 ? "s" : ""}`,
@@ -2431,6 +2507,37 @@ const T: Record<Lang, Translations> = {
         source: "Cursor conçoit le benchmark et l'agent qui l'exécute : les résultats reflètent son propre environnement.",
       },
     },
+    harnessProfile: {
+      eyebrow: "Harnais d'agent de programmation",
+      description: (name) => `Ce que deux sources indépendantes ont mesuré pour ${name} : le Coding Agent Index d'Artificial Analysis, modèle par modèle, et le Harness Leaderboard de harness-hub, à modèle fixe.`,
+      by: (vendor) => `Édité par ${vendor}`,
+      version: (version) => `Version testée : ${version}`,
+      profileLink: (name) => `Voir la page de ${name}`,
+      notMeasured: "Non mesuré par cette source",
+      stats: {
+        index: "Meilleur Coding Agent Index",
+        rate: "Taux de réussite à modèle fixe",
+        rankOf: (rank, total) => `Rang ${rank} sur ${total}`,
+        configs: "Configurations mesurées",
+        configsDetail: (tables) => `et ${tables} tableau${tables > 1 ? "x" : ""} harness-hub`,
+        cost: "Coût le plus bas par tâche",
+      },
+      aaTitle: "Avec quel modèle",
+      aaHint: "Coding Agent Index d'Artificial Analysis : chaque ligne est ce harnais avec un modèle, à un effort de raisonnement. Le rang compte toutes les configurations de tous les harnais.",
+      hubTitle: "Face aux autres harnais",
+      hubHint: "Harness Leaderboard de harness-hub : tous les harnais font tourner le même modèle sur les mêmes tâches. Le rang est celui de ce harnais dans chaque tableau ; des harnais à égalité statistique partagent le même rang.",
+      setup: "Modèle et effort",
+      viewRuns: "Voir les exécutions",
+      openBoard: "Ouvrir le classement",
+      sourceNote: "Les deux sources mesurent des choses différentes : leurs chiffres ne se comparent pas entre eux et BenchSift ne les combine pas.",
+      brief: {
+        best: (model, score, median, above) => `Son meilleur résultat est obtenu avec ${model} : ${score} au Coding Agent Index${median ? `, ${above ? "au-dessus" : "en dessous"} de la médiane des configurations testées (${median})` : ""}.`,
+        tested: (models) => `Artificial Analysis l'a testé avec ${models} modèle${models > 1 ? "s" : ""}.`,
+        time: (time, median) => `Cette configuration met ${time} par tâche${median ? ` (médiane : ${median})` : ""}.`,
+        cost: (cost, median) => `Elle coûte ${cost} par tâche au tarif de l'API${median ? ` (médiane : ${median})` : ""}.`,
+      },
+      headers: { input: "Tokens entrée", cached: "Entrée en cache", cacheHit: "Taux de cache", steps: "Étapes" },
+    },
     harnessLeaderboard: {
       title: "Harness Leaderboard",
       description: "Classement de harness-hub (Hugging Face) : des harnais d'agents comme Claude Code, Codex, OpenClaw ou Hermes Agent, comparés avec le même modèle, sur les mêmes tâches et au même effort de raisonnement.",
@@ -2475,7 +2582,6 @@ const T: Record<Lang, Translations> = {
       search: "Rechercher un modèle ou une organisation…",
       entries: "résultats",
       showAll: (count) => `Afficher les ${count} résultats`,
-      onSource: (name) => `${name}, sur le site source`,
       stats: {
         entries: "Résultats",
         best: "Meilleur score",
@@ -2595,8 +2701,8 @@ const T: Record<Lang, Translations> = {
       openOnly: "Poids ouverts",
       allModels: "Tous",
       ensemble: "Ensemble",
+      ensembleHint: "Un ensemble combine les transcriptions de plusieurs modèles pour n'en rendre qu'une : son score n'est pas celui d'un modèle seul. La mention vient du classement.",
       unranked: "Non classé",
-      onSource: (model) => `${model}, page indiquée par le classement`,
       legend: "Taux d'erreur en %, le plus bas est le meilleur. RTFx et Entity Match : le plus haut est le meilleur. Un tiret signale un résultat non publié.",
       views: { english: "Anglais", multilingual: "Multilingue", longform: "Longue durée" },
       viewHints: {
@@ -3138,6 +3244,10 @@ const T: Record<Lang, Translations> = {
         },
       },
       breadcrumb: { home: "BenchSift", models: "Models", compare: "Compare" },
+      harness: {
+        title: (name) => `${name}: Agent Harness Scores, Ranks and Cost - BenchSift`,
+        description: (name, configs, tables) => `${name} on BenchSift: ${configs} configuration${configs > 1 ? "s" : ""} from Artificial Analysis's Coding Agent Index and ${tables} table${tables > 1 ? "s" : ""} from harness-hub's Harness Leaderboard, with scores, ranks, cost and time.`,
+      },
       creator: {
         title: (name) => `${name} AI models: scores, ranks and prices - BenchSift`,
         description: (name, models, leader) => `The ${models} ${name} model${models > 1 ? "s" : ""} on BenchSift${leader ? `, led by ${leader}` : ""}: benchmarks, ranks, prices, open weights, capabilities and release dates.`,
@@ -3186,7 +3296,7 @@ const T: Record<Lang, Translations> = {
         title: "What is BenchSift?",
         paragraphs: (link) => [
           <>BenchSift is a free, independent catalogue for choosing an AI model. It brings together measurements that are usually spread across several sites: Artificial Analysis benchmarks (intelligence, coding, math, speed and latency), OpenRouter prices, capabilities and usage rankings, Models.dev specifications and the open-weights evidence published on Hugging Face. Every figure links back to its source, and a value nobody has published stays empty instead of being estimated.</>,
-          <>It is built for developers, product teams and curious readers who need a model for a real job: a coding agent, a chat assistant, a document pipeline or a high-volume task on a budget. Start from the ranking above, sort and filter it, open a model page to see where it ranks on each benchmark, browse {link("/models", "every model")} or put up to four models side by side in {link("/compare", "the comparator")}.</>,
+          <>It is built for developers, product teams and curious readers who need a model for a real job: a coding agent, a chat assistant, a document pipeline or a high-volume task on a budget. Start from the ranking above, sort and filter it, open a model page to see where it ranks on each benchmark or put up to four models side by side in {link("/compare", "the comparator")}.</>,
           <>Where many comparators show a single leaderboard or vendors' own claims, BenchSift keeps each source's methodology visible, groups the reasoning levels of one model on a single row and gives their own pages to benchmarks the usual tables leave out, such as {link("/benchmarks/deepswe", "DeepSWE")}, {link("/benchmarks/frontiercode", "FrontierCode")} or the {link("/benchmarks/cyber", "Cyber Index")}. The whole site is available in English and French; the {link("/about", "About")} page details the sources.</>,
         ],
       },
@@ -3340,7 +3450,7 @@ const T: Record<Lang, Translations> = {
             },
             {
                   "title": "What the site stores",
-                  "body": "Your chosen language and theme are remembered for one year in functional cookies. The theme, catalogue mode and comparison selection may also remain in browser local storage until you delete them. These values restore your choices; they are not used for advertising."
+                  "body": "Your chosen language, theme and level of detail (Normal or Advanced) are remembered for one year in functional cookies. The theme and comparison selection may also remain in browser local storage until you delete them. These values restore your choices; they are not used for advertising."
             },
             {
                   "title": "Analytics and external services",
@@ -3389,6 +3499,7 @@ const T: Record<Lang, Translations> = {
     brand: "BenchSift",
     nav: {
       back: "Back",
+      home: "BenchSift home",
       source: "Artificial Analysis",
       feedback: "Feedback",
       codingAgents: "Coding Agents",
@@ -3424,6 +3535,10 @@ const T: Record<Lang, Translations> = {
       title: "AI Models",
       description: "Compare model performance, pricing and capabilities, with sources you can check.",
       latestModels: "Latest models",
+      latestBenchmarks: "Latest benchmarks",
+      benchmarkAdded: "New",
+      benchmarkUpdated: "Updated",
+      benchmarkLeader: (name) => `Leader: ${name}`,
     },
     examples: {
       title: "Official examples",
@@ -3498,14 +3613,10 @@ const T: Record<Lang, Translations> = {
         speed: "Speed",
         price: "Price",
         cyber: "Cyber",
-        arena: "LMArena",
-        arc_agi: "ARC-AGI",
         image: "Generation",
         image_editing: "Editing",
-        image_arena: "LMArena",
         video: "Text to video",
         image_to_video: "Image to video",
-        video_arena: "LMArena",
         tts: "Text to speech",
         stt: "Transcription",
         voice: "Reasoning",
@@ -3536,10 +3647,6 @@ const T: Record<Lang, Translations> = {
         rank: (position) => `Rank ${position}`,
         sources: {
           coding: "Ranked by Artificial Analysis FrontierCode 2.0, which covers current models. Its former Coding Index remains in Advanced mode.",
-          arena: "Ranked by the rating of Arena's (LMArena) text arena: people vote blind between two answers. It measures preference, not accuracy.",
-          arc_agi: "Ranked by the ARC Prize Foundation's ARC-AGI-2: the share of novel puzzles solved on its semi-private set. A model run at several reasoning settings keeps its best score.",
-          image_arena: "Ranked by the rating of Arena's (LMArena) text-to-image arena: people vote blind between two images generated for the same prompt.",
-          video_arena: "Ranked by the rating of Arena's (LMArena) text-to-video arena: people vote blind between two videos generated for the same prompt.",
           math: "Ranked by Epoch AI FrontierMath Tiers 1–3: unpublished research-level problems, run on current models. The Artificial Analysis Math Index, which no longer covers new models, remains in Advanced mode.",
         },
         sourceLink: "See the benchmark",
@@ -3722,10 +3829,10 @@ const T: Record<Lang, Translations> = {
       repositories: (count) => `${count} official repositor${count > 1 ? "ies" : "y"}`,
       licenses: "Licenses",
       modelsTitle: "Models",
-      modelsHint: "Reasoning levels are folded into one entry. The rank is the whole catalogue's: sorting does not change it.",
+      modelsHint: "Each kind of model has its own list: they are not measured the same way. Reasoning levels are folded into one entry. The rank is the whole catalogue's: sorting does not change it.",
       sortLabel: "Sort models",
       sort: { score: "Score", recent: "Newest" },
-      headers: { model: "Model", released: "Released", intelligence: "Intelligence", price: "Price / 1M", speed: "Speed" },
+      headers: { model: "Model", released: "Released", intelligence: "Intelligence", price: "Price / 1M", speed: "Speed", measure: "Measure" },
       configurations: (count) => `${count} configurations`,
       globalRank: (rank, total) => `#${rank} of ${total}`,
       methodTitle: "Where these figures come from",
@@ -3829,6 +3936,9 @@ const T: Record<Lang, Translations> = {
       supportedParameters: "OpenRouter parameters",
       deprecationDate: "OpenRouter sunset",
       modalities: "Modalities",
+      modelKind: "Model type",
+      voices: "Voices offered",
+      hub: { repository: "Official repository", license: "License", task: "Task", library: "Library", downloads: "Downloads", downloadsHint: "Downloads of the repository over the last thirty days, as Hugging Face counts them.", likes: "Likes", gated: "Access", gatedYes: "On request", updated: "Last updated", providers: "Inference providers" },
       inputModality: "Input",
       outputModality: "Output",
       reasoning: "Reasoning",
@@ -3855,6 +3965,11 @@ const T: Record<Lang, Translations> = {
       modalityLabels: { text: "text", image: "image", speech: "speech", video: "video", decisions: "decisions" },
       rankOf: (rank, total) => `#${rank} of ${total}`,
       rankLabel: (rank, total) => `Rank ${rank} of ${total} measured models`,
+      plain: {
+        quality: { label: "Answer quality", hint: "From Artificial Analysis's Intelligence Index, which puts every model through the same tests.", top: "Among the best", upper: "Better than half of the models", lower: "Not as good as half of the models" },
+        speed: { label: "Speed", hint: "How fast the model writes its answer, as measured by Artificial Analysis.", top: "Among the fastest", upper: "Faster than half of the models", lower: "Slower than half of the models" },
+        price: { label: "Price", hint: "Price of use through the API, compared with the other models.", top: "Among the cheapest", upper: "Cheaper than half of the models", lower: "Pricier than half of the models" },
+      },
       rankHint: "Rank among the measured models in the catalog, every configuration included. #1 is the best: the highest score, the fastest or the cheapest. Green bar: top tenth; blue: top third.",
       similarTitle: "Models at a similar level",
       similarHint: "The closest models on the Intelligence Index, one configuration per family.",
@@ -3890,7 +4005,25 @@ const T: Record<Lang, Translations> = {
       cyberCounterpartTrusted: "Trusted-access version",
       cyberCounterpartPublic: "Publicly available version",
     },
+    viewMode: {
+      moreHint: "Normal mode: the essentials, without jargon. Advanced mode adds every benchmark, control and specification.",
+      showAdvanced: "Switch to Advanced",
+    },
+    modelKinds: {
+      text: "Language models (LLM)",
+      image: "Image generation",
+      video: "Video generation",
+      tts: "Text to speech (TTS)",
+      stt: "Speech to text (STT)",
+      voice: "Conversational voice",
+      embeddings: "Embeddings",
+      rerank: "Reranking",
+      decisions: "Decisions",
+      other: "Other models",
+    },
     compare: {
+      otherKind: (kind) => `This comparison holds "${kind}". Only models of the same type can be compared.`,
+      droppedKinds: (count, kind) => `${count} model${count === 1 ? "" : "s"} of another type ${count === 1 ? "was" : "were"} left out: this comparison holds "${kind}".`,
       title: "Model Comparator",
       description: "Compare meaningful differences across benchmarks, speed, pricing, and capabilities, configuration by configuration.",
       selectedCount: (n) => `${n} model${n === 1 ? "" : "s"} compared`,
@@ -4164,6 +4297,37 @@ const T: Record<Lang, Translations> = {
         source: "Cursor designs both the benchmark and the agent that runs it: results reflect its own environment.",
       },
     },
+    harnessProfile: {
+      eyebrow: "Coding agent harness",
+      description: (name) => `What two independent sources measured for ${name}: Artificial Analysis's Coding Agent Index, model by model, and harness-hub's Harness Leaderboard, with the model held fixed.`,
+      by: (vendor) => `Made by ${vendor}`,
+      version: (version) => `Version tested: ${version}`,
+      profileLink: (name) => `See the page of ${name}`,
+      notMeasured: "Not measured by this source",
+      stats: {
+        index: "Best Coding Agent Index",
+        rate: "Resolve rate, model held fixed",
+        rankOf: (rank, total) => `Rank ${rank} of ${total}`,
+        configs: "Configurations measured",
+        configsDetail: (tables) => `and ${tables} harness-hub table${tables > 1 ? "s" : ""}`,
+        cost: "Lowest cost per task",
+      },
+      aaTitle: "With which model",
+      aaHint: "Artificial Analysis's Coding Agent Index: each row is this harness with one model, at one reasoning effort. The rank counts every configuration of every harness.",
+      hubTitle: "Against other harnesses",
+      hubHint: "harness-hub's Harness Leaderboard: every harness runs the same model on the same tasks. The rank is this harness's in each table; statistically tied harnesses share a rank.",
+      setup: "Model and effort",
+      viewRuns: "View the runs",
+      openBoard: "Open the leaderboard",
+      sourceNote: "The two sources measure different things: their figures do not compare with one another and BenchSift does not combine them.",
+      brief: {
+        best: (model, score, median, above) => `Its best result uses ${model}: ${score} on the Coding Agent Index${median ? `, ${above ? "above" : "below"} the median of the configurations tested (${median})` : ""}.`,
+        tested: (models) => `Artificial Analysis tested it with ${models} model${models > 1 ? "s" : ""}.`,
+        time: (time, median) => `That configuration takes ${time} per task${median ? ` (median: ${median})` : ""}.`,
+        cost: (cost, median) => `It costs ${cost} per task at API prices${median ? ` (median: ${median})` : ""}.`,
+      },
+      headers: { input: "Input tokens", cached: "Cached input", cacheHit: "Cache hit rate", steps: "Steps" },
+    },
     harnessLeaderboard: {
       title: "Harness Leaderboard",
       description: "harness-hub's leaderboard on Hugging Face: agent harnesses such as Claude Code, Codex, OpenClaw or Hermes Agent, compared with the same model, on the same tasks and at the same reasoning effort.",
@@ -4208,7 +4372,6 @@ const T: Record<Lang, Translations> = {
       search: "Search for a model or organisation…",
       entries: "results",
       showAll: (count) => `Show all ${count} results`,
-      onSource: (name) => `${name}, on the source site`,
       stats: {
         entries: "Results",
         best: "Best score",
@@ -4326,8 +4489,8 @@ const T: Record<Lang, Translations> = {
       openOnly: "Open weights",
       allModels: "All",
       ensemble: "Ensemble",
+      ensembleHint: "An ensemble combines the transcriptions of several models into one: its score is not that of a single model. The mark is the leaderboard's own.",
       unranked: "Unranked",
-      onSource: (model) => `${model}, page the leaderboard links to`,
       legend: "Error rates in %, lower is better. RTFx and Entity Match: higher is better. A dash marks a result that is not published.",
       views: { english: "English", multilingual: "Multilingual", longform: "Long-form" },
       viewHints: {
