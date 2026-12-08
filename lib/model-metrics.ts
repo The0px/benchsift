@@ -173,6 +173,55 @@ export const AA_SPEECH_SCORE_DEFS = [
   },
 ] as const;
 
+/**
+ * Scores of the leaderboards that rank a kind of model on their own page,
+ * written by the catalogue refresh as 0–1 fractions: MTEB's mean over the
+ * tasks of a benchmark, Open ASR's average word error rate over a table.
+ */
+export const LEADERBOARD_SCORE_DEFS = [
+  {
+    key: "mteb_multilingual",
+    shortLabel: "MTEB",
+    lowerIsBetter: false,
+    label: { fr: "MTEB multilingue (moyenne des tâches)", en: "MTEB Multilingual (mean over tasks)" },
+  },
+  {
+    key: "mteb_english",
+    shortLabel: "MTEB (eng)",
+    lowerIsBetter: false,
+    label: { fr: "MTEB anglais (moyenne des tâches)", en: "MTEB English (mean over tasks)" },
+  },
+  {
+    key: "mteb_retrieval",
+    shortLabel: "RTEB",
+    lowerIsBetter: false,
+    label: { fr: "RTEB, recherche (moyenne des tâches)", en: "RTEB, retrieval (mean over tasks)" },
+  },
+  {
+    key: "open_asr_english_wer",
+    shortLabel: "Open ASR",
+    lowerIsBetter: true,
+    label: { fr: "Open ASR anglais (mots mal transcrits)", en: "Open ASR English (words transcribed wrongly)" },
+  },
+  {
+    key: "open_asr_multilingual_wer",
+    shortLabel: "Open ASR (multi)",
+    lowerIsBetter: true,
+    label: { fr: "Open ASR multilingue (mots mal transcrits)", en: "Open ASR Multilingual (words transcribed wrongly)" },
+  },
+  {
+    key: "open_asr_longform_wer",
+    shortLabel: "Open ASR (long)",
+    lowerIsBetter: true,
+    label: { fr: "Open ASR audio long (mots mal transcrits)", en: "Open ASR long-form (words transcribed wrongly)" },
+  },
+] as const;
+
+/** Every score a source publishes as a 0–1 fraction of its own, for the lists and comparisons that show one per model. */
+export const SOURCE_SCORE_DEFS = [...AA_SPEECH_SCORE_DEFS, ...LEADERBOARD_SCORE_DEFS] as const;
+
+const LEADERBOARD_SCORE_KEYS: ReadonlySet<string> = new Set(LEADERBOARD_SCORE_DEFS.map((def) => def.key));
+
 /** Benchmarks published as 0–1 fractions, in display order. */
 export const FRACTION_BENCHMARK_KEYS = [
   ...AA_INDEX_V5_FRACTION_KEYS,
@@ -354,8 +403,20 @@ export function speechScoreValues(model: LLMModel) {
   });
 }
 
+export function leaderboardScoreValues(model: LLMModel) {
+  return LEADERBOARD_SCORE_DEFS.flatMap((def) => {
+    const value = numericEval(model.evaluations, def.key);
+    return value === null ? [] : [{ ...def, value }];
+  });
+}
+
+/** A model's scores outside the text benchmarks, Artificial Analysis's first. */
+export function sourceScoreValues(model: LLMModel) {
+  return [...speechScoreValues(model), ...leaderboardScoreValues(model)];
+}
+
 export function hasMediaBenchmarks(model: LLMModel): boolean {
-  return mediaBenchmarkValues(model).length > 0 || speechScoreValues(model).length > 0;
+  return mediaBenchmarkValues(model).length > 0 || sourceScoreValues(model).length > 0;
 }
 
 export function hasPricingData(model: LLMModel): boolean {
@@ -421,6 +482,7 @@ export function applicableExtraBenchmarkEntries(model: LLMModel) {
       if (value === null || value === undefined) return false;
       if (AA_INDEX_KEYS.has(key) || TEXT_BENCHMARK_KEYS.has(key)) return false;
       if (key.startsWith("artificial_analysis_media_")) return false;
+      if (LEADERBOARD_SCORE_KEYS.has(key)) return false;
       if (isTextBenchmarkKey(key) && !isTextOutputModel(model)) return false;
       return typeof value === "number" && Number.isFinite(value);
     })

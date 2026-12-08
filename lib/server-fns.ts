@@ -29,10 +29,10 @@ import { matchFrontierMathModels, type FrontierMathModelInfo } from "@/lib/front
 import { getCursorBenchData, type CursorBenchData } from "@/lib/cursorbench";
 import { matchCursorBenchModels } from "@/lib/cursorbench-catalog";
 import { getOpenAsrData, type OpenAsrData } from "@/lib/open-asr";
-import { matchOpenAsrModels } from "@/lib/open-asr-catalog";
 import { getHarnessLeaderboardData, type HarnessLeaderboardData } from "@/lib/harness-leaderboard";
 import type { LeaderboardData } from "@/lib/leaderboard-data";
-import { matchLeaderboardNames, matchLeaderboardRepositories } from "@/lib/leaderboard-catalog";
+import { matchLeaderboardNames } from "@/lib/leaderboard-catalog";
+import { matchMtebModels, matchOpenAsrModels } from "@/lib/leaderboard-models";
 import { getLmArenaData } from "@/lib/lmarena";
 import { LMARENA_SPEC } from "@/lib/lmarena-data";
 import { getMtebData } from "@/lib/mteb";
@@ -381,7 +381,7 @@ export const fetchMtebData = createServerFn({ method: "GET" }).handler(
   async (): Promise<CatalogLeaderboard> => {
     setResponseCache();
     const [data, models] = await Promise.all([getMtebData(), getLLMModels()]);
-    return { ...data, catalog: matchLeaderboardRepositories(models, data) };
+    return { ...data, catalog: matchMtebModels(models, data) };
   },
 );
 
@@ -649,7 +649,7 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     { href: "/benchmarks/personality", leader: null, count: personality.rows.length, unit: "models", updatedAt: personality.fetched_at ?? null },
     benchmarkHubEntry("/benchmarks/open-asr", openAsrSummary({ ...openAsr, catalog: matchOpenAsrModels(models, openAsr.tables) })),
     benchmarkHubEntry("/benchmarks/lmarena", leaderboardSummary("LMArena", "lmArena", { ...lmArena, catalog: matchLeaderboardNames(models, lmArena) }, LMARENA_SPEC)),
-    benchmarkHubEntry("/benchmarks/mteb", leaderboardSummary("MTEB", "mteb", { ...mteb, catalog: matchLeaderboardRepositories(models, mteb) }, MTEB_SPEC)),
+    benchmarkHubEntry("/benchmarks/mteb", leaderboardSummary("MTEB", "mteb", { ...mteb, catalog: matchMtebModels(models, mteb) }, MTEB_SPEC)),
     benchmarkHubEntry("/benchmarks/arc-agi", leaderboardSummary("ARC-AGI", "arcAgi", { ...arcAgi, catalog: matchLeaderboardNames(models, arcAgi) }, ARC_AGI_SPEC)),
     benchmarkHubEntry("/benchmarks/matharena", leaderboardSummary("MathArena", "mathArena", { ...mathArena, catalog: matchLeaderboardNames(models, mathArena) }, MATHARENA_SPEC)),
   ];

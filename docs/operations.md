@@ -243,6 +243,11 @@ family's unqualified default entry, never on another explicit configuration;
 when several runs land on one entry, the listed configuration wins, then the
 higher score. Hosting suffixes (`-together`) are not stripped.
 
+On every benchmark page, a row whose configuration the catalogue does not list
+still links to its model: the family's page, as a collapsed list shows it
+(`matchCatalogFamily`), under the source's own name. The link carries a logo
+and an address only; scores are written by the strict match alone.
+
 The same refresh reads, from the same archive and by the same matching, five
 other evaluations Epoch runs itself (`EPOCH_RUN_FILES`): GPQA Diamond
 (`epoch_gpqa_diamond`), OTIS Mock AIME 2024-2025 (`epoch_otis_mock_aime`),
@@ -325,9 +330,27 @@ text-to-image and text-to-video arenas (`lmarena_text`,
 score (`arc_agi_2`, 0–1). A model several rows name keeps the row that ran its
 own reasoning configuration, then the best score. These keys feed the home
 rankings "Votes" and "ARC-AGI" (text), and the LMArena rankings of images and
-video; a ranking with no score yet is not offered. MTEB and MathArena write
-nothing: MTEB names few catalogue models, and FrontierMath already ranks
-mathematics.
+video; a ranking with no score yet is not offered. MathArena writes nothing:
+FrontierMath already ranks mathematics.
+
+MTEB and the Open ASR Leaderboard rank models the other sources seldom list,
+so a refresh also turns their rows into catalogue models
+(`mergeLeaderboardModels` in `lib/leaderboard-models.ts`), again as optional
+sources. A row that names a model already in the catalogue (the same Hugging
+Face repository, or the same creator and name, when exactly one model
+answers) gives it its scores and nothing else. Any other row becomes a model
+of its own, with what the row states and no more: name, organisation,
+repository, scores, and for MTEB the parameters and maximum tokens, for Open
+ASR the open-weights badge. MTEB writes the mean over tasks of its three
+boards (`mteb_multilingual`, `mteb_english`, `mteb_retrieval`, 0–1) and marks
+the model as an embedding model; Open ASR writes the average error rate of
+its three tables (`open_asr_english_wer`, `open_asr_multilingual_wer`,
+`open_asr_longform_wer`, 0–1, lower is better) and marks it as a
+transcription model. Open ASR rows carrying a note, ensembles and rows the
+source leaves unranked add no model and write no score. These models are
+added after the Hugging Face enrichment, so that they are first compared with
+what OpenRouter and Models.dev added: they carry no licence, download count
+or price. The model page shows the scores under "Specialised leaderboards".
 
 - **LMArena** reads the dataset `lmarena-ai/leaderboard-dataset` (CC BY 4.0)
   through the dataset viewer API (`datasets-server.huggingface.co/filter`,
@@ -339,7 +362,8 @@ mathematics.
   is left out until the next refresh; without the text arena nothing is
   cached. Left out: the per-topic and per-style categories, and the `agent`
   configurations, scored on another scale. Names match the catalogue by slug
-  and reasoning effort ("Model (High)"); any other bracket matches nothing.
+  and reasoning effort ("Model (High)"); any other bracket matches no
+  configuration and writes no score.
 - **MTEB** reads the leaderboard's backend
   (`https://mteb-leaderboard-backend.hf.space/v1/benchmarks/<name>/scores`,
   about 2 MB each; results under CC0 1.0): `MTEB(Multilingual, v2)`,
@@ -349,8 +373,8 @@ mathematics.
   the source's rank is a Borda count over all its models and is not carried
   over. Kept: the mean over task types, parameters, vector dimensions and
   maximum tokens. Left out: per-task scores and the other benchmarks. A row
-  matches the catalogue when its name is the Hugging Face repository of
-  exactly one catalogue model.
+  links to the catalogue model its refresh entry belongs to
+  (`matchMtebModels`).
 - **ARC-AGI** reads `https://arcprize.org/media/data/evaluations.json` and
   `models.json` (no licence stated; figures only, with attribution). Boards
   are the semi-private sets `v2_Semi_Private`, `v3_Semi_Private` and
@@ -407,10 +431,10 @@ version and its date come from the "Last updated on … (vX.Y.Z)" line, else fro
 the first entry of the version menu. The configuration carries the default
 selection only: the other languages, the optional columns (license, size,
 architecture), older versions and the `private-data-table`,
-`rendering-fitting-table` and `ref-error-table` tabs are left out. A row joins
-the catalogue for its name, logo and link only when its id is exactly, whatever
-the case, the `huggingface_id` of a single catalogue model and carries no note;
-it writes no catalogue field. Column names published in English only are
+`rendering-fitting-table` and `ref-error-table` tabs are left out. A row links
+to the catalogue model of its "org/name" id (`matchOpenAsrModels`), so a row
+with a note links to its base model when that model is in the catalogue.
+Column names published in English only are
 translated in `lib/open-asr-fr.ts`. The configuration is cached for 6 h.
 
 The Safety Index reads the `initialModels` prop of Artificial Analysis's

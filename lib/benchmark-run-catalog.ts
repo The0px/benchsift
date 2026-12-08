@@ -1,6 +1,6 @@
 import type { LLMModel } from "./model-types";
 import { resolveModelSlug } from "./model-identity";
-import { getModelReasoningFamily, type ReasoningEffort } from "./model-reasoning";
+import { collapsedFamilyModel, getModelReasoningFamily, type ReasoningEffort } from "./model-reasoning";
 
 /*
  * Joins a third-party benchmark run, named by model and reasoning effort, to
@@ -62,19 +62,50 @@ export function catalogRunInfo(model: LLMModel): CatalogRunInfo {
   };
 }
 
-/** Matches every row once, keyed by the row's own id. */
+/**
+ * The catalogue entry of the model a row names when the catalogue lists none
+ * of the configuration it ran: the family's entry, as a collapsed list shows
+ * it. It gives the row a logo and a link to the model's page and says nothing
+ * of the configuration, so no score ever follows it.
+ */
+export function matchCatalogFamily(
+  models: LLMModel[],
+  bySlug: ReadonlyMap<string, LLMModel>,
+  candidates: readonly string[],
+): CatalogRunInfo | null {
+  for (const candidate of candidates) {
+    const base = bySlug.get(resolveModelSlug(models, candidate));
+    if (!base) continue;
+    const family = getModelReasoningFamily(models, base.slug);
+    return catalogRunInfo(family ? collapsedFamilyModel(family) : base);
+  }
+  return null;
+}
+
+/**
+ * Matches every row once, keyed by the row's own id: to the configuration it
+ * ran when the catalogue lists it, else to its model's family. `family` names
+ * the model when it differs from the run's candidates, and `name` is what a
+ * family match is called: the source's own words, which a family's name would
+ * strip of the configuration they state.
+ */
 export function matchCatalogRuns<Row>(
   models: LLMModel[],
   rows: readonly Row[],
-  run: (row: Row) => { id: string; candidates: readonly string[]; effort: ReasoningEffort | null },
+  run: (row: Row) => { id: string; candidates: readonly string[]; effort: ReasoningEffort | null; family?: readonly string[]; name?: string },
 ): Record<string, CatalogRunInfo> {
   const bySlug = new Map(models.map((model) => [model.slug, model]));
   const matches: Record<string, CatalogRunInfo> = {};
   for (const row of rows) {
-    const { id, ...target } = run(row);
+    const { id, family, name, ...target } = run(row);
     if (id in matches) continue;
     const match = matchCatalogRun(models, bySlug, target);
-    if (match) matches[id] = catalogRunInfo(match.model);
+    if (match) {
+      matches[id] = catalogRunInfo(match.model);
+      continue;
+    }
+    const entry = matchCatalogFamily(models, bySlug, family ?? target.candidates);
+    if (entry) matches[id] = name ? { ...entry, name } : entry;
   }
   return matches;
 }

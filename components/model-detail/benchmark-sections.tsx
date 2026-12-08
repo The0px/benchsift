@@ -19,6 +19,7 @@ import {
   ELO_BENCHMARK_KEYS,
   FRACTION_BENCHMARK_KEYS,
   mediaBenchmarkValues,
+  leaderboardScoreValues,
   speechScoreValues,
   numericEval,
   textMetricValue,
@@ -356,6 +357,23 @@ export function MediaBenchmarksCard({ model }: { model: LLMModel }) {
         {scores.map((row) => (
           // An error rate fills the bar with what was transcribed right.
           <BenchmarkRow key={row.key} label={row.label[lang]} value={formatPercent(row.value, lang, row.lowerIsBetter ? 2 : 1)} share={row.lowerIsBetter ? 1 - row.value : row.value} />
+        ))}
+      </TwoColumnRows>
+    </DetailCard>
+  );
+}
+
+/** What MTEB and the Open ASR Leaderboard publish for the model: the kinds of model they alone rank. */
+export function LeaderboardScoresCard({ model }: { model: LLMModel }) {
+  const { t, lang } = useI18n();
+  const scores = leaderboardScoreValues(model);
+  if (!scores.length) return null;
+  return (
+    <DetailCard icon={BarChart3} title={t.detail.leaderboardScores}>
+      <TwoColumnRows>
+        {scores.map((row) => (
+          // An error rate fills the bar with what was transcribed right.
+          <BenchmarkRow key={row.key} label={row.label[lang]} value={formatPercent(row.value, lang, 2)} share={row.lowerIsBetter ? 1 - row.value : row.value} />
         ))}
       </TwoColumnRows>
     </DetailCard>

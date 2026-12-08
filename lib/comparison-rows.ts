@@ -10,7 +10,7 @@ import {
   ARC_FRACTION_KEYS,
   ELO_BENCHMARK_KEYS,
   AA_MEDIA_BENCHMARK_DEFS,
-  AA_SPEECH_SCORE_DEFS,
+  SOURCE_SCORE_DEFS,
   TEXT_BENCHMARK_KEYS,
   applicableExtraBenchmarkEntries,
   textMetricValue,
@@ -269,7 +269,7 @@ export function buildComparisonRows(
       (m) => numericEval(m.evaluations, def.eloKey),
       { direction: "higher", format: "elo", essential: true },
     );
-  for (const def of AA_SPEECH_SCORE_DEFS)
+  for (const def of SOURCE_SCORE_DEFS)
     add(
       def.key,
       def.label[lang],

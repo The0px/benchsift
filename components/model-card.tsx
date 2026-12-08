@@ -11,7 +11,7 @@ import { ModelAvailabilityBadge } from "@/components/model-availability";
 import { StealthBadge } from "./stealth-history";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { formatCatalogPrice, formatNumber, formatPercent, formatSeconds, formatSpeed, formatTokens } from "@/lib/format";
-import { isOpenWeightsModel, mediaBenchmarkValues, speechScoreValues, textMetricValue } from "@/lib/model-metrics";
+import { isOpenWeightsModel, mediaBenchmarkValues, sourceScoreValues, textMetricValue } from "@/lib/model-metrics";
 import type { LLMModel } from "@/lib/model-types";
 import type { SortKey } from "@/lib/model-grid-logic";
 import { formatSortValue } from "@/components/catalog/sort-controls";
@@ -36,7 +36,7 @@ export function ModelCard({ model, sort }: { model: LLMModel; sort?: SortKey }) 
     [t.card.math, textMetricValue(model, "artificial_analysis_math_index")],
   ] as const;
   const media = mediaBenchmarkValues(model)[0];
-  const speech = speechScoreValues(model)[0];
+  const speech = sourceScoreValues(model)[0];
   const scores = indices.some(([, value]) => value != null)
     ? indices.filter(([, value]) => value != null).map(([label, value]) => [label, formatNumber(value, lang)])
     : media ? [[media.label[lang], `${formatNumber(media.elo, lang, 0)} Elo`]]

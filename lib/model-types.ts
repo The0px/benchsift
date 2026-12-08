@@ -42,6 +42,14 @@ export interface Evaluations {
   lmarena_text?: number | null;
   lmarena_text_to_image?: number | null;
   lmarena_text_to_video?: number | null;
+  // MTEB's mean over the tasks of a benchmark, 0-1
+  mteb_multilingual?: number | null;
+  mteb_english?: number | null;
+  mteb_retrieval?: number | null;
+  // Open ASR Leaderboard's average word error rate over a table, 0-1: lower is better
+  open_asr_english_wer?: number | null;
+  open_asr_multilingual_wer?: number | null;
+  open_asr_longform_wer?: number | null;
   epoch_gpqa_diamond?: number | null;
   epoch_otis_mock_aime?: number | null;
   epoch_simpleqa_verified?: number | null;
