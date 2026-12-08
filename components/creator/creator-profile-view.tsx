@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  creatorModelsByKind,
   sortCreatorModels,
   type CreatorBest,
   type CreatorCount,
@@ -20,7 +21,10 @@ import {
   type CreatorProfile,
   type CreatorSearch,
 } from "@/lib/creator-profile";
-import { formatDate, formatMoney, formatNumber, formatSpeed } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber, formatPercent, formatSpeed } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { useViewMode } from "@/lib/view-mode";
+import { MoreInAdvanced } from "@/components/more-in-advanced";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { getModelLogoKey, getProviderKey } from "@/lib/provider-map";
 import type { RuneIcon } from "@/components/icons";
@@ -94,8 +98,9 @@ export function CreatorProfileView({
   onSearchChange: (next: CreatorSearch) => void;
 }) {
   const { t, lang } = useI18n();
+  const { advanced } = useViewMode();
   const sort: CreatorModelSort = search.sort ?? "score";
-  const models = useMemo(() => sortCreatorModels(data.models, sort), [data.models, sort]);
+  const groups = useMemo(() => creatorModelsByKind(sortCreatorModels(data.models, sort)), [data.models, sort]);
   const otherSlugs = data.sourceSlugs.filter((slug) => slug !== data.slug);
   const providerKey = getProviderKey(data.slug);
   const category = (key: string) => t.creator.categories[key as keyof typeof t.creator.categories] ?? key;
@@ -165,7 +170,8 @@ export function CreatorProfileView({
 
       <StatTiles tiles={tiles} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      {/* Normal mode keeps the leaders and the list of models; the counts are Advanced. */}
+      <div className={cn("grid gap-6", advanced && "lg:grid-cols-2")}>
         <Section icon={Trophy} title={t.creator.bestTitle} hint={t.creator.bestHint} contentClassName="divide-y">
           {data.best.length === 0 && <p className="py-2 text-sm text-muted-foreground">{t.creator.stats.noValue}</p>}
           {data.best.map((best) => (
@@ -206,6 +212,7 @@ export function CreatorProfileView({
           )}
         </Section>
 
+        <div className="advanced-only contents">
         <Section icon={Brain} title={t.creator.capabilitiesTitle} hint={t.creator.capabilitiesHint}>
           <div className="divide-y">
             <CountRow label={t.creator.capabilities.reasoning} count={data.capabilities.reasoning} total={data.modelCount} />
@@ -218,9 +225,10 @@ export function CreatorProfileView({
             <Counts title={t.creator.capabilities.output} counts={data.capabilities.output} label={modality} />
           </div>
         </Section>
+        </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="advanced-only grid gap-6 lg:grid-cols-2">
         <Section icon={Boxes} title={t.creator.overviewTitle} contentClassName="divide-y">
           <Counts title={t.creator.categoriesTitle} counts={data.categories} label={category} />
           <Counts title={t.creator.releasesTitle} counts={data.releasesByYear} label={(key) => key} />
@@ -262,25 +270,34 @@ export function CreatorProfileView({
             className="shrink-0 self-start sm:self-auto"
           />
         </div>
-        <div aria-hidden="true" className="hidden grid-cols-[2rem_minmax(0,1fr)_6rem_7rem_5.5rem_6rem] gap-x-3 border-b bg-muted/30 px-6 py-2 text-xs font-medium text-muted-foreground md:grid">
+        {groups.map(({ kind, models }) => {
+          // Only a text model has an Intelligence Index, a blended price and a token speed.
+          const text = kind === "text";
+          const columns = text ? "md:grid-cols-[2rem_minmax(0,1fr)_6rem_7rem_5.5rem_6rem]" : "md:grid-cols-[2rem_minmax(0,1fr)_6rem_12rem]";
+          return (
+        <section key={kind} aria-labelledby={`creator-models-${kind}`} className="border-b last:border-b-0">
+        <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-2.5 md:px-6">
+          <h3 id={`creator-models-${kind}`} className="text-sm font-medium">{t.modelKinds[kind]}</h3>
+          <Badge variant="secondary" className="font-mono tabular-nums">{models.length}</Badge>
+        </div>
+        <div aria-hidden="true" className={cn("hidden gap-x-3 border-b px-6 py-2 text-xs font-medium text-muted-foreground md:grid", columns)}>
           <span />
           <span>{t.creator.headers.model}</span>
           <span>{t.creator.headers.released}</span>
-          <span className="text-right">{t.creator.headers.intelligence}</span>
-          <span className="text-right">{t.creator.headers.price}</span>
-          <span className="text-right">{t.creator.headers.speed}</span>
+          <span className="text-right">{text ? t.creator.headers.intelligence : t.creator.headers.measure}</span>
+          {text && <span className="text-right">{t.creator.headers.price}</span>}
+          {text && <span className="text-right">{t.creator.headers.speed}</span>}
         </div>
         <ul className="divide-y">
           {models.map((model) => {
             const released = model.releaseDate ? formatDate(model.releaseDate, lang) : null;
             const tags = [
-              category(model.category),
               model.reasoning ? t.detail.reasoning : null,
               model.openWeights ? t.card.openWeightsBadge : null,
               model.variants > 1 ? t.creator.configurations(model.variants) : null,
             ].filter(Boolean).join(" · ");
             return (
-              <li key={model.slug} className="grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 md:grid-cols-[2rem_minmax(0,1fr)_6rem_7rem_5.5rem_6rem] md:px-6">
+              <li key={model.slug} className={cn("grid grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 md:px-6", columns)}>
                 <ModelProviderIcon provider={getModelLogoKey(model.slug, model.creatorSlug)} iconUrl={model.providerIconUrl} size={28} />
                 <div className="min-w-0">
                   <Link
@@ -301,21 +318,35 @@ export function CreatorProfileView({
                 <span className="hidden text-sm tabular-nums text-muted-foreground md:block">
                   {model.releaseDate ? <time dateTime={model.releaseDate}>{released}</time> : "—"}
                 </span>
-                <span className="flex flex-col items-end text-right">
-                  <span className="text-sm font-semibold tabular-nums">{formatNumber(model.intelligence, lang)}</span>
-                  {model.intelligenceRank && (
-                    <span className="text-[11px] tabular-nums text-muted-foreground" title={t.detail.rankHint}>
-                      {t.creator.globalRank(model.intelligenceRank.rank, model.intelligenceRank.total)}
+                {text ? (
+                  <span className="flex flex-col items-end text-right">
+                    <span className="text-sm font-semibold tabular-nums">{formatNumber(model.intelligence, lang)}</span>
+                    {model.intelligenceRank && (
+                      <span className="text-[11px] tabular-nums text-muted-foreground" title={t.detail.rankHint}>
+                        {t.creator.globalRank(model.intelligenceRank.rank, model.intelligenceRank.total)}
+                      </span>
+                    )}
+                  </span>
+                ) : (
+                  <span className="flex flex-col items-end text-right">
+                    <span className="text-sm font-semibold tabular-nums">
+                      {model.measure ? (model.measure.unit === "elo" ? formatNumber(model.measure.value, lang, 0) : formatPercent(model.measure.value, lang, 2)) : "—"}
                     </span>
-                  )}
-                </span>
-                <span className="hidden text-right text-sm tabular-nums text-muted-foreground md:block">{formatMoney(model.price, lang)}</span>
-                <span className="hidden text-right text-sm tabular-nums text-muted-foreground md:block">{formatSpeed(model.speed, lang)}</span>
+                    {model.measure && <span className="text-[11px] text-muted-foreground">{model.measure.label[lang]}</span>}
+                  </span>
+                )}
+                {text && <span className="hidden text-right text-sm tabular-nums text-muted-foreground md:block">{formatMoney(model.price, lang)}</span>}
+                {text && <span className="hidden text-right text-sm tabular-nums text-muted-foreground md:block">{formatSpeed(model.speed, lang)}</span>}
               </li>
             );
           })}
         </ul>
+        </section>
+          );
+        })}
       </section>
+
+      <MoreInAdvanced />
 
       <BenchmarkDisclosure title={t.creator.methodTitle}>
         <p>{t.creator.methodBody}</p>

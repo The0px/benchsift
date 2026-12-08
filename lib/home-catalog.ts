@@ -2,6 +2,7 @@ import type { Evaluations, LLMModel, ModelCreator, Pricing } from "@/lib/api";
 import type { RankingSummary } from "@/lib/data-summary";
 import { modelAccessRestriction, type ModelAccessRestriction } from "@/lib/model-availability";
 import { modelExamples } from "@/lib/model-examples";
+import { modelKind, type CatalogueModelKind } from "@/lib/model-kind";
 import { isOpenWeightsModel, textMetricValue } from "@/lib/model-metrics";
 import { modelReleaseTime } from "@/lib/model-release";
 import { collapseReasoningVariants } from "@/lib/model-reasoning";
@@ -40,10 +41,6 @@ export interface HomeCatalogModel {
     | "artificial_analysis_math_index"
     | "frontiercode_2_0"
     | "frontiermath_tiers_1_3"
-    | "arc_agi_2"
-    | "lmarena_text"
-    | "lmarena_text_to_image"
-    | "lmarena_text_to_video"
     | "agentic_index"
     | "cyber_index"
   > & Record<(typeof HOME_MEDIA_EVALUATION_KEYS)[number], number>>;
@@ -52,6 +49,8 @@ export interface HomeCatalogModel {
   context_window_tokens?: number;
   release_date?: string;
   is_open_weights?: true;
+  /** What the model produces; omitted for a text model, by far the most common. */
+  kind?: Exclude<CatalogueModelKind, "text">;
   /** Its creator publishes examples the site shows. */
   has_examples?: true;
   reasoning_model?: true;
@@ -156,10 +155,6 @@ function compactModel(model: LLMModel, creator: Pick<ModelCreator, "name" | "slu
     "artificial_analysis_math_index",
     "frontiercode_2_0",
     "frontiermath_tiers_1_3",
-    "arc_agi_2",
-    "lmarena_text",
-    "lmarena_text_to_image",
-    "lmarena_text_to_video",
     "agentic_index",
     "cyber_index",
     ...HOME_MEDIA_EVALUATION_KEYS,
@@ -172,6 +167,8 @@ function compactModel(model: LLMModel, creator: Pick<ModelCreator, "name" | "slu
   if (present(model.context_window_tokens)) row.context_window_tokens = model.context_window_tokens;
   if (model.release_date) row.release_date = model.release_date;
   if (isOpenWeightsModel(model)) row.is_open_weights = true;
+  const kind = modelKind(model);
+  if (kind !== "text") row.kind = kind;
   if (modelExamples(model)) row.has_examples = true;
   if (model.reasoning_model) row.reasoning_model = true;
   if (model.is_stealth) row.is_stealth = true;

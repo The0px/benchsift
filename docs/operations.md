@@ -343,10 +343,10 @@ keeps the previous scores. LMArena writes the rating of its text,
 text-to-image and text-to-video arenas (`lmarena_text`,
 `lmarena_text_to_image`, `lmarena_text_to_video`) and ARC Prize the ARC-AGI-2
 score (`arc_agi_2`, 0–1). A model several rows name keeps the row that ran its
-own reasoning configuration, then the best score. These keys feed the home
-rankings "Votes" and "ARC-AGI" (text), and the LMArena rankings of images and
-video; a ranking with no score yet is not offered. MathArena writes nothing:
-FrontierMath already ranks mathematics.
+own reasoning configuration, then the best score. These keys are shown on the
+model pages and in the comparison; the home page ranks by none of them, as
+each has its own benchmark page. MathArena writes nothing: FrontierMath
+already ranks mathematics.
 
 MTEB and the Open ASR Leaderboard rank models the other sources seldom list,
 so a refresh also turns their rows into catalogue models
@@ -403,6 +403,24 @@ or price. The model page shows the scores under "Specialised leaderboards".
   expected performance; it keeps the 95 % margin as an interval and the
   expected cost per problem. Systems listed without a figure are skipped;
   per-competition tables are left out.
+
+Rows are tied to the catalogue for their logo and link
+(`lib/benchmark-run-catalog.ts`): to the configuration the source ran when the
+catalogue lists it, otherwise to the model's family, under the family's name,
+without taking another configuration's identity or writing its score. A name
+spelled with other hyphens (`qwen-3-8-max` for `qwen3-8-max`) still matches;
+digits are never joined, and a spelling two models share names neither.
+
+A harness has one page, `/harnesses/{slug}` (`lib/harness-profile.ts`), which
+shows side by side what the Coding Agent Index and the Harness Leaderboard
+each measured for it and combines nothing. The two sources' spellings of one
+harness are listed by hand (`HARNESS_ALIASES`); an unlisted spelling gets its
+own page rather than a guessed merge.
+
+The home page lists the benchmark pages opened last (`BENCHMARK_ADDED_ON`) and
+the leaderboards whose source dates its own update (DeepSWE, Harness
+Leaderboard, LMArena, Open ASR). The other sources publish no date and are
+never shown as updated.
 
 The Harness Leaderboard reads the JSON index of harness-hub's Space on Hugging
 Face (`https://harness-hub-harness-leaderboard.hf.space/api/index`, about 1 MB,

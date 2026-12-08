@@ -10,4 +10,6 @@ export interface CompareModelOption {
   };
   provider_icon_url?: string | null;
   intelligence_score: number | null;
+  /** Omitted for a text model, by far the most common. */
+  kind?: Exclude<import("./model-kind").CatalogueModelKind, "text">;
 }

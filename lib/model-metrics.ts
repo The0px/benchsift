@@ -304,6 +304,11 @@ export function inputModalities(model: LLMModel): Set<string> {
   return modalities;
 }
 
+/** Whether a source measured the model as a text model: an Artificial Analysis index or a text benchmark. */
+export function hasTextBenchmarks(model: LLMModel): boolean {
+  return hasEvaluationValue(model.evaluations, [...AA_INDEX_KEYS, ...TEXT_BENCHMARK_KEYS]);
+}
+
 export function isTextOutputModel(model: LLMModel): boolean {
   const output = outputModalities(model);
   if (output.size > 0) return output.has("text");
@@ -333,7 +338,9 @@ const OPEN_WEIGHT_LICENSES = new Set([
   "qwen-research",
 ]);
 
-export function isOpenWeightsModel(model: LLMModel): boolean {
+export function isOpenWeightsModel(
+  model: Pick<LLMModel, "is_open_weights" | "huggingface_official" | "huggingface_url" | "huggingface_license">,
+): boolean {
   if (model.is_open_weights === true) return true;
   if (model.huggingface_official === true && Boolean(model.huggingface_url)) return true;
   const license = model.huggingface_license?.trim().toLowerCase();

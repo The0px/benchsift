@@ -72,8 +72,6 @@ function metricLabel(metric: NormalRankingKey, t: Translations): string {
   // Name the benchmark itself, so a score is never read as another methodology's.
   if (metric === "coding") return t.nav.frontierCode;
   if (metric === "math") return t.nav.frontierMath;
-  if (metric === "arena" || metric === "image_arena" || metric === "video_arena") return t.nav.lmArena;
-  if (metric === "arc_agi") return "ARC-AGI-2";
   return t.grid.ranking[metric];
 }
 
@@ -90,8 +88,7 @@ function formatMetric(metric: NormalRankingKey, value: number | null, lang: Lang
   if (metric === "speed") return formatSpeed(value, lang);
   if (metric === "price_asc") return formatMoney(value, lang);
   if (metric === "cyber") return formatPercent(value == null ? null : value / 100, lang);
-  if (metric === "coding" || metric === "math" || metric === "arc_agi") return formatPercent(value, lang);
-  if (metric === "arena" || metric === "image_arena" || metric === "video_arena") return formatNumber(value, lang, 0);
+  if (metric === "coding" || metric === "math") return formatPercent(value, lang);
   // An error rate of a few percent is told apart by its hundredths.
   if (metric === "stt") return formatPercent(value, lang, 2);
   if (metric === "voice" || metric === "voice_dynamics" || metric === "voice_agent") return formatPercent(value, lang);
@@ -243,7 +240,7 @@ export function RankedModelRow({
         </span>
       )}
 
-      <CompareToggle slug={model.slug} name={model.name} className="justify-self-end" />
+      <CompareToggle slug={model.slug} name={model.name} kind={model.kind ?? "text"} className="justify-self-end" />
     </li>
   );
 }

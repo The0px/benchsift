@@ -88,7 +88,7 @@ function AboutPage() {
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Button asChild>
-                <Link href="/models">
+                <Link href="/">
                   {t.about.browseModels}
                   <ArrowRight data-icon="inline-end" />
                 </Link>

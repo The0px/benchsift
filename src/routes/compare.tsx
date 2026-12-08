@@ -119,7 +119,7 @@ function ComparePending() {
 }
 
 function ComparePage() {
-  const { allModels, selected, families, popularPairs, benchmarkResults } = Route.useLoaderData();
+  const { allModels, selected, dropped, families, popularPairs, benchmarkResults } = Route.useLoaderData();
   const { t } = useI18n();
 
   return (
@@ -130,7 +130,7 @@ function ComparePage() {
         tabIndex={-1}
         className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 py-6 pb-20 sm:px-6 sm:py-8 lg:px-8"
       >
-        <CompareWorkspace models={selected} allModels={allModels} families={families} benchmarkResults={benchmarkResults} />
+        <CompareWorkspace models={selected} allModels={allModels} dropped={dropped} families={families} benchmarkResults={benchmarkResults} />
         {selected.length === 0 && (
           <>
             <section aria-labelledby="compare-intro" className="mt-10 border-t pt-6">

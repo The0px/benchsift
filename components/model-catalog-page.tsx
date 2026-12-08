@@ -122,7 +122,7 @@ function CatalogModelRow({ model }: { model: CatalogModelSummary }) {
         {formatPrice(model.blended_price)}
       </span>
 
-      <CompareToggle slug={model.slug} name={model.name} className="justify-self-end" />
+      <CompareToggle slug={model.slug} name={model.name} kind="text" className="justify-self-end" />
     </li>
   );
 }

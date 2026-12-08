@@ -48,10 +48,14 @@ disagree with this file, correct this file in the same change.
 | Official examples (model page, `/examples` gallery, row badge) | `lib/model-examples.ts` (curated list pinned to commits, client-safe), `components/model-detail/model-examples.tsx`, `components/examples/`, `src/routes/examples.tsx` |
 | Compare button of a listed model | `components/compare-toggle.tsx` |
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
+| Harness profiles | `lib/harness-profile.ts` (one address per harness, both sources, client-safe), `components/harness/`, `components/harness-link.tsx`, `src/routes/harnesses/` |
+| Kind of a model (text, image, speech…) | `lib/model-kind.ts` |
+| Normal and Advanced | `lib/view-mode.tsx` (cookie, `data-view-mode`), `components/view-mode-toggle.tsx`, `components/more-in-advanced.tsx`, `src/styles/globals.css` ("Level of detail") |
+| Benchmarks on the home page | `lib/benchmark-hub.ts` (`BENCHMARK_ADDED_ON`, `benchmarkNews`) |
 | Translations, locale, SEO | `lib/i18n.tsx`, `lib/locale.ts`, `lib/seo.ts`, `lib/route-seo.ts` |
 | Shared UI | `components/ui/`, `components/benchmark-page.tsx`, `src/styles/globals.css` |
 | Page themes (colours, manner of arriving) | `lib/page-theme.ts`, `src/styles/globals.css` (`data-page-theme`, `data-page-motion`) |
-| Motion (arrivals, presses, what opens, rows that change rank, list-to-page travel) | `src/styles/globals.css` ("Motion": how things move), `lib/motion.ts` (when), `components/motion.tsx`, `components/title-letters.tsx` |
+| Motion (arrivals, presses, what opens, rows that change rank, list-to-page travel, the paw that changes the level of detail) | `src/styles/globals.css` ("Motion": how things move), `lib/motion.ts` (when), `lib/motion-detail.ts` (the paw), `components/motion.tsx`, `components/title-letters.tsx` |
 | 3D scenes (pages, errors, footer wordmark) | `components/diorama/` (WebGL engine, cat, `scenes/` with one file per page), inks in `src/styles/globals.css` (`.diorama`) |
 | Benchmark logos | `components/benchmark-logo.tsx`, `public/logos/benchmarks/` (sources in `public/licenses/NOTICE.txt`) |
 
@@ -122,6 +126,9 @@ the source does not publish.
   measurement. Skip the row otherwise; do not pad it.
 - Reuse `components/benchmark-page.tsx` for the header, stat tiles, and
   methodology disclosure before writing new layout.
+- Give the page the day it was opened in `BENCHMARK_ADDED_ON`
+  (`lib/benchmark-hub.ts`), and its summary a `sourceDate` only when the
+  source itself dates its leaderboard: the day BenchSift fetched it is not one.
 - Show the official logo of the organisation behind the benchmark, never a
   generic icon: add it to `components/benchmark-logo.tsx` and its source to
   `public/licenses/NOTICE.txt`.
@@ -157,9 +164,20 @@ the source does not publish.
   suggested, never forced.
 - Shareable state lives in the URL: filters, selection, comparison, and the
   chosen benchmark view. Omit default values from the URL.
-- Normal mode shows a compact ranking and collapses reasoning variants;
-  Advanced and detail views may expose the family. Filters, search, and
-  provider selection must not renumber global ranks.
+- Normal and Advanced are one choice for the whole site, kept in a cookie
+  and read by the server (`lib/view-mode.tsx`). Normal is for a reader who
+  is not technical: a compact ranking with reasoning variants collapsed, the
+  first columns of a table (`data-essential`), the cards that answer "which
+  one". What only Advanced shows is marked `.advanced-only` and announced by
+  `<MoreInAdvanced>`; never branch a layout on the mode in a way the server
+  and the browser could disagree on. Filters, search, and provider selection
+  must not renumber global ranks.
+- Models of different kinds (`lib/model-kind.ts`) share no measure: they are
+  listed apart and the comparison holds one kind at a time.
+- A row of a leaderboard leads to a page of BenchSift (a model, a harness) or
+  to nothing; the source is linked once, from the page's header.
+- The model directory (`/models`) stays reachable by its address but is not
+  linked from the navigation: the home page is the catalogue.
 - Use `components/link.tsx` for internal links unless the Router API needs its
   own.
 - Reuse the semantic tokens of `src/styles/globals.css`, `components/ui/`, and
@@ -211,6 +229,12 @@ or control moves like the others without asking for it.
   animations, holds those out of sight until they are seen, and deals a list
   once. Under `prefers-reduced-motion: reduce` nothing moves and nothing
   waits.
+- A change of the level of detail is carried out by the cat's paw
+  (`lib/motion-detail.ts`): it comes out of the control, pushing its marker
+  across, breaks the page with one swipe of its claws, which leave their
+  marks, and sets the other reading down piece by piece. The pieces are the
+  blocks in sight, read from the page before and after the change, never
+  guessed. The control shows the choice at once (`choice`), the page follows.
 - A page themed after a source arrives in that source's manner (`PAGE_MOTION`
   in `lib/page-theme.ts`, `[data-page-motion]` in the stylesheet).
 - `lib/motion.test.mjs` keeps this true: every title, no entrance of a

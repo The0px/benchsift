@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { Link } from "@/components/link";
-import { BarChart3, Coffee, ExternalLink, GitCompareArrows, ImageIcon, Info, LibraryBig, Menu, MessageSquarePlus, PanelsTopLeft, Trophy } from "@/components/icons";
+import { BarChart3, Coffee, ExternalLink, GitCompareArrows, ImageIcon, Info, Menu, MessageSquarePlus, PanelsTopLeft, Trophy } from "@/components/icons";
 import { MobileSheet } from "@/components/mobile-sheet";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
 import { BENCHMARK_LINKS, DATA_SOURCE_LINKS } from "@/components/nav-links";
@@ -136,10 +136,6 @@ export function MobileTabBar() {
 
       <MobileSheet open={sheet === "more"} onOpenChange={(open) => setSheet(open ? "more" : null)} title={t.mobile.more} returnFocus={moreButton}>
         <nav aria-label={t.mobile.more} className="grid gap-1 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-          <SheetLink href="/models" active={pathname.startsWith("/models")} onNavigate={close}>
-            <LibraryBig aria-hidden="true" className="size-5 shrink-0" />
-            {t.nav.allModels}
-          </SheetLink>
           <SheetLink href="/examples" active={pathname === "/examples"} onNavigate={close}>
             <ImageIcon aria-hidden="true" className="size-5 shrink-0" />
             {t.nav.examples}

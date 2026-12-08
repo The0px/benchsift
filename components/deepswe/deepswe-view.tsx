@@ -257,7 +257,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
           </ol>
 
           <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-            <table className="w-full text-sm">
+            <table data-essential="3" className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>

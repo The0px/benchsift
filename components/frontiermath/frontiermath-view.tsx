@@ -165,7 +165,7 @@ export function FrontierMathView({
           </ol>
 
           <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-            <table className="w-full text-sm">
+            <table data-essential="3" className="w-full text-sm">
               <caption className="sr-only">{`${copy.title} · ${copy.tiers[tier]}`}</caption>
               <thead className="model-table-head">
                 <tr>

@@ -173,7 +173,7 @@ export function SafetyView({
           </ol>
 
           <div className="hidden overflow-clip rounded-xl border bg-card xl:block">
-            <table className="w-full text-sm">
+            <table data-essential="3" className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>

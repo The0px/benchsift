@@ -8,7 +8,6 @@ import {
   ExternalLink,
   ImageIcon,
   Info,
-  LibraryBig,
   MessageSquarePlus,
   PanelsTopLeft,
 } from "@/components/icons";
@@ -24,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ViewModeToggle } from "@/components/view-mode-toggle";
 import { useI18n, type Lang } from "@/lib/i18n";
 
 function GithubIcon({ className }: { className?: string }) {
@@ -72,20 +72,26 @@ export function SiteHeader({ backHref, modelCount }: SiteHeaderProps) {
   const { t, lang } = useI18n();
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-card dark:shadow-sm">
+    <header data-stays="header" className="sticky top-0 z-20 border-b bg-card dark:shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-14 items-center gap-3">
         {/* Logo ou bouton retour */}
         {backHref ? (
-          <Button variant="ghost" size="sm" asChild className="touch-target h-8 px-2">
-            <Link href={backHref} className="flex items-center gap-1.5">
-              <ChevronLeft className="size-4" />
-              {t.nav.back}
+          <div className="flex items-center gap-1">
+            <Link href="/" aria-label={t.nav.home} title={t.nav.home} className="flex size-10 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-[22rem]:hidden">
+              <BrandMark className="size-5" />
             </Link>
-          </Button>
+            <Button variant="ghost" size="sm" asChild className="touch-target h-8 px-2">
+              <Link href={backHref} className="flex items-center gap-1.5">
+                <ChevronLeft className="size-4" />
+                {/* A phone has room for the arrow alone, beside the level of detail. */}
+                <span className="max-[26rem]:sr-only">{t.nav.back}</span>
+              </Link>
+            </Button>
+          </div>
         ) : (
           <Link href="/" className="flex min-h-10 items-center gap-2 mr-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <BrandMark className="size-5" />
-            <span className="font-semibold text-sm">{t.brand}</span>
+            <span className="font-semibold text-sm max-[26rem]:sr-only">{t.brand}</span>
           </Link>
         )}
 
@@ -98,13 +104,6 @@ export function SiteHeader({ backHref, modelCount }: SiteHeaderProps) {
 
           {/* Liens internes + externes — desktop uniquement */}
           <nav aria-label={lang === "fr" ? "Navigation principale" : "Primary navigation"} className="hidden items-center gap-1 lg:flex">
-            <Link
-              href="/models"
-              className="flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground data-[status=active]:text-foreground"
-            >
-              <LibraryBig className="size-3" />
-              {t.nav.allModels}
-            </Link>
             <Link
               href="/examples"
               className="flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground data-[status=active]:text-foreground"
@@ -214,6 +213,7 @@ export function SiteHeader({ backHref, modelCount }: SiteHeaderProps) {
           </nav>
 
           {/* Préférences — toujours visibles */}
+          <ViewModeToggle className="h-9" />
           <LangToggle />
           <ThemeToggle />        </div>
       </div>    </header>

@@ -15,6 +15,7 @@ import {
   applicableExtraBenchmarkEntries,
   textMetricValue,
   numericEval,
+  isOpenWeightsModel,
 } from "./model-metrics";
 import {
   MISSING,
@@ -386,7 +387,8 @@ export function buildComparisonRows(
     "open-weights",
     t.detail.openWeights,
     "capabilities",
-    (m) => m.is_open_weights,
+    // The same evidence as every list of the site: an official repository counts.
+    (m) => (isOpenWeightsModel(m) ? true : m.is_open_weights),
     { essential: true },
   );
   add(

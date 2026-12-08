@@ -233,7 +233,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
           </ol>
 
           <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-            <table className="w-full text-sm">
+            <table data-essential="3" className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>

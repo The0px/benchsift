@@ -37,14 +37,10 @@ export type NormalRankingKey =
   | "speed"
   | "price_asc"
   | "cyber"
-  | "arena"
-  | "arc_agi"
   | "image"
   | "image_editing"
-  | "image_arena"
   | "video"
   | "image_to_video"
-  | "video_arena"
   | "tts"
   | "stt"
   | "voice"
@@ -60,9 +56,9 @@ export type ModelKind = "text" | "image" | "video" | "tts" | "stt" | "voice";
 
 /** The kinds in display order, each with its rankings; the first is the kind's default. */
 export const KIND_RANKINGS: Record<ModelKind, readonly NormalRankingKey[]> = {
-  text: ["intelligence", "arena", "coding", "math", "arc_agi", "speed", "price_asc", "cyber"],
-  image: ["image", "image_editing", "image_arena"],
-  video: ["video", "image_to_video", "video_arena"],
+  text: ["intelligence", "coding", "math", "speed", "price_asc", "cyber"],
+  image: ["image", "image_editing"],
+  video: ["video", "image_to_video"],
   tts: ["tts"],
   stt: ["stt"],
   voice: ["voice", "voice_dynamics", "voice_agent"],
@@ -256,27 +252,10 @@ export const MEDIA_RANKING_KEYS = {
 
 export type MediaRankingKey = keyof typeof MEDIA_RANKING_KEYS;
 
-/**
- * Rankings that follow a leaderboard other than Artificial Analysis's: the
- * score the source publishes, and the page here that shows the whole board.
- */
-export const BENCHMARK_RANKING_KEYS = {
-  arena: "lmarena_text",
-  arc_agi: "arc_agi_2",
-  image_arena: "lmarena_text_to_image",
-  video_arena: "lmarena_text_to_video",
-} as const satisfies Partial<Record<NormalRankingKey, keyof HomeCatalogModel["evaluations"]>>;
-
-export type BenchmarkRankingKey = keyof typeof BENCHMARK_RANKING_KEYS;
-
 /** The benchmark page behind each ranking that names its benchmark. */
 export const RANKING_BENCHMARK_PAGES = {
   coding: "/benchmarks/frontiercode",
   math: "/benchmarks/frontiermath",
-  arena: "/benchmarks/lmarena",
-  arc_agi: "/benchmarks/arc-agi",
-  image_arena: "/benchmarks/lmarena?board=text_to_image",
-  video_arena: "/benchmarks/lmarena?board=text_to_video",
 } as const satisfies Partial<Record<NormalRankingKey, string>>;
 
 export function hasBenchmarkPage(ranking: NormalRankingKey): ranking is keyof typeof RANKING_BENCHMARK_PAGES {
@@ -300,12 +279,6 @@ const NORMAL_RANKING_VALUES: Record<
   speed: (model) => model.median_output_tokens_per_second ?? null,
   price_asc: (model) => model.pricing.price_1m_blended_3_to_1 ?? null,
   cyber: (model) => homeMetric(model, "cyber_index"),
-  ...(Object.fromEntries(
-    Object.entries(BENCHMARK_RANKING_KEYS).map(([ranking, key]) => [
-      ranking,
-      (model: HomeCatalogModel) => homeMetric(model, key),
-    ]),
-  ) as Record<BenchmarkRankingKey, (model: HomeCatalogModel) => number | null>),
   ...(Object.fromEntries(
     Object.entries(MEDIA_RANKING_KEYS).map(([ranking, key]) => [
       ranking,

@@ -4,11 +4,14 @@ import {
   getPrimaryCategory,
   inputModalities,
   isOpenWeightsModel,
+  mediaBenchmarkValues,
   outputModalities,
   shouldIndexModelPage,
+  speechScoreValues,
   textMetricValue,
   type ModelPrimaryCategory,
 } from "./model-metrics";
+import { MODEL_KINDS, modelKind, type CatalogueModelKind } from "./model-kind";
 import { collapsedFamilyModel, reasoningFamilies, type ModelReasoningFamily } from "./model-reasoning";
 import { getCanonicalCreatorSlug, getCreatorDisplayName, getCreatorProfileSlug } from "./provider-map";
 
@@ -41,6 +44,13 @@ export interface CreatorModelEntry {
   providerIconUrl: string | null;
   releaseDate: string | null;
   category: ModelPrimaryCategory;
+  /** What the model produces: the profile lists each kind apart. */
+  kind: CatalogueModelKind;
+  /**
+   * What Artificial Analysis measures of an image, video or speech model, in
+   * place of an Intelligence Index: an arena Elo, or a 0–1 share.
+   */
+  measure: { label: { fr: string; en: string }; value: number; unit: "elo" | "share" } | null;
   intelligence: number | null;
   /** Global rank on the Intelligence Index, among every measured catalogue model. */
   intelligenceRank: MetricRank | null;
@@ -206,6 +216,21 @@ function bestOn(models: LLMModel[], catalogue: LLMModel[], metric: CreatorBestMe
   return rank ? { metric, slug: best.model.slug, name: best.model.name, value: best.value, rank } : null;
 }
 
+/** The first measure Artificial Analysis publishes for an image, video or speech model. */
+function mediaMeasure(model: LLMModel): CreatorModelEntry["measure"] {
+  const arena = mediaBenchmarkValues(model)[0];
+  if (arena) return { label: arena.label, value: arena.elo, unit: "elo" };
+  const speech = speechScoreValues(model)[0];
+  return speech ? { label: speech.label, value: speech.value, unit: "share" } : null;
+}
+
+/** The profile's models by kind, in the order the site lists kinds; a kind the creator has none of is left out. */
+export function creatorModelsByKind(models: readonly CreatorModelEntry[]): Array<{ kind: CatalogueModelKind; models: CreatorModelEntry[] }> {
+  return MODEL_KINDS
+    .map((kind) => ({ kind, models: models.filter((model) => model.kind === kind) }))
+    .filter((group) => group.models.length > 0);
+}
+
 function entryOf(family: ModelReasoningFamily, catalogue: LLMModel[]): CreatorModelEntry {
   const model = collapsedFamilyModel(family);
   const variants = family.variants.map((variant) => variant.model);
@@ -217,6 +242,8 @@ function entryOf(family: ModelReasoningFamily, catalogue: LLMModel[]): CreatorMo
     providerIconUrl: model.provider_icon_url ?? null,
     releaseDate: releaseDay(model) ?? days[0] ?? null,
     category: getPrimaryCategory(model),
+    kind: modelKind(model),
+    measure: mediaMeasure(model),
     intelligence: textMetricValue(model, "artificial_analysis_intelligence_index"),
     intelligenceRank: metricRank(catalogue, model, "artificial_analysis_intelligence_index"),
     price: finite(model.pricing.price_1m_blended_3_to_1),

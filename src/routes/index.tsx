@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { parseCatalogSearch, type CatalogSearch } from "@/lib/catalog-search";
-import { fetchHomeCatalog } from "@/lib/server-fns";
+import { fetchBenchmarkNews, fetchHomeCatalog } from "@/lib/server-fns";
+import type { BenchmarkNews } from "@/lib/benchmark-hub";
 import type { HomeCatalogData } from "@/lib/home-catalog";
 import { ModelGrid } from "@/components/model-grid";
 import { SiteHeader } from "@/components/site-header";
@@ -77,8 +78,13 @@ export const Route = createFileRoute("/")({
   // The default view renders only the top of the ranking; any other view
   // needs the full list from the first render.
   // (The context is typed loosely: inferring it from the route tree is circular.)
-  loader: ({ location }: { location: { search: unknown } }): Promise<HomeCatalogData> =>
-    fetchHomeCatalog({ data: { preview: Object.keys(parseCatalogSearch(location.search as Record<string, unknown>)).length === 0 } }),
+  loader: async ({ location }: { location: { search: unknown } }): Promise<HomeCatalogData & { benchmarkNews: BenchmarkNews[] }> => {
+    const [catalog, benchmarkNews] = await Promise.all([
+      fetchHomeCatalog({ data: { preview: Object.keys(parseCatalogSearch(location.search as Record<string, unknown>)).length === 0 } }),
+      fetchBenchmarkNews().catch((): BenchmarkNews[] => []),
+    ]);
+    return { ...catalog, benchmarkNews };
+  },
   component: HomePage,
 });
 
@@ -143,6 +149,7 @@ function HomePage() {
         <HomeHero
           count={count}
           latestModels={latestModels}
+          benchmarkNews={loaded.benchmarkNews}
         />
         {summary && <DataSummary data={summary} className="mb-6 sm:mb-8" />}
         <ModelGrid models={models} cyberModels={cyberModels} carriedScores={carriedScores} preview={preview} search={search} onSearchChange={updateSearch} />

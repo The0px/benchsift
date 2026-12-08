@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { getBrandLogo, getBrandLogoCandidates } from "@/lib/brand-logos";
+import { cn } from "@/lib/utils";
 
 export function ModelProviderIcon({
   provider,
@@ -25,7 +26,8 @@ export function ModelProviderIcon({
     <span
       aria-hidden="true"
       data-shared="logo"
-      className="brand-logo relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-md font-semibold text-muted-foreground"
+      // Only the initials need the box to cut them: a logo whose strokes reach its edges would lose their tips when picked up.
+      className={cn("brand-logo relative inline-flex shrink-0 items-center justify-center rounded-md font-semibold text-muted-foreground", !src && "overflow-hidden")}
       data-monochrome={candidate?.monochrome || undefined}
       style={
         {

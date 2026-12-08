@@ -5,6 +5,10 @@ import { readModelsCacheSummary } from "@/lib/cron-cache";
 import { getLLMModels, type LLMModel } from "@/lib/api";
 import { creatorProfileIndex } from "@/lib/creator-profile";
 import { getIndexableCatalogModels } from "@/lib/model-catalog";
+import { getCodingAgents } from "@/lib/api";
+import { getHarnessLeaderboardData } from "@/lib/harness-leaderboard";
+import { EMPTY_HARNESS_LEADERBOARD } from "@/lib/harness-leaderboard-data";
+import { harnessIndex } from "@/lib/harness-profile";
 
 interface SitemapEntry {
   /** Unprefixed page path; each language gets its own <url>. */
@@ -70,7 +74,12 @@ export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const [updated, models] = await Promise.all([catalogueDate(), getLLMModels().catch((): LLMModel[] => [])]);
+        const [updated, models, agents, hub] = await Promise.all([
+          catalogueDate(),
+          getLLMModels().catch((): LLMModel[] => []),
+          getCodingAgents().catch(() => []),
+          getHarnessLeaderboardData().catch(() => EMPTY_HARNESS_LEADERBOARD),
+        ]);
         // Catalogue pages carry the refresh date. Pages fed by separate live
         // sources or static text have no tracked date, so they omit lastmod
         // rather than claim today.
@@ -113,6 +122,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           live("/benchmarks/arc-agi"),
           live("/benchmarks/matharena"),
           ...creatorPaths(models).map((path) => catalogue(path, 0.7)),
+          ...harnessIndex(agents, hub).map((harness) => live(`/harnesses/${harness.slug}`)),
           ...modelPaths(models).map((path) => catalogue(path, 0.6)),
         ];
 

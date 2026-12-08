@@ -48,8 +48,8 @@ function preset(value: unknown, key: ThresholdKey): number | undefined {
 }
 
 const RANKS = [
-  "coding", "math", "speed", "price_asc", "cyber", "arena", "arc_agi",
-  "image", "image_editing", "image_arena", "video", "image_to_video", "video_arena",
+  "coding", "math", "speed", "price_asc", "cyber",
+  "image", "image_editing", "video", "image_to_video",
   "tts", "stt", "voice", "voice_dynamics", "voice_agent",
 ] as const;
 const SORTS = [

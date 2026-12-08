@@ -69,9 +69,9 @@ export function RankNote({ rank, className }: { rank: MetricRank; className?: st
 }
 
 /** A label and its value on one line, for specifications and prices. */
-export function StatRow({ label, value, tooltip, rank }: { label: string; value: ReactNode; tooltip?: string; rank?: MetricRank }) {
+export function StatRow({ label, value, tooltip, rank, className }: { label: string; value: ReactNode; tooltip?: string; rank?: MetricRank; className?: string }) {
   return (
-    <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+    <div className={cn("flex items-center justify-between gap-4 py-2.5 text-sm", className)}>
       <Label label={label} tooltip={tooltip} />
       <span className="flex shrink-0 flex-col items-end text-right">
         <span className="font-medium tabular-nums">{value}</span>

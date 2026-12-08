@@ -32,6 +32,7 @@ export function BenchmarkLogo({ logo, size = 16, className }: { logo: BenchmarkL
       height={size}
       alt=""
       aria-hidden="true"
+      data-shared="logo"
       decoding="async"
       className={cn("shrink-0 rounded-[3px] object-contain", "monochrome" in mark && "dark:invert", className)}
       style={{ width: size, height: size }}

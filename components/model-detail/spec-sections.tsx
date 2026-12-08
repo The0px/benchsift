@@ -1,5 +1,6 @@
 import { use, type ReactNode } from "react";
-import { BookOpen, DollarSign, ImageIcon, Info, Mic, Route, Type, Video, Zap } from "@/components/icons";
+import { AudioLines, BookOpen, Boxes, Captions, DollarSign, ImageIcon, Info, Mic, Route, Type, Video, Zap, type RuneIcon } from "@/components/icons";
+import { SourceLink } from "@/components/source-link";
 import { Badge } from "@/components/ui/badge";
 import type { LLMModel } from "@/lib/model-types";
 import {
@@ -12,12 +13,18 @@ import {
   formatTokens,
 } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { hasPricingData } from "@/lib/model-metrics";
+import { formatDate } from "@/lib/format";
+import { hasPricingData, inputModalities, outputModalities } from "@/lib/model-metrics";
 import type { MetricRank, ModelInsights } from "@/lib/model-insights";
+import { modelKind } from "@/lib/model-kind";
 import { DetailCard, StatRow } from "./detail-primitives";
 
 type Caps = Partial<LLMModel>;
-type Modality = "text" | "image" | "speech" | "video" | "decisions";
+
+/** The model's page adds to what the catalogue holds; a value it does not give leaves the catalogue's in place. */
+function withCaps(model: LLMModel, caps: Caps): LLMModel {
+  return { ...model, ...Object.fromEntries(Object.entries(caps).filter(([, value]) => value !== null && value !== undefined)) };
+}
 
 /** A specification line; rows whose value is missing are not rendered. */
 interface Spec {
@@ -26,12 +33,14 @@ interface Spec {
   hint?: string;
   value: ReactNode | null | undefined;
   rank?: MetricRank;
+  /** A row for specialists: left out of Normal mode. */
+  technical?: true;
 }
 
 function SpecRows({ specs }: { specs: Spec[] }) {
   return specs
     .filter((spec) => spec.value != null && spec.value !== false)
-    .map((spec) => <StatRow key={spec.key} label={spec.label} tooltip={spec.hint} value={spec.value} rank={spec.rank} />);
+    .map((spec) => <StatRow key={spec.key} label={spec.label} tooltip={spec.hint} value={spec.value} rank={spec.rank} className={spec.technical ? "advanced-only" : undefined} />);
 }
 
 /** Formats a present value, or returns null so the row is skipped. */
@@ -39,16 +48,24 @@ function when<T>(value: T | null | undefined, format: (value: T) => ReactNode): 
   return value == null ? null : format(value);
 }
 
-const MODALITIES = ["text", "image", "speech", "video"] as const;
-const MODALITY_ICONS: Record<Modality, typeof Type> = {
+/** Every modality a source names, in reading order; one it names that is not listed here follows them. */
+const MODALITY_ORDER = ["text", "image", "audio", "speech", "video", "file", "transcription", "embeddings", "rerank", "decisions"];
+const MODALITY_ICONS: Record<string, RuneIcon> = {
   text: Type,
   image: ImageIcon,
+  audio: AudioLines,
   speech: Mic,
   video: Video,
+  transcription: Captions,
+  embeddings: Boxes,
   decisions: Route,
 };
 
-function ModalityBadges({ modalities }: { modalities: Modality[] }) {
+function orderedModalities(modalities: Set<string>): string[] {
+  return [...modalities].sort((a, b) => (MODALITY_ORDER.indexOf(a) + 1 || 99) - (MODALITY_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
+}
+
+function ModalityBadges({ modalities }: { modalities: string[] }) {
   const { t } = useI18n();
   if (!modalities.length) return null;
   return (
@@ -57,8 +74,8 @@ function ModalityBadges({ modalities }: { modalities: Modality[] }) {
         const Icon = MODALITY_ICONS[modality];
         return (
           <span key={modality} className="inline-flex items-center gap-1 rounded-md border bg-muted px-1.5 py-0.5 text-xs font-normal">
-            <Icon aria-hidden="true" className="size-3.5" />
-            {t.detail.modalityLabels[modality]}
+            {Icon && <Icon aria-hidden="true" className="size-3.5" />}
+            {t.creator.modalityLabels[modality] ?? modality}
           </span>
         );
       })}
@@ -69,31 +86,33 @@ function ModalityBadges({ modalities }: { modalities: Modality[] }) {
 /** Context, limits, parameters and modalities, merged from OpenRouter and the AA page. */
 export function CapabilitiesCard({ promise, model }: { promise: Promise<Caps>; model: LLMModel }) {
   const { t, lang } = useI18n();
-  const caps = use(promise);
-  const input: Modality[] = MODALITIES.filter((key) => caps[`input_modality_${key}`]);
-  const output: Modality[] = MODALITIES.filter((key) => caps[`output_modality_${key}`]);
-  if (caps.openrouter_output_modalities?.includes("decisions")) output.push("decisions");
+  const caps = withCaps(model, use(promise));
+  const input = orderedModalities(inputModalities(caps));
+  const output = orderedModalities(outputModalities(caps));
   const parameters = caps.openrouter_supported_parameters ?? [];
+  const voices = caps.openrouter_supported_voices ?? [];
   const tokens = (value: number) => `${formatTokens(value, lang)} tokens`;
 
   const specs: Spec[] = [
-    { key: "context", label: t.detail.contextWindow, hint: t.glossary.contextWindow, value: when(caps.context_window_tokens ?? model.context_window_tokens, tokens) },
-    { key: "max-output", label: t.detail.maxOutputTokens, value: when(caps.openrouter_max_completion_tokens, tokens) },
+    { key: "kind", label: t.detail.modelKind, value: t.modelKinds[modelKind(caps)] },
+    { key: "context", label: t.detail.contextWindow, hint: t.glossary.contextWindow, value: when(caps.context_window_tokens, tokens), technical: true },
+    // A source that writes 0 here gives no limit: a transcription has no completion tokens.
+    { key: "max-output", label: t.detail.maxOutputTokens, value: when(caps.openrouter_max_completion_tokens || null, tokens), technical: true },
     { key: "expiry", label: t.detail.deprecationDate, value: caps.openrouter_expiration_date },
     { key: "cutoff", label: t.detail.knowledgeCutoff, hint: t.detail.knowledgeCutoffTooltip, value: caps.knowledge_cutoff },
-    { key: "total", label: t.detail.totalParams, value: when(caps.total_parameters_b, (value) => formatParameters(value, lang)) },
-    { key: "active", label: t.detail.activeParams, value: when(caps.active_parameters_b, (value) => formatParameters(value, lang)) },
-    { key: "openness", label: t.detail.opennessIndex, hint: t.detail.opennessTooltip, value: when(caps.openness_index, (value) => `${formatNumber(value, lang, 0)} / 100`) },
+    { key: "total", label: t.detail.totalParams, value: when(caps.total_parameters_b, (value) => formatParameters(value, lang)), technical: true },
+    { key: "active", label: t.detail.activeParams, value: when(caps.active_parameters_b, (value) => formatParameters(value, lang)), technical: true },
+    { key: "openness", label: t.detail.opennessIndex, hint: t.detail.opennessTooltip, value: when(caps.openness_index, (value) => `${formatNumber(value, lang, 0)} / 100`), technical: true },
     { key: "input", label: t.detail.inputModality, value: input.length ? <ModalityBadges modalities={input} /> : null },
     { key: "output", label: t.detail.outputModality, value: output.length ? <ModalityBadges modalities={output} /> : null },
+    { key: "voices", label: t.detail.voices, value: when(voices.length || null, (count) => formatNumber(count, lang, 0)) },
   ];
-  if (!specs.some((spec) => spec.value != null) && !parameters.length) return null;
 
   return (
     <DetailCard icon={BookOpen} title={t.detail.capabilities} contentClassName="divide-y">
       <SpecRows specs={specs} />
       {parameters.length > 0 && (
-        <details className="group py-2.5 text-sm">
+        <details className="advanced-only group py-2.5 text-sm">
           <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 rounded-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
             {t.detail.supportedParameters}
             <span className="tabular-nums text-foreground">{parameters.length}</span>
@@ -105,6 +124,34 @@ export function CapabilitiesCard({ promise, model }: { promise: Promise<Caps>; m
           </div>
         </details>
       )}
+    </DetailCard>
+  );
+}
+
+/**
+ * The creator's own repository on Hugging Face: licence, use and upkeep, as
+ * the Hub publishes them. Shown only for a repository verified as official.
+ */
+export function HuggingFaceCard({ promise, model }: { promise?: Promise<Caps>; model: LLMModel }) {
+  const { t, lang } = useI18n();
+  const caps = withCaps(model, promise ? use(promise) : {});
+  if (caps.huggingface_official !== true || !caps.huggingface_id) return null;
+  const count = (value: number) => formatNumber(value, lang, 0);
+  const providers = caps.huggingface_inference_providers ?? [];
+  const specs: Spec[] = [
+    { key: "repository", label: t.detail.hub.repository, value: caps.huggingface_url ? <SourceLink href={caps.huggingface_url} label={caps.huggingface_id} /> : caps.huggingface_id },
+    { key: "license", label: t.detail.hub.license, value: caps.huggingface_license },
+    { key: "task", label: t.detail.hub.task, value: caps.huggingface_pipeline_tag },
+    { key: "library", label: t.detail.hub.library, value: caps.huggingface_library_name },
+    { key: "downloads", label: t.detail.hub.downloads, hint: t.detail.hub.downloadsHint, value: when(caps.huggingface_downloads, count) },
+    { key: "likes", label: t.detail.hub.likes, value: when(caps.huggingface_likes, count) },
+    { key: "gated", label: t.detail.hub.gated, value: caps.huggingface_gated ? t.detail.hub.gatedYes : null },
+    { key: "updated", label: t.detail.hub.updated, value: when(caps.huggingface_last_modified, (value) => formatDate(value, lang)) },
+    { key: "providers", label: t.detail.hub.providers, value: providers.length ? providers.join(", ") : null },
+  ];
+  return (
+    <DetailCard icon={Boxes} title={t.card.huggingface} contentClassName="divide-y">
+      <SpecRows specs={specs} />
     </DetailCard>
   );
 }

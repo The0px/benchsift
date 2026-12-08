@@ -15,9 +15,10 @@ import { useCompare } from "@/lib/compare-store";
 import { formatDate, formatMoney, formatNumber, formatSpeed, formatTokens } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { modelAccessRestriction } from "@/lib/model-availability";
-import { textMetricValue } from "@/lib/model-metrics";
+import { isOpenWeightsModel, textMetricValue } from "@/lib/model-metrics";
 import type { FamilyPoint, MetricRank, ModelInsights, RankedMetric } from "@/lib/model-insights";
 import type { ModelReasoningVariantOption } from "@/lib/model-reasoning";
+import { modelKind } from "@/lib/model-kind";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { RankNote } from "./detail-primitives";
 import { ReasoningLevelPicker } from "./reasoning-levels";
@@ -26,15 +27,30 @@ import { creatorTheme } from "@/components/diorama/creator-tint";
 
 type Caps = Partial<LLMModel>;
 
-function ScrapedBadges({ promise, restricted }: { promise: Promise<Caps>; restricted: boolean }) {
+/**
+ * Reasoning and weights, as every list of the site tells them
+ * (`isOpenWeightsModel`): the catalogue's own evidence shows at once, and the
+ * model's page, read after it, can only add to it.
+ */
+function TraitBadges({ model }: { model: Caps }) {
   const { t } = useI18n();
+  const open = isOpenWeightsModel(model);
+  return (
+    <>
+      {model.reasoning_model && <Badge variant="secondary"><Brain data-icon="inline-start" />{t.detail.reasoning}</Badge>}
+      {open && <Badge variant="outline"><Unlock data-icon="inline-start" />{t.detail.openWeights}</Badge>}
+      {!open && model.is_open_weights === false && <Badge variant="outline" className="text-muted-foreground"><Lock data-icon="inline-start" />{t.detail.closedWeights}</Badge>}
+    </>
+  );
+}
+
+function ScrapedBadges({ promise, model, restricted }: { promise: Promise<Caps>; model: LLMModel; restricted: boolean }) {
   const caps = use(promise);
+  const known = Object.fromEntries(Object.entries(caps).filter(([, value]) => value !== null && value !== undefined));
   return (
     <>
       {!restricted && <ModelAvailabilityBadge model={{ availability_status: caps.availability_status }} />}
-      {caps.reasoning_model && <Badge variant="secondary"><Brain data-icon="inline-start" />{t.detail.reasoning}</Badge>}
-      {caps.is_open_weights === true && <Badge variant="outline"><Unlock data-icon="inline-start" />{t.detail.openWeights}</Badge>}
-      {caps.is_open_weights === false && <Badge variant="outline" className="text-muted-foreground"><Lock data-icon="inline-start" />{t.detail.closedWeights}</Badge>}
+      <TraitBadges model={{ ...model, ...known, is_open_weights: model.is_open_weights === true ? true : caps.is_open_weights ?? model.is_open_weights }} />
     </>
   );
 }
@@ -79,6 +95,46 @@ function KeyFigures({ model, ranks }: { model: LLMModel; ranks: ModelInsights["r
   );
 }
 
+/** Fewer ranked models than this and "half of the models" says nothing. */
+const PLAIN_MIN_RANKED = 10;
+
+/**
+ * Normal mode: what the model is like in plain words, read from its ranks.
+ * Top tenth, first half or second half of the models measured; the figure and
+ * the rank stay underneath for whoever wants them.
+ */
+function plainFigures(model: LLMModel, ranks: ModelInsights["ranks"]) {
+  const figures: Array<{ key: "quality" | "speed" | "price"; rank: MetricRank | undefined }> = [
+    { key: "quality", rank: textMetricValue(model, "artificial_analysis_intelligence_index") == null ? undefined : ranks.artificial_analysis_intelligence_index },
+    { key: "speed", rank: model.median_output_tokens_per_second == null ? undefined : ranks.speed },
+    // A model with no price per token is read by what a task costs to run.
+    { key: "price", rank: (model.pricing.price_1m_blended_3_to_1 == null ? undefined : ranks.price) ?? (model.intelligence_index_cost_per_task_usd == null ? undefined : ranks.cost_per_task) },
+  ];
+  return figures.flatMap(({ key, rank }) => (rank && rank.total >= PLAIN_MIN_RANKED ? [{ key, rank }] : []));
+}
+
+function PlainFigures({ figures }: { figures: ReturnType<typeof plainFigures> }) {
+  const { t } = useI18n();
+  return (
+    <dl className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
+      {figures.map(({ key, rank }) => {
+        const copy = t.detail.plain[key];
+        const verdict = rank.rank <= Math.max(1, Math.ceil(rank.total / 10)) ? copy.top : rank.rank <= rank.total / 2 ? copy.upper : copy.lower;
+        return (
+          <div key={key} className="key-figure flex min-w-0 flex-col rounded-lg border bg-background/60 p-3">
+            <dt className="flex items-center gap-1 text-xs text-muted-foreground">
+              <span>{copy.label}</span>
+              <InfoTip label={`${t.glossary.infoLabel} · ${copy.label}`} content={copy.hint} />
+            </dt>
+            <dd className="mt-1 text-base font-semibold leading-snug tracking-tight">{verdict}</dd>
+            <dd className="mt-auto pt-1"><RankNote rank={rank} /></dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
 function splitTitle(familyName: string): { title: string; qualifier: string | null } {
   // Long configuration names keep the parenthesised qualifier on its own line.
   const start = familyName.length > 52 ? familyName.indexOf(" (") : -1;
@@ -104,14 +160,19 @@ export function ModelHero({
 }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
-  const { replace, isSelected, isFull, selected } = useCompare();
+  const { replace, isSelected, isFull, selected, accepts, kind: comparedKind } = useCompare();
   const inComparison = isSelected(model.slug);
+  const kind = modelKind(model);
+  const otherKind = !inComparison && !accepts(kind);
+  const blocked = !inComparison && (isFull || otherKind);
+  const blockedHint = otherKind && comparedKind ? t.compare.otherKind(t.modelKinds[comparedKind]) : isFull ? t.compare.maxReached : undefined;
   const { title, qualifier } = splitTitle(familyName);
   const officialHuggingFace = model.huggingface_official === true ? model.huggingface_url : null;
+  const plain = plainFigures(model, ranks);
 
   function openComparison() {
     const next = inComparison ? selected : [...selected, model.slug];
-    replace(next);
+    replace(next, kind);
     void navigate({ to: "/compare", search: next.length ? { models: next.join(",") } : {} });
   }
 
@@ -133,26 +194,30 @@ export function ModelHero({
                   <time dateTime={model.release_date}>{formatDate(model.release_date, lang)}</time>
                 </Badge>
               )}
+              {kind !== "text" && <Badge variant="secondary">{t.modelKinds[kind]}</Badge>}
               <ModelAvailabilityBadge model={model} />
               <StealthBadge model={model} />
-              {capabilitiesPromise && (
-                <Suspense>
-                  <ScrapedBadges promise={capabilitiesPromise} restricted={modelAccessRestriction(model) !== null} />
+              {capabilitiesPromise ? (
+                <Suspense fallback={<TraitBadges model={model} />}>
+                  <ScrapedBadges promise={capabilitiesPromise} model={model} restricted={modelAccessRestriction(model) !== null} />
                 </Suspense>
-              )}
-              {model.models_dev_url && <SourceLink href={model.models_dev_url} label="Models.dev" />}
-              {officialHuggingFace ? (
-                <SourceLink href={officialHuggingFace} label={t.card.huggingface} />
-              ) : capabilitiesPromise ? (
-                <Suspense><StreamedHuggingFaceLink promise={capabilitiesPromise} label={t.card.huggingface} /></Suspense>
-              ) : null}
+              ) : <TraitBadges model={model} />}
+              {/* Where the figures come from is for Advanced; `contents` keeps the links in the row of badges. */}
+              <span className="advanced-only contents">
+                {model.models_dev_url && <SourceLink href={model.models_dev_url} label="Models.dev" />}
+                {officialHuggingFace ? (
+                  <SourceLink href={officialHuggingFace} label={t.card.huggingface} />
+                ) : capabilitiesPromise ? (
+                  <Suspense><StreamedHuggingFaceLink promise={capabilitiesPromise} label={t.card.huggingface} /></Suspense>
+                ) : null}
+              </span>
             </div>
           </div>
         </div>
         <Button
           variant={inComparison ? "default" : "outline"}
-          disabled={!inComparison && isFull}
-          title={!inComparison && isFull ? t.compare.maxReached : undefined}
+          disabled={blocked}
+          title={blocked ? blockedHint : undefined}
           onClick={openComparison}
           // The floating mobile button stays opaque when disabled so content never shows through it.
           className="touch-target fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 h-12 shadow-lg max-sm:bg-primary! max-sm:text-primary-foreground! max-sm:hover:bg-primary/90! disabled:opacity-100 disabled:text-muted-foreground max-sm:disabled:bg-muted! max-sm:disabled:text-muted-foreground! sm:static sm:z-auto sm:h-9 sm:w-auto sm:shadow-none"
@@ -162,9 +227,14 @@ export function ModelHero({
         </Button>
       </div>
 
-      <KeyFigures model={model} ranks={ranks} />
+      {plain.length > 0 ? (
+        <>
+          <div className="normal-only"><PlainFigures figures={plain} /></div>
+          <div className="advanced-only"><KeyFigures model={model} ranks={ranks} /></div>
+        </>
+      ) : <KeyFigures model={model} ranks={ranks} />}
 
-      {variants.length > 1 && <ReasoningLevelPicker variants={variants} points={points} currentSlug={model.slug} />}
+      {variants.length > 1 && <div className="advanced-only"><ReasoningLevelPicker variants={variants} points={points} currentSlug={model.slug} /></div>}
     </section>
   );
 }

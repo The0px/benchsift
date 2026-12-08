@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { Link, useRouter, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
-import { ArrowRight, ExternalLink, Home, RefreshCw } from "@/components/icons";
+import { ExternalLink, Home, RefreshCw } from "@/components/icons";
 import { ErrorScene } from "@/components/diorama/error-scene";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -55,14 +55,6 @@ export function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => 
                 {actions.home}
               </Link>
             </Button>
-            {(kind === "notFound" || kind === "forbidden") && (
-              <Button asChild size="control" variant="outline">
-                <Link to="/models">
-                  {actions.browse}
-                  <ArrowRight aria-hidden="true" />
-                </Link>
-              </Button>
-            )}
             {kind === "server" && (
               <Button asChild size="control" variant="ghost">
                 <a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">

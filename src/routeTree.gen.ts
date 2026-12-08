@@ -48,6 +48,7 @@ import { Route as BenchmarksSafetyRouteImport } from './routes/benchmarks/safety
 import { Route as ComparePairRouteImport } from './routes/compare_.$pair'
 import { Route as CreatorsSlugRouteImport } from './routes/creators/$slug'
 import { Route as DocsApiRouteImport } from './routes/docs/api'
+import { Route as HarnessesSlugRouteImport } from './routes/harnesses/$slug'
 import { Route as ModelsIndexRouteImport } from './routes/models/index'
 import { Route as ModelsSlugRouteImport } from './routes/models/$slug'
 import { Route as DotwellKnownAgentSkillsCodingBenchmarksDotmdRouteImport } from './routes/[.]well-known/agent-skills/coding-benchmarks[.]md'
@@ -257,6 +258,11 @@ const DocsApiRoute = DocsApiRouteImport.update({
   path: '/docs/api',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HarnessesSlugRoute = HarnessesSlugRouteImport.update({
+  id: '/harnesses/$slug',
+  path: '/harnesses/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModelsIndexRoute = ModelsIndexRouteImport.update({
   id: '/models/',
   path: '/models/',
@@ -352,6 +358,7 @@ export interface FileRoutesByFullPath {
   '/compare/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
+  '/harnesses/$slug': typeof HarnessesSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
   '/benchmarks/': typeof BenchmarksIndexRoute
   '/models/': typeof ModelsIndexRoute
@@ -403,6 +410,7 @@ export interface FileRoutesByTo {
   '/compare/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
+  '/harnesses/$slug': typeof HarnessesSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
   '/benchmarks': typeof BenchmarksIndexRoute
   '/models': typeof ModelsIndexRoute
@@ -455,6 +463,7 @@ export interface FileRoutesById {
   '/compare_/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
+  '/harnesses/$slug': typeof HarnessesSlugRoute
   '/models/$slug': typeof ModelsSlugRoute
   '/benchmarks/': typeof BenchmarksIndexRoute
   '/models/': typeof ModelsIndexRoute
@@ -508,6 +517,7 @@ export interface FileRouteTypes {
     | '/compare/$pair'
     | '/creators/$slug'
     | '/docs/api'
+    | '/harnesses/$slug'
     | '/models/$slug'
     | '/benchmarks/'
     | '/models/'
@@ -559,6 +569,7 @@ export interface FileRouteTypes {
     | '/compare/$pair'
     | '/creators/$slug'
     | '/docs/api'
+    | '/harnesses/$slug'
     | '/models/$slug'
     | '/benchmarks'
     | '/models'
@@ -610,6 +621,7 @@ export interface FileRouteTypes {
     | '/compare_/$pair'
     | '/creators/$slug'
     | '/docs/api'
+    | '/harnesses/$slug'
     | '/models/$slug'
     | '/benchmarks/'
     | '/models/'
@@ -662,6 +674,7 @@ export interface RootRouteChildren {
   ComparePairRoute: typeof ComparePairRoute
   CreatorsSlugRoute: typeof CreatorsSlugRoute
   DocsApiRoute: typeof DocsApiRoute
+  HarnessesSlugRoute: typeof HarnessesSlugRoute
   ModelsSlugRoute: typeof ModelsSlugRoute
   BenchmarksIndexRoute: typeof BenchmarksIndexRoute
   ModelsIndexRoute: typeof ModelsIndexRoute
@@ -950,6 +963,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsApiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/harnesses/$slug': {
+      id: '/harnesses/$slug'
+      path: '/harnesses/$slug'
+      fullPath: '/harnesses/$slug'
+      preLoaderRoute: typeof HarnessesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/models/': {
       id: '/models/'
       path: '/models'
@@ -1062,6 +1082,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComparePairRoute: ComparePairRoute,
   CreatorsSlugRoute: CreatorsSlugRoute,
   DocsApiRoute: DocsApiRoute,
+  HarnessesSlugRoute: HarnessesSlugRoute,
   ModelsSlugRoute: ModelsSlugRoute,
   BenchmarksIndexRoute: BenchmarksIndexRoute,
   ModelsIndexRoute: ModelsIndexRoute,

@@ -30,6 +30,7 @@ import { getCursorBenchData, type CursorBenchData } from "@/lib/cursorbench";
 import { matchCursorBenchModels } from "@/lib/cursorbench-catalog";
 import { getOpenAsrData, type OpenAsrData } from "@/lib/open-asr";
 import { getHarnessLeaderboardData, type HarnessLeaderboardData } from "@/lib/harness-leaderboard";
+import { harnessProfile, harnessSlug, type HarnessProfile } from "@/lib/harness-profile";
 import type { LeaderboardData } from "@/lib/leaderboard-data";
 import { matchLeaderboardNames } from "@/lib/leaderboard-catalog";
 import { matchMtebModels, matchOpenAsrModels } from "@/lib/leaderboard-models";
@@ -54,7 +55,7 @@ import {
   type ModelBenchmarkResult,
   MODEL_BENCHMARK_PAGES,
 } from "@/lib/model-benchmark-results";
-import { benchmarkHubEntry, type BenchmarkHubEntry } from "@/lib/benchmark-hub";
+import { benchmarkHubEntry, benchmarkNews, type BenchmarkHubEntry, type BenchmarkNews } from "@/lib/benchmark-hub";
 import {
   aa3dSummary,
   aaSafetySummary,
@@ -86,6 +87,8 @@ import {
   type ModelDecisionIndex,
 } from "@/lib/decision-index-catalog";
 import type { CompareModelOption } from "@/lib/compare-model";
+import { VIEW_MODE_COOKIE, parseViewMode, type ViewMode } from "@/lib/view-mode";
+import { modelKind, type CatalogueModelKind } from "@/lib/model-kind";
 import type { Lang } from "@/lib/i18n";
 import {
   buildHomeCatalogData,
@@ -221,6 +224,10 @@ export const fetchCompareData = createServerFn({ method: "GET" })
     async ({ data }): Promise<{
       allModels: CompareModelOption[];
       selected: LLMModel[];
+      /** The kind of the compared models; null while none is chosen. */
+      kind: CatalogueModelKind | null;
+      /** Requested models left out because their kind differs from the first one's. */
+      dropped: number;
       families: Record<string, ComparisonFamily>;
       /** Popular pairs linked from the empty comparator; empty once models are chosen. */
       popularPairs: ComparePair[];
@@ -240,14 +247,19 @@ export const fetchCompareData = createServerFn({ method: "GET" })
           model_creator: { name: model.model_creator.name, slug: model.model_creator.slug },
           intelligence_score: model.evaluations.artificial_analysis_intelligence_index ?? null,
         };
+        const kind = modelKind(model);
+        if (kind !== "text") option.kind = kind;
         if (model.provider_icon_url) option.provider_icon_url = model.provider_icon_url;
         if (model.search_aliases?.length) option.search_aliases = model.search_aliases;
         if (model.stealth_history?.length) option.stealth_history = model.stealth_history;
         return option;
       });
-      const selected = selectedModels.filter(
+      const known = selectedModels.filter(
         (m): m is NonNullable<typeof m> => m != null,
       );
+      // Models of different kinds share no measure: the first one sets the comparison's kind.
+      const kind = known[0] ? modelKind(known[0]) : null;
+      const selected = known.filter((model) => modelKind(model) === kind);
       // Each compared model brings its reasoning levels, plotted as one curve.
       const families: Record<string, ComparisonFamily> = {};
       for (const model of selected) {
@@ -256,7 +268,7 @@ export const fetchCompareData = createServerFn({ method: "GET" })
           families[model.slug] = { familyKey: family.familyKey, familyName: family.familyName, points: familyPoints(family) };
         }
       }
-      return { allModels, selected, families, popularPairs: slugs.length === 0 ? featuredComparePairs(models) : [] };
+      return { allModels, selected, kind, dropped: known.length - selected.length, families, popularPairs: slugs.length === 0 ? featuredComparePairs(models) : [] };
     },
   );
 
@@ -363,6 +375,20 @@ export const fetchHarnessLeaderboardData = createServerFn({ method: "GET" }).han
     return getHarnessLeaderboardData();
   },
 );
+
+/** A harness's profile across both harness sources, with the catalogue pages of the models it was run with. */
+export const fetchHarnessProfile = createServerFn({ method: "GET" })
+  .validator((slug: string) => slug)
+  .handler(async ({ data }): Promise<(HarnessProfile & { modelPages: string[] }) | null> => {
+    if (typeof data !== "string" || !harnessSlug(data)) return null;
+    setResponseCache();
+    const [agents, hub, models] = await Promise.all([getCodingAgents(), getHarnessLeaderboardData(), getLLMModels()]);
+    const profile = harnessProfile(agents, hub, data);
+    if (!profile) return null;
+    const catalogue = new Set(models.map((model) => model.slug));
+    const modelPages = [...new Set(profile.agents.map(({ agent }) => agent.model_slug))].filter((slug) => catalogue.has(slug));
+    return { ...profile, modelPages };
+  });
 
 /** A ranked-table leaderboard with the catalogue models its rows name. */
 export type CatalogLeaderboard = LeaderboardData & { catalog: Record<string, CatalogRunInfo> };
@@ -646,7 +672,7 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     benchmarkHubEntry("/benchmarks/aa-3d", aa3dSummary({ ...aa3d, catalog: matchFrontierCodeModels(models, aa3d.rows) })),
     benchmarkHubEntry("/benchmarks/robotics", roboticsSummary({ ...robotics, catalog: matchFrontierCodeModels(models, robotics.rows) })),
     // Personality rates traits, so it has no leader: only its rated models.
-    { href: "/benchmarks/personality", leader: null, count: personality.rows.length, unit: "models", updatedAt: personality.fetched_at ?? null },
+    { href: "/benchmarks/personality", leader: null, count: personality.rows.length, unit: "models", updatedAt: personality.fetched_at ?? null, sourceDate: null },
     benchmarkHubEntry("/benchmarks/open-asr", openAsrSummary({ ...openAsr, catalog: matchOpenAsrModels(models, openAsr.tables) })),
     benchmarkHubEntry("/benchmarks/lmarena", leaderboardSummary("LMArena", "lmArena", { ...lmArena, catalog: matchLeaderboardNames(models, lmArena) }, LMARENA_SPEC)),
     benchmarkHubEntry("/benchmarks/mteb", leaderboardSummary("MTEB", "mteb", { ...mteb, catalog: matchMtebModels(models, mteb) }, MTEB_SPEC)),
@@ -657,10 +683,31 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
   return entries;
 }
 
+const BENCHMARK_NEWS_WAIT_MS = 500;
+
+/** Benchmark pages just opened or just updated by their source, for the home page. */
+export const fetchBenchmarkNews = createServerFn({ method: "GET" }).handler(
+  async (): Promise<BenchmarkNews[]> => {
+    setResponseCache();
+    // A slow source must not hold the home page: past the wait, it shows the
+    // pages just opened, which need no data, while the sources fill their caches.
+    const news = loadBenchmarkHub().then((entries) => benchmarkNews(entries));
+    news.catch(() => {});
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const fallback = new Promise<BenchmarkNews[]>((resolve) => { timer = setTimeout(() => resolve(benchmarkNews([])), BENCHMARK_NEWS_WAIT_MS); });
+    return Promise.race([news, fallback]).catch(() => benchmarkNews([])).finally(() => clearTimeout(timer));
+  },
+);
+
 /** Leaders of every standalone benchmark page, for the /benchmarks hub. */
 export const fetchBenchmarkHub = createServerFn({ method: "GET" }).handler(
   async (): Promise<BenchmarkHubEntry[]> => {
     setResponseCache();
+    return loadBenchmarkHub();
+  },
+);
+
+async function loadBenchmarkHub(): Promise<BenchmarkHubEntry[]> {
     const [models, refreshedAt, snapshots] = await Promise.all([
       getLLMModels(),
       catalogueRefreshedAt(),
@@ -686,13 +733,14 @@ export const fetchBenchmarkHub = createServerFn({ method: "GET" }).handler(
       ]),
     ]);
     return benchmarkHub(models, snapshots as HubSnapshots, refreshedAt);
-  },
-);
+}
 
 export interface Preferences {
   /** The language the visitor last picked, if any; the page's own comes from its URL. */
   savedLang: Lang | null;
   theme: string;
+  /** The level of detail the visitor chose for the whole site. */
+  viewMode: ViewMode;
   analyticsConsent: AnalyticsConsent;
 }
 
@@ -710,6 +758,6 @@ export const fetchPreferences = createServerFn({ method: "GET" }).handler(
     const theme = ["dark", "light", "system"].includes(storedTheme ?? "")
       ? storedTheme!
       : "system";
-    return { savedLang, theme, analyticsConsent: readAnalyticsConsent(cookie) };
+    return { savedLang, theme, viewMode: parseViewMode(read(VIEW_MODE_COOKIE)), analyticsConsent: readAnalyticsConsent(cookie) };
   },
 );

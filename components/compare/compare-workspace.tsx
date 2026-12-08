@@ -10,10 +10,13 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { LLMModel } from "@/lib/model-types";
 import type { CompareModelOption } from "@/lib/compare-model";
+import type { CatalogueModelKind } from "@/lib/model-kind";
 import type { ComparisonFamily } from "@/lib/model-insights";
 import { useCompare } from "@/lib/compare-store";
 import { buildComparisonRows } from "@/lib/comparison-rows";
 import { useI18n } from "@/lib/i18n";
+import { useViewMode } from "@/lib/view-mode";
+import { MoreInAdvanced } from "@/components/more-in-advanced";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { ComparedModel } from "./compared-model";
 import { ComparisonMatrix } from "./comparison-matrix";
@@ -34,9 +37,13 @@ export function CompareWorkspace({
   families,
   benchmarkResults,
   heading,
+  dropped = 0,
 }: {
   models: LLMModel[];
+  /** Every model that can be searched; only those of the compared kind are offered once one is chosen. */
   allModels: CompareModelOption[];
+  /** Requested models left out because their kind differs from the first one's. */
+  dropped?: number;
   families: Record<string, ComparisonFamily>;
   /** Standalone benchmark results by model slug, streamed after the page. */
   benchmarkResults: Promise<Record<string, ModelBenchmarkResult[]>>;
@@ -62,12 +69,21 @@ export function CompareWorkspace({
   const navigating = useRef(false);
 
   const signature = baseModels.map((model) => model.slug).join(",");
+  // Models of different kinds share no measure: the first one sets what may join it.
+  const kind = useMemo<CatalogueModelKind | null>(() => {
+    const first = signature.split(",")[0];
+    return first ? allModels.find((option) => option.slug === first)?.kind ?? "text" : null;
+  }, [signature, allModels]);
+  const options = useMemo(
+    () => (kind ? allModels.filter((option) => (option.kind ?? "text") === kind) : allModels),
+    [allModels, kind],
+  );
   useEffect(() => {
     requested.current = signature ? signature.split(",") : [];
-    replace(requested.current);
+    replace(requested.current, kind);
     setLeaving(null);
     setShareState("idle");
-  }, [signature, replace]);
+  }, [signature, kind, replace]);
 
   // After adding or removing, keyboard focus returns to the visible search field
   // (mobile and desktop each render one), or to the workspace once it is full.
@@ -99,7 +115,7 @@ export function CompareWorkspace({
           search: next.length ? { models: next.join(",") } : {},
           resetScroll: false,
         });
-        replace(next);
+        replace(next, next[0] ? allModels.find((option) => option.slug === next[0])?.kind ?? "text" : null);
       } catch {
         requested.current = models.map((model) => model.slug);
         setLeaving(null);
@@ -146,7 +162,10 @@ export function CompareWorkspace({
     capabilities: t.compare.sections.capabilities,
     info: t.compare.sections.info,
   };
-  const sections = visibleSections(rows, view, models.length > 1 && differencesOnly, groupTitles);
+  // Normal mode reads the essential rows only; the other views and the charts are Advanced.
+  const { advanced } = useViewMode();
+  const shownView: ComparisonView = advanced ? view : "essential";
+  const sections = visibleSections(rows, shownView, models.length > 1 && differencesOnly, groupTitles);
   const views: Array<{ value: ComparisonView; label: string }> = [
     { value: "essential", label: copy.essential },
     { value: "benchmarks", label: groupTitles.benchmarks },
@@ -159,7 +178,7 @@ export function CompareWorkspace({
   const canAdd = models.length < MAX_COMPARED_MODELS && allModels.length > 0;
   const search = (compact: boolean) => (
     <CompareModelSearch
-      options={allModels}
+      options={options}
       selected={models.map((model) => model.slug)}
       onAdd={add}
       disabled={pending}
@@ -206,6 +225,7 @@ export function CompareWorkspace({
         {pending ? t.compare.loading : t.compare.selectedCount(models.length)}
       </p>
       {failed && <p role="alert" className="text-sm text-destructive">{copy.failed}</p>}
+      {dropped > 0 && kind && <p role="status" className="text-sm text-muted-foreground">{t.compare.droppedKinds(dropped, t.modelKinds[kind])}</p>}
 
       {models.length === 0 ? (
         <EmptyComparison allModels={allModels} search={search(false)} pending={pending} onAdd={add} />
@@ -226,7 +246,7 @@ export function CompareWorkspace({
           </section>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="w-full sm:hidden">
+            <div className="advanced-only w-full sm:hidden!">
               <CatalogSelect value={view} onChange={setView} label={copy.metrics} options={views} />
             </div>
             <SegmentedControl
@@ -235,7 +255,7 @@ export function CompareWorkspace({
               options={views}
               label={copy.metrics}
               size="sm"
-              className="hidden overflow-x-auto sm:inline-flex"
+              className="advanced-only hidden overflow-x-auto sm:inline-flex"
             />
             <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
               <Switch
@@ -254,7 +274,7 @@ export function CompareWorkspace({
           <ComparisonMatrix
             models={models}
             sections={sections}
-            viewKey={`${view}-${differencesOnly}`}
+            viewKey={`${shownView}-${differencesOnly}`}
             pending={pending}
             leaving={leaving}
             fresh={fresh}
@@ -272,14 +292,17 @@ export function CompareWorkspace({
           <ComparisonStack
             models={models}
             sections={sections}
-            viewKey={`${view}-${differencesOnly}`}
+            viewKey={`${shownView}-${differencesOnly}`}
             pending={pending}
             empty={copy.noMetrics}
           />
           <p className="text-xs text-muted-foreground">{copy.configurations}</p>
 
-          <ComparisonTradeoff models={models} families={families} onSelectVariant={swap} />
-          <ComparisonBenchmarks models={models} promise={benchmarkResults} />
+          <div className="advanced-only contents">
+            <ComparisonTradeoff models={models} families={families} onSelectVariant={swap} />
+            <ComparisonBenchmarks models={models} promise={benchmarkResults} />
+          </div>
+          <MoreInAdvanced />
         </>
       )}
     </div>

@@ -1,10 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { ExternalLink } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, type StatTile } from "@/components/benchmark-page";
 import type { BenchmarkLogoKey } from "@/components/benchmark-logo";
-import { CatalogSelect } from "@/components/catalog-select";
 import { PageCat, type PageCatKind } from "@/components/diorama/page-cat";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
@@ -25,8 +23,6 @@ import { useI18n, type LeaderboardCopy } from "@/lib/i18n";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
 
-/** Past this many boards a row of buttons no longer fits a phone: a list takes over. */
-const MAX_SEGMENTS = 4;
 /** Rows shown before the visitor asks for the rest: a board of several hundred would weigh on every visit. */
 const FIRST_ROWS = 100;
 
@@ -131,12 +127,9 @@ export function LeaderboardView({
       <StatTiles tiles={tiles} />
 
       <div className="flex flex-col gap-3">
-        {data.boards.length > 1 &&
-          (data.boards.length > MAX_SEGMENTS ? (
-            <CatalogSelect value={board.id} onChange={selectBoardId} label={shared.board} className="sm:max-w-xs" options={boardOptions} />
-          ) : (
-            <SegmentedControl value={board.id} onChange={selectBoardId} label={shared.board} options={boardOptions} className="self-start" />
-          ))}
+        {data.boards.length > 1 && (
+          <SegmentedControl value={board.id} onChange={selectBoardId} label={shared.board} options={boardOptions} size="sm" wrap className="self-start" />
+        )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <SearchField value={query} onChange={setQuery} placeholder={shared.search} clearLabel={t.compare.clear} className="flex-1" />
           {priced && (
@@ -167,7 +160,7 @@ export function LeaderboardView({
                   <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{row.rank}</span>
                   <RowIcon row={row} info={data.catalog[row.id]} size={28} />
                   <div className="min-w-0 flex-1">
-                    <RowName row={row} info={data.catalog[row.id]} note={row.note && (copy.notes?.[row.note] ?? row.note)} onSource={shared.onSource} />
+                    <RowName row={row} info={data.catalog[row.id]} note={row.note && (copy.notes?.[row.note] ?? row.note)} />
                   </div>
                   {score(row, "w-20")}
                 </div>
@@ -184,7 +177,7 @@ export function LeaderboardView({
           </ol>
 
           <div className="hidden lg:block">
-            <table className="w-full text-sm">
+            <table data-essential="3" className="w-full text-sm">
               <caption className="sr-only">{`${copy.title} · ${boardName(board.id)}`}</caption>
               <thead>
                 <tr className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
@@ -205,7 +198,7 @@ export function LeaderboardView({
                       <span className="flex min-w-0 items-center gap-2.5">
                         <RowIcon row={row} info={data.catalog[row.id]} size={22} />
                         <span className="min-w-0">
-                          <RowName row={row} info={data.catalog[row.id]} note={row.note && (copy.notes?.[row.note] ?? row.note)} onSource={shared.onSource} />
+                          <RowName row={row} info={data.catalog[row.id]} note={row.note && (copy.notes?.[row.note] ?? row.note)} />
                         </span>
                       </span>
                     </td>
@@ -248,9 +241,10 @@ function RowIcon({ row, info, size }: { row: BoardRow; info: CatalogRunInfo | un
 
 /**
  * The catalogue name leads to the model's page and keeps the source's own name
- * under it; an unmatched row keeps the source's name and its link.
+ * under it. A row the catalogue does not hold keeps the source's name and
+ * leads nowhere: a model's name never sends the visitor to another site.
  */
-function RowName({ row, info, note, onSource }: { row: BoardRow; info: CatalogRunInfo | undefined; note: string | null; onSource: (name: string) => string }) {
+function RowName({ row, info, note }: { row: BoardRow; info: CatalogRunInfo | undefined; note: string | null }) {
   const linked = "rounded-sm font-medium underline-offset-2 [overflow-wrap:anywhere] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
   const second = [info && info.name.toLowerCase() !== row.name.toLowerCase() ? row.name : null, info ? info.creatorName : row.organisation, note].filter(Boolean).join(" · ");
   return (
@@ -258,11 +252,6 @@ function RowName({ row, info, note, onSource }: { row: BoardRow; info: CatalogRu
       <span className="block min-w-0">
         {info ? (
           <Link href={`/models/${encodeURIComponent(info.slug)}`} className={linked}>{info.name}</Link>
-        ) : row.url ? (
-          <a href={row.url} target="_blank" rel="noopener noreferrer" aria-label={onSource(row.name)} className={linked}>
-            {row.name}
-            <ExternalLink aria-hidden="true" className="ml-1 inline size-3 align-baseline text-muted-foreground" />
-          </a>
         ) : (
           <span className="font-medium [overflow-wrap:anywhere]">{row.name}</span>
         )}

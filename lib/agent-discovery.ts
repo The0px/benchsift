@@ -353,6 +353,7 @@ BenchSift helps compare AI models by intelligence, coding, math, speed, latency,
 
 ${SITE_PAGES.map((page) => `- ${page.title}: ${absoluteUrl(page.path)}`).join("\n")}
 - Creator profiles: ${absoluteUrl("/creators/{slug}")} (for example ${absoluteUrl("/creators/google")})
+- Harness profiles: ${absoluteUrl("/harnesses/{slug}")} (for example ${absoluteUrl("/harnesses/claude-code")})
 
 ## Agent discovery
 
@@ -388,6 +389,7 @@ How to read the data:
 ${SITE_PAGES.map((page) => `- [${page.title}](${absoluteUrl(page.path)}): ${page.description}`).join("\n")}
 - [Model pages](${absoluteUrl("/models/{slug}")}): one page per model with its Intelligence Index rank, closest peers, benchmarks, prices, speed and capabilities.
 - [Creator profiles](${absoluteUrl("/creators/{slug}")}): every model of a creator with its best scores and ranks.
+- [Harness profiles](${absoluteUrl("/harnesses/{slug}")}): one coding-agent harness across the Coding Agent Index and the Harness Leaderboard, per model and effort.
 - [Comparison pages](${absoluteUrl("/compare/{a}-vs-{b}")}): two models side by side, for example the most used models of the week.
 
 ## Français
