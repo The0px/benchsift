@@ -16,7 +16,7 @@ export const OG_LOCALE: Record<Locale, string> = { en: "en_US", fr: "fr_FR" };
  * Paths that are not translated pages: files, feeds, APIs and agent
  * documents. They are served at the root only, so /fr/<one of these> is a 404.
  */
-const UNLOCALIZED = /^\/(?:_serverFn|api|assets|logos|fonts|_build|\.well-known|docs|health|sitemap\.xml|robots\.txt|auth\.md|og-image\.png|favicon[^/]*)(?:\/|$)/i;
+const UNLOCALIZED = /^\/(?:_serverFn|api|assets|logos|fonts|_build|\.well-known|docs|health|sitemap\.xml|robots\.txt|auth\.md|og-image[^/]*|favicon[^/]*)(?:\/|$)/i;
 
 export function isLocalizablePath(pathname: string): boolean {
   return !UNLOCALIZED.test(pathname);

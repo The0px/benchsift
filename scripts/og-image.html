@@ -1,11 +1,14 @@
 <!doctype html>
 <!--
-  Source of public/og-image.png (1200 × 630), the link preview shared by every page.
-  Regenerate from the repository root with Chrome:
+  Source of the link preview shared by every page (1200 × 630). Regenerate from
+  the repository root with Chrome, then name the file after the start of its
+  SHA-256 and give that name to OG_IMAGE in lib/seo.ts: networks keep a preview
+  by its address, so a redrawn image needs a new one.
 
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
     --force-device-scale-factor=1 --window-size=1200,630 \
     --screenshot="$PWD/public/og-image.png" "file://$PWD/scripts/og-image.html"
+  mv public/og-image.png "public/og-image-$(shasum -a 256 public/og-image.png | cut -c1-8).png"
 
   The scene is scripts/og-scene.png: the home page's own diorama, captured from
   the site at twice the density, on the site's light ground (#fbfbf8), at the
