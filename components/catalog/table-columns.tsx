@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { formatNumber, formatPercent, type DisplayLang } from "@/lib/format";
 import { useI18n, type Translations } from "@/lib/i18n";
-import { mediaBenchmarkValues, speechScoreValues, textMetricValue } from "@/lib/model-metrics";
+import { mediaBenchmarkValues, sourceScoreValues, textMetricValue } from "@/lib/model-metrics";
 import type { LLMModel } from "@/lib/model-types";
 import { COLUMN_KEYS, DEFAULT_COLUMNS, MAX_COLUMNS, catalogCsv, type ColumnKey } from "@/lib/catalog-columns";
 import { formatSortValue } from "./sort-controls";
@@ -40,7 +40,7 @@ export function columnValue(model: LLMModel, key: ColumnKey, lang: DisplayLang):
   if (key === "intelligence" && textMetricValue(model, "artificial_analysis_intelligence_index") == null) {
     const media = mediaBenchmarkValues(model)[0];
     if (media) return `${formatNumber(media.elo, lang, 0)} Elo`;
-    const speech = speechScoreValues(model)[0];
+    const speech = sourceScoreValues(model)[0];
     if (speech) return `${formatPercent(speech.value, lang, speech.lowerIsBetter ? 2 : 1)} ${speech.shortLabel}`;
   }
   return formatSortValue(model, key, lang) ?? "—";

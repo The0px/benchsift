@@ -5,6 +5,7 @@ import {
   CyberIndexCard,
   DecisionIndexCard,
   ExtraBenchmarks,
+  LeaderboardScoresCard,
   MediaBenchmarksCard,
   NoBenchmarksCard,
   NoBenchmarksUnlessDecision,
@@ -119,6 +120,7 @@ export function ModelDetailClient({
           )}
           <StandardBenchmarksCard model={model} ranks={insights.ranks} />
           <MediaBenchmarksCard model={model} />
+          <LeaderboardScoresCard model={model} />
           <ExtraBenchmarks model={model} />
           {!hasAnyBenchmarkData(model) && (decisionIndexPromise ? (
             <Suspense>

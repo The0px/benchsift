@@ -9,6 +9,9 @@ import { LMARENA_EVALUATION_KEYS } from "@/lib/lmarena-data";
 import { getArcAgiData } from "@/lib/arc-agi";
 import { ARC_AGI_EVALUATION_KEYS } from "@/lib/arc-agi-data";
 import { mergeLeaderboardScores } from "@/lib/leaderboard-catalog";
+import { mergeLeaderboardModels, mtebEntries, openAsrEntries } from "@/lib/leaderboard-models";
+import { getMtebData } from "@/lib/mteb";
+import { getOpenAsrData } from "@/lib/open-asr";
 import { enrichModelsWithModelsDev } from "@/lib/models-dev-source";
 import { mergeModelsDev } from "@/lib/models-dev";
 import { cached } from "@/lib/revalidate-cache";
@@ -565,7 +568,7 @@ interface CronFetchResult {
 async function fetchModelsForCron(): Promise<CronFetchResult> {
   logEvent("info", "refresh.sources_started");
   const retriesBefore = getFetchRetryCount();
-  const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi] = await Promise.all([
+  const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi, mteb, openAsr] = await Promise.all([
     atStage("aa_language", fetchAALanguageModels()),
     atStage("aa_sitemap", scrapeAllModelSlugs()),
     atStage("aa_media", fetchAAMediaModels(apiFetchPreferred)),
@@ -575,7 +578,18 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
     getFrontierMathData(),
     getLmArenaData(),
     getArcAgiData(),
+    getMtebData(),
+    getOpenAsrData(),
   ]);
+  // The models only these leaderboards rank join last, so that a model another
+  // source already brought, OpenRouter included, takes their scores instead
+  // of standing twice.
+  let leaderboardModels = 0;
+  const withLeaderboardModels = (models: LLMModel[]): LLMModel[] => {
+    const merged = mergeLeaderboardModels(models, [...mtebEntries(mteb), ...openAsrEntries(openAsr)]);
+    leaderboardModels = merged.added;
+    return merged.models;
+  };
   const arenaBoards = new Set(lmArena.boards.map((board) => board.id));
   const sources = {
     fetchedAt: Date.now(),
@@ -612,7 +626,7 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
     const math = mergeFrontierMath(indexV5.models, frontierMath);
     const arena = mergeLeaderboardScores(math.models, lmArena, LMARENA_EVALUATION_KEYS);
     const arc = mergeLeaderboardScores(arena.models, arcAgi, ARC_AGI_EVALUATION_KEYS);
-    const models = await atStage("enrichment", enrichCronModelsWithSources(arc.models, validSlugSet));
+    const models = withLeaderboardModels(await atStage("enrichment", enrichCronModelsWithSources(arc.models, validSlugSet)));
     return {
       models,
       sources,
@@ -624,6 +638,7 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
       frontierMathModels: math.matched,
       lmArenaModels: arena.matched,
       arcAgiModels: arc.matched,
+      leaderboardModels,
         transientRetries: getFetchRetryCount() - retriesBefore,
       },
     };
@@ -655,7 +670,7 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
   const math = mergeFrontierMath(indexV5.models, frontierMath);
   const arena = mergeLeaderboardScores(math.models, lmArena, LMARENA_EVALUATION_KEYS);
   const arc = mergeLeaderboardScores(arena.models, arcAgi, ARC_AGI_EVALUATION_KEYS);
-  const models = await atStage("enrichment", enrichCronModelsWithSources(arc.models, validSlugSet));
+  const models = withLeaderboardModels(await atStage("enrichment", enrichCronModelsWithSources(arc.models, validSlugSet)));
   return {
     models,
     sources,
@@ -667,6 +682,7 @@ async function fetchModelsForCron(): Promise<CronFetchResult> {
       frontierMathModels: math.matched,
       lmArenaModels: arena.matched,
       arcAgiModels: arc.matched,
+      leaderboardModels,
       transientRetries: getFetchRetryCount() - retriesBefore,
     },
   };

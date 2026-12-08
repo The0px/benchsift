@@ -591,6 +591,7 @@ export interface Translations {
     aaIndices: string;
     standardBenchmarks: string;
     mediaBenchmarks: string;
+    leaderboardScores: string;
     examples: string;
     examplesDescription: string;
     examplesShow: (megabytes: string) => string;
@@ -2054,6 +2055,7 @@ const T: Record<Lang, Translations> = {
       aaIndices: "Indices Artificial Analysis",
       standardBenchmarks: "Benchmarks standard",
       mediaBenchmarks: "Benchmarks média Artificial Analysis",
+      leaderboardScores: "Classements spécialisés (MTEB, Open ASR)",
       examples: "Exemples officiels",
       examplesDescription: "Fichiers d'exemple que le créateur du modèle publie dans son dépôt Hugging Face, affichés tels quels. Ils sont chargés depuis huggingface.co à votre demande.",
       examplesShow: (megabytes) => `Afficher les exemples (${megabytes} Mo)`,
@@ -3786,6 +3788,7 @@ const T: Record<Lang, Translations> = {
       aaIndices: "Artificial Analysis Indices",
       standardBenchmarks: "Standard Benchmarks",
       mediaBenchmarks: "Artificial Analysis media benchmarks",
+      leaderboardScores: "Specialised leaderboards (MTEB, Open ASR)",
       examples: "Official examples",
       examplesDescription: "Sample files the model's creator publishes in its Hugging Face repository, shown as they are. They load from huggingface.co when you ask.",
       examplesShow: (megabytes) => `Show the examples (${megabytes} MB)`,

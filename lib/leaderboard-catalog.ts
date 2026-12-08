@@ -1,6 +1,6 @@
 import type { LLMModel } from "./model-types";
 import type { ReasoningEffort } from "./model-reasoning";
-import { catalogRunInfo, matchCatalogRun, matchCatalogRuns, type CatalogRunInfo } from "./benchmark-run-catalog";
+import { matchCatalogRun, matchCatalogRuns, type CatalogRunInfo } from "./benchmark-run-catalog";
 import type { LeaderboardData } from "./leaderboard-data";
 
 const EFFORTS: ReadonlySet<string> = new Set<ReasoningEffort>(["minimal", "low", "medium", "high", "xhigh", "max"]);
@@ -8,16 +8,17 @@ const EFFORTS: ReadonlySet<string> = new Set<ReasoningEffort>(["minimal", "low",
 /**
  * Reads a display name as a catalogue slug and a reasoning effort: "Model 5
  * (High)" is `model-5` at high effort. Brackets that say anything else name
- * another way of running the model (a thinking budget, a preview date) and
- * match nothing, rather than lending that run the identity of the plain model.
+ * another way of running the model (a thinking budget, a preview date): they
+ * match no configuration, rather than lending that run the identity of the
+ * plain model, and leave only `family`, the model the name starts with.
  */
-export function runFromName(name: string): { candidates: string[]; effort: ReasoningEffort | null } {
+export function runFromName(name: string): { candidates: string[]; effort: ReasoningEffort | null; family: string[] } {
   const bracket = /\s*\(([^()]+)\)\s*$/.exec(name);
   const tag = bracket?.[1].trim().toLowerCase() ?? null;
   const effort = tag !== null && EFFORTS.has(tag) ? (tag as ReasoningEffort) : null;
-  if (tag !== null && !effort) return { candidates: [], effort: null };
   const slug = (bracket ? name.slice(0, bracket.index) : name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  return { candidates: slug ? [slug] : [], effort };
+  const family = slug ? [slug] : [];
+  return { candidates: tag !== null && !effort ? [] : family, effort, family };
 }
 
 /**
@@ -25,7 +26,7 @@ export function runFromName(name: string): { candidates: string[]; effort: Reaso
  * row's id, for their name, logo and link.
  */
 export function matchLeaderboardNames(models: LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
-  return matchCatalogRuns(models, data.boards.flatMap((board) => board.rows), (row) => ({ id: row.id, ...runFromName(row.name) }));
+  return matchCatalogRuns(models, data.boards.flatMap((board) => board.rows), (row) => ({ id: row.id, name: row.name, ...runFromName(row.name) }));
 }
 
 /**
@@ -65,25 +66,4 @@ export function mergeLeaderboardScores(
       return { ...model, evaluations };
     }),
   };
-}
-
-/**
- * Ties rows whose id is a Hugging Face repository to the one catalogue model
- * published there, whatever the case. A repository several catalogue models
- * share matches nothing: it would name one of them at random.
- */
-export function matchLeaderboardRepositories(models: LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
-  const byRepository = new Map<string, LLMModel | null>();
-  for (const model of models) {
-    const repository = model.huggingface_id?.trim().toLowerCase();
-    if (repository) byRepository.set(repository, byRepository.has(repository) ? null : model);
-  }
-  const matches: Record<string, CatalogRunInfo> = {};
-  for (const board of data.boards) {
-    for (const row of board.rows) {
-      const model = byRepository.get(row.id.toLowerCase());
-      if (model && !(row.id in matches)) matches[row.id] = catalogRunInfo(model);
-    }
-  }
-  return matches;
 }

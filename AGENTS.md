@@ -42,6 +42,7 @@ disagree with this file, correct this file in the same change.
 | Caches | `lib/revalidate-cache.ts`, `lib/cron-cache.ts`, `lib/redis-cache.ts`, `lib/html-cache.ts` |
 | Benchmark pages | `lib/<benchmark>-data.ts` (parser, client-safe), `lib/<benchmark>.ts` (server-only fetch), `components/<benchmark>/`, `src/routes/benchmarks/` |
 | Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source, `lib/leaderboard-data.test.mjs` |
+| Models added from a leaderboard (MTEB, Open ASR) | `lib/leaderboard-models.ts` (entries, catalogue match, merge at refresh), `lib/leaderboard-models.test.mjs` |
 | Artificial Analysis page payloads | `lib/aa-flight.ts` |
 | Identity and exclusions | `lib/provider-map.ts`, `lib/openrouter-model-filter.ts`, `lib/model-identity.ts` |
 | Official examples (model page, `/examples` gallery, row badge) | `lib/model-examples.ts` (curated list pinned to commits, client-safe), `components/model-detail/model-examples.tsx`, `components/examples/`, `src/routes/examples.tsx` |
@@ -82,6 +83,12 @@ matches the task. For shadcn components, follow
   - Arena (LMArena) owns the `lmarena_*` ratings and the ARC Prize Foundation
     owns `arc_agi_2` (`LMARENA_EVALUATION_KEYS`, `ARC_AGI_EVALUATION_KEYS`);
     they supply no other field.
+  - MTEB owns the `mteb_*` means and the Open ASR Leaderboard the
+    `open_asr_*_wer` error rates (`MTEB_EVALUATION_KEYS`,
+    `OPEN_ASR_EVALUATION_KEYS` in `lib/leaderboard-models.ts`). To a model the
+    catalogue already has they supply no other field; a model only they list
+    is added with what its row states (name, organisation, repository, row
+    figures) and nothing more.
 - Resolve duplicate models by field ownership: keep first-party identity and
   Artificial Analysis measurements, update OpenRouter-owned fields from the
   matching entry, fill remaining gaps, then remove the redundant row. Hiding it
