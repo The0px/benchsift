@@ -2,12 +2,9 @@ import { useMemo, type ReactNode } from "react";
 import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
-import { Link } from "@/components/link";
-import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { BenchmarkDisclosure, BenchmarkHeader, CatalogueRowIcon, CatalogueRowName, RowFigure as Figure, ScoreBar, StatTiles, type CatalogueRowModel } from "@/components/benchmark-page";
 import { PageCat } from "@/components/diorama/page-cat";
-import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
-import { Badge } from "@/components/ui/badge";
 import type { FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
 import {
   AA_SAFETY_COMPONENTS,
@@ -21,7 +18,6 @@ import {
 import { formatNumber, formatPercent } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { getModelLogoKey } from "@/lib/provider-map";
 
 export type AaSafetyPageData = AaSafetyData & { catalog: Record<string, FrontierCodeModelInfo> };
 
@@ -154,9 +150,9 @@ export function SafetyView({
               <li key={row.slug} className="rounded-xl border bg-card p-4">
                 <div className="flex items-start gap-3">
                   <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(row)}</span>
-                  <RowIcon row={row} info={data.catalog[row.slug]} />
+                  <CatalogueRowIcon model={rowModel(row, data.catalog[row.slug])} />
                   <div className="min-w-0 flex-1">
-                    <ModelName row={row} info={data.catalog[row.slug]} openLabel={copy.openOnly} />
+                    <CatalogueRowName model={rowModel(row, data.catalog[row.slug])} openLabel={copy.openOnly} />
                     <p className="mt-0.5 truncate text-xs text-muted-foreground">{row.creator_name ?? "—"}</p>
                   </div>
                   <ScoreBar value={row.index / 100} label={score(row.index, lang)} className="w-20" />
@@ -197,9 +193,9 @@ export function SafetyView({
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex min-w-0 items-center gap-3">
-                        <RowIcon row={row} info={data.catalog[row.slug]} />
+                        <CatalogueRowIcon model={rowModel(row, data.catalog[row.slug])} />
                         <div className="min-w-0">
-                          <ModelName row={row} info={data.catalog[row.slug]} openLabel={copy.openOnly} />
+                          <CatalogueRowName model={rowModel(row, data.catalog[row.slug])} openLabel={copy.openOnly} />
                           <p className="truncate text-xs text-muted-foreground">{row.creator_name ?? "—"}</p>
                         </div>
                       </div>
@@ -233,30 +229,10 @@ export function SafetyView({
   );
 }
 
-function Figure({ label, colon, strong, children }: { label: string; colon: string; strong?: boolean; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <dt className="inline">{label}{colon}</dt>
-      <dd className={cn("inline tabular-nums text-foreground", strong ? "font-semibold" : "font-medium")}>{children}</dd>
-    </div>
-  );
-}
-
-function RowIcon({ row, info }: { row: AaSafetyRow; info: FrontierCodeModelInfo | undefined }) {
-  return <ModelProviderIcon provider={getModelLogoKey(info?.slug ?? row.slug, info?.creatorSlug ?? row.creator_slug ?? "")} iconUrl={info?.iconUrl} size={28} />;
-}
-
-function ModelName({ row, info, openLabel }: { row: AaSafetyRow; info: FrontierCodeModelInfo | undefined; openLabel: string }) {
-  return (
-    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-      {info ? (
-        <Link href={`/models/${encodeURIComponent(info.slug)}`} className="truncate rounded-sm font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          {row.name}
-        </Link>
-      ) : (
-        <span className="truncate font-medium">{row.name}</span>
-      )}
-      {row.is_open_weights && <Badge variant="secondary" className="text-[10px]">{openLabel}</Badge>}
-    </span>
-  );
-}
+const rowModel = (row: AaSafetyRow, info: FrontierCodeModelInfo | undefined): CatalogueRowModel => ({
+  name: row.name,
+  logoKey: row.slug,
+  creatorSlug: row.creator_slug,
+  isOpenWeights: row.is_open_weights,
+  info,
+});

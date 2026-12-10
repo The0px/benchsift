@@ -21,6 +21,7 @@ const DESCRIPTIONS: Record<BenchmarkHubHref, (t: Translations) => string> = {
   "/benchmarks/decision-index": (t) => t.decisionIndex.description,
   "/benchmarks/safety": (t) => t.safety.description,
   "/benchmarks/cyber": (t) => t.cyber.description,
+  "/benchmarks/openness": (t) => t.openness.description,
   "/benchmarks/aa-3d": (t) => t.aa3d.description,
   "/benchmarks/robotics": (t) => t.robotics.description,
   "/benchmarks/personality": (t) => t.personality.description,

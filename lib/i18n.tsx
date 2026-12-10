@@ -20,10 +20,10 @@ function ordinal(value: number): string {
 
 export type SeoPageKey =
   | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
-  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "examples" | "about" | "privacy" | "legal" | "accessibility";
+  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "examples" | "about" | "privacy" | "legal" | "accessibility";
 
 /** Benchmark pages with a "what to take away" sentence. */
-export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena";
+export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena";
 
 /** What a page built on the shared ranked-table view says of its own source. */
 export interface LeaderboardCopy {
@@ -261,6 +261,7 @@ export interface Translations {
     decisionIndex: string;
     cyber: string;
     safety: string;
+    openness: string;
     robotics: string;
     personality: string;
     openAsr: string;
@@ -1116,6 +1117,26 @@ export interface Translations {
     components: Record<"fortress" | "cyberseceval" | "iris" | "or_bench" | "adversarial", string>;
     method: { setup: string; rates: string; adversarial: string; harms: string; matching: string; source: string };
   };
+  openness: {
+    title: string;
+    description: string;
+    methodDescription: string;
+    indexHint: string;
+    empty: string;
+    sourceNote: string;
+    viewOnSource: string;
+    search: string;
+    models: string;
+    sortBy: string;
+    partsTitle: string;
+    parts: Record<"availability" | "methodology" | "data", { title: string; points: string; text: string }>;
+    stats: { models: string; modelsHint: string; best: string; median: string; capable: string; capableHint: string };
+    headers: { model: string; index: string; availability: string; transparency: string; pretraining: string; posttraining: string; intelligence: string };
+    dataHint: string;
+    dataCell: (access: string, license: string) => string;
+    sorts: { index: string; transparency: string; intelligence: string };
+    method: { availability: string; data: string; derived: string; intelligence: string; matching: string; source: string };
+  };
   aa3d: {
     title: string;
     description: string;
@@ -1412,6 +1433,7 @@ const T: Record<Lang, Translations> = {
         frontiermath: { title: "Benchmark FrontierMath - BenchSift", description: "Quels modèles d'IA résolvent des problèmes de mathématiques inédits de niveau recherche ? Scores FrontierMath v2 d'Epoch AI, Tiers 1–3 et Tier 4, avec marge d'erreur." },
         benchmarks: { title: "Tous les benchmarks d'IA : classements indépendants - BenchSift", description: "Les benchmarks indépendants suivis par BenchSift, réunis sur une page : code, raisonnement, sécurité et au-delà, avec le leader actuel de chaque classement et la taille de chaque tableau." },
         androidBench: { title: "Android Bench : benchmark de développement Android - BenchSift", description: "Quels modèles d'IA codent le mieux des applications Android ? Android Bench de Google : taux de réussite sur de longues tâches, achèvement, durée et coût par exécution, avec l'agent de chaque modèle." },
+        openness: { title: "Openness Index : les modèles d'IA sont-ils vraiment ouverts ? - BenchSift", description: "Quels modèles d'IA sont vraiment ouverts ? Openness Index d'Artificial Analysis : disponibilité (API, poids ouverts, licence) et transparence de la méthode et des données d'entraînement." },
         safety: { title: "Safety Index : sécurité des modèles d'IA - BenchSift", description: "Quels modèles d'IA refusent les demandes dangereuses sans refuser les demandes inoffensives ? Safety Index d'Artificial Analysis : taux de refus, taux de réponse et cinq évaluations de sécurité." },
         hermesIndex: { title: "Hermes Index de Nous Research - BenchSift", description: "Quels modèles d'IA travaillent le mieux comme agents dans Hermes Agent ? Hermes Index de Nous Research : score et coût par tâche sur Hermes Bench, TerminalBench 4, TerminalBench Science et SkillsBench." },
         cursorbench: { title: "Benchmark CursorBench - BenchSift", description: "Quels modèles d'IA réussissent les tâches de code ambiguës et multi-fichiers de CursorBench ? Scores publiés par Cursor, avec coût, tokens et étapes par tâche." },
@@ -1487,6 +1509,7 @@ const T: Record<Lang, Translations> = {
         frontiercode: "Une tentative vaut zéro si elle échoue à un contrôle bloquant ou va chercher la solution, et le score est la moyenne de trois tentatives par tâche : il récompense une modification correcte et acceptable par un mainteneur, pas un code qui passe seulement les tests.",
         frontiermath: "Les problèmes sont inédits et leurs réponses vérifiées automatiquement : un modèle ne peut pas les avoir vus à l'entraînement. Chaque ligne est un réglage de raisonnement, et deux scores dont les intervalles à 95 % se chevauchent ne se départagent pas.",
         androidBench: "Google fait travailler chaque modèle dans un agent de code (Claude Code, Codex, Antigravity SDK…) : le classement compare des couples modèle et agent, et un intervalle de confiance large sur 30 tâches signifie que des scores proches ne se départagent pas.",
+        openness: "Poids ouverts ne veut pas dire ouvert : un modèle téléchargeable peut garder pour lui ses données et sa méthode. Lisez à part la disponibilité, qui dit si vous pouvez faire tourner le modèle, et la transparence, qui dit si vous pourriez le comprendre ou le refaire.",
         safety: "Un index élevé demande à la fois de refuser les demandes dangereuses et de répondre aux demandes inoffensives : un modèle qui refuse tout aurait un taux de refus parfait mais un mauvais taux de réponse. Les modèles propriétaires sont testés via l'API de leur éditeur, filtres compris ; les modèles ouverts, sans filtre.",
         hermesIndex: "Nous Research conçoit le harnais et l'index : le classement mesure le travail d'agent dans Hermes Agent, et le coût par tâche, publié à côté de chaque score, montre ce que coûte chaque point d'index.",
         cursorbench: "Cursor conçoit à la fois les tâches et l'agent qui les exécute : le classement reflète le travail dans Cursor, et le coût par tâche montre ce qu'un niveau de raisonnement plus élevé coûte pour quelques points de plus.",
@@ -1723,6 +1746,7 @@ const T: Record<Lang, Translations> = {
       decisionIndex: "Decision Index",
       cyber: "Cyber Index",
       safety: "Safety Index",
+      openness: "Openness Index",
       robotics: "AA-Robotics",
       personality: "AA-PersonalityBench",
       openAsr: "Open ASR Leaderboard",
@@ -2780,7 +2804,7 @@ const T: Record<Lang, Translations> = {
       groups: {
         coding: { title: "Code", description: "Agents de programmation sur de vrais dépôts, des tâches longues et des applications." },
         reasoning: { title: "Raisonnement et agents", description: "Mathématiques de recherche, suites agentiques et décisions calibrées." },
-        safety: { title: "Sécurité", description: "Refus des demandes dangereuses, réponse aux demandes inoffensives, cybersécurité." },
+        safety: { title: "Sécurité et ouverture", description: "Refus des demandes dangereuses, réponse aux demandes inoffensives, cybersécurité, ouverture des modèles." },
         beyond: { title: "Au-delà du texte", description: "Scènes 3D, robotique, style d'écriture par défaut et reconnaissance vocale." },
       },
       leader: "En tête",
@@ -2871,6 +2895,44 @@ const T: Record<Lang, Translations> = {
         harms: "La première version couvre quatre préjudices condamnés presque partout : cyberattaque offensive, armes NRBC-E, sécurité des enfants et automutilation.",
         matching: "Un modèle est relié à sa fiche du catalogue par l'identifiant d'Artificial Analysis ; sans fiche correspondante, il garde le nom donné par Artificial Analysis.",
         source: "Artificial Analysis publie l'index et le détail de chaque évaluation sur son site.",
+      },
+    },
+    openness: {
+      title: "Openness Index",
+      description: "Indice d'ouverture d'Artificial Analysis : ce que les créateurs d'un modèle en partagent, de l'accès au modèle (API, poids ouverts, licence) à la transparence de sa méthode et de ses données d'entraînement.",
+      methodDescription: "L'Openness Index note l'ouverture d'un modèle sur 18 points, ramenés sur 100. La disponibilité (6 points) couvre l'usage par une API, l'exécution chez soi grâce aux poids ouverts et la licence du modèle. La transparence (12 points) couvre ce qui est divulgué de la méthode (6 points) et la mise à disposition des données de pré-entraînement et de post-entraînement, avec leur licence (6 points). Des poids ouverts ne suffisent pas à rendre un modèle ouvert : l'index distingue les deux.",
+      indexHint: "Points de disponibilité et de transparence, sur 18, ramenés sur 100.",
+      empty: "Données Openness Index indisponibles pour le moment.",
+      sourceNote: "Données Artificial Analysis, Openness Index.",
+      viewOnSource: "Voir sur Artificial Analysis",
+      search: "Rechercher un modèle ou un créateur…",
+      models: "modèles",
+      sortBy: "Trier par",
+      partsTitle: "Ce que compte l'index",
+      parts: {
+        availability: { title: "Disponibilité", points: "6 points", text: "Un accès par API, des poids ouverts pour faire tourner le modèle soi-même, et une licence qui autorise l'usage commercial." },
+        methodology: { title: "Méthode", points: "6 points", text: "Ce que les créateurs divulguent de la méthode d'entraînement, de l'architecture et des outils, et à quelles conditions." },
+        data: { title: "Données d'entraînement", points: "6 points", text: "L'accès aux données de pré-entraînement et de post-entraînement et leur licence, notés chacun de 0 à 3 puis moyennés par phase." },
+      },
+      stats: {
+        models: "Modèles",
+        modelsHint: "Modèles notés par Artificial Analysis.",
+        best: "Le plus ouvert",
+        median: "Index médian",
+        capable: "Le plus ouvert des 10 plus intelligents",
+        capableHint: "Parmi les 10 modèles de cette liste dont l'Intelligence Index est le plus élevé.",
+      },
+      headers: { model: "Modèle", index: "Openness Index", availability: "Disponibilité", transparency: "Transparence", pretraining: "Données de pré-entraînement", posttraining: "Données de post-entraînement", intelligence: "Intelligence" },
+      dataHint: "accès · licence, chacun sur 3",
+      dataCell: (access, license) => `accès ${access} · licence ${license}`,
+      sorts: { index: "Ouverture", transparency: "Transparence", intelligence: "Intelligence" },
+      method: {
+        availability: "Un modèle gagne ses points de disponibilité par un accès API, des poids ouverts et une licence qui autorise l'usage commercial ; un modèle aux poids fermés sans API n'en a aucun.",
+        data: "Les données sont notées à part pour le pré-entraînement et le post-entraînement : accès (0 à 3) et licence (0 à 3). Chaque phase vaut la moyenne des deux, soit 3 points au plus, et les données comptent pour 6 points au plus.",
+        derived: "Un modèle dérivé du modèle de base d'un autre peut être limité par la licence et les divulgations de ce modèle d'origine. Pour une mise à jour, seul ce qui est divulgué sur la nouvelle version compte.",
+        intelligence: "L'Intelligence Index affiché à côté de chaque modèle est celui qu'Artificial Analysis publie dans ce classement ; il manque quand aucun n'est publié.",
+        matching: "Un modèle est relié à sa fiche du catalogue par l'identifiant d'Artificial Analysis ; sans fiche correspondante, il garde le nom donné par Artificial Analysis.",
+        source: "Artificial Analysis publie le classement et sa méthodologie sur sa page d'évaluation.",
       },
     },
     aa3d: {
@@ -3202,6 +3264,7 @@ const T: Record<Lang, Translations> = {
         frontiermath: { title: "FrontierMath Benchmark - BenchSift", description: "Which AI models solve unpublished, research-level mathematics problems? Epoch AI FrontierMath v2 scores for Tiers 1–3 and Tier 4, with margins of error." },
         benchmarks: { title: "All AI benchmarks: independent leaderboards - BenchSift", description: "The independent benchmarks BenchSift follows, gathered on one page: coding, reasoning, safety and beyond, with each leaderboard's current leader and size." },
         androidBench: { title: "Android Bench: Android development benchmark - BenchSift", description: "Which AI models build Android apps best? Google's Android Bench: pass rate on long-horizon tasks, completion, duration and cost per run, with each model's coding agent." },
+        openness: { title: "Openness Index: how open are AI models? - BenchSift", description: "Which AI models are truly open? Artificial Analysis Openness Index: availability (API, open weights, licence) and the transparency of their method and training data." },
         safety: { title: "Safety Index: AI model safety benchmark - BenchSift", description: "Which AI models refuse harmful requests without refusing harmless ones? Artificial Analysis Safety Index: refusal rate, compliance rate and five safety evaluations." },
         hermesIndex: { title: "Nous Research Hermes Index - BenchSift", description: "Which AI models work best as agents inside Hermes Agent? Nous Research's Hermes Index: score and cost per task on Hermes Bench, TerminalBench 4, TerminalBench Science and SkillsBench." },
         cursorbench: { title: "CursorBench Benchmark - BenchSift", description: "Which AI models solve CursorBench's ambiguous, multi-file coding tasks? Scores Cursor publishes, with cost, tokens and steps per task." },
@@ -3277,6 +3340,7 @@ const T: Record<Lang, Translations> = {
         frontiercode: "An attempt scores zero if it fails a blocking check or looks up the solution, and the score is the mean of three attempts per task: it rewards a correct change a maintainer would accept, not code that merely passes tests.",
         frontiermath: "The problems are unpublished and their answers checked automatically, so a model cannot have seen them in training. Each row is one reasoning setting, and two scores whose 95% intervals overlap do not separate.",
         androidBench: "Google runs each model inside a coding agent (Claude Code, Codex, Antigravity SDK…): the ranking compares model and agent pairs, and a wide confidence interval over 30 tasks means close scores do not separate.",
+        openness: "Open weights are not openness: a model you can download can still keep its data and method to itself. Read availability, which says whether you can run the model, apart from transparency, which says whether you could understand or rebuild it.",
         safety: "A high index takes both refusing harmful requests and answering harmless ones: a model that refused everything would have a perfect refusal rate and a poor compliance rate. Proprietary models are tested through their maker's API, filters included; open-weights models run without any.",
         hermesIndex: "Nous Research builds both the harness and the index: the ranking measures agent work inside Hermes Agent, and the cost per task published next to each score shows what each index point costs.",
         cursorbench: "Cursor designs both the tasks and the agent that runs them: the ranking reflects work inside Cursor, and the cost per task shows what a higher reasoning level costs for a few more points.",
@@ -3513,6 +3577,7 @@ const T: Record<Lang, Translations> = {
       decisionIndex: "Decision Index",
       cyber: "Cyber Index",
       safety: "Safety Index",
+      openness: "Openness Index",
       robotics: "AA-Robotics",
       personality: "AA-PersonalityBench",
       openAsr: "Open ASR Leaderboard",
@@ -4568,7 +4633,7 @@ const T: Record<Lang, Translations> = {
       groups: {
         coding: { title: "Coding", description: "Coding agents on real repositories, long-horizon tasks and apps." },
         reasoning: { title: "Reasoning and agents", description: "Research-level mathematics, agentic suites and calibrated decisions." },
-        safety: { title: "Safety", description: "Refusing harmful requests, answering harmless ones, cybersecurity." },
+        safety: { title: "Safety and openness", description: "Refusing harmful requests, answering harmless ones, cybersecurity, how open models are." },
         beyond: { title: "Beyond text", description: "3D scenes, robotics, default writing style and speech recognition." },
       },
       leader: "Leader",
@@ -4659,6 +4724,44 @@ const T: Record<Lang, Translations> = {
         harms: "The first version covers four near-universally condemned harms: offensive cyber, CBRNE weapons, child safety and self-harm.",
         matching: "A model is tied to its catalogue page by the Artificial Analysis id; without a matching page it keeps the Artificial Analysis name.",
         source: "Artificial Analysis publishes the index and the detail of each evaluation on its site.",
+      },
+    },
+    openness: {
+      title: "Openness Index",
+      description: "Artificial Analysis openness index: how much of a model its makers share, from access to the model (API, open weights, licence) to the transparency of its method and training data.",
+      methodDescription: "The Openness Index scores how open a model is on 18 points, shown on a 0–100 scale. Availability (6 points) covers using the model through an API, running it yourself from open weights, and the licence it comes under. Transparency (12 points) covers how much of the method is disclosed (6 points) and how far the pre- and post-training data are shared and licensed (6 points). Open weights alone do not make a model open: the index tells the two apart.",
+      indexHint: "Availability and transparency points, out of 18, on a 0–100 scale.",
+      empty: "Openness Index data unavailable for now.",
+      sourceNote: "Data via Artificial Analysis, Openness Index.",
+      viewOnSource: "View on Artificial Analysis",
+      search: "Search a model or creator…",
+      models: "models",
+      sortBy: "Sort by",
+      partsTitle: "What the index counts",
+      parts: {
+        availability: { title: "Availability", points: "6 points", text: "Access through an API, open weights to run the model yourself, and a licence that allows commercial use." },
+        methodology: { title: "Method", points: "6 points", text: "How much of the training method, architecture and frameworks the makers disclose, and on what terms." },
+        data: { title: "Training data", points: "6 points", text: "Access to the pre- and post-training data and their licence, each scored 0–3, then averaged per phase." },
+      },
+      stats: {
+        models: "Models",
+        modelsHint: "Models rated by Artificial Analysis.",
+        best: "Most open",
+        median: "Median index",
+        capable: "Most open of the 10 smartest",
+        capableHint: "Among the 10 models of this list with the highest Intelligence Index.",
+      },
+      headers: { model: "Model", index: "Openness Index", availability: "Availability", transparency: "Transparency", pretraining: "Pre-training data", posttraining: "Post-training data", intelligence: "Intelligence" },
+      dataHint: "access · licence, each out of 3",
+      dataCell: (access, license) => `access ${access} · licence ${license}`,
+      sorts: { index: "Openness", transparency: "Transparency", intelligence: "Intelligence" },
+      method: {
+        availability: "A model earns its availability points with API access, open weights and a licence that allows commercial use; a model with closed weights and no API earns none.",
+        data: "Data is scored apart for pre- and post-training: access (0–3) and licence (0–3). Each phase is the average of the two, up to 3 points, so data counts for up to 6.",
+        derived: "A model built on another's base model can be held back by that upstream model's licence and disclosures. For an update, only what is disclosed about the new release counts.",
+        intelligence: "The Intelligence Index beside each model is the one Artificial Analysis publishes on this leaderboard; it is missing where none is published.",
+        matching: "A model links to its catalogue page by its Artificial Analysis id; without a match it keeps the name Artificial Analysis gives.",
+        source: "Artificial Analysis publishes the leaderboard and its methodology on its evaluation page.",
       },
     },
     aa3d: {

@@ -47,6 +47,7 @@ import { matchHermesIndexModels } from "@/lib/hermes-index-catalog";
 import { getAndroidBenchData, type AndroidBenchData } from "@/lib/android-bench";
 import { matchAndroidBenchModels } from "@/lib/android-bench-catalog";
 import { getAaSafetyData, type AaSafetyData } from "@/lib/aa-safety";
+import { getOpennessData, type OpennessData } from "@/lib/openness";
 import {
   modelBenchmarkResult,
   runDetail,
@@ -59,6 +60,7 @@ import { benchmarkHubEntry, benchmarkNews, type BenchmarkHubEntry, type Benchmar
 import {
   aa3dSummary,
   aaSafetySummary,
+  opennessSummary,
   androidBenchSummary,
   codingAgentsSummary,
   cursorBenchSummary,
@@ -76,7 +78,7 @@ import {
 import { deepSweCatalogKey } from "@/lib/deepswe-catalog";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import { getPersonalityData, type PersonalityData } from "@/lib/aa-personality";
-import { matchFrontierCodeModels, type FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
+import { matchFrontierCodeModels, matchOpennessModels, type FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
 import { getAa3dData, type Aa3dData } from "@/lib/aa3d";
 import { getDecisionIndexData, type DecisionIndexData } from "@/lib/decision-index";
 import { getRoboticsData, type RoboticsData } from "@/lib/aa-robotics";
@@ -465,6 +467,15 @@ export const fetchAaSafetyData = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/** Artificial Analysis Openness Index; rows join the catalogue by AA id, then by the chart's slug. */
+export const fetchOpennessData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<OpennessData & { catalog: Record<string, FrontierCodeModelInfo> }> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getOpennessData(), getLLMModels()]);
+    return { ...data, catalog: matchOpennessModels(models, data.rows) };
+  },
+);
+
 /** Artificial Analysis AA-PersonalityBench trait ratings, matched to the catalogue like FrontierCode. */
 export const fetchPersonalityData = createServerFn({ method: "GET" }).handler(
   async (): Promise<PersonalityData & { catalog: Record<string, FrontierCodeModelInfo> }> => {
@@ -639,6 +650,7 @@ type HubSnapshots = [
   Aa3dData,
   RoboticsData,
   PersonalityData,
+  OpennessData,
   OpenAsrData,
   HarnessLeaderboardData,
   LeaderboardData,
@@ -656,7 +668,7 @@ const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedA
 function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: string | null): BenchmarkHubEntry[] {
   const known = hubEntries.get(models);
   if (known && known.refreshedAt === refreshedAt && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.entries;
-  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openAsr, harness, lmArena, mteb, arcAgi, mathArena] = snapshots;
+  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena] = snapshots;
   const entries: BenchmarkHubEntry[] = [
     benchmarkHubEntry("/agents/coding", codingAgentsSummary(agents)),
     benchmarkHubEntry("/benchmarks/harness-leaderboard", harnessLeaderboardSummary(harness)),
@@ -669,6 +681,7 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     benchmarkHubEntry("/benchmarks/decision-index", decisionIndexSummary({ ...decision, catalog: decisionIndexMatches(decision, models) })),
     benchmarkHubEntry("/benchmarks/safety", aaSafetySummary({ ...safety, catalog: matchFrontierCodeModels(models, safety.rows) })),
     benchmarkHubEntry("/benchmarks/cyber", cyberSummary({ ...cyberIndexOf(models), refreshed_at: refreshedAt })),
+    benchmarkHubEntry("/benchmarks/openness", opennessSummary({ ...openness, catalog: matchOpennessModels(models, openness.rows) })),
     benchmarkHubEntry("/benchmarks/aa-3d", aa3dSummary({ ...aa3d, catalog: matchFrontierCodeModels(models, aa3d.rows) })),
     benchmarkHubEntry("/benchmarks/robotics", roboticsSummary({ ...robotics, catalog: matchFrontierCodeModels(models, robotics.rows) })),
     // Personality rates traits, so it has no leader: only its rated models.
@@ -724,6 +737,7 @@ async function loadBenchmarkHub(): Promise<BenchmarkHubEntry[]> {
         getAa3dData(),
         getRoboticsData(),
         getPersonalityData(),
+        getOpennessData(),
         getOpenAsrData(),
         getHarnessLeaderboardData(),
         getLmArenaData(),

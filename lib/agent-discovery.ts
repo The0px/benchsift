@@ -25,6 +25,7 @@ export const SITE_PAGES: ReadonlyArray<{ path: string; title: string; descriptio
   { path: "/benchmarks/aa-3d", title: "AA-3D", description: "Interactive three.js scenes ranked by an Elo from blind human votes, with cost per scene." },
   { path: "/benchmarks/decision-index", title: "Decision Index", description: "Decision models and language models on document reading, consistency, tool calling, knowledge and reasoning." },
   { path: "/benchmarks/cyber", title: "Cyber Index", description: "Cybersecurity tasks: successes, safety blocks, failures and cost per task, with trusted-access models marked." },
+  { path: "/benchmarks/openness", title: "Openness Index", description: "Artificial Analysis Openness Index: how open a model is, from its availability (API, open weights, licence) to the transparency of its method and training data." },
   { path: "/benchmarks/safety", title: "Safety Index", description: "Artificial Analysis Safety Index: how reliably models refuse harmful requests without over-refusing harmless ones, across five safety evaluations." },
   { path: "/benchmarks/robotics", title: "AA-Robotics", description: "Language models driving a robot arm on tabletop tasks, compared with a human baseline." },
   { path: "/benchmarks/personality", title: "AA-PersonalityBench", description: "30 personality traits rated with an Elo per model; an Elo measures how strongly a trait shows, not quality." },

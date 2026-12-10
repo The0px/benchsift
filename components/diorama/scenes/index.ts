@@ -22,6 +22,7 @@ export const SCENES = {
   decision: () => import("./decision"),
   cyber: () => import("./cyber"),
   safety: () => import("./safety"),
+  openness: () => import("./openness"),
   personality: () => import("./personality"),
   aa3d: () => import("./aa3d"),
   robotics: () => import("./robotics"),
