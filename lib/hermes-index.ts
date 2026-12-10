@@ -27,7 +27,7 @@ const getHermesIndexDataCached = cached(
     return { rows, fetched_at: new Date().toISOString() };
   },
   ["hermes-index-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "Hermes Index" },
 );
 
 let retryAt = 0;

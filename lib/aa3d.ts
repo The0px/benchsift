@@ -29,7 +29,7 @@ const getAa3dDataCached = cached(
     return { ...data, fetched_at: new Date().toISOString() };
   },
   ["aa3d-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "AA-3D" },
 );
 
 let retryAt = 0;

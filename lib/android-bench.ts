@@ -21,7 +21,7 @@ const getAndroidBenchDataCached = cached(
     return { ...data, fetched_at: new Date().toISOString() };
   },
   ["android-bench-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "Android Bench" },
 );
 
 let retryAt = 0;

@@ -59,6 +59,7 @@ import { mergeModelHistory } from "@/lib/model-history";
 import { isPlaceholderModel, mergeIdentityMetadata, mergeRevealedStealthModels, restoreStealthIdentity } from "./model-identity";
 import { enrichStealthModels } from "./stealth-source";
 import { errorReason, logEvent } from "./logger";
+import { reportProgress } from "./refresh-progress";
 import { isExcludedOpenRouterModelId, isOpenRouterFreeVariantId } from "@/lib/openrouter-model-filter";
 import {
   AA_LANGUAGE_MODELS_ENDPOINT,
@@ -524,21 +525,25 @@ async function enrichCronModelsWithSources(
   aaPageSlugs: ReadonlySet<string>,
 ): Promise<LLMModel[]> {
   logEvent("info", "refresh.openrouter_started", { models: models.length });
+  reportProgress("Adding OpenRouter data…");
   const enriched = await enrichModelsWithOpenRouter(models, {
     apiKey: process.env.OPENROUTER_API_KEY,
     includeUsageRankings: true,
     includeOpenRouterOnly: true,
   });
   logEvent("info", "refresh.capabilities_started", { models: enriched.length });
+  reportProgress("Reading model capabilities…");
   const withCapabilities = await enrichModelsWithScrapedCapabilities(
     removeExcludedOpenRouterModels(enriched),
     aaPageSlugs,
   );
   logEvent("info", "refresh.huggingface_started", { models: withCapabilities.length });
+  reportProgress("Adding Hugging Face data…");
   const hfEnriched = await enrichModelsWithHuggingFace(withCapabilities, {
     apiKey: getHuggingFaceApiKey(),
   });
   logEvent("info", "refresh.modelsdev_started", { models: hfEnriched.length });
+  reportProgress("Adding Models.dev data…");
   return normaliseUnavailableMetrics(await enrichModelsWithModelsDev(hfEnriched));
 }
 
@@ -580,18 +585,23 @@ interface CronFetchResult {
 async function fetchModelsForCron(previousStats?: Record<string, number>): Promise<CronFetchResult> {
   logEvent("info", "refresh.sources_started");
   const retriesBefore = getFetchRetryCount();
+  reportProgress("Reading the sources…");
+  const kept = "unavailable, previous scores kept";
   const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi, mteb, openAsr] = await Promise.all([
-    atStage("aa_language", fetchAALanguageModels()),
-    atStage("aa_sitemap", scrapeAllModelSlugs()),
-    atStage("aa_media", fetchAAMediaModels(apiFetchPreferred)),
-    fetchAACyberIndex(),
-    fetchAAIndexV5(),
+    announced(atStage("aa_language", fetchAALanguageModels()), (models) => `Artificial Analysis: ${models.length} language models`),
+    announced(atStage("aa_sitemap", scrapeAllModelSlugs()), (slugs) => `Artificial Analysis: ${slugs.length} model pages listed`),
+    announced(atStage("aa_media", fetchAAMediaModels(apiFetchPreferred)), (models) => `Artificial Analysis: ${models.length} media models`),
+    announced(fetchAACyberIndex(), (entries) => `Cyber Index: ${entries.length} models`),
+    announced(fetchAAIndexV5(), (entries) => `Artificial Analysis Index v5: ${entries.length} models`),
     // Optional sources: on an outage the catalogue keeps their previous scores.
-    getFrontierMathData(),
-    getLmArenaData(),
-    getArcAgiData(),
-    getMtebData(),
-    getOpenAsrData(),
+    announced(getFrontierMathData(), (data) => {
+      const rows = data.tiers.tiers_1_3.length + data.tiers.tier_4.length;
+      return `FrontierMath: ${rows ? `${rows} scores` : kept}`;
+    }),
+    announced(getLmArenaData(), (data) => `LMArena: ${data.fetched_at ? `${data.boards.length} arenas` : kept}`),
+    announced(getArcAgiData(), (data) => `ARC-AGI: ${data.fetched_at ? `${data.boards.length} boards` : kept}`),
+    announced(getMtebData(), (data) => `MTEB: ${data.fetched_at ? `${data.boards.length} boards` : kept}`),
+    announced(getOpenAsrData(), (data) => `Open ASR Leaderboard: ${data.fetched_at ? "scores received" : kept}`),
   ]);
   // The models only these leaderboards rank join last, so that a model another
   // source already brought, OpenRouter included, takes their scores instead
@@ -657,6 +667,7 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
     };
   }
 
+  reportProgress(`Reading ${missingSlugs.length} Artificial Analysis pages missing from its API…`);
   const extraModels: LLMModel[] = [];
   let pagesWithoutModel = 0;
   for (let i = 0; i < missingSlugs.length; i += PARTIAL_MODEL_CHUNK_SIZE) {
@@ -669,6 +680,7 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
     }
   }
 
+  reportProgress(`Artificial Analysis pages: ${extraModels.length} models built`);
   // A page read and found not to be a model's is an answer, not a failure: only the others are expected.
   const expectedModels = missingSlugs.length - pagesWithoutModel;
   const coverage = checkPartialSitemapCoverage(extraModels.length, expectedModels, statsBase, previousStats);
@@ -741,6 +753,24 @@ class RefreshStageError extends Error {
   }
 }
 
+/** What a failed refresh was doing, for its progress line. */
+const STAGE_WORDS: Record<string, string> = {
+  aa_language: "reading Artificial Analysis language models",
+  aa_sitemap: "listing Artificial Analysis model pages",
+  aa_media: "reading Artificial Analysis media models",
+  enrichment: "adding OpenRouter, Hugging Face and Models.dev data",
+  stealth: "checking stealth models",
+  cache_write: "saving the catalogue",
+};
+
+/** Says in plain words what a source returned, once it answers. */
+function announced<T>(work: Promise<T>, describe: (value: T) => string): Promise<T> {
+  return work.then((value) => {
+    reportProgress(describe(value));
+    return value;
+  });
+}
+
 function atStage<T>(stage: string, work: Promise<T>): Promise<T> {
   return work.catch((error: unknown) => {
     throw error instanceof RefreshStageError ? error : new RefreshStageError(stage, error);
@@ -755,6 +785,8 @@ export function refreshModelsCache(): Promise<{ count: number; stats: CronFetchS
       logEvent("info", "refresh.completed", { models: result.count, durationMs: Date.now() - started, ...result.stats });
       return result;
     }).catch((error) => {
+      const stage = error instanceof RefreshStageError ? error.stage : "catalogue";
+      reportProgress(`Stopped while ${STAGE_WORDS[stage] ?? "building the catalogue"}. The previous catalogue is kept.`);
       logEvent("error", "refresh.failed", {
         stage: error instanceof RefreshStageError ? error.stage : "catalogue",
         reason: errorReason(error instanceof RefreshStageError ? error.cause : error),
@@ -779,6 +811,7 @@ async function performModelsRefresh(): Promise<{ count: number; stats: CronFetch
     mergeHistoricalModelData,
   );
   logEvent("info", "refresh.stealth_started");
+  reportProgress("Checking stealth models…");
   const models = normaliseCatalogModels(await atStage("stealth", enrichStealthModels(mergedCatalog.models)));
   const completeStats: CronFetchStats = {
     ...stats,
@@ -787,6 +820,7 @@ async function performModelsRefresh(): Promise<{ count: number; stats: CronFetch
     ...sourceCoverageStats(models),
     ...datedSourceStats(sources.fetchedAt, sources.answered, previous?.stats),
   };
+  reportProgress("Saving the catalogue…");
   await atStage("cache_write", writeModelsCache(models, completeStats));
   if (models.length > 0) lastSuccessfulModels = models;
   return { count: models.length, stats: completeStats };
@@ -903,8 +937,10 @@ async function chunkedScrape(
     const chunk = models.slice(i, i + chunkSize);
     const settled = await Promise.allSettled(chunk.map((model) => scrape(model.slug)));
     results.push(...settled.map((r) => (r.status === "fulfilled" ? r.value : {})));
-    if (i % (chunkSize * 10) === 0 || results.length === models.length)
+    if (i % (chunkSize * 10) === 0 || results.length === models.length) {
       logEvent("info", "refresh.capabilities_progress", { processed: results.length, total: models.length });
+      reportProgress(`Model capabilities: ${results.length}/${models.length}`);
+    }
   }
   return results;
 }
@@ -1082,7 +1118,7 @@ const getCodingAgentsCached = cached(
   },
   ["aa-coding-agents"],
   // RSC payload is bigger; refresh every 6h — leaderboard changes rarely.
-  { revalidate: CACHE_RSC_SECONDS, serveStale: true }
+  { revalidate: CACHE_RSC_SECONDS, serveStale: true, label: "Coding Agents" }
 );
 
 let codingAgentsRetryAt = 0;

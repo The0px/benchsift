@@ -28,7 +28,7 @@ const getDecisionIndexDataCached = cached(
     return { rows, fetched_at: new Date().toISOString() };
   },
   ["decision-index-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "Decision Index" },
 );
 
 let retryAt = 0;
