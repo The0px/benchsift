@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { fetchFrontierMathData } from "@/lib/server-fns";
-import { parseFrontierMathSearch, type FrontierMathSearch } from "@/lib/frontiermath-data";
-import { FrontierMathView, FRONTIERMATH_SOURCE_URL } from "@/components/frontiermath/frontiermath-view";
+import { FRONTIERMATH_SOURCE_URL, parseFrontierMathSearch, type FrontierMathSearch } from "@/lib/frontiermath-data";
+import { FrontierMathView } from "@/components/frontiermath/frontiermath-view";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { benchmarkHead } from "@/lib/route-seo";

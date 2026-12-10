@@ -81,7 +81,8 @@ lib/
   provider-map.ts         # Canonical creators/providers
   openrouter-model-filter.ts # OpenRouter model exclusions
   coding-agents.ts        # Coding-agent types + harness metadata (client-safe)
-  i18n.tsx                # French/English translations
+  i18n.tsx                # Translation types and per-language loading
+  i18n-en.tsx, i18n-fr.tsx # English and French strings
   locale.ts               # Language in the URL (/fr prefix) and hreflang paths
   seo.ts, route-seo.ts    # Head tags, hreflang, BreadcrumbList and Dataset
   data-summary.ts         # Data-generated summaries (leader, value, fastest)

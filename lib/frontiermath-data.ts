@@ -5,6 +5,9 @@
  * with. Scores are fractions of the private problem set solved.
  */
 
+/** Epoch's page for the benchmark, credited as the source. */
+export const FRONTIERMATH_SOURCE_URL = "https://epoch.ai/frontiermath/tiers-1-4";
+
 export const FRONTIERMATH_TIERS = ["tiers_1_3", "tier_4"] as const;
 export type FrontierMathTier = (typeof FRONTIERMATH_TIERS)[number];
 /** Tiers 1–3 is the default view and the catalogue's Math ranking: more problems, less saturated. */

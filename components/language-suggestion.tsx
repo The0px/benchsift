@@ -3,7 +3,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { X } from "@/components/icons";
 import { Leaves } from "@/components/motion";
 import { Button } from "@/components/ui/button";
-import { translationsFor, useI18n, type Lang } from "@/lib/i18n";
+import { LANG_SUGGESTION, useI18n, type Lang } from "@/lib/i18n";
 import { readCookieValue } from "@/lib/http-cookie";
 import { preferredLocale, switchLocaleHref } from "@/lib/locale";
 
@@ -30,7 +30,7 @@ export function LanguageSuggestion() {
   }, [lang]);
 
   if (!suggested) return null;
-  const copy = translationsFor(suggested).langSuggestion;
+  const copy = LANG_SUGGESTION[suggested];
   const dismiss = () => {
     // Staying is a choice too: remember it so the offer does not come back.
     document.cookie = `${COOKIE}=${lang};path=/;max-age=31536000;SameSite=Lax`;
