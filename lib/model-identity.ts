@@ -56,14 +56,39 @@ export function isPlaceholderModel(model: Pick<LLMModel, "id" | "slug" | "name">
   return model.id === model.slug && (model.name === "Model Name" || model.name === "Models");
 }
 
+interface SlugIndex {
+  slugs: Set<string>;
+  /** Each alias to the first model that lists it. */
+  aliases: Map<string, string>;
+  /** Each lowercased slug to its model, or null when several models share it. */
+  lower: Map<string, string | null>;
+}
+
+/* Built once per catalogue array: benchmark pages resolve a slug for every row they publish. */
+const slugIndexes = new WeakMap<readonly LLMModel[], SlugIndex>();
+
+function slugIndex(models: readonly LLMModel[]): SlugIndex {
+  let index = slugIndexes.get(models);
+  if (!index) {
+    index = { slugs: new Set(), aliases: new Map(), lower: new Map() };
+    for (const model of models) {
+      index.slugs.add(model.slug);
+      for (const alias of model.alias_slugs ?? []) if (!index.aliases.has(alias)) index.aliases.set(alias, model.slug);
+      const lower = model.slug.toLowerCase();
+      index.lower.set(lower, index.lower.has(lower) ? null : model.slug);
+    }
+    slugIndexes.set(models, index);
+  }
+  return index;
+}
+
 export function resolveModelSlug(models: LLMModel[], slug: string): string {
-  if (models.some((model) => model.slug === slug)) return slug;
-  const alias = models.find((model) => model.alias_slugs?.includes(slug))?.slug;
+  const index = slugIndex(models);
+  if (index.slugs.has(slug)) return slug;
+  const alias = index.aliases.get(slug);
   if (alias) return alias;
   // A URL typed in another case reaches the model when only one slug matches.
-  const lower = slug.toLowerCase();
-  const matches = models.filter((model) => model.slug.toLowerCase() === lower);
-  return matches.length === 1 ? matches[0].slug : slug;
+  return index.lower.get(slug.toLowerCase()) ?? slug;
 }
 
 function sourceId(value: string): string {

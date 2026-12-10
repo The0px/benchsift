@@ -180,17 +180,47 @@ function sortVariants(a: ModelReasoningVariant, b: ModelReasoningVariant): numbe
   );
 }
 
+interface FamilyIndex {
+  /** The first model listed under each slug, with its descriptor. */
+  bySlug: Map<string, ModelReasoningVariant>;
+  /** Every model of each family key, in catalogue order. */
+  byFamily: Map<string, ModelReasoningVariant[]>;
+}
+
+/*
+ * Benchmark pages look a family up for every row they publish, often
+ * thousands: describing the whole catalogue each time took seconds. The
+ * catalogue is described once per array instead. A catalogue is rebuilt,
+ * never changed in place, so one array always lists the same models.
+ */
+const familyIndexes = new WeakMap<readonly LLMModel[], FamilyIndex>();
+
+function familyIndex(models: readonly LLMModel[]): FamilyIndex {
+  let index = familyIndexes.get(models);
+  if (!index) {
+    index = { bySlug: new Map(), byFamily: new Map() };
+    for (const model of models) {
+      const entry = { model, descriptor: describeReasoningVariant(model) };
+      if (!index.bySlug.has(model.slug)) index.bySlug.set(model.slug, entry);
+      const family = index.byFamily.get(entry.descriptor.familyKey);
+      if (family) family.push(entry);
+      else index.byFamily.set(entry.descriptor.familyKey, [entry]);
+    }
+    familyIndexes.set(models, index);
+  }
+  return index;
+}
+
 export function getModelReasoningFamily(
   models: LLMModel[],
   slug: string,
 ): ModelReasoningFamily | null {
-  const selected = models.find((model) => model.slug === slug);
-  if (!selected) return null;
+  const index = familyIndex(models);
+  const entry = index.bySlug.get(slug);
+  if (!entry) return null;
 
-  const selectedDescriptor = describeReasoningVariant(selected);
-  const variants = models
-    .map((model) => ({ model, descriptor: describeReasoningVariant(model) }))
-    .filter((entry) => entry.descriptor.familyKey === selectedDescriptor.familyKey);
+  const { model: selected, descriptor: selectedDescriptor } = entry;
+  const variants = [...index.byFamily.get(selectedDescriptor.familyKey)!];
   const isReasoningFamily =
     variants.length > 1 && variants.some((entry) => entry.descriptor.explicit);
 
