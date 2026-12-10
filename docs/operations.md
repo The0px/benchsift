@@ -148,6 +148,15 @@ an existing row; it does not invent a missing row. Look for
 `refresh.sitemap_partial` in the logs. Cold starts and broader coverage failures
 still use the existing guard.
 
+Each refresh reads a model's AA page (parameters, open weights, knowledge
+cutoff, availability) only when it is due: 12 to 24 hours after the last
+successful read, the delay set by the slug so the reads spread over the day
+(`lib/page-reads.ts`). Reading all of them took about 18 minutes of every
+half-hourly refresh. The reads live in process memory: the first refresh after
+a start reads every page, and a failed read keeps the previous one and is
+retried on the next refresh. An availability change on AA therefore reaches the
+catalogue within a day.
+
 
 Speed and latency follow Performance Benchmarking v3 and come from the
 `performance_v3` key alone: its means, and `time_per_task_seconds` when the

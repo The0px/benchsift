@@ -60,6 +60,7 @@ import { isPlaceholderModel, mergeIdentityMetadata, mergeRevealedStealthModels, 
 import { enrichStealthModels } from "./stealth-source";
 import { errorReason, logEvent } from "./logger";
 import { reportProgress } from "./refresh-progress";
+import { createPageReads } from "./page-reads";
 import { isExcludedOpenRouterModelId, isOpenRouterFreeVariantId } from "@/lib/openrouter-model-filter";
 import {
   AA_LANGUAGE_MODELS_ENDPOINT,
@@ -325,7 +326,8 @@ async function buildPartialModel(slug: string, includeCapabilities = true): Prom
  * Scrapes the Artificial Analysis website for data missing from the API:
  * parameters, open/closed weights, reasoning. / paramètres, poids, raisonnement.
  */
-async function scrapeAACapabilities(slug: string): Promise<Partial<LLMModel>> {
+/** An AA model page's capabilities, or null when the page could not be read. */
+async function readAACapabilities(slug: string): Promise<Partial<LLMModel> | null> {
   try {
     if (!isSafeModelSlug(slug)) return {};
     const res = await fetchWithTimeout(
@@ -336,16 +338,29 @@ async function scrapeAACapabilities(slug: string): Promise<Partial<LLMModel>> {
       },
       SCRAPE_FETCH_TIMEOUT_MS
     );
-    if (!res.ok) return {};
+    if (!res.ok) return null;
     const html = await res.text();
     return {
       ...extractAACapabilities(html, slug),
       availability_status: extractAAAvailabilityStatus(html, slug),
     };
   } catch {
-    return {};
+    return null;
   }
 }
+
+async function scrapeAACapabilities(slug: string): Promise<Partial<LLMModel>> {
+  return (await readAACapabilities(slug)) ?? {};
+}
+
+/*
+ * The AA pages read for capabilities. Parameters, licence, cutoff and
+ * availability change rarely, and reading all ~1,800 pages took about 18
+ * minutes of every half-hourly refresh: a page is read again only after 12 to
+ * 24 hours. This lives in process memory, so the first refresh after a start
+ * reads every page.
+ */
+const capabilityReads = createPageReads<Partial<LLMModel>>(CACHE_SCRAPE_SECONDS * 1000);
 
 /**
  * Returns model capabilities by merging two sources:
@@ -929,14 +944,14 @@ export async function getLLMModels(): Promise<LLMModel[]> {
 /** Enriches models in parallel (chunked to avoid flooding). / Par chunks pour éviter le flood. */
 async function chunkedScrape(
   models: LLMModel[],
-  scrape: (slug: string) => Promise<Partial<LLMModel>>,
+  scrape: (slug: string) => Promise<Partial<LLMModel> | null>,
   chunkSize = CAPABILITY_CHUNK_SIZE
-): Promise<Partial<LLMModel>[]> {
-  const results: Partial<LLMModel>[] = [];
+): Promise<Array<Partial<LLMModel> | null>> {
+  const results: Array<Partial<LLMModel> | null> = [];
   for (let i = 0; i < models.length; i += chunkSize) {
     const chunk = models.slice(i, i + chunkSize);
     const settled = await Promise.allSettled(chunk.map((model) => scrape(model.slug)));
-    results.push(...settled.map((r) => (r.status === "fulfilled" ? r.value : {})));
+    results.push(...settled.map((r) => (r.status === "fulfilled" ? r.value : null)));
     if (i % (chunkSize * 10) === 0 || results.length === models.length) {
       logEvent("info", "refresh.capabilities_progress", { processed: results.length, total: models.length });
       reportProgress(`Model capabilities: ${results.length}/${models.length}`);
@@ -1015,10 +1030,15 @@ async function enrichModelsWithScrapedCapabilities(
 ): Promise<LLMModel[]> {
   const normalised = normaliseUnavailableMetrics(models);
   const scrapable = normalised.filter((model) => hasAAModelPage(model, aaPageSlugs));
-  const capabilities = new Map(
-    (await chunkedScrape(scrapable, scrapeAACapabilities)).map((patch, i) => [scrapable[i], patch]),
-  );
-  return normalised.map((model) => mergeDefinedModel(model, capabilities.get(model) ?? {}));
+  const now = Date.now();
+  const due = scrapable.filter((model) => capabilityReads.due(model.slug, now));
+  reportProgress(`Model capabilities: ${due.length} pages to read, ${scrapable.length - due.length} read within the last day`);
+  const reads = await chunkedScrape(due, readAACapabilities);
+  due.forEach((model, i) => capabilityReads.record(model.slug, reads[i], now));
+  capabilityReads.keepOnly(scrapable.map((model) => model.slug));
+  const scrapableModels = new Set(scrapable);
+  return normalised.map((model) =>
+    mergeDefinedModel(model, scrapableModels.has(model) ? capabilityReads.get(model.slug) ?? {} : {}));
 }
 
 const HUGGINGFACE_PATCH_KEYS: Array<keyof LLMModel> = [
