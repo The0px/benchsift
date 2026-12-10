@@ -16,7 +16,7 @@ export default defineConfig({
     tanstackStart(),
     nitro({
       preset: "node-server",
-      plugins: ["./server/plugins/logging.ts"],
+      plugins: ["./server/plugins/logging.ts", "./server/plugins/warm-benchmarks.ts"],
       routeRules: {
         "/**": { headers: {
           "Strict-Transport-Security": "max-age=15552000; includeSubDomains",

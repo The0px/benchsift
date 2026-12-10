@@ -28,7 +28,7 @@ const getFrontierCodeDataCached = cached(
     return { rows, fetched_at: new Date().toISOString() };
   },
   ["frontiercode-2-0-data"],
-  { revalidate: CACHE_SECONDS },
+  { revalidate: CACHE_SECONDS, serveStale: true },
 );
 
 let retryAt = 0;

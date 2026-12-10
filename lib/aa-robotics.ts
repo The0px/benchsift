@@ -35,7 +35,7 @@ const getRoboticsDataCached = cached(
     throw new Error("AA-Robotics source unavailable");
   },
   ["aa-robotics-data"],
-  { revalidate: CACHE_SECONDS },
+  { revalidate: CACHE_SECONDS, serveStale: true },
 );
 
 let retryAt = 0;

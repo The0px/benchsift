@@ -1082,7 +1082,7 @@ const getCodingAgentsCached = cached(
   },
   ["aa-coding-agents"],
   // RSC payload is bigger; refresh every 6h — leaderboard changes rarely.
-  { revalidate: CACHE_RSC_SECONDS }
+  { revalidate: CACHE_RSC_SECONDS, serveStale: true }
 );
 
 let codingAgentsRetryAt = 0;

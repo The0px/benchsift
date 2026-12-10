@@ -48,7 +48,7 @@ async function fetchFrontierMathData(): Promise<FrontierMathData> {
   return { tiers, runs, fetched_at: new Date().toISOString() };
 }
 
-const getFrontierMathDataCached = cached(fetchFrontierMathData, ["epoch-frontiermath-v3"], { revalidate: CACHE_SECONDS });
+const getFrontierMathDataCached = cached(fetchFrontierMathData, ["epoch-frontiermath-v3"], { revalidate: CACHE_SECONDS, serveStale: true });
 
 let retryAt = 0;
 /** Never throws: an unavailable source yields empty tiers, retried after 30 s. */

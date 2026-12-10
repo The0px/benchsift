@@ -26,7 +26,7 @@ const getArcAgiCached = cached(
     return { ...data, fetched_at: new Date().toISOString() };
   },
   ["arc-agi-data"],
-  { revalidate: CACHE_SECONDS },
+  { revalidate: CACHE_SECONDS, serveStale: true },
 );
 
 let retryAt = 0;

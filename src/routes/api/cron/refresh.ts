@@ -3,6 +3,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { refreshModelsCache } from "@/lib/api";
 import { expireHtmlCache } from "@/lib/html-cache";
+import { warmBenchmarkCaches } from "@/lib/benchmark-warmup";
 
 function unauthorized(reason: string): Response {
   return new Response(JSON.stringify({ error: reason }), {
@@ -43,6 +44,8 @@ async function handle(request: Request): Promise<Response> {
     const result = await refreshModelsCache();
     // Cached model pages render again with the new catalogue on their next visit.
     await expireHtmlCache();
+    // Benchmark sources whose six hours ran out refresh in the background, before a visitor asks.
+    void warmBenchmarkCaches();
     return Response.json({ ok: true, ...result, durationMs: Date.now() - started });
   } catch {
     return Response.json(

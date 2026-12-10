@@ -27,7 +27,7 @@ const getHarnessLeaderboardCached = cached(
     return { ...data, fetched_at: new Date().toISOString() };
   },
   ["harness-leaderboard-data"],
-  { revalidate: CACHE_SECONDS },
+  { revalidate: CACHE_SECONDS, serveStale: true },
 );
 
 let retryAt = 0;

@@ -30,7 +30,7 @@ const getPersonalityDataCached = cached(
     return { ...data, fetched_at: new Date().toISOString() };
   },
   ["aa-personalitybench-data"],
-  { revalidate: CACHE_SECONDS },
+  { revalidate: CACHE_SECONDS, serveStale: true },
 );
 
 let retryAt = 0;

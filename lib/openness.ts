@@ -27,7 +27,7 @@ const getOpennessDataCached = cached(
     return { rows, fetched_at: new Date().toISOString() };
   },
   ["aa-openness-data"],
-  { revalidate: CACHE_SECONDS },
+  { revalidate: CACHE_SECONDS, serveStale: true },
 );
 
 let retryAt = 0;
