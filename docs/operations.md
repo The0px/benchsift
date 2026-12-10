@@ -599,9 +599,16 @@ trait is kept in the URL (`trait`). AA publishes trait and index texts in
 English only; `lib/aa-personality-fr.ts` translates them by id, and anything
 new keeps its English text. Rows join the catalogue like FrontierCode.
 
-All seven benchmark sources have a six-hour process cache, shared in-flight
+Every benchmark page's source has a six-hour process cache, shared in-flight
 requests, and a 30-second retry cooldown after failures. An unavailable source
-is not cached as a successful empty response for six hours. These caches are not stored in Redis.
+is not cached as a successful empty response for six hours. These caches are
+not stored in Redis. Past six hours a value is still served for six more while
+the source loads in the background (`serveStale` in `lib/revalidate-cache.ts`);
+a failed background load keeps the old value and is retried after 30 seconds.
+`lib/benchmark-warmup.ts` reads every source in turn when the server starts and
+after each scheduled refresh, so visitors seldom wait on a source. The catalogue
+refresh reads FrontierMath, LMArena, ARC-AGI, MTEB and Open ASR through the same
+caches, so it may merge scores up to one refresh cycle older than the source.
 
 Comparison renders cached measurements immediately and loads supplementary
 capabilities independently in the browser. A failed supplement preserves the
