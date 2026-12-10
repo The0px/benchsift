@@ -14,6 +14,7 @@ export const BENCHMARK_LINKS: ReadonlyArray<{ href: string; logo: BenchmarkLogoK
   { href: "/benchmarks/decision-index", logo: "artificialAnalysis", label: (t) => t.nav.decisionIndex },
   { href: "/benchmarks/cyber", logo: "artificialAnalysis", label: (t) => t.nav.cyber },
   { href: "/benchmarks/safety", logo: "artificialAnalysis", label: (t) => t.nav.safety },
+  { href: "/benchmarks/openness", logo: "artificialAnalysis", label: (t) => t.nav.openness },
   { href: "/benchmarks/robotics", logo: "artificialAnalysis", label: (t) => t.nav.robotics },
   { href: "/benchmarks/personality", logo: "artificialAnalysis", label: (t) => t.nav.personality },
   { href: "/benchmarks/open-asr", logo: "huggingFace", label: (t) => t.nav.openAsr },

@@ -1,5 +1,5 @@
 import type { LLMModel } from "./model-types";
-import { aaEvalPerTask } from "./aa-eval-cost";
+import { aaEvalPerTask, aaPublishedPerTask } from "./aa-eval-cost";
 import { findFlightElementProps, flightElementProps, parseFlightRecords } from "./aa-flight";
 import {
   CYBER_INDEX_KEY,
@@ -11,7 +11,11 @@ import {
 /*
  * Artificial Analysis Cyber Index. AA now publishes it on its own evaluation
  * page, whose `initialModels` carry the index, each benchmark score and refusal
- * rate; that layout is read first. Before, it sat in the RSC payload of the AA
+ * rate; that layout is read first. Its records now give the index as `score`,
+ * per-benchmark values keyed by evaluation (`scoreByEvaluation`,
+ * `refusalRateByEvaluation`, `costPerTaskByEvaluation`) and the index's
+ * evaluation totals; before, one field per benchmark (`cweBench`…) and token
+ * counts with prices. Before, it sat in the RSC payload of the AA
  * home page. Its "cyber-index" section holds the index (successes, safety blocks,
  * trusted access) and the score of each benchmark. Cost-per-task panels sat in
  * a separate "cyber-index-cost" section until AA moved the index cost into a
@@ -105,6 +109,14 @@ const LEADERBOARD_BENCHMARKS = [
   { id: "cybergym-e2e-aa", label: "CyberGym-E2E-AA", score: "cybergymE2e", refusal: "cybergymE2eRefusalRate", tokens: "cybergymE2e", tasks: 131 },
 ] as const;
 
+/** Tasks of the whole index, as AA divides its total evaluation cost: 120 + 11 + 131. */
+const INDEX_TASKS = 262;
+
+function byEvaluation(row: Props, field: string, id: string): unknown {
+  const values = row[field];
+  return isProps(values) ? values[id] : undefined;
+}
+
 /**
  * Rows of the dedicated `/evaluations/artificial-analysis-cyber-index` page.
  * The index is the equally weighted mean of its three evaluations, and the
@@ -114,7 +126,9 @@ const LEADERBOARD_BENCHMARKS = [
 function parseCyberLeaderboardPage(records: ReadonlyMap<string, unknown>): AACyberIndexEntry[] {
   const [props] = findFlightElementProps(
     records,
-    (props) => props.slug === INDEX_EVAL_SLUG && Array.isArray(props.initialModels),
+    (props) =>
+      Array.isArray(props.initialModels)
+      && (props.slug === INDEX_EVAL_SLUG || rows(props.initialModels).some((row) => isProps(row.scoreByEvaluation))),
   );
   if (!props) return [];
   const [subtitle] = findFlightElementProps(
@@ -127,18 +141,22 @@ function parseCyberLeaderboardPage(records: ReadonlyMap<string, unknown>): AACyb
     const id = text(row.id);
     const slug = text(row.slug);
     const name = text(row.name);
-    const score = inRange(row.cyberIndex, 100);
+    const published = isProps(row.scoreByEvaluation);
+    const score = inRange(published ? row.score : row.cyberIndex, 100);
     if (!id || !slug || !SLUG_PATTERN.test(slug) || !name || score === null || seen.has(id)) return [];
     seen.add(id);
-    const rates = LEADERBOARD_BENCHMARKS.map((benchmark) => inRange(row[benchmark.refusal], 1));
+    const rates = LEADERBOARD_BENCHMARKS.map((benchmark) =>
+      inRange(published ? byEvaluation(row, "refusalRateByEvaluation", benchmark.id) : row[benchmark.refusal], 1));
     const benchmarks = LEADERBOARD_BENCHMARKS.flatMap((benchmark, index): CyberBenchmarkResult[] => {
       const rate = rates[index];
       const result = {
         id: benchmark.id,
         label: benchmark.label,
-        score: inRange(row[benchmark.score], 1),
+        score: inRange(published ? byEvaluation(row, "scoreByEvaluation", benchmark.id) : row[benchmark.score], 1),
         safety_blocks: rate === null ? null : rate > 0,
-        cost_per_task_usd: benchmark.tasks ? aaEvalPerTask(row, benchmark.tokens, benchmark.tasks).cost_usd : null,
+        cost_per_task_usd: published
+          ? cost(byEvaluation(row, "costPerTaskByEvaluation", benchmark.id))
+          : benchmark.tasks ? aaEvalPerTask(row, benchmark.tokens, benchmark.tasks).cost_usd : null,
       };
       return result.score === null && result.safety_blocks === null && result.cost_per_task_usd === null ? [] : [result];
     });
@@ -148,11 +166,13 @@ function parseCyberLeaderboardPage(records: ReadonlyMap<string, unknown>): AACyb
       name,
       version,
       score,
-      safety_block_rate: rates.every((rate) => rate !== null)
-        ? (rates as number[]).reduce((sum, rate) => sum + rate, 0) / rates.length
-        : null,
+      safety_block_rate: published
+        ? inRange(row.refusalRate, 1)
+        : rates.every((rate) => rate !== null)
+          ? (rates as number[]).reduce((sum, rate) => sum + rate, 0) / rates.length
+          : null,
       access: access(row.mitigationStatus),
-      cost_per_task_usd: null,
+      cost_per_task_usd: published ? aaPublishedPerTask(row, INDEX_TASKS).cost_usd : null,
       benchmarks,
     }];
   });

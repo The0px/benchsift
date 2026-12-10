@@ -554,8 +554,9 @@ input[type="search"]::-ms-clear {
   font-stretch: var(--heading-stretch, normal);
 }
 [data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) [data-slot="button"] { border-radius: var(--button-radius, var(--radius-md)); }
-/* What holds such a button close takes its corners from it, one padding further out. */
-[data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) [data-language-suggestion] { border-radius: calc(var(--button-radius, var(--radius-md)) + 0.375rem); }
+/* What holds such a button close takes its corners from it, one padding further out:
+   the language offer below 64rem, a pill round its button. Above, it is a card. */
+@media (max-width: 63.99rem) { [data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) [data-language-suggestion] { border-radius: calc(var(--button-radius, var(--radius-md)) + 0.375rem); } }
 [data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) th {
   font-family: var(--label-font, inherit);
   text-transform: var(--label-case, none);

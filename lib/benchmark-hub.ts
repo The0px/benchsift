@@ -10,7 +10,7 @@ import type { DisplayLang } from "@/lib/format";
 export const BENCHMARK_HUB_GROUPS = [
   { key: "coding", hrefs: ["/agents/coding", "/benchmarks/harness-leaderboard", "/benchmarks/deepswe", "/benchmarks/frontiercode", "/benchmarks/cursorbench", "/benchmarks/android-bench"] },
   { key: "reasoning", hrefs: ["/benchmarks/lmarena", "/benchmarks/arc-agi", "/benchmarks/frontiermath", "/benchmarks/matharena", "/benchmarks/hermes-index", "/benchmarks/decision-index"] },
-  { key: "safety", hrefs: ["/benchmarks/safety", "/benchmarks/cyber"] },
+  { key: "safety", hrefs: ["/benchmarks/safety", "/benchmarks/cyber", "/benchmarks/openness"] },
   { key: "beyond", hrefs: ["/benchmarks/aa-3d", "/benchmarks/robotics", "/benchmarks/personality", "/benchmarks/open-asr", "/benchmarks/mteb"] },
 ] as const;
 
@@ -44,6 +44,7 @@ export const BENCHMARK_ADDED_ON: Record<BenchmarkHubHref, string> = {
   "/benchmarks/android-bench": "2026-12-04",
   "/benchmarks/hermes-index": "2026-12-04",
   "/benchmarks/safety": "2026-12-04",
+  "/benchmarks/openness": "2026-12-10",
   "/benchmarks/harness-leaderboard": "2026-12-08",
   "/benchmarks/lmarena": "2026-12-08",
   "/benchmarks/arc-agi": "2026-12-08",

@@ -9,6 +9,11 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Odometer } from "@/components/odometer";
+import { Link } from "@/components/link";
+import { ModelProviderIcon } from "@/components/model-provider-icon";
+import { Badge } from "@/components/ui/badge";
+import type { FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
+import { getModelLogoKey } from "@/lib/provider-map";
 
 /** Title block shared by the external benchmark pages, with the source link. */
 export function BenchmarkHeader({
@@ -155,5 +160,44 @@ export function RelatedBenchmarks({ current }: { current: string }) {
       ]}
     />
     </>
+  );
+}
+
+/** A label and its value, as one line of a row's figures on a phone. */
+export function RowFigure({ label, colon, strong, children }: { label: string; colon: string; strong?: boolean; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="inline">{label}{colon}</dt>
+      <dd className={cn("inline tabular-nums text-foreground", strong ? "font-semibold" : "font-medium")}>{children}</dd>
+    </div>
+  );
+}
+
+/** What a row of an Artificial Analysis leaderboard shows of its model: its source name, and its catalogue page when it has one. */
+export interface CatalogueRowModel {
+  name: string;
+  /** The source's key for the model's logo when the catalogue has none. */
+  logoKey: string;
+  creatorSlug: string | null;
+  isOpenWeights: boolean | null;
+  info: FrontierCodeModelInfo | undefined;
+}
+
+export function CatalogueRowIcon({ model }: { model: CatalogueRowModel }) {
+  return <ModelProviderIcon provider={getModelLogoKey(model.info?.slug ?? model.logoKey, model.info?.creatorSlug ?? model.creatorSlug ?? "")} iconUrl={model.info?.iconUrl} size={28} />;
+}
+
+export function CatalogueRowName({ model, openLabel }: { model: CatalogueRowModel; openLabel: string }) {
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      {model.info ? (
+        <Link href={`/models/${encodeURIComponent(model.info.slug)}`} className="truncate rounded-sm font-medium underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {model.name}
+        </Link>
+      ) : (
+        <span className="truncate font-medium">{model.name}</span>
+      )}
+      {model.isOpenWeights && <Badge variant="secondary" className="text-[10px]">{openLabel}</Badge>}
+    </span>
   );
 }

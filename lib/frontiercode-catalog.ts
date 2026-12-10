@@ -32,3 +32,25 @@ export function matchFrontierCodeModels(
   }
   return matches;
 }
+
+/**
+ * Joins Openness Index rows to the catalogue, keyed by AA id: by the id itself,
+ * which AA catalogue models carry, then by the slug the chart gives, as
+ * FrontierCode's are.
+ */
+export function matchOpennessModels(
+  models: LLMModel[],
+  rows: ReadonlyArray<{ id: string; slug: string | null }>,
+): Record<string, FrontierCodeModelInfo> {
+  const byId = new Map(models.map((model) => [model.id, model]));
+  const bySlug = matchFrontierCodeModels(models, rows.flatMap((row) => (row.slug ? [{ slug: row.slug }] : [])));
+  const matches: Record<string, FrontierCodeModelInfo> = {};
+  for (const row of rows) {
+    const model = byId.get(row.id);
+    const info = model
+      ? { slug: model.slug, creatorSlug: model.model_creator.slug, creatorName: model.model_creator.name, iconUrl: model.provider_icon_url ?? null }
+      : row.slug ? bySlug[row.slug] : undefined;
+    if (info && !(row.id in matches)) matches[row.id] = info;
+  }
+  return matches;
+}

@@ -1,4 +1,4 @@
-import { aaEvalPerTask } from "./aa-eval-cost";
+import { aaEvalFigures } from "./aa-eval-cost";
 import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
 
@@ -6,9 +6,10 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
  * Artificial Analysis AA-3D leaderboard, read from the `/evaluations/aa-3d` RSC
  * payload. Each model turns a written brief into an interactive three.js scene
  * and a recruited panel votes blind between pairs of scenes; AA ranks the
- * models by Elo. The `initialModels` prop carries each model's Elo
- * (`aa3dElo`), token counts, prices and agent-run breakdown; the leaderboard
- * element's `models` prop adds the 95% confidence interval, joined by AA id.
+ * models by Elo. The `initialModels` prop carries each model's Elo (`score`),
+ * 95% confidence interval, evaluation totals and agent-run figures. Before, it
+ * carried `aa3dElo` and an `aa3dBreakdown`, and the leaderboard element's
+ * `models` prop gave the interval, joined by AA id; both layouts are read.
  * The win-rate element gives each model's votes by task domain, and the scene
  * explorer lists every task with the scene each model built for it.
  */
@@ -206,6 +207,13 @@ function intervals(records: Map<string, unknown>): Map<string, { elo: number; lo
   return byId;
 }
 
+/** The interval a model record carries itself, when it brackets its Elo. */
+function ownInterval(model: Props, elo: number): { elo: number; lower: number; upper: number } | undefined {
+  const lower = positive(model.lower95ci);
+  const upper = positive(model.upper95ci);
+  return lower !== null && upper !== null && lower <= elo && elo <= upper ? { elo, lower, upper } : undefined;
+}
+
 interface WinRates {
   byModelId: Props;
   panelVotes: number | null;
@@ -239,7 +247,7 @@ function parseAa3dRecords(records: Map<string, unknown>): { rows: Aa3dRow[]; slu
     if (!isProps(model)) return [];
     const slug = text(model.slug);
     const name = text(model.name);
-    const elo = positive(model.aa3dElo);
+    const elo = positive(model.aa3dElo ?? model.score);
     if (!slug || !SLUG_PATTERN.test(slug) || !name || elo === null || seen.has(slug)) return [];
     seen.add(slug);
     const id = text(model.id);
@@ -250,16 +258,16 @@ function parseAa3dRecords(records: Map<string, unknown>): { rows: Aa3dRow[]; slu
       const result = domainResultOf(value);
       if (ID_PATTERN.test(domain) && result) domains[domain] = result;
     }
-    const interval = id ? published.get(id) : undefined;
+    const interval = (id ? published.get(id) : undefined) ?? ownInterval(model, elo);
     const ci = interval && interval.elo === elo ? interval : null;
     const suffix = text(model.suffix);
     const creator = isProps(model.creator) ? model.creator : null;
     const releaseDate = text(model.releaseDate);
     const creatorSlug = text(creator?.slug);
     const creatorName = text(creator?.name);
-    const breakdown = isProps(model.aa3dBreakdown) ? model.aa3dBreakdown : null;
-    const turns = isProps(breakdown?.turns) ? breakdown.turns : null;
-    const figures = aaEvalPerTask(model, "aa3d", AA3D_TASKS);
+    const breakdown = isProps(model.aa3dBreakdown) ? model.aa3dBreakdown : model;
+    const turns = isProps(breakdown.turns) ? breakdown.turns : isProps(breakdown.turnsPerScene) ? breakdown.turnsPerScene : null;
+    const figures = aaEvalFigures(model, "aa3d", AA3D_TASKS);
     return [{
       slug,
       name,
@@ -278,9 +286,9 @@ function parseAa3dRecords(records: Map<string, unknown>): { rows: Aa3dRow[]; slu
       cost_per_scene_usd: figures.cost_usd,
       median_turns: positive(turns?.p50),
       turns: turnsOf(turns),
-      tool_calls: toolCallsOf(breakdown?.toolCallsPerTask),
-      first_look_share: share(breakdown?.firstLookByTurn20Share),
-      asset_library_share: share(breakdown?.assetLibraryShare),
+      tool_calls: toolCallsOf(breakdown.toolCallsPerTask ?? breakdown.toolCallsPerScene),
+      first_look_share: share(breakdown.firstLookByTurn20Share),
+      asset_library_share: share(breakdown.assetLibraryShare),
       domains,
     }];
   });

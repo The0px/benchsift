@@ -1,6 +1,13 @@
 import { parseCodingAgents } from "@/lib/aa-coding-agents";
 import { mergeAACyberIndex, parseAACyberIndex, type AACyberIndexEntry } from "@/lib/aa-cyber";
-import { mergeAAIndexV5, parseAAIndexV5, type AAIndexV5Entry } from "@/lib/aa-index-v5";
+import {
+  AA_EVALUATION_PAGES,
+  combineAAIndexV5Entries,
+  mergeAAIndexV5,
+  parseAAEvaluationPage,
+  type AAIndexV5Entry,
+  type AAIndexV5Key,
+} from "@/lib/aa-index-v5";
 import { getFrontierMathData } from "@/lib/frontiermath";
 import { datedSourceStats, type SourcedRanking } from "@/lib/catalogue-sources";
 import { checkPartialSitemapCoverage } from "@/lib/refresh-sitemap-coverage";
@@ -390,7 +397,6 @@ const scrapeModelCapabilities = cached(
   { revalidate: CACHE_SCRAPE_SECONDS }
 );
 
-const AA_INDEX_V5_PAGE = "https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index";
 
 const AA_CYBER_INDEX_PAGE = "https://artificialanalysis.ai/evaluations/artificial-analysis-cyber-index";
 
@@ -425,10 +431,12 @@ async function fetchAACyberIndex(): Promise<AACyberIndexEntry[]> {
   }
 }
 
-async function fetchAAIndexV5(): Promise<AAIndexV5Entry[]> {
+const AA_EVALUATION_PAGE_CONCURRENCY = 4;
+
+async function fetchAAEvaluationPage(key: AAIndexV5Key, page: string): Promise<AAIndexV5Entry[]> {
   try {
     const res = await fetchWithTimeout(
-      AA_INDEX_V5_PAGE,
+      `https://artificialanalysis.ai/evaluations/${page}`,
       {
         headers: {
           "User-Agent": SCRAPE_USER_AGENT,
@@ -439,16 +447,33 @@ async function fetchAAIndexV5(): Promise<AAIndexV5Entry[]> {
       HOME_FETCH_TIMEOUT_MS,
     );
     if (!res.ok) {
-      logEvent("warn", "source.aa_index_v5_failed", { status: res.status });
+      logEvent("warn", "source.aa_evaluation_page_failed", { page, status: res.status });
       return [];
     }
-    const entries = parseAAIndexV5(await res.text());
-    if (entries.length === 0) logEvent("warn", "source.aa_index_v5_empty");
+    const entries = parseAAEvaluationPage(key, await res.text());
+    if (entries.length === 0) logEvent("warn", "source.aa_evaluation_page_empty", { page });
     return entries;
   } catch (error) {
-    logEvent("warn", "source.aa_index_v5_interrupted", { reason: errorReason(error) });
+    logEvent("warn", "source.aa_evaluation_page_interrupted", { page, reason: errorReason(error) });
     return [];
   }
+}
+
+/**
+ * Scores of the evaluations the API leaves gaps in, from each AA evaluation
+ * page (`AA_EVALUATION_PAGES`); a page that fails only leaves its key out.
+ */
+async function fetchAAIndexV5(): Promise<AAIndexV5Entry[]> {
+  const pages = Object.entries(AA_EVALUATION_PAGES) as [AAIndexV5Key, { page: string }][];
+  const lists: AAIndexV5Entry[][] = [];
+  for (let i = 0; i < pages.length; i += AA_EVALUATION_PAGE_CONCURRENCY) {
+    lists.push(...await Promise.all(
+      pages.slice(i, i + AA_EVALUATION_PAGE_CONCURRENCY).map(([key, { page }]) => fetchAAEvaluationPage(key, page)),
+    ));
+  }
+  const entries = combineAAIndexV5Entries(lists);
+  if (entries.length === 0) logEvent("warn", "source.aa_index_v5_empty");
+  return entries;
 }
 
 async function fetchAALanguageModels(): Promise<LLMModel[]> {

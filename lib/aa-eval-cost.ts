@@ -1,8 +1,10 @@
 /*
- * Per-task figures Artificial Analysis computes in the browser for its agentic
- * evaluation pages, from a model's published token counts
- * (`canonicalEvalTokenCounts[<evaluation>]`, totals over the whole task set),
- * prices, cache hit rate and output speed.
+ * Per-task figures of Artificial Analysis's agentic evaluation pages. AA now
+ * publishes each model's totals over the whole task set (`tokenCounts`,
+ * `evalCost`) and its time per task (`evalTimePerTask`); its pages divide the
+ * totals by the task count. Before, a page sent token counts
+ * (`canonicalEvalTokenCounts[<evaluation>]`), prices, cache hit rate and output
+ * speed, and AA computed the figures from those; that layout is still read.
  */
 
 type Props = Record<string, unknown>;
@@ -19,8 +21,34 @@ export interface AaEvalPerTask {
   /** Answer plus reasoning tokens per task. */
   output_tokens: number | null;
   cost_usd: number | null;
-  /** Decode time per task: output tokens over output speed, without TTFT or overhead. */
+  /** Time per task as AA publishes it, or, in the older layout, decode time: output tokens over output speed. */
   time_seconds: number | null;
+}
+
+/**
+ * Figures of a model record in either layout: the published totals when the
+ * record carries them, the older token counts and prices otherwise.
+ */
+export function aaEvalFigures(model: Props, evaluation: string, tasks: number): AaEvalPerTask {
+  return "tokenCounts" in model || "evalCost" in model || "evalTimePerTask" in model
+    ? aaPublishedPerTask(model, tasks)
+    : aaEvalPerTask(model, evaluation, tasks);
+}
+
+/**
+ * Per-task figures from the totals AA publishes, divided as its pages do:
+ * output tokens only when some were counted, cost from the total evaluation
+ * cost, time as published.
+ */
+export function aaPublishedPerTask(model: Props, tasks: number): AaEvalPerTask {
+  const tokens = isProps(model.tokenCounts) ? model.tokenCounts : {};
+  const output = count(tokens.outputTokens);
+  const total = isProps(model.evalCost) ? count(model.evalCost.total) : null;
+  return {
+    output_tokens: output ? output / tasks : null,
+    cost_usd: total === null ? null : total / tasks,
+    time_seconds: count(model.evalTimePerTask),
+  };
 }
 
 /**

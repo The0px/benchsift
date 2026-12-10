@@ -92,7 +92,7 @@ performed by this implementation.
 Artificial Analysis's V2 language models endpoint names some evaluations
 differently from the catalogue: `aa_briefcase_elo`, `frontiercode_v2_0` and
 `mlcr_overall` are stored as `aa_briefcase`, `frontiercode_2_0` and `mlcr_aa`.
-The Intelligence Index page's `initialModels` array fills the gaps the API
+AA's evaluation pages fill the gaps the API
 leaves and never replaces an API value; it is also the only source for
 VIALS-AA (`vialsScore`, its pass^3 score) and MKA (`mka_aa`, the Climb WSR
 `mkaClimbWsr`; the regression WSR and per-vertical breakdowns are left out).
@@ -107,7 +107,23 @@ is stored as `terminalbench_v4_1`, and `terminalbench_v4_0` stays as its own
 key so older results keep their label. FrontierPhysics (`frontierphysics`, its
 headline score; the pass@1, verifier and per-domain breakdowns are left out) is
 read from the same array. The page's cyber fields (`cweBench`, `deepsecBench`,
-`cybergymE2e`) stay out: the Cyber Index page supplies them.
+`cybergymE2e`) stay out: the Cyber Index page supplies them. Since December
+2026 the Intelligence Index page publishes only the index itself, so these keys
+are read from each evaluation's own page instead (`AA_EVALUATION_PAGES` in
+`lib/aa-index-v5.ts`, four pages at a time): its `initialModels` carry the
+evaluation's `score`, and Omniscience's `accuracy`. HealthBench's page scores
+`healthbench_professional`; CritPt v2's hard subset and HealthBench's consumer
+score have no page, so only the API supplies them. A page that fails only
+leaves its key out (`source.aa_evaluation_page_failed`).
+
+The Cyber Index reads the `initialModels` array of
+`/evaluations/artificial-analysis-cyber-index`. Since December 2026 a record
+gives the index as `score`, its refusal rate as `refusalRate`, and each
+benchmark's score, refusal rate and cost per task keyed by evaluation
+(`scoreByEvaluation`, `refusalRateByEvaluation`, `costPerTaskByEvaluation`);
+the index's cost per task is `evalCost.total` over its 262 tasks
+(120 + 11 + 131), as AA's page divides it. The older layout (`cyberIndex`,
+`cweBench`…, token counts and prices) is still read.
 
 The sitemap import accepts only direct `/models/<slug>` locations. Nested
 creator pages such as `/models/creators/xai` are never scraped as models.
@@ -219,7 +235,10 @@ model catalogue. Artificial Analysis's `/agents/coding-agents` RSC response
 contains a highlights array and a full `benchmarkRows` array. The JSON-only
 parser resolves Flight property references to retain the full list; unresolved
 references reject the snapshot. Component IDs and labels come from the source,
-so Terminal-Bench v4 and DeepSWE v1.1 never overwrite historical v2/v1 fields.
+so Terminal-Bench v4 and DeepSWE v1.1 never overwrite historical v2/v1 fields. A row's
+model is the release after the colon of `agentRelease.key`
+(`Claude Code:claude-fable-5-2`) since AA dropped `hostModelSlug` in December
+2026; a compound configuration has none and links to no model page.
 
 DeepSWE reads its versioned public leaderboard artifacts. The default view keeps
 the best measured effort per provider/model/harness; all efforts and historical
@@ -227,10 +246,14 @@ v1 results remain selectable. Published cost assumptions are preserved. Neither
 missing harness names nor missing run counts are inferred.
 
 FrontierCode reads the `initialModels` array of Artificial Analysis's
-`/evaluations/frontiercode` RSC response, keeping only models with a published
-score in `[0, 1]`; a measured zero stays a score. AA's page computes cost, time
-and tokens per task in the browser from published fields; BenchSift applies the
-same formulas over the 100-task Main set: cache hits at the cache-hit price,
+`/evaluations/frontiercode-2-0` RSC response, keeping only models with a
+published score in `[0, 1]` (`score`, `frontierCode20` before December 2026); a
+measured zero stays a score. AA now publishes each model's totals over the 132
+tasks (`tokenCounts`, `evalCost`) and its time per task (`evalTimePerTask`);
+like AA's page, BenchSift divides output tokens and `evalCost.total` by the task
+count and shows the time as published (`lib/aa-eval-cost.ts`). Before, AA's
+page computed these in the browser from token counts and prices, and BenchSift
+applied the same formulas, which the older layout still gets: cache hits at the cache-hit price,
 other input at the cache-write price (else the input price), output at the
 output price, and time as output tokens over output speed. Tests pin these to
 the values AA displays. A model without a cache hit rate or with zero prices has
@@ -492,16 +515,30 @@ streams the same results for each compared model through
 leader and leaderboard size through `fetchBenchmarkHub`, from the summaries the
 pages themselves show; neither has a cache of its own.
 
+The Openness Index reads the leaderboard element's `models` array of Artificial
+Analysis's `/evaluations/artificial-analysis-openness-index` RSC response: every
+rated model (361 at launch) by AA id, with its index (0–100, from 18 points),
+availability (0–6), transparency (0–12) and the access and licence scores
+(0–3) of its pre- and post-training data. The list gives no slug: the chart's
+`initialModels` add the slug, creator slug and open-weights flag of the
+models it charts, joined by id, and a creator otherwise takes its slug from
+its logo's file name. Rows join the catalogue by AA id, then by that slug. The
+Intelligence Index AA lists beside each model is shown as published (most
+rows have none). The methodology points are not split out per row: AA
+publishes them only for the charted models.
+
 AA-3D reads the same `initialModels` array from Artificial Analysis's
-`/evaluations/aa-3d` RSC response, keeping models with a positive `aa3dElo`, and
-joins the 95% interval from the leaderboard element's `models` prop by AA id;
-an interval published for a different Elo is dropped. The reference model AA
+`/evaluations/aa-3d` RSC response, keeping models with a positive Elo (`score`,
+`aa3dElo` before December 2026). The 95% interval sits on the record itself
+(`lower95ci`, `upper95ci`), or, in the older layout, in the leaderboard
+element's `models` prop, joined by AA id; an interval that does not bracket the
+Elo is dropped. The reference model AA
 fixes at 1,000 has a zero-width interval and is shown as the reference. Cost
-and output tokens per scene reuse the FrontierCode formulas
-(`lib/aa-eval-cost.ts`) over the 55 tasks, which reproduces the live AA page;
+and output tokens per scene are read as FrontierCode's are, over the 55 tasks;
 the launch article's figures for "Default Fallback" Claude configurations also
 price fallback-served turns and are not reproduced. The median turn count comes
-from `aa3dBreakdown.turns.p50`. Rows join the catalogue as FrontierCode's do.
+from `turnsPerScene.p50` (`aa3dBreakdown.turns.p50` before), the tool calls
+from `toolCallsPerScene`. Rows join the catalogue as FrontierCode's do.
 
 The Decision Index reads the `contestants` array of Artificial Analysis's
 `/evaluations/artificial-analysis-decision-index` RSC response: the published
@@ -549,7 +586,9 @@ AA-PersonalityBench reads the `judgedPool` array of Artificial Analysis's
 `/evaluations/aa-personalitybench` RSC response: one Elo per model and trait,
 which says how strongly the model shows the trait, not how good it is. AA
 sends the scores of its charted models on the chart's own `initialModels` list
-and points to them from the pool, so they are joined back by slug; a row whose
+and points to them from the pool, so they are joined back by slug. Since
+December 2026 AA sends no pool, only the charted models (11 at the time) with
+their `judged.scores`, and those are the rows; a row whose
 scores cannot be sourced is dropped. Elos can be negative. Trait labels and
 definitions sit in a record that follows text rows on the same line, so they
 are read from the payload text by brace matching; the trait-to-index grouping

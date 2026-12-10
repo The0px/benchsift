@@ -113,6 +113,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           live("/benchmarks/decision-index"),
           catalogue("/benchmarks/cyber", 0.8),
           live("/benchmarks/safety"),
+          live("/benchmarks/openness"),
           live("/benchmarks/robotics"),
           live("/benchmarks/personality"),
           live("/benchmarks/open-asr"),

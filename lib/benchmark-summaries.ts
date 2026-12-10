@@ -22,6 +22,7 @@ import type { HermesIndexData } from "@/lib/hermes-index-data";
 import type { LeaderboardData, LeaderboardSpec } from "@/lib/leaderboard-data";
 import type { AndroidBenchData } from "@/lib/android-bench-data";
 import type { AaSafetyData } from "@/lib/aa-safety-data";
+import type { OpennessData } from "@/lib/openness-data";
 import type { CodingAgent } from "@/lib/coding-agents";
 import type { TakeawayKey } from "@/lib/i18n";
 import { summarizeRanking, type RankingSummary } from "@/lib/data-summary";
@@ -218,6 +219,26 @@ export function aaSafetySummary(data: AaSafetyData & { catalog: Record<string, F
     summary: summarizeRanking(data.rows.map((row) => ({
       name: row.name,
       href: modelHref(data.catalog[row.slug]?.slug),
+      score: row.index,
+      cost: null,
+      time: null,
+    }))),
+    updatedAt: data.fetched_at ?? null,
+    unit: "models",
+    costUnit: "perTask",
+    formatScore: (value, lang) => formatNumber(value, lang, 1),
+    formatSpeed: () => null,
+  };
+}
+
+/** Openness Index rows are keyed by AA id in the catalogue match. */
+export function opennessSummary(data: OpennessData & { catalog: Record<string, FrontierCodeModelInfo> }): BenchmarkSummary {
+  return {
+    benchmark: "Artificial Analysis Openness Index",
+    page: "openness",
+    summary: summarizeRanking(data.rows.map((row) => ({
+      name: row.name,
+      href: modelHref(data.catalog[row.id]?.slug),
       score: row.index,
       cost: null,
       time: null,

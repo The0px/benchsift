@@ -17,7 +17,7 @@ type Hue = "ramp" | "tint" | "aa" | "datacurve" | "cognition" | "epoch" | "curso
 
 const HUES: Partial<Record<string, Hue>> = {
   deepswe: "datacurve", frontiercode: "cognition", frontiermath: "epoch", cursorbench: "cursor", hermes: "nous", android: "android",
-  agents: "aa", decision: "aa", cyber: "aa", safety: "aa", personality: "aa", aa3d: "aa", robotics: "aa", openasr: "huggingface", harness: "huggingface", mteb: "mteb", lmarena: "lmarena", arcagi: "arcprize", matharena: "matharena",
+  agents: "aa", decision: "aa", cyber: "aa", safety: "aa", openness: "aa", personality: "aa", aa3d: "aa", robotics: "aa", openasr: "huggingface", harness: "huggingface", mteb: "mteb", lmarena: "lmarena", arcagi: "arcprize", matharena: "matharena",
 };
 
 /** Decorative; position it from the caller. */

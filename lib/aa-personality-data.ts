@@ -162,19 +162,22 @@ function indexTraits(records: ReadonlyMap<string, unknown>): Map<string, string>
 export function parsePersonality(payload: string): Omit<PersonalityData, "fetched_at"> {
   const records = parseFlightRecords(payload);
   const [pool] = findFlightElementProps(records, (props) => Array.isArray(props.judgedPool));
-  if (!pool) return { rows: [], traits: [], indexes: [] };
+  const chartedModels = findFlightElementProps(records, (props) => Array.isArray(props.initialModels))
+    .flatMap((props) => props.initialModels as unknown[]);
 
   const charted = new Map<string, Record<string, number>>();
-  for (const props of findFlightElementProps(records, (props) => Array.isArray(props.initialModels))) {
-    for (const model of props.initialModels as unknown[]) {
-      const slug = isProps(model) ? text(model.slug) : null;
-      const scores = isProps(model) ? eloScores(path(model, ["judged", "scores"])) : null;
-      if (slug && scores && !charted.has(slug)) charted.set(slug, scores);
-    }
+  for (const model of chartedModels) {
+    const slug = isProps(model) ? text(model.slug) : null;
+    const scores = isProps(model) ? eloScores(path(model, ["judged", "scores"])) : null;
+    if (slug && scores && !charted.has(slug)) charted.set(slug, scores);
   }
 
+  // AA no longer sends the full judged pool: the charted models are then the judged ones.
+  const judged = pool ? (pool.judgedPool as unknown[]) : chartedModels;
+  if (!judged.length) return { rows: [], traits: [], indexes: [] };
+
   const seen = new Set<string>();
-  const rows = (pool.judgedPool as unknown[]).flatMap((model): PersonalityRow[] => {
+  const rows = judged.flatMap((model): PersonalityRow[] => {
     if (!isProps(model)) return [];
     const slug = text(model.slug);
     const name = text(model.name);
