@@ -114,6 +114,84 @@ export function parseAAIndexV5(payload: string): AAIndexV5Entry[] {
 }
 
 /**
+ * The evaluation page each key is read from, and the field of its records that
+ * holds the key's value. Since December 2026 the Intelligence Index page sends
+ * only the index, while each evaluation page sends its own charted models with
+ * their `score`. CritPt v2's hard subset and HealthBench's consumer score have
+ * no page of their own: the API alone supplies them.
+ */
+export const AA_EVALUATION_PAGES: Partial<Record<AAIndexV5Key, { page: string; field: string }>> = {
+  frontiercode_2_0: { page: "frontiercode-2-0", field: "score" },
+  terminalbench_science: { page: "terminal-bench-science", field: "score" },
+  hle_diamond: { page: "hle-diamond", field: "score" },
+  critpt_v2: { page: "critpt-v2", field: "score" },
+  automationbench_aa: { page: "automationbench-aa", field: "score" },
+  gdp_pdf: { page: "gdp-pdf", field: "score" },
+  aa_briefcase: { page: "aa-briefcase", field: "score" },
+  terminalbench_v4_1: { page: "terminalbench-4-1", field: "score" },
+  terminalbench_v4_0: { page: "terminalbench-4-0", field: "score" },
+  mmmu_pro: { page: "mmmu-pro", field: "score" },
+  critpt: { page: "critpt", field: "score" },
+  frontiercode_v1_1: { page: "frontiercode", field: "score" },
+  vials_aa: { page: "vials-aa", field: "score" },
+  apex_agents: { page: "apex-agents-aa", field: "score" },
+  itbench_aa: { page: "itbench-aa", field: "score" },
+  gdpval: { page: "gdpval-aa", field: "score" },
+  // The page's `score` is the net Omniscience Index; the catalogue key is the accuracy.
+  omniscience: { page: "omniscience", field: "accuracy" },
+  harvey_lab_aa: { page: "harvey-lab-aa", field: "score" },
+  mlcr_aa: { page: "mlcr-aa", field: "score" },
+  healthbench_professional: { page: "healthbench", field: "score" },
+  analyst_agent_aa: { page: "aa-analyst-agent", field: "score" },
+  enterprise_ops_gym_aa: { page: "enterprise-ops-gym-aa", field: "score" },
+  code2video_aa: { page: "code2video-aa", field: "score" },
+  mka_aa: { page: "mka", field: "score" },
+  frontierphysics: { page: "frontierphysics", field: "score" },
+  tau_banking: { page: "tau3-banking", field: "score" },
+  terminalbench_v2_1: { page: "terminalbench-2-1", field: "score" },
+};
+
+/**
+ * Parses one evaluation page for one key. A configuration needs a valid slug
+ * and a value in the key's range; a measured zero is kept and duplicates keep
+ * their first occurrence.
+ */
+export function parseAAEvaluationPage(key: AAIndexV5Key, payload: string): AAIndexV5Entry[] {
+  const source = AA_EVALUATION_PAGES[key];
+  if (!source) return [];
+  const [props] = findFlightElementProps(parseFlightRecords(payload), (props) => Array.isArray(props.initialModels));
+  if (!props) return [];
+  const seen = new Set<string>();
+  return (props.initialModels as unknown[]).flatMap((model): AAIndexV5Entry[] => {
+    if (!isProps(model)) return [];
+    const slug = text(model.slug);
+    const value = score(key, model[source.field]);
+    if (!slug || !SLUG_PATTERN.test(slug) || seen.has(slug) || value === null) return [];
+    seen.add(slug);
+    return [{ aa_id: text(model.id), slug, scores: { [key]: value } }];
+  });
+}
+
+/** Joins the entries of several pages into one per configuration, by AA id, then slug; a first value wins. */
+export function combineAAIndexV5Entries(lists: readonly (readonly AAIndexV5Entry[])[]): AAIndexV5Entry[] {
+  const combined: AAIndexV5Entry[] = [];
+  const byKey = new Map<string, AAIndexV5Entry>();
+  for (const entry of lists.flat()) {
+    let target = (entry.aa_id ? byKey.get(`id:${entry.aa_id}`) : undefined) ?? byKey.get(`slug:${entry.slug}`);
+    if (target) {
+      for (const [key, value] of Object.entries(entry.scores) as [AAIndexV5Key, number][]) target.scores[key] ??= value;
+      target.aa_id ??= entry.aa_id;
+    } else {
+      target = { aa_id: entry.aa_id, slug: entry.slug, scores: { ...entry.scores } };
+      combined.push(target);
+    }
+    byKey.set(`slug:${entry.slug}`, target);
+    if (target.aa_id) byKey.set(`id:${target.aa_id}`, target);
+  }
+  return combined;
+}
+
+/**
  * Adds the scores to AA catalogue models, matched by AA id, then slug. A key
  * the API already filled, zero included, keeps the API value.
  */

@@ -11,6 +11,8 @@ interface AAAgentRow {
   agentName?: string;
   provider?: string;
   hostModelSlug?: string;
+  /** `<agent>:<model release slug>`; AA's rows carry it since December 2026, in place of `hostModelSlug`. */
+  agentRelease?: { key?: unknown } | null;
   display?: {
     agent?: string;
     model?: string;
@@ -137,6 +139,8 @@ function effortFromSuffix(model: AAAgentRow["model"]): { name: string; effort: s
   return { name: qualifiers.length ? `${name.trim()} (${qualifiers.join(", ")})` : name.trim(), effort };
 }
 
+const RELEASE_SLUG = /^[a-z0-9][a-z0-9._-]{0,119}$/;
+
 export function parseCodingAgents(payload: string): CodingAgent[] {
   const rows = extractRowsFromRSC(payload);
   if (!Array.isArray(rows)) return [];
@@ -148,7 +152,10 @@ export function parseCodingAgents(payload: string): CodingAgent[] {
     const hostSlug =
       typeof row.hostModelSlug === "string" ? row.hostModelSlug : "";
     const [hostRaw, ...modelRest] = hostSlug.split("_");
-    const modelSlug = modelRest.join("_") || hostSlug;
+    const releaseKey = typeof row.agentRelease?.key === "string" ? row.agentRelease.key : "";
+    const releaseSlug = releaseKey.slice(releaseKey.lastIndexOf(":") + 1);
+    const modelSlug =
+      modelRest.join("_") || hostSlug || (releaseKey.includes(":") && RELEASE_SLUG.test(releaseSlug) ? releaseSlug : "");
     const components = Array.isArray(row.evals)
       ? row.evals
       : Array.isArray(row.componentScores)
