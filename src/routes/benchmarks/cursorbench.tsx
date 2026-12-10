@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { fetchCursorBenchData } from "@/lib/server-fns";
-import { parseCursorBenchSearch, type CursorBenchSearch } from "@/lib/cursorbench-data";
-import { CursorBenchView, CURSORBENCH_SOURCE_URL } from "@/components/cursorbench/cursorbench-view";
+import { CURSORBENCH_SOURCE_URL, parseCursorBenchSearch, type CursorBenchSearch } from "@/lib/cursorbench-data";
+import { CursorBenchView } from "@/components/cursorbench/cursorbench-view";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { benchmarkHead } from "@/lib/route-seo";

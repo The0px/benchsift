@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import {
   Asset,
+  type ErrorComponentProps,
   Outlet,
   createRootRoute,
   Scripts,
@@ -14,7 +15,7 @@ import { Providers } from "@/components/providers";
 import { RouteError } from "@/components/error-page";
 import { WebMcpProvider } from "@/components/webmcp-provider";
 import { fetchPreferences } from "@/lib/server-fns";
-import { useI18n } from "@/lib/i18n";
+import { loadTranslations, useI18n } from "@/lib/i18n";
 import { SITE_NAME, seo, websiteJsonLd } from "@/lib/seo";
 import { localeFromPath } from "@/lib/locale";
 import { PAGE_MOTION, pageThemeOf, type PageTheme } from "@/lib/page-theme";
@@ -26,7 +27,12 @@ import appCss from "../styles/globals.css?url";
 
 export const Route = createRootRoute({
   // The language is the URL's: /fr/... is French, everything else English.
-  beforeLoad: ({ location }) => ({ lang: localeFromPath(new URL(location.publicHref, "http://localhost").pathname) }),
+  // Its strings load here, before any head or render reads them.
+  beforeLoad: async ({ location }) => {
+    const lang = localeFromPath(new URL(location.publicHref, "http://localhost").pathname);
+    await loadTranslations(lang);
+    return { lang };
+  },
   head: ({ match }) => ({
     meta: [
       { charSet: "utf-8" },
@@ -61,13 +67,7 @@ export const Route = createRootRoute({
   // Reads language/theme cookies so the document renders with the right
   // preferences on the server (replaces the Next.js `cookies()` call).
   loader: async () => fetchPreferences(),
-  errorComponent: (props) => (
-    <RootDocument>
-      <Providers initialLang="en" initialTheme="system">
-        <RouteError {...props} />
-      </Providers>
-    </RootDocument>
-  ),
+  errorComponent: RootError,
   component: RootComponent,
 });
 
@@ -85,6 +85,19 @@ function RootComponent() {
         <MobileTabBar />
         <WebMcpProvider />
         <Motion />
+      </Providers>
+    </RootDocument>
+  );
+}
+
+/** An error the root itself raised, in the language of the address (loaded first by `beforeLoad`). */
+function RootError(props: ErrorComponentProps) {
+  const pathname = useRouterState({ select: (state) => state.location.publicHref });
+  const lang = localeFromPath(new URL(pathname, "http://localhost").pathname);
+  return (
+    <RootDocument lang={lang}>
+      <Providers initialLang={lang} initialTheme="system">
+        <RouteError {...props} />
       </Providers>
     </RootDocument>
   );

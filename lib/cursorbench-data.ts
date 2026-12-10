@@ -1,6 +1,9 @@
 import { catalogSlug } from "./catalog-slug";
 import { cellText } from "./html-text";
 
+/** The leaderboard page this parser reads, and the page credited as the source. */
+export const CURSORBENCH_SOURCE_URL = "https://cursor.com/cursorbench";
+
 /*
  * Cursor's CursorBench leaderboard, read from the server-rendered table of
  * https://cursor.com/cursorbench. Cursor names each row by model and

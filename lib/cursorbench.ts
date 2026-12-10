@@ -2,17 +2,16 @@ import "@tanstack/react-start/server-only";
 
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
-import { parseCursorBench, type CursorBenchData } from "./cursorbench-data";
+import { CURSORBENCH_SOURCE_URL, parseCursorBench, type CursorBenchData } from "./cursorbench-data";
 export type { CursorBenchData, CursorBenchRow } from "./cursorbench-data";
 
-const CURSORBENCH_URL = "https://cursor.com/cursorbench";
 const FETCH_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 21_600; // 6h
 
 const getCursorBenchDataCached = cached(
   async (): Promise<CursorBenchData> => {
     const res = await fetchWithRetry(
-      CURSORBENCH_URL,
+      CURSORBENCH_SOURCE_URL,
       { headers: { Accept: "text/html", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.nxtaigen.com)" } },
       { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
     );

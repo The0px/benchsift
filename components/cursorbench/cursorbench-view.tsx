@@ -10,6 +10,7 @@ import { SegmentedControl } from "@/components/segmented-control";
 import { Badge } from "@/components/ui/badge";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import {
+  CURSORBENCH_SOURCE_URL,
   cursorBenchSlugCandidates,
   parseCursorBenchSearch,
   selectCursorBenchRows,
@@ -23,8 +24,6 @@ import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
-
-export const CURSORBENCH_SOURCE_URL = "https://cursor.com/cursorbench";
 
 export type CursorBenchPageData = CursorBenchData & { catalog: Record<string, CatalogRunInfo> };
 

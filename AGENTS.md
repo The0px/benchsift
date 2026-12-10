@@ -52,7 +52,7 @@ disagree with this file, correct this file in the same change.
 | Kind of a model (text, image, speech…) | `lib/model-kind.ts` |
 | Normal and Advanced | `lib/view-mode.tsx` (cookie, `data-view-mode`), `components/view-mode-toggle.tsx`, `components/more-in-advanced.tsx`, `src/styles/globals.css` ("Level of detail") |
 | Benchmarks on the home page | `lib/benchmark-hub.ts` (`BENCHMARK_ADDED_ON`, `benchmarkNews`) |
-| Translations, locale, SEO | `lib/i18n.tsx`, `lib/locale.ts`, `lib/seo.ts`, `lib/route-seo.ts` |
+| Translations, locale, SEO | `lib/i18n.tsx` (types, loading), `lib/i18n-en.tsx` and `lib/i18n-fr.tsx` (one chunk per language), `lib/locale.ts`, `lib/seo.ts`, `lib/route-seo.ts` |
 | Shared UI | `components/ui/`, `components/benchmark-page.tsx`, `src/styles/globals.css` |
 | Page themes (colours, manner of arriving) | `lib/page-theme.ts`, `src/styles/globals.css` (`data-page-theme`, `data-page-motion`) |
 | Motion (arrivals, presses, what opens, rows that change rank, list-to-page travel, the paw that changes the level of detail) | `src/styles/globals.css` ("Motion": how things move), `lib/motion.ts` (when), `lib/motion-detail.ts` (the paw), `components/motion.tsx`, `components/title-letters.tsx` |
@@ -135,7 +135,8 @@ the source does not publish.
 - Register the route everywhere it is listed: `components/nav-links.ts`,
   `src/routes/sitemap[.]xml.ts`, `components/webmcp-provider.tsx`,
   `lib/agent-discovery.ts`, `server/plugins/logging.ts`, and the `nav`, `seo`,
-  and page blocks of `lib/i18n.tsx`.
+  and page blocks of `lib/i18n.tsx` (types), `lib/i18n-en.tsx`, and
+  `lib/i18n-fr.tsx`.
 - Source text published in English only is translated in a dedicated
   `lib/<benchmark>-fr.ts`, keyed by the source id; an untranslated id keeps its
   English source.
@@ -159,9 +160,10 @@ the source does not publish.
 
 ## Product behavior
 
-- French and English stay in parity in `lib/i18n.tsx`. Every page has an
-  address per language (`/models`, `/fr/models`); the browser language is
-  suggested, never forced.
+- French and English stay in parity in `lib/i18n-en.tsx` and `lib/i18n-fr.tsx`,
+  typed by `Translations` in `lib/i18n.tsx`. A page loads only its own
+  language's file. Every page has an address per language (`/models`,
+  `/fr/models`); the browser language is suggested, never forced.
 - Shareable state lives in the URL: filters, selection, comparison, and the
   chosen benchmark view. Omit default values from the URL.
 - Normal and Advanced are one choice for the whole site, kept in a cookie

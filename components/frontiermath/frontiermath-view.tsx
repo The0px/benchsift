@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import type { FrontierMathModelInfo } from "@/lib/frontiermath-catalog";
 import {
   DEFAULT_FRONTIERMATH_TIER,
+  FRONTIERMATH_SOURCE_URL,
   parseFrontierMathSearch,
   selectFrontierMathRows,
   type FrontierMathData,
@@ -22,8 +23,6 @@ import { formatDate, formatNumber, formatPercent } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey } from "@/lib/provider-map";
-
-export const FRONTIERMATH_SOURCE_URL = "https://epoch.ai/frontiermath/tiers-1-4";
 
 export type FrontierMathPageData = FrontierMathData & { catalog: Record<string, FrontierMathModelInfo> };
 
