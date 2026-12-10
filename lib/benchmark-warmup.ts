@@ -20,6 +20,8 @@ import { getMathArenaData } from "./matharena";
 import { getMtebData } from "./mteb";
 import { getOpenAsrData } from "./open-asr";
 import { getOpennessData } from "./openness";
+import { reportProgress } from "./refresh-progress";
+import { waitForLoads, watchLoads } from "./revalidate-cache";
 
 /** The source of every benchmark page, read in turn so no source is hit in a burst. */
 const SOURCES: ReadonlyArray<() => Promise<unknown>> = [
@@ -33,13 +35,31 @@ let running: Promise<void> | null = null;
 /**
  * Loads every benchmark page's source into its process cache, so the first
  * visitor after a start, or after a source's six hours ran out, does not wait
- * on it. Each getter never throws and keeps its own failure cooldown.
+ * on it. Each getter never throws and keeps its own failure cooldown. A source
+ * past its six hours answers at once and reloads in the background: each one
+ * is waited for before the next starts, and every reload is reported.
  */
 export function warmBenchmarkCaches(): Promise<void> {
   running ??= (async () => {
     const started = Date.now();
-    for (const read of SOURCES) await read().catch(() => undefined);
-    logEvent("info", "benchmarks.warmed", { sources: SOURCES.length, durationMs: Date.now() - started });
+    let updated = 0;
+    let failed = 0;
+    const stop = watchLoads((label, ok) => {
+      if (ok) updated++;
+      else failed++;
+      reportProgress(ok ? `Benchmark ${label} updated` : `Benchmark ${label} unavailable, previous data kept`);
+    });
+    try {
+      for (const read of SOURCES) {
+        await read().catch(() => undefined);
+        await waitForLoads();
+      }
+    } finally {
+      stop();
+    }
+    const current = Math.max(0, SOURCES.length - updated - failed);
+    reportProgress(`Benchmarks: ${updated} updated, ${current} already up to date${failed ? `, ${failed} unavailable` : ""}`);
+    logEvent("info", "benchmarks.warmed", { sources: SOURCES.length, updated, failed, durationMs: Date.now() - started });
   })().finally(() => { running = null; });
   return running;
 }

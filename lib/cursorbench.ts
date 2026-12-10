@@ -21,7 +21,7 @@ const getCursorBenchDataCached = cached(
     return { ...data, fetched_at: new Date().toISOString() };
   },
   ["cursorbench-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "CursorBench" },
 );
 
 let retryAt = 0;

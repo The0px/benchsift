@@ -27,7 +27,7 @@ const getAaSafetyDataCached = cached(
     return { rows, fetched_at: new Date().toISOString() };
   },
   ["aa-safety-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "Safety Index" },
 );
 
 let retryAt = 0;

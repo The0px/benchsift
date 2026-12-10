@@ -41,7 +41,7 @@ const getLmArenaCached = cached(
     return { boards, fetched_at: new Date().toISOString() };
   },
   ["lmarena-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "LMArena" },
 );
 
 let retryAt = 0;

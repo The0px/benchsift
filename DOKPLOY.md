@@ -86,9 +86,14 @@ setting; this image does not install Bash. The `refresh-cache` script uses the
 Node-compatible HTTP client provided by Bun with a configurable timeout because
 the full upstream refresh can take longer than the default request timeout.
 
-The command prints timestamped progress, the total duration, model counts by
-source, retry counts, and a final persisted-cache check. During long refreshes it
-prints a heartbeat every 30 seconds. It exits with a failure if the refresh or
+The command prints what the refresh does as it happens, in plain lines
+(`FrontierMath: 412 scores`, `Model capabilities: 600/1830`, `Benchmark
+FrontierCode updated`), then the total duration, model counts by source, retry
+counts, and a final persisted-cache check. It asks `/api/cron/refresh` for
+`application/x-ndjson`, which streams those lines and then the result; other
+callers keep the single JSON answer. After the catalogue, it waits while the
+benchmark pages' sources past their six hours reload. When nothing is said for
+30 seconds it prints `Still working`. It exits with a failure if the refresh or
 cache verification fails, including an empty catalogue, stale cache or mismatched
 count. Both endpoints require the bearer secret. For automation that consumes
 JSON, use `bun run refresh-cache --json` for one sanitized success summary.

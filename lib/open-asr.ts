@@ -24,7 +24,7 @@ const getOpenAsrDataCached = cached(
     return { ...data, fetched_at: new Date().toISOString() };
   },
   ["open-asr-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "Open ASR Leaderboard" },
 );
 
 let retryAt = 0;

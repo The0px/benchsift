@@ -20,6 +20,27 @@ const MAX_ENTRIES = 128;
 const STALE_RETRY_MS = 30_000;
 let expiryTimer: ReturnType<typeof setTimeout> | undefined;
 
+/** Told when a labelled cache finished loading from its source, or failed to. */
+type LoadListener = (label: string, ok: boolean) => void;
+const loadListeners = new Set<LoadListener>();
+
+export function watchLoads(listener: LoadListener): () => void {
+  loadListeners.add(listener);
+  return () => { loadListeners.delete(listener); };
+}
+
+/** Settles once every load running now has finished, failed ones included. */
+export async function waitForLoads(): Promise<void> {
+  await Promise.allSettled(pending.values());
+}
+
+function notifyLoad(label: string | undefined, ok: boolean) {
+  if (!label) return;
+  for (const listener of loadListeners) {
+    try { listener(label, ok); } catch { /* A listener never changes what the cache returns. */ }
+  }
+}
+
 function scheduleExpiry() {
   clearTimeout(expiryTimer);
   if (!memory.size) return;
@@ -37,7 +58,12 @@ function scheduleExpiry() {
 export function cached<Args extends unknown[], T>(
   fn: (...args: Args) => Promise<T>,
   keyParts: string[],
-  options: { revalidate: number; serveStale?: boolean },
+  options: {
+    revalidate: number;
+    serveStale?: boolean;
+    /** A name a person would recognise, given to `watchLoads` listeners. */
+    label?: string;
+  },
 ): (...args: Args) => Promise<T> {
   const lifetime = options.revalidate * 1000;
   const staleWindow = options.serveStale ? lifetime : 0;
@@ -48,6 +74,7 @@ export function cached<Args extends unknown[], T>(
     const request = Promise.resolve()
       .then(() => fn(...args))
       .then((value) => {
+        notifyLoad(options.label, true);
         // Zero TTL shares concurrent work without retaining a second catalogue.
         if (lifetime <= 0) return value;
         memory.delete(key);
@@ -57,6 +84,9 @@ export function cached<Args extends unknown[], T>(
         memory.set(key, { value, expires: now + lifetime, staleUntil: now + lifetime + staleWindow });
         scheduleExpiry();
         return value;
+      }, (error: unknown) => {
+        notifyLoad(options.label, false);
+        throw error;
       })
       .finally(() => pending.delete(key));
     pending.set(key, request);

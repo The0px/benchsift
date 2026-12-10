@@ -52,7 +52,7 @@ const getDeepSweDataCached = cached(
     };
   },
   ["deepswe-versioned-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "DeepSWE" },
 );
 
 let retryAt = 0;

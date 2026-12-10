@@ -30,7 +30,7 @@ const getMtebCached = cached(
     return { boards, fetched_at: new Date().toISOString() };
   },
   ["mteb-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "MTEB" },
 );
 
 let retryAt = 0;

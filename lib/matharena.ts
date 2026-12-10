@@ -21,7 +21,7 @@ const getMathArenaCached = cached(
     return { ...data, fetched_at: new Date().toISOString() };
   },
   ["matharena-data"],
-  { revalidate: CACHE_SECONDS, serveStale: true },
+  { revalidate: CACHE_SECONDS, serveStale: true, label: "MathArena" },
 );
 
 let retryAt = 0;
