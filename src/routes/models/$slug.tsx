@@ -13,11 +13,10 @@ import {
   isTextOutputModel,
   mediaBenchmarkValues,
   speechScoreValues,
-  shouldIndexModelPage,
   textMetricValue,
 } from "@/lib/model-metrics";
 import { formatMoney, formatNumber, formatSpeed } from "@/lib/format";
-import { canonicalVariantSlug } from "@/lib/model-reasoning";
+import { analysisLabel } from "@/lib/model-analysis";
 import { creatorProfileHref } from "@/lib/provider-map";
 
 export const Route = createFileRoute("/models/$slug")({
@@ -54,6 +53,7 @@ export const Route = createFileRoute("/models/$slug")({
     const intelligence = textMetricValue(model, "artificial_analysis_intelligence_index");
     const finite = (value: number | null | undefined) => (value != null && Number.isFinite(value) ? value : null);
     const price = finite(model.pricing.price_1m_blended_3_to_1);
+    const analysis = loaderData.analysis;
     const speed = finite(model.median_output_tokens_per_second);
     const description = intelligence !== null
       ? t.seoContent.modelDescription({
@@ -64,6 +64,15 @@ export const Route = createFileRoute("/models/$slug")({
         price: price === null ? null : formatMoney(price, lang),
         speed: speed === null || speed <= 0 ? null : formatSpeed(speed, lang),
       })
+      : analysis
+        ? t.seoContent.modelAnalysis.description({
+          name: model.name,
+          creator,
+          strength: { label: analysisLabel(analysis.strengths[0].key, t), rank: analysis.strengths[0].rank, total: analysis.strengths[0].total },
+          price: analysis.price ? formatMoney(analysis.price.value, lang) : null,
+          basis: analysis.price?.basis ?? null,
+          speed: analysis.speed ? formatSpeed(analysis.speed.value, lang) : null,
+        })
       : hasMediaBenchmarks(model) && mediaBenchmark
         ? t.seo.model.media(model.name, creator, categoryLabel, mediaBenchmark.label[lang])
         : isTextOutputModel(model) && hasBenchmarks
@@ -82,10 +91,8 @@ export const Route = createFileRoute("/models/$slug")({
         lang,
         path: `/models/${model.slug}`,
         // One indexed page per family: the variant the catalogue and sitemap list.
-        robots: shouldIndexModelPage(model) &&
-          (loaderData.variants.length <= 1 || canonicalVariantSlug(loaderData.variants.map((variant) => variant.slug)) === model.slug)
-          ? undefined
-          : "noindex, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        // One indexed page per family, among the pages lib/model-indexing.ts opens.
+        robots: loaderData.indexed ? undefined : "noindex, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
         jsonLd: [breadcrumbJsonLd(lang, [
           { name: t.seo.breadcrumb.home, path: "/" },
           { name: model.model_creator.name, path: creatorProfileHref(model.model_creator.slug) ?? `/?provider=${encodeURIComponent(model.model_creator.slug)}` },
@@ -119,7 +126,7 @@ export const Route = createFileRoute("/models/$slug")({
 });
 
 function ModelPage() {
-  const { model, familyName, variants, familyPoints, ranks, similar, cyberCounterparts, capabilitiesPromise, decisionIndexPromise, benchmarkResultsPromise } = Route.useLoaderData();
+  const { model, familyName, variants, familyPoints, ranks, similar, cyberCounterparts, analysis, capabilitiesPromise, decisionIndexPromise, benchmarkResultsPromise } = Route.useLoaderData();
 
   return (
     <div className="flex flex-col flex-1 pb-24 sm:pb-0">
@@ -130,6 +137,7 @@ function ModelPage() {
           familyName={familyName}
           variants={variants}
           insights={{ familyPoints, ranks, similar, cyberCounterparts }}
+          analysis={analysis}
           capabilitiesPromise={capabilitiesPromise}
           decisionIndexPromise={decisionIndexPromise}
           benchmarkResultsPromise={benchmarkResultsPromise}

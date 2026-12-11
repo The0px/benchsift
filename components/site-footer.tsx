@@ -19,6 +19,7 @@ export function SiteFooter() {
           <h2 className="mb-2 text-sm font-semibold">{t.footer.explore}</h2>
           <ul className="grid grid-cols-2 gap-x-4 text-sm text-muted-foreground sm:grid-cols-1">
             <li><Link href="/">{t.mobile.ranking}</Link></li>
+            <li><Link href="/benchmarks">{t.nav.allBenchmarks}</Link></li>
             <li><Link href="/compare">{t.compare.compare}</Link></li>
             <li><Link href="/examples">{t.nav.examples}</Link></li>
             <li><Link href="/about">{t.nav.about}</Link></li>

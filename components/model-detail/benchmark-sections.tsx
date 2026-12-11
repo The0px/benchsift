@@ -25,6 +25,7 @@ import {
   textMetricValue,
 } from "@/lib/model-metrics";
 import type { ModelInsights } from "@/lib/model-insights";
+import { benchmarkLabel, capabilityLabel } from "@/lib/model-analysis";
 import { BenchmarkRow, DetailCard, RankNote, StatRow, TwoColumnRows } from "./detail-primitives";
 
 type Translations = ReturnType<typeof useI18n>["t"];
@@ -42,10 +43,6 @@ const COLLAPSED_BENCHMARKS = 8;
 const ELO_SCALE = 2000;
 const MEDIA_ELO_SCALE = 1400;
 
-function benchmarkLabel(key: string, t: Translations): string {
-  const labels = t.benchmarks as unknown as Record<string, string>;
-  return labels[key === "multilingual_aa" ? "multilingual" : key] ?? key;
-}
 
 export function AAIndicesCard({ model, variantLabel, ranks }: { model: LLMModel; variantLabel?: string; ranks: Ranks }) {
   const { t, lang } = useI18n();
@@ -72,10 +69,6 @@ export function AAIndicesCard({ model, variantLabel, ranks }: { model: LLMModel;
   );
 }
 
-/** "artificial_analysis_legal_index" → the "legal" label. */
-function capabilityLabel(key: string, t: Translations): string {
-  return benchmarkLabel(key.replace(/^artificial_analysis_/, "").replace(/_index$/, ""), t);
-}
 
 export function CapabilityIndexesCard({ model, ranks }: { model: LLMModel; ranks: Ranks }) {
   const { t, lang } = useI18n();

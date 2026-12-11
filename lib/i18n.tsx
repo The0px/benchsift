@@ -6,6 +6,12 @@ import type { OpenAsrView } from "./open-asr-data";
 
 export type Lang = "fr" | "en";
 
+export type AnalysisIndexKey = "artificial_analysis_intelligence_index" | "artificial_analysis_coding_index" | "artificial_analysis_math_index" | "agentic_index" | "cyber_index";
+export type AnalysisStanding = "leading" | "strong" | "average";
+/** Third of a ranking: "low" is the cheapest, or the fastest. */
+export type AnalysisThird = "low" | "mid" | "high";
+export interface AnalysisPlacement { label: string; rank: number; total: number }
+
 export type SeoPageKey =
   | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
   | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "examples" | "about" | "privacy" | "legal" | "accessibility";
@@ -97,6 +103,24 @@ export interface Translations {
     modelDescription: (facts: { name: string; creator: string; score: string; rank: { rank: number; total: number } | null; price: string | null; speed: string | null }) => string;
     compareIntro: { title: string; body: string; popular: string };
     relatedPages: { models: string; compare: string };
+    /** The analysis that opens a model page, from lib/model-analysis.ts. */
+    modelAnalysis: {
+      title: string;
+      /** How the Artificial Analysis indexes read inside a sentence. */
+      indexes: Record<AnalysisIndexKey, string>;
+      /** An Artificial Analysis capability index, from its area. */
+      capability: (area: string) => string;
+      /** Its best placements; "average" when none reaches the top quarter. */
+      strengths: (name: string, items: AnalysisPlacement[], standing: AnalysisStanding) => string;
+      /** Where its price and its speed place it; at least one is given. */
+      position: (facts: {
+        price: { value: string; basis: "blended" | "output"; third: AnalysisThird; total: number } | null;
+        speed: { value: string; third: AnalysisThird; total: number } | null;
+      }) => string;
+      takeaway: (facts: { standing: AnalysisStanding; price: AnalysisThird | null; area: string; openWeights: boolean; popularRank: number | null }) => string;
+      /** Meta description of an analysed model page without an Intelligence Index score. */
+      description: (facts: { name: string; creator: string; strength: AnalysisPlacement; price: string | null; basis: "blended" | "output" | null; speed: string | null }) => string;
+    };
   };
   /** Banner offering the visitor's language when the page is in the other one. */
   /** Static pages comparing two models, /compare/<a>-vs-<b>. */
