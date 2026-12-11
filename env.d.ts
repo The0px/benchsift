@@ -1,3 +1,6 @@
+/** Set by vite.config.ts at build time; absent when a test loads the module directly. */
+declare const __BENCHSIFT_BUILD__: string | undefined;
+
 declare namespace NodeJS {
   interface ProcessEnv {
     ARTIFICIAL_ANALYSIS_API_KEY?: string;

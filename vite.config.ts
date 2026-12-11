@@ -11,6 +11,10 @@ export default defineConfig({
   server: {
     port: 3000,
   },
+  // Names this build, so the render cache never serves a page of the previous one.
+  define: {
+    __BENCHSIFT_BUILD__: JSON.stringify(Date.now().toString(36)),
+  },
   plugins: [
     tailwindcss(),
     tanstackStart(),
