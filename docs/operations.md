@@ -94,6 +94,15 @@ to disk before attempting Redis. Stale catalogues stay readable; `/health` repor
 staleness without exposing credentials, paths or internal errors. A failed Redis
 write leaves the file healthy; the next successful refresh republishes it.
 
+Anonymous model pages are also kept rendered (`lib/html-cache.ts`), in memory
+and in Redis under `benchsift:html:v1:<build>:`, so a deploy never serves a
+page rendered by the previous code. A page is served from there for ten
+minutes (thirty seconds when streamed data missed the render), then the
+request that finds it renders it again; so does a catalogue refresh. The old
+copy is served only when that render fails. The `x-benchsift-cache` header
+says which: `HIT`, `MISS`, `REVALIDATED` or `STALE`. A render never runs after
+its response has gone: the router is torn down with the request.
+
 Keep **one scheduled refresh job** across replicas. Refresh coalescing is local
 to each process, not a distributed lock. Configure Dokploy to execute
 `bun run refresh-cache` in the app container; the existing bearer-protected

@@ -1,14 +1,17 @@
 import "@tanstack/react-start/server-only";
 
 /*
- * Server-side cache of rendered model pages (stale-while-revalidate).
+ * Server-side cache of rendered model pages.
  *
  * Crawlers render the whole document before the first byte (TanStack waits
  * for every streamed promise when the user agent is a bot), so an uncached
  * model page costs one upstream scrape per visit. Anonymous requests — no
  * cookie, so no saved theme, language or consent — all receive the same
- * document; it is kept in memory and in Redis and served at once, then
- * refreshed in the background once it is older than its freshness window.
+ * document; it is kept in memory and in Redis and served at once while it is
+ * fresh. Past its freshness window, or once the catalogue has been refreshed,
+ * the request that finds it renders the page again, so the robots tag, the
+ * hreflang pair and the sitemap always read the same catalogue. Nothing renders
+ * after its response has gone: the router is torn down with the request.
  *
  * Visitors with cookies are always rendered for themselves. Documents are
  * never marked public, so a shared proxy cannot hand an anonymous render to a
@@ -23,7 +26,7 @@ import { redisCommand } from "@/lib/redis-cache";
 export const FRESH_MS = 10 * 60_000;
 /** A render that missed streamed data is retried soon. */
 export const PARTIAL_FRESH_MS = 30_000;
-/** A stale render is still served, while it refreshes, up to this age. */
+/** A stale render is kept, and served when a new render fails, up to this age. */
 export const STALE_MS = 24 * 60 * 60_000;
 /** Time streamed data gets inside a cached render before it is left out. */
 export const RENDER_BUDGET_MS = 400;
@@ -122,13 +125,17 @@ export function setSharedHtmlStore(store: SharedHtmlStore): void {
   shared = store;
 }
 
-const KEY_PREFIX = "benchsift:html:v1:";
+/**
+ * Each build has its own keys: a render of the previous code (its robots tag,
+ * its markup) is never served after a deploy.
+ */
+const BUILD = typeof __BENCHSIFT_BUILD__ === "string" ? __BENCHSIFT_BUILD__ : "dev";
+const KEY_PREFIX = `benchsift:html:v1:${BUILD}:`;
 /** Time of the last catalogue refresh: pages stored before it are stale. */
 const EPOCH_KEY = `${KEY_PREFIX}epoch`;
 const SHARED_TTL_SECONDS = Math.ceil(STALE_MS / 1000);
 
 const entries = new Map<string, CachedPage>();
-const revalidating = new Set<string>();
 let localEpoch = 0;
 
 function remember(key: string, page: CachedPage): void {
@@ -218,8 +225,8 @@ async function renderAndStore(key: string, render: () => Promise<Response>): Pro
 
 /**
  * Serves `request` from the cache when it can be shared: a fresh copy at
- * once, a stale copy at once while one background render replaces it, or a
- * new render that is then stored.
+ * once, else a new render that is then stored. A stale copy is served only
+ * when that render fails.
  */
 export async function serveWithHtmlCache(request: Request, render: () => Promise<Response>): Promise<Response> {
   const key = htmlCacheKey(request);
@@ -229,12 +236,11 @@ export async function serveWithHtmlCache(request: Request, render: () => Promise
   const state = entry ? cacheState(entry, Date.now()) : "expired";
   if (entry && state === "fresh") return toResponse(entry, "HIT");
   if (entry && state === "stale") {
-    if (!revalidating.has(key)) {
-      revalidating.add(key);
-      renderAndStore(key, render)
-        .then(({ page }) => { if (!page) entries.delete(key); })
-        .catch(() => {})
-        .finally(() => revalidating.delete(key));
+    try {
+      const { response, page } = await renderAndStore(key, render);
+      if (page || response.status < 500) return page ? toResponse(page, "REVALIDATED") : response;
+    } catch {
+      // The stale copy below is better than an error page.
     }
     return toResponse(entry, "STALE");
   }
