@@ -6,11 +6,11 @@ import {
   isOpenWeightsModel,
   mediaBenchmarkValues,
   outputModalities,
-  shouldIndexModelPage,
   speechScoreValues,
   textMetricValue,
   type ModelPrimaryCategory,
 } from "./model-metrics";
+import { indexedModelSlugs } from "./model-indexing";
 import { MODEL_KINDS, modelKind, type CatalogueModelKind } from "./model-kind";
 import { collapsedFamilyModel, reasoningFamilies, type ModelReasoningFamily } from "./model-reasoning";
 import { getCanonicalCreatorSlug, getCreatorDisplayName, getCreatorProfileSlug } from "./provider-map";
@@ -177,11 +177,12 @@ function familiesByCreator(models: LLMModel[]): Map<string, ModelReasoningFamily
 
 /** Every creator profile of the catalogue, with how many models it lists. */
 export function creatorProfileIndex(models: LLMModel[]): Array<{ slug: string; models: number; indexable: boolean }> {
+  const indexed = indexedModelSlugs(models);
   return [...familiesByCreator(models)]
     .map(([slug, families]) => ({
       slug,
       models: families.length,
-      indexable: families.some((family) => shouldIndexModelPage(collapsedFamilyModel(family))),
+      indexable: families.some((family) => indexed.has(collapsedFamilyModel(family).slug)),
     }))
     .sort((a, b) => b.models - a.models || a.slug.localeCompare(b.slug));
 }
@@ -389,7 +390,7 @@ export function creatorProfile(catalogue: LLMModel[], slug: string): CreatorProf
     sourceSlugs,
     variantCount: models.length,
     modelCount: entries.length,
-    indexableCount: families.filter((family) => shouldIndexModelPage(collapsedFamilyModel(family))).length,
+    indexableCount: families.filter((family) => indexedModelSlugs(catalogue).has(collapsedFamilyModel(family).slug)).length,
     categories: counted(categories),
     firstRelease: release(dated[0]),
     latestRelease: release(latest),

@@ -1,5 +1,6 @@
 import type { LLMModel, ModelCreator } from "@/lib/api";
-import { isOpenWeightsModel, shouldIndexModelPage, textMetricValue } from "@/lib/model-metrics";
+import { indexedModelSlugs } from "@/lib/model-indexing";
+import { isOpenWeightsModel, textMetricValue } from "@/lib/model-metrics";
 import { collapseReasoningVariants } from "@/lib/model-reasoning";
 
 export const MODEL_CATALOG_PAGE_SIZE = 48;
@@ -25,8 +26,9 @@ export interface ModelCatalogPageData {
 }
 
 export function getIndexableCatalogModels(models: LLMModel[]): LLMModel[] {
+  const indexed = indexedModelSlugs(models);
   return collapseReasoningVariants(models)
-    .filter(shouldIndexModelPage)
+    .filter((model) => indexed.has(model.slug))
     .sort(
       (a, b) =>
         a.model_creator.name.localeCompare(b.model_creator.name) ||

@@ -17,7 +17,8 @@ export function DataSummary({ data, className }: { data: BenchmarkSummary; class
   const { summary } = data;
   // Phones show two lines first; the rest stays in the DOM for screen readers.
   const [expanded, setExpanded] = useState(false);
-  if (!summary.leader) return null;
+  // Without a leader the page still says what to take away from it.
+  if (!summary.leader) return data.page ? <BenchmarkTakeaway page={data.page} /> : null;
 
   const name = (pick: SummaryPick): ReactNode =>
     pick.href ? <Link href={pick.href} className="font-medium text-foreground underline-offset-4 hover:underline">{pick.name}</Link>

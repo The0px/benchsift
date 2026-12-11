@@ -13,6 +13,7 @@ import {
   StandardBenchmarksCard,
 } from "@/components/model-detail/benchmark-sections";
 import { ModelExamplesCard } from "@/components/model-detail/model-examples";
+import { ModelAnalysisText } from "@/components/model-detail/model-analysis";
 import { ModelHero } from "@/components/model-detail/model-hero";
 import { ModelSummary } from "@/components/model-detail/model-summary";
 import { ReasoningLevelsCard, reasoningVariantLabel } from "@/components/model-detail/reasoning-levels";
@@ -29,6 +30,7 @@ import { modelAccessRestriction } from "@/lib/model-availability";
 import { hasAnyBenchmarkData } from "@/lib/model-metrics";
 import type { ModelDecisionIndex } from "@/lib/decision-index-catalog";
 import type { ModelBenchmarkResult } from "@/lib/model-benchmark-results";
+import type { ModelAnalysis } from "@/lib/model-analysis";
 import type { ModelInsights } from "@/lib/model-insights";
 import type { ModelReasoningVariantOption } from "@/lib/model-reasoning";
 import { cn } from "@/lib/utils";
@@ -50,6 +52,7 @@ export function ModelDetailClient({
   familyName,
   variants,
   insights,
+  analysis = null,
   capabilitiesPromise,
   decisionIndexPromise,
   benchmarkResultsPromise,
@@ -58,6 +61,8 @@ export function ModelDetailClient({
   familyName: string;
   variants: ModelReasoningVariantOption[];
   insights: ModelInsights;
+  /** The opening analysis; null when the model has too little to place it. */
+  analysis?: ModelAnalysis | null;
   capabilitiesPromise?: Promise<Caps>;
   decisionIndexPromise?: Promise<ModelDecisionIndex | null>;
   benchmarkResultsPromise?: Promise<ModelBenchmarkResult[]>;
@@ -82,6 +87,8 @@ export function ModelDetailClient({
         ranks={insights.ranks}
         capabilitiesPromise={capabilitiesPromise}
       />
+
+      <ModelAnalysisText name={familyName} analysis={analysis} />
 
       <div className="advanced-only"><ModelSummary model={model} insights={insights} /></div>
 

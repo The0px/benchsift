@@ -40,6 +40,20 @@ Model slugs keep their case, because AA publishes some with capitals
 the real one with a `301`. Hashed assets, `/_serverFn/`, `/logos/` and
 `/fonts/` are never rewritten.
 
+## Indexed model pages
+
+`lib/model-indexing.ts` decides which model pages search engines may index;
+the `/models` catalogue, the sitemap, `llms-full.txt`, creator profiles and
+each page's robots tag read the same list. One variant per reasoning family
+is indexed: every model with an Intelligence Index score, a measured speed
+and a price per token (blended, or else output or input: Artificial Analysis
+no longer blends the price of every model), then the most used of the others
+(OpenRouter's weekly rank, then Hugging Face downloads) up to
+`MODEL_INDEX_LIMIT`, as long as their page opens on an analysis of its own
+(`lib/model-analysis.ts`: a benchmark placement among at least ten measured
+models, and a price or a speed to place it). Raise the limit step by step as
+Search Console reports the pages indexed.
+
 ## Security headers and security.txt
 
 Nitro adds the shared security headers in `vite.config.ts`, including

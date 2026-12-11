@@ -47,6 +47,7 @@ disagree with this file, correct this file in the same change.
 | Identity and exclusions | `lib/provider-map.ts`, `lib/openrouter-model-filter.ts`, `lib/model-identity.ts` |
 | Official examples (model page, `/examples` gallery, row badge) | `lib/model-examples.ts` (curated list pinned to commits, client-safe), `components/model-detail/model-examples.tsx`, `components/examples/`, `src/routes/examples.tsx` |
 | Compare button of a listed model | `components/compare-toggle.tsx` |
+| Indexed model pages (catalogue, sitemap, robots tag, creator profiles) and the analysis that opens a model page | `lib/model-indexing.ts` (`MODEL_INDEX_LIMIT`), `lib/model-analysis.ts`, `components/model-detail/model-analysis.tsx` |
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
 | Harness profiles | `lib/harness-profile.ts` (one address per harness, both sources, client-safe), `components/harness/`, `components/harness-link.tsx`, `src/routes/harnesses/` |
 | Kind of a model (text, image, speech…) | `lib/model-kind.ts` |

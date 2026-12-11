@@ -131,6 +131,48 @@ export const en: Translations = {
       popular: "Popular comparisons",
     },
     relatedPages: { models: "All models", compare: "Compare models" },
+    modelAnalysis: {
+      title: "Analysis",
+      indexes: {
+        artificial_analysis_intelligence_index: "the Intelligence Index",
+        artificial_analysis_coding_index: "the Coding Index",
+        artificial_analysis_math_index: "the Math Index",
+        agentic_index: "the Agentic Index",
+        cyber_index: "the Cyber Index",
+      },
+      capability: (area) => `the ${area} index`,
+      strengths: (name, items, standing) => {
+        const list = items.map(({ label, rank, total }) => `${label} (${ordinal(rank)} of ${total} models measured)`).join(" and ");
+        if (standing === "leading") return `${name} stands out on ${list}.`;
+        if (standing === "strong") return `${name} ranks in the top quarter on ${list}.`;
+        return items.length > 1
+          ? `${name} reaches the top quarter on none of the benchmarks it is measured on; its best placements are ${list}.`
+          : `${name} reaches the top quarter on none of the benchmarks it is measured on; its best placement is ${list}.`;
+      },
+      position: ({ price, speed }) => {
+        const thirds = { low: "cheapest", mid: "middle", high: "most expensive" } as const;
+        const paces = { low: "fastest", mid: "middle", high: "slowest" } as const;
+        const priced = price && `at ${price.value} per million ${price.basis === "blended" ? "tokens (3:1 blend of input and output)" : "output tokens"}, it sits in the ${thirds[price.third]} third of the ${price.total} priced models`;
+        const timed = speed && `${priced ? "its" : "its output speed of"} ${speed.value} ${priced ? "put" : "puts"} it in the ${paces[speed.third]} third of the ${speed.total} measured for speed`;
+        const text = [priced, timed].filter(Boolean).join(", and ");
+        return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+      },
+      takeaway: ({ standing, price, area, openWeights, popularRank }) => {
+        const verdicts = {
+          leading: { low: "results among the very best for a price below most models", high: "among the very best on these tests, at a premium price", other: `among the very best on ${area}` },
+          strong: { low: "solid results for a modest price", high: "good results, at a price above most models", other: `a strong result on ${area}` },
+          average: { low: "a budget option rather than a leader", high: "a high price for results outside the top quarter", other: "a model to compare with its peers before choosing" },
+        } as const;
+        const extras = [
+          openWeights && "its open weights also let you run it on your own hardware",
+          popularRank && `it is the ${popularRank === 1 ? "" : `${ordinal(popularRank)} `}most used model on OpenRouter this week`,
+        ].filter(Boolean);
+        const verdict = verdicts[standing][price === "low" || price === "high" ? price : "other"];
+        return `What to take away: ${verdict}${extras.length ? `; ${extras.join(", and ")}` : ""}.`;
+      },
+      description: ({ name, creator, strength, price, basis, speed }) =>
+        `${name} by ${creator} ranks ${ordinal(strength.rank)} of ${strength.total} on ${strength.label}${price ? `, costs ${price} per million ${basis === "blended" ? "tokens" : "output tokens"}` : ""}${speed ? `${price ? " and" : ","} outputs ${speed}` : ""}. Benchmarks, pricing, speed and capabilities.`,
+    },
   },
   comparePair: {
     title: (a, b) => `${a} vs ${b}: Benchmarks, Price and Speed - BenchSift`,

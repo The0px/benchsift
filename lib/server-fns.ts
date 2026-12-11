@@ -20,6 +20,8 @@ import {
   type ComparisonFamily,
   type ModelInsights,
 } from "@/lib/model-insights";
+import { modelAnalysis, type ModelAnalysis } from "@/lib/model-analysis";
+import { isIndexedModel } from "@/lib/model-indexing";
 import { cyberLeaderboard, type CyberLeaderboard } from "@/lib/cyber-index";
 import { getDeepSweData, type DeepSweData } from "@/lib/deepswe";
 import { matchDeepSweModels, type DeepSweModelInfo } from "@/lib/deepswe-catalog";
@@ -184,13 +186,20 @@ export const fetchHomeCatalog = createServerFn({ method: "GET" })
 /** A model and its matching reasoning variants (no scraped capabilities). */
 export const fetchModelDetail = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
-  .handler(async ({ data }): Promise<(ModelDetailData & ModelInsights) | null> => {
+  .handler(async ({ data }): Promise<(ModelDetailData & ModelInsights & { analysis: ModelAnalysis | null; indexed: boolean }) | null> => {
     if (!isSafeSlug(data)) return null;
     const models = await getLLMModels();
     const slug = resolveModelSlug(models, data);
     const family = getModelReasoningFamily(models, slug);
     const detail = family ? toModelDetailData(family, slug) : null;
-    return family && detail ? { ...detail, ...modelInsights(models, family, detail.model) } : null;
+    if (!family || !detail) return null;
+    const insights = modelInsights(models, family, detail.model);
+    return {
+      ...detail,
+      ...insights,
+      analysis: modelAnalysis(models, detail.model, insights.ranks),
+      indexed: isIndexedModel(models, detail.model.slug),
+    };
   });
 
 /** Scraped capabilities for a model (context window, modalities, params…). */

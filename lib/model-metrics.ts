@@ -469,17 +469,18 @@ function hasPerformanceData(model: LLMModel): boolean {
 }
 
 /**
- * Model pages worth a search result: an Intelligence Index score, measured
- * performance and a blended price, so the page carries more than a name and
- * a few specifications. Other pages stay reachable but are not indexed.
+ * Model pages fully measured: an Intelligence Index score, measured
+ * performance and a price per token (blended, or else the output or input
+ * price, which Artificial Analysis publishes for models it no longer blends).
+ * lib/model-indexing.ts indexes all of them, then the most used of the rest.
  */
 export function shouldIndexModelPage(model: LLMModel): boolean {
-  const price = model.pricing.price_1m_blended_3_to_1;
+  const { price_1m_blended_3_to_1: blended, price_1m_output_tokens: output, price_1m_input_tokens: input } = model.pricing;
+  const price = [blended, output, input].find((value) => typeof value === "number" && Number.isFinite(value) && value >= 0);
   return (
     textMetricValue(model, "artificial_analysis_intelligence_index") !== null &&
     hasPerformanceData(model) &&
-    typeof price === "number" &&
-    Number.isFinite(price)
+    price !== undefined
   );
 }
 

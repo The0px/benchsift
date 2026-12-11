@@ -129,6 +129,48 @@ export const fr: Translations = {
       popular: "Comparaisons populaires",
     },
     relatedPages: { models: "Tous les modèles", compare: "Comparer des modèles" },
+    modelAnalysis: {
+      title: "Analyse",
+      indexes: {
+        artificial_analysis_intelligence_index: "l'Intelligence Index",
+        artificial_analysis_coding_index: "le Coding Index",
+        artificial_analysis_math_index: "le Math Index",
+        agentic_index: "l'Agentic Index",
+        cyber_index: "le Cyber Index",
+      },
+      capability: (area) => `l'indice ${area}`,
+      strengths: (name, items, standing) => {
+        const list = items.map(({ label, rank, total }) => `${label} (${rank === 1 ? "1er" : `${rank}e`} sur ${total} modèles mesurés)`).join(" et ");
+        if (standing === "leading") return `${name} se distingue sur ${list}.`;
+        if (standing === "strong") return `${name} se classe dans le premier quart sur ${list}.`;
+        return items.length > 1
+          ? `${name} n'atteint le premier quart sur aucun des benchmarks où il est mesuré ; ses meilleurs classements sont ${list}.`
+          : `${name} n'atteint le premier quart sur aucun des benchmarks où il est mesuré ; son meilleur classement est ${list}.`;
+      },
+      position: ({ price, speed }) => {
+        const thirds = { low: "le tiers le moins cher", mid: "le tiers médian", high: "le tiers le plus cher" } as const;
+        const paces = { low: "le tiers le plus rapide", mid: "le tiers médian", high: "le tiers le plus lent" } as const;
+        const priced = price && `à ${price.value} par million de ${price.basis === "blended" ? "tokens (mélange 3:1 d'entrée et de sortie)" : "tokens de sortie"}, il se place dans ${thirds[price.third]} des ${price.total} modèles dont le prix est publié`;
+        const timed = speed && `${priced ? "ses" : "avec"} ${speed.value} ${priced ? "le placent" : "en sortie, il se place"} dans ${paces[speed.third]} des ${speed.total} modèles mesurés en vitesse`;
+        const text = [priced, timed].filter(Boolean).join(", et ");
+        return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
+      },
+      takeaway: ({ standing, price, area, openWeights, popularRank }) => {
+        const verdicts = {
+          leading: { low: "des résultats parmi les meilleurs pour un prix inférieur à la plupart des modèles", high: "parmi les meilleurs sur ces tests, à un prix élevé", other: `parmi les meilleurs sur ${area}` },
+          strong: { low: "de bons résultats pour un prix modeste", high: "de bons résultats, à un prix supérieur à la plupart des modèles", other: `un bon résultat sur ${area}` },
+          average: { low: "une option économique plutôt qu'un premier de la classe", high: "un prix élevé pour des résultats hors du premier quart", other: "un modèle à comparer avec ses voisins avant de choisir" },
+        } as const;
+        const extras = [
+          openWeights && "ses poids ouverts permettent aussi de le faire tourner sur votre propre matériel",
+          popularRank && (popularRank === 1 ? "c'est le modèle le plus utilisé sur OpenRouter cette semaine" : `c'est le ${popularRank}e modèle le plus utilisé sur OpenRouter cette semaine`),
+        ].filter(Boolean);
+        const verdict = verdicts[standing][price === "low" || price === "high" ? price : "other"];
+        return `À retenir : ${verdict}${extras.length ? ` ; ${extras.join(", et ")}` : ""}.`;
+      },
+      description: ({ name, creator, strength, price, basis, speed }) =>
+        `${name} ${frenchOf(creator)}${creator} est classé ${strength.rank === 1 ? "1er" : `${strength.rank}e`} sur ${strength.total} pour ${strength.label}${price ? `, coûte ${price} par million de ${basis === "blended" ? "tokens" : "tokens de sortie"}` : ""}${speed ? `${price ? " et" : ","} produit ${speed}` : ""}. Benchmarks, prix, vitesse et capacités.`,
+    },
   },
   comparePair: {
     title: (a, b) => `${a} vs ${b} : benchmarks, prix et vitesse - BenchSift`,
