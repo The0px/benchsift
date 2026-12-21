@@ -31,7 +31,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/intent": "^0.5.7",
     "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "nitro": "^3.0.261103-rc",
