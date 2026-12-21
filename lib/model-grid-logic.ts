@@ -90,6 +90,7 @@ export type CategoryFilter =
   | "speech"
   | "transcription"
   | "voice"
+  | "music"
   | "decisions";
 
 type ModelComparator<T> = (left: T, right: T) => number;
@@ -270,6 +271,7 @@ const CATEGORY_MODALITIES: Partial<
   rerank: ["rerank"],
   speech: ["speech"],
   transcription: ["transcription"],
+  music: ["music"],
   decisions: ["decisions"],
 };
 

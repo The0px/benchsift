@@ -2,7 +2,7 @@ import type { DisplayLang } from "./format";
 
 /*
  * What the leaderboards published as plain ranked tables have in common
- * (LMArena, MTEB, ARC-AGI, MathArena): one or several boards, each a list of
+ * (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench and others): one or several boards, each a list of
  * rows the source ranks by one score. Each benchmark supplies its own parser;
  * the selection, the URL state and the view are shared.
  */
@@ -28,6 +28,8 @@ export interface BoardRow {
 
 export interface Board {
   id: string;
+  /** The source's own name for it, version included, when it says more than the page's title. */
+  title?: string | null;
   rows: BoardRow[];
   /** When the source dated this board, ISO 8601. */
   updated_at: string | null;
@@ -55,6 +57,10 @@ export interface LeaderboardSpec {
   bar: (score: number, board: Board) => number;
   /** The other figures a row carries, in display order. */
   columns: ReadonlyArray<{ key: string; format: (value: number, lang: DisplayLang) => string }>;
+  /** What a cost pays for: one task unless the source gives the cost of the whole run. */
+  costUnit?: "perTask" | "perRun";
+  /** The source ranks by something else than the score shown: its first row leads, whatever the scores. */
+  sourceOrder?: true;
 }
 
 export type Json = Record<string, unknown>;
@@ -119,7 +125,7 @@ export function selectBoard(data: LeaderboardData, id: string | undefined): Boar
 export function selectBoardRows(rows: readonly BoardRow[], options: { query: string; sort: LeaderboardSort; names?: Record<string, string> }): BoardRow[] {
   const query = options.query.trim().toLowerCase();
   const selected = query
-    ? rows.filter((row) => [row.id, row.name, row.organisation, options.names?.[row.id]].some((value) => value?.toLowerCase().includes(query)))
+    ? rows.filter((row) => [row.id, row.name, row.organisation, row.note, options.names?.[row.id]].some((value) => value?.toLowerCase().includes(query)))
     : [...rows];
   if (options.sort !== "cost") return selected;
   return selected

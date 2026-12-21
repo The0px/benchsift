@@ -11,7 +11,7 @@ const TOOL_COLORS: Record<(typeof TOOL_KINDS)[number], string> = {
   image_views: "var(--chart-4)",
   other: "var(--chart-5)",
 };
-/** AA stops a run after 250 turns, the most a scene can take. */
+/** AA-3D v1 stopped a run after 250 turns; v2 publishes no turn count. */
 const TURN_LIMIT = 250;
 
 function toolTotal(calls: Aa3dToolCalls): number {

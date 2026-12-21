@@ -79,8 +79,8 @@ export interface StatTile {
 export function StatTiles({ tiles }: { tiles: StatTile[] }) {
   const { t } = useI18n();
   return (
-    // Three figures share the row between them: a fourth column left empty reads as one missing.
-    <dl className={cn("surface grid grid-cols-2 gap-px overflow-hidden bg-border/60", tiles.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
+    // Two or three figures share the row between them: a column left empty reads as one missing.
+    <dl className={cn("surface grid grid-cols-2 gap-px overflow-hidden bg-border/60", tiles.length === 3 ? "lg:grid-cols-3" : tiles.length > 3 && "lg:grid-cols-4")}>
       {tiles.map((tile) => (
         <div key={tile.key} className="flex min-w-0 flex-col bg-card px-4 py-3.5 max-lg:last:odd:col-span-2 sm:px-5 sm:py-4">
           <dt className="flex min-h-5 items-center gap-1 text-xs text-muted-foreground">

@@ -45,6 +45,7 @@ export interface Evaluations {
   // MTEB's mean over the tasks of a benchmark, 0-1
   mteb_multilingual?: number | null;
   mteb_english?: number | null;
+  mteb_retrieval_english?: number | null;
   mteb_retrieval?: number | null;
   // Open ASR Leaderboard's average word error rate over a table, 0-1: lower is better
   open_asr_english_wer?: number | null;
@@ -55,6 +56,10 @@ export interface Evaluations {
   epoch_simpleqa_verified?: number | null;
   epoch_chess_puzzles?: number | null;
   epoch_mirrorcode?: number | null;
+  epoch_ebr_bench?: number | null;
+  epoch_mystery_games?: number | null;
+  epoch_furniture_assembly?: number | null;
+  epoch_spireclimb?: number | null;
   // Catch-all for any other field returned by the API / pour tout autre champ
   [key: string]: number | null | undefined;
 }

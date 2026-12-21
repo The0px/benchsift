@@ -8,6 +8,7 @@ import {
 import { filterOpenRouterCatalogEntries, isOpenRouterStealthEntry } from "@/lib/openrouter-model-filter";
 import { mergeIdentityMetadata } from "./model-identity";
 import { logEvent } from "./logger";
+import { mapPool } from "./map-pool";
 import { blendedThreeToOne } from "@/lib/creator-prices";
 
 const OR_BASE = "https://openrouter.ai/api/v1";
@@ -117,8 +118,12 @@ function openRouterHeaders(apiKey?: string): HeadersInit {
   };
 }
 
+/**
+ * OpenRouter's catalogue. `displayPricing` also reads the page of every image, audio and video model for the
+ * prices the API leaves out: hundreds of requests, for the refresh only.
+ */
 export async function getOpenRouterModels(
-  options: { apiKey?: string } = {},
+  options: { apiKey?: string; displayPricing?: boolean } = {},
 ): Promise<OpenRouterModel[]> {
   try {
     const headers = openRouterHeaders(options.apiKey);
@@ -132,7 +137,7 @@ export async function getOpenRouterModels(
     }
     const json = (await res.json()) as { data?: OpenRouterModel[] };
     const models = filterOpenRouterCatalogEntries(json.data ?? []);
-    await enrichOpenRouterDisplayPricing(models);
+    if (options.displayPricing) await enrichOpenRouterDisplayPricing(models);
     logEvent("info", "source.openrouter_received", { models: models.length });
     return models;
   } catch {
@@ -150,21 +155,10 @@ function needsDisplayPricing(model: OpenRouterModel): boolean {
 }
 
 async function enrichOpenRouterDisplayPricing(models: OpenRouterModel[]): Promise<void> {
-  const candidates = models.filter(needsDisplayPricing);
-  const batchSize = 8;
-
-  for (let i = 0; i < candidates.length; i += batchSize) {
-    const batch = candidates.slice(i, i + batchSize);
-    const rows = await Promise.allSettled(
-      batch.map((model) => getOpenRouterDisplayPricing(model.id)),
-    );
-
-    rows.forEach((result, index) => {
-      if (result.status === "fulfilled" && result.value.length > 0) {
-        batch[index].display_pricing = result.value;
-      }
-    });
-  }
+  await mapPool(models.filter(needsDisplayPricing), 8, async (model) => {
+    const rows = await getOpenRouterDisplayPricing(model.id);
+    if (rows.length > 0) model.display_pricing = rows;
+  });
 }
 
 async function getOpenRouterDisplayPricing(modelId: string): Promise<OpenRouterDisplayPricingRow[]> {
@@ -238,7 +232,8 @@ export function findOpenRouterModel(
   aaSlug: string,
   orModels: OpenRouterModel[],
 ): OpenRouterModel | undefined {
-  return orModels.find((or) => openRouterModelMatchesSlug(aaSlug, or));
+  const target = slugTarget(aaSlug);
+  return target ? orModels.find((or) => openRouterModelMatches(target, or)) : undefined;
 }
 
 function findOpenRouterModelForCatalogModel(
@@ -256,9 +251,7 @@ function findOpenRouterModelForCatalogModel(
   const modelKey = catalogDedupeKey(model);
   if (!modelKey) return undefined;
 
-  return [...orModels]
-    .sort(sortOpenRouterVariants)
-    .find((or) => {
+  return paidVariantsFirst(orModels).find((or) => {
       const orKey = openRouterDedupeKey(or);
       return orKey
         ? dedupeKeyMatches(modelKey, orKey, isFreeOpenRouterVariant(or))
@@ -364,11 +357,21 @@ function idCandidates(id: string | null | undefined): string[] {
   ])];
 }
 
-function openRouterModelPart(or: OpenRouterModel): string {
+/** Computes a value once per object: matching compares every catalogue model with every OpenRouter one. */
+function oncePer<Key extends object, Value>(compute: (key: Key) => Value): (key: Key) => Value {
+  const known = new WeakMap<Key, { value: Value }>();
+  return (key) => {
+    let entry = known.get(key);
+    if (!entry) known.set(key, entry = { value: compute(key) });
+    return entry.value;
+  };
+}
+
+const openRouterModelPart = oncePer((or: OpenRouterModel): string => {
   const fromId = or.id.split("/").pop();
   const fromCanonical = or.canonical_slug?.split("/").pop();
   return stripDateSuffix(normaliseId(fromId) ?? normaliseId(fromCanonical) ?? or.id);
-}
+});
 
 function isMovingAliasPart(modelPart: string): boolean {
   return modelPart === "latest" || modelPart.endsWith("-latest");
@@ -422,17 +425,15 @@ function catalogDedupeKey(model: Pick<LLMModel, "slug" | "name" | "model_creator
   return dedupeKey(catalogProviderSlug(model), catalogNameKey(model));
 }
 
-function openRouterDedupeKey(or: OpenRouterModel): string | null {
-  return dedupeKey(
+const openRouterDedupeKey = oncePer((or: OpenRouterModel): string | null =>
+  dedupeKey(
     getModelProviderKey(openRouterModelPart(or), providerSlug(or)),
     openRouterNameKey(or),
-  );
-}
+  ));
 
-function isFreeOpenRouterVariant(or: OpenRouterModel): boolean {
-  return [or.id, or.canonical_slug].some((id) => id?.toLowerCase().endsWith(":free")) ||
-    /\bfree\b/i.test(or.name);
-}
+const isFreeOpenRouterVariant = oncePer((or: OpenRouterModel): boolean =>
+  [or.id, or.canonical_slug].some((id) => id?.toLowerCase().endsWith(":free")) ||
+    /\bfree\b/i.test(or.name));
 
 function isFreeCatalogVariant(model: Pick<LLMModel, "id" | "name">): boolean {
   return model.id.toLowerCase().endsWith(":free") || /\bfree\b/i.test(model.name);
@@ -463,9 +464,8 @@ function isLowInformationCatalogVariant(model: LLMModel): boolean {
   return !hasNumericEvaluations(model) && !hasPerformanceMetrics(model);
 }
 
-function sortOpenRouterVariants(a: OpenRouterModel, b: OpenRouterModel): number {
-  return Number(isFreeOpenRouterVariant(a)) - Number(isFreeOpenRouterVariant(b));
-}
+const paidVariantsFirst = oncePer((orModels: OpenRouterModel[]): OpenRouterModel[] =>
+  [...orModels].sort((a, b) => Number(isFreeOpenRouterVariant(a)) - Number(isFreeOpenRouterVariant(b))));
 
 function splitDedupeKey(key: string): { provider: string; nameKey: string } | null {
   const separator = key.indexOf(":");
@@ -513,37 +513,39 @@ function dedupeKeyMatchesAny(
   return false;
 }
 
-function openRouterModelMatchesSlug(slug: string, or: OpenRouterModel): boolean {
-  const normSlug = normaliseId(slug);
-  if (!normSlug) return false;
+interface SlugTarget {
+  slug: string;
+  part: string;
+  dashedPart: string;
+}
 
-  const modelPart = openRouterModelPart(or);
-  const fullCandidates = new Set([
-    ...idCandidates(or.id),
-    ...idCandidates(or.canonical_slug),
-  ]);
-  if (fullCandidates.has(normSlug)) return true;
+function slugTarget(slug: string): SlugTarget | null {
+  const normalised = normaliseId(slug);
+  if (!normalised) return null;
+  const part = normalised.split("/").pop() ?? normalised;
+  return { slug: normalised, part, dashedPart: part.replace(/\./g, "-") };
+}
 
-  const slugPart = normSlug.split("/").pop() ?? normSlug;
-  if (modelPart === slugPart) return true;
+// Some AA pages use the family slug while OpenRouter names the same release
+// with a lightweight lifecycle suffix, e.g. AA `hy3` vs OR `hy3-preview`.
+const TOLERATED_SUFFIXES = ["preview", "beta", "alpha", "experimental", "exp"];
 
-  // Some AA pages use the family slug while OpenRouter names the same release
-  // with a lightweight lifecycle suffix, e.g. AA `hy3` vs OR `hy3-preview`.
-  const dashedModelPart = modelPart.replace(/\./g, "-");
-  const dashedSlugPart = slugPart.replace(/\./g, "-");
-  if (dashedModelPart === dashedSlugPart) return true;
+const openRouterNames = oncePer((or: OpenRouterModel) => {
+  const part = openRouterModelPart(or);
+  return {
+    candidates: new Set([...idCandidates(or.id), ...idCandidates(or.canonical_slug)]),
+    part,
+    dashedPart: part.replace(/\./g, "-"),
+  };
+});
 
-  const toleratedSuffixes = ["preview", "beta", "alpha", "experimental", "exp"];
-  for (const suffix of toleratedSuffixes) {
-    if (
-      modelPart === `${slugPart}-${suffix}` ||
-      dashedModelPart === `${dashedSlugPart}-${suffix}`
-    ) {
-      return true;
-    }
-  }
-
-  return false;
+function openRouterModelMatches(target: SlugTarget, or: OpenRouterModel): boolean {
+  const { candidates, part, dashedPart } = openRouterNames(or);
+  if (candidates.has(target.slug) || part === target.part || dashedPart === target.dashedPart) return true;
+  if (!part.startsWith(target.part) && !dashedPart.startsWith(target.dashedPart)) return false;
+  return TOLERATED_SUFFIXES.some(
+    (suffix) => part === `${target.part}-${suffix}` || dashedPart === `${target.dashedPart}-${suffix}`,
+  );
 }
 
 function modelCandidates(model: LLMModel, orModel?: OpenRouterModel): Set<string> {
@@ -555,12 +557,11 @@ function modelCandidates(model: LLMModel, orModel?: OpenRouterModel): Set<string
   ]);
 }
 
-function rowCandidates(row: OpenRouterRankingRow): Set<string> {
-  return new Set([
+const rowCandidates = oncePer((row: OpenRouterRankingRow): Set<string> =>
+  new Set([
     ...idCandidates(row.model_permaslug),
     ...idCandidates(row.variant_permaslug),
-  ]);
-}
+  ]));
 
 function matchesModel(
   modelIds: Set<string>,
@@ -964,7 +965,8 @@ function addOpenRouterOnlyModels(
   const addedDedupeKeys: string[] = [];
   const next = [...models];
 
-  for (const orModel of [...orModels].sort(sortOpenRouterVariants)) {
+  const slugs = models.flatMap((model) => slugTarget(model.slug) ?? []);
+  for (const orModel of paidVariantsFirst(orModels)) {
     if (isOpenRouterMovingAlias(orModel)) {
       continue;
     }
@@ -978,7 +980,7 @@ function addOpenRouterOnlyModels(
     ) {
       continue;
     }
-    if (models.some((model) => openRouterModelMatchesSlug(model.slug, orModel))) {
+    if (slugs.some((slug) => openRouterModelMatches(slug, orModel))) {
       continue;
     }
     const model = openRouterOnlyModel(orModel, usedSlugs);
@@ -1050,7 +1052,7 @@ export async function enrichModelsWithOpenRouter(
   options: OpenRouterEnrichmentOptions = {},
 ): Promise<LLMModel[]> {
   const [orModels, usageRows] = await Promise.all([
-    getOpenRouterModels({ apiKey: options.apiKey }),
+    getOpenRouterModels({ apiKey: options.apiKey, displayPricing: true }),
     options.includeUsageRankings
       ? getOpenRouterUsageRankings(options.apiKey)
       : Promise.resolve([]),

@@ -239,7 +239,7 @@ export function CyberIndexView({
         />
       </section>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <SearchField value={query} onChange={setQuery} placeholder={t.grid.search} clearLabel={t.compare.clear} className="flex-1" />
         {hasTrusted && (
           <SegmentedControl
@@ -294,7 +294,7 @@ export function CyberIndexView({
             ))}
           </ol>
 
-          <div className="hidden overflow-x-auto surface lg:block">
+          <div className="relative hidden overflow-x-auto surface lg:block">
             <table className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">

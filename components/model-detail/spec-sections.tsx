@@ -75,12 +75,13 @@ function when<T>(value: T | null | undefined, format: (value: T) => ReactNode): 
 }
 
 /** Every modality a source names, in reading order; one it names that is not listed here follows them. */
-const MODALITY_ORDER = ["text", "image", "audio", "speech", "video", "file", "transcription", "embeddings", "rerank", "decisions"];
+const MODALITY_ORDER = ["text", "image", "audio", "speech", "music", "video", "file", "transcription", "embeddings", "rerank", "decisions"];
 const MODALITY_ICONS: Record<string, RuneIcon> = {
   text: Type,
   image: ImageIcon,
   audio: AudioLines,
   speech: Mic,
+  music: AudioLines,
   video: Video,
   transcription: Captions,
   embeddings: Boxes,

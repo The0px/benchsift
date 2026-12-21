@@ -24,6 +24,10 @@ export const BENCHMARK_LINKS: ReadonlyArray<{ href: string; logo: BenchmarkLogoK
   { href: "/benchmarks/mteb", logo: "mteb", label: (t) => t.nav.mteb },
   { href: "/benchmarks/arc-agi", logo: "arcPrize", label: (t) => t.nav.arcAgi },
   { href: "/benchmarks/matharena", logo: "mathArena", label: (t) => t.nav.mathArena },
+  { href: "/benchmarks/terminal-bench", logo: "terminalBench", label: (t) => t.nav.terminalBench },
+  { href: "/benchmarks/progress-index", logo: "artificialAnalysis", label: (t) => t.nav.progressIndex },
+  { href: "/benchmarks/aa-arenas", logo: "artificialAnalysis", label: (t) => t.nav.aaArenas },
+  { href: "/benchmarks/dais", logo: "davidAi", label: (t) => t.nav.dais },
 ];
 
 export const DATA_SOURCE_LINKS: ReadonlyArray<{ href: string; label: (t: Translations) => string }> = [

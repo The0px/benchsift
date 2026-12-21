@@ -104,7 +104,7 @@ const MONTHS = ["january", "february", "march", "april", "may", "june", "july", 
  * Columns the Space can show that are not error rates. They are off by
  * default today; should one be switched on, it must not be read as a dataset.
  */
-const NOT_A_SCORE = /^(?:rank\b.*|license|size \(b\)|checkpoint size \(gb\)|# languages|encoder|decoder|training data disclosure)$/;
+const NOT_A_SCORE = /^(?:(?:average )?rank\b.*|license|size \(b\)|checkpoint size \(gb\)|# languages|encoder|decoder|training data disclosure)$/;
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -154,13 +154,18 @@ export function parseOpenAsrModel(cell: unknown): Pick<OpenAsrRow, "id" | "model
   };
 }
 
+/** Lowest first, a missing value last. */
+function ascending(a: number | null, b: number | null): number {
+  return a === b ? 0 : (a ?? Number.POSITIVE_INFINITY) - (b ?? Number.POSITIVE_INFINITY);
+}
+
 function parseTable(value: unknown): OpenAsrTable {
   const headers = isObject(value) && Array.isArray(value.headers) ? value.headers.map(headerText) : [];
   const data = isObject(value) && Array.isArray(value.data) ? value.data : [];
   // Columns are found by what their header says, so one the source adds, moves or drops is followed.
   const lower = headers.map((header) => header.toLowerCase());
   const at = (pattern: RegExp) => lower.findIndex((header) => pattern.test(header));
-  const lead = { rank: at(/^rank$/), model: at(/^model$/), average: at(/^average\b/), rtfx: at(/^rtfx$/), entity: at(/\bentity match$/), coverage: at(/^coverage$/) };
+  const lead = { rank: at(/^rank$/), model: at(/^model$/), average: at(/^average\b(?! rank\b)/), rtfx: at(/^rtfx$/), entity: at(/\bentity match$/), coverage: at(/^coverage$/) };
   if (lead.model < 0) return { columns: [], rows: [] };
   const taken = new Set(Object.values(lead));
   const keys = new Set<string>(["rtfx", "entity-match"]);
@@ -199,8 +204,8 @@ function parseTable(value: unknown): OpenAsrTable {
     columns: breakdown.flatMap(({ column }, index) => (filled[index] ? [column] : [])),
     rows: rows
       .map((row, index) => ({ row: { ...row, scores: row.scores.filter((_, column) => filled[column]) }, index }))
-      // The source's order: lowest average first, the unranked after, each group as published.
-      .sort((a, b) => (a.row.average ?? Number.POSITIVE_INFINITY) - (b.row.average ?? Number.POSITIVE_INFINITY) || a.index - b.index)
+      // The source's order: its rank, which is not always that of the average, the unranked after, each group as published.
+      .sort((a, b) => ascending(a.row.rank, b.row.rank) || ascending(a.row.average, b.row.average) || a.index - b.index)
       .map(({ row }) => row),
   };
 }

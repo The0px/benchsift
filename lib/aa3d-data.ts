@@ -6,7 +6,7 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
  * Artificial Analysis AA-3D leaderboard, read from the `/evaluations/aa-3d` RSC
  * payload. Each model turns a written brief into an interactive three.js scene
  * and a recruited panel votes blind between pairs of scenes; AA ranks the
- * models by Elo. The `initialModels` prop carries each model's Elo (`score`),
+ * models by Elo; v2 starts a new Elo scale. The `initialModels` prop carries each model's Elo (`score`),
  * 95% confidence interval, evaluation totals and agent-run figures. Before, it
  * carried `aa3dElo` and an `aa3dBreakdown`, and the leaderboard element's
  * `models` prop gave the interval, joined by AA id; both layouts are read.
@@ -14,8 +14,11 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
  * explorer lists every task with the scene each model built for it.
  */
 
-/** Size of AA-3D v1.0, the task set AA runs; per-scene figures divide by it, as on AA. */
-export const AA3D_TASKS = 55;
+/**
+ * Tasks AA runs in each version; per-scene figures divide by it, as on AA. AA does not state the size of v2, of which
+ * it publishes 15 tasks: 51 is the only count that gives the costs per scene its page shows from the totals it sends.
+ */
+const AA3D_TASKS: Readonly<Record<number, number>> = { 1: 55, 2: 51 };
 
 export interface Aa3dRow {
   /** AA model slug, also the catalogue join key. */
@@ -40,7 +43,7 @@ export interface Aa3dRow {
   /** Answer plus reasoning tokens per scene. */
   output_tokens_per_scene: number | null;
   cost_per_scene_usd: number | null;
-  /** Median agent turns per scene, out of a 250-turn limit. */
+  /** Median agent turns per scene; v2 does not publish it, nor the agent figures below. */
   median_turns: number | null;
   /** Agent turns per scene at the 5th, 25th, 50th, 75th and 95th percentiles. */
   turns: Aa3dTurns | null;
@@ -214,6 +217,24 @@ function ownInterval(model: Props, elo: number): { elo: number; lower: number; u
   return lower !== null && upper !== null && lower <= elo && elo <= upper ? { elo, lower, upper } : undefined;
 }
 
+/** The scene explorer: its domains, each with its tasks. */
+function explorerDomains(records: Map<string, unknown>): unknown[] {
+  const [props] = findFlightElementProps(
+    records,
+    (props) => Array.isArray(props.domains) && props.domains.some((domain) => isProps(domain) && Array.isArray(domain.tasks)),
+  );
+  return Array.isArray(props?.domains) ? props.domains : [];
+}
+
+/**
+ * Tasks of the version the page shows: v2 names itself in the scene explorer
+ * ("AA-3D v2"), v1 never did. Null for a version whose size is not known.
+ */
+function taskCount(records: Map<string, unknown>): number | null {
+  const stated = explorerDomains(records).map((domain) => (isProps(domain) ? text(domain.label)?.match(/^AA-3D v(\d+)/i)?.[1] : undefined)).find(Boolean);
+  return AA3D_TASKS[stated ? Number(stated) : 1] ?? null;
+}
+
 interface WinRates {
   byModelId: Props;
   panelVotes: number | null;
@@ -242,6 +263,7 @@ function parseAa3dRecords(records: Map<string, unknown>): { rows: Aa3dRow[]; slu
   if (!props) return { rows: [], slugById, panelVotes: null };
   const published = intervals(records);
   const votes = winRates(records);
+  const tasks = taskCount(records);
   const seen = new Set<string>();
   const rows = (props.initialModels as unknown[]).flatMap((model): Aa3dRow[] => {
     if (!isProps(model)) return [];
@@ -267,7 +289,7 @@ function parseAa3dRecords(records: Map<string, unknown>): { rows: Aa3dRow[]; slu
     const creatorName = text(creator?.name);
     const breakdown = isProps(model.aa3dBreakdown) ? model.aa3dBreakdown : model;
     const turns = isProps(breakdown.turns) ? breakdown.turns : isProps(breakdown.turnsPerScene) ? breakdown.turnsPerScene : null;
-    const figures = aaEvalFigures(model, "aa3d", AA3D_TASKS);
+    const figures = tasks === null ? null : aaEvalFigures(model, "aa3d", tasks);
     return [{
       slug,
       name,
@@ -282,8 +304,8 @@ function parseAa3dRecords(records: Map<string, unknown>): { rows: Aa3dRow[]; slu
       creator_name: creatorSlug && creatorName ? getCreatorDisplayName(creatorSlug, creatorName) : creatorName,
       is_reasoning: flag(model.isReasoning),
       is_open_weights: flag(model.isOpenWeights),
-      output_tokens_per_scene: figures.output_tokens,
-      cost_per_scene_usd: figures.cost_usd,
+      output_tokens_per_scene: figures?.output_tokens ?? null,
+      cost_per_scene_usd: figures?.cost_usd ?? null,
       median_turns: positive(turns?.p50),
       turns: turnsOf(turns),
       tool_calls: toolCallsOf(breakdown.toolCallsPerTask ?? breakdown.toolCallsPerScene),
@@ -307,14 +329,10 @@ function parseAa3dRecords(records: Map<string, unknown>): { rows: Aa3dRow[]; slu
  * model and only when its address is a scene page on AA's media CDN.
  */
 function parseTasks(records: Map<string, unknown>, slugById: Map<string, string>): { domains: Aa3dDomain[]; tasks: Aa3dTask[] } {
-  const [props] = findFlightElementProps(
-    records,
-    (props) => Array.isArray(props.domains) && props.domains.some((domain) => isProps(domain) && Array.isArray(domain.tasks)),
-  );
   const domains: Aa3dDomain[] = [];
   const tasks: Aa3dTask[] = [];
   const seenTasks = new Set<string>();
-  for (const domain of (props?.domains as unknown[] | undefined) ?? []) {
+  for (const domain of explorerDomains(records)) {
     if (!isProps(domain)) continue;
     const id = text(domain.id);
     const label = text(domain.label);

@@ -107,6 +107,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
     (best, row) => (row.cost_per_scene_usd != null && (best?.cost_per_scene_usd == null || row.cost_per_scene_usd < best.cost_per_scene_usd) ? row : best),
     null,
   );
+  const hasTurns = data.rows.some((row) => row.median_turns !== null);
   const elo = (value: number) => formatNumber(value, lang, 0);
   const formatTurns = (value: number | null) => (value == null ? "—" : formatNumber(value, lang, Number.isInteger(value) ? 0 : 1));
 
@@ -145,7 +146,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
               options={[
                 { value: "cost", label: copy.headers.cost },
                 { value: "tokens", label: copy.headers.tokens },
-                { value: "turns", label: copy.headers.turns },
+                ...(hasTurns ? [{ value: "turns" as const, label: copy.headers.turns }] : []),
               ]}
             />
             <SegmentedControl
@@ -176,7 +177,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
         />
       </section>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={openOnly ? "open" : "all"}
@@ -224,7 +225,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
                   <span>{copy.headers.release}{colon}<span className="font-medium tabular-nums text-foreground">{formatDate(row.release_date, lang)}</span></span>
                   <span>{copy.headers.cost}{colon}<span className="font-medium tabular-nums text-foreground">{formatMoney(row.cost_per_scene_usd, lang)}</span></span>
                   <span>{copy.headers.tokens}{colon}<span className="font-medium tabular-nums text-foreground">{formatTokens(row.output_tokens_per_scene, lang)}</span></span>
-                  <span>{copy.headers.turns}{colon}<span className="font-medium tabular-nums text-foreground">{formatTurns(row.median_turns)}</span></span>
+                  {hasTurns && <span>{copy.headers.turns}{colon}<span className="font-medium tabular-nums text-foreground">{formatTurns(row.median_turns)}</span></span>}
                   <Traits row={row} />
                 </p>
               </li>
@@ -241,7 +242,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
                   <th scope="col" aria-sort={sort === "elo" ? "descending" : undefined} className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.elo}</th>
                   <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.cost}</th>
                   <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.tokens}</th>
-                  <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.turns}</th>
+                  {hasTurns && <th scope="col" className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.turns}</th>}
                   <th scope="col" aria-sort={sort === "release" ? "descending" : undefined} className="px-3 py-2 text-right text-xs font-medium text-muted-foreground">{copy.headers.release}</th>
                   <th scope="col" className="px-3 py-2 text-left text-xs font-medium text-muted-foreground">{copy.headers.traits}</th>
                 </tr>
@@ -269,7 +270,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
                     </td>
                     <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums">{formatMoney(row.cost_per_scene_usd, lang)}</td>
                     <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-muted-foreground">{formatTokens(row.output_tokens_per_scene, lang)}</td>
-                    <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-muted-foreground">{formatTurns(row.median_turns)}</td>
+                    {hasTurns && <td className="whitespace-nowrap px-3 py-3 text-right tabular-nums text-muted-foreground">{formatTurns(row.median_turns)}</td>}
                     <td className={cn("whitespace-nowrap px-3 py-3 text-right tabular-nums", sort === "release" ? "font-semibold" : "text-muted-foreground")}>
                       {formatDate(row.release_date, lang)}
                     </td>

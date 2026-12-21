@@ -360,7 +360,7 @@ export function leaderboardSummary(
   benchmark: string,
   page: TakeawayKey,
   data: LeaderboardData & { catalog: Record<string, CatalogRunInfo> },
-  spec: Pick<LeaderboardSpec, "formatScore">,
+  spec: Pick<LeaderboardSpec, "formatScore" | "costUnit" | "sourceOrder">,
 ): BenchmarkSummary {
   const board = data.boards[0];
   return {
@@ -371,11 +371,11 @@ export function leaderboardSummary(
       href: modelHref(data.catalog[row.id]?.slug),
       score: row.score,
       cost: row.cost_usd,
-    }))),
+    })), { better: spec.sourceOrder ? "listed" : "higher" }),
     updatedAt: board?.updated_at ?? data.fetched_at ?? null,
     sourceDate: board?.updated_at ?? null,
     unit: "results",
-    costUnit: "perTask",
+    costUnit: spec.costUnit ?? "perTask",
     formatScore: spec.formatScore,
     formatSpeed: () => null,
   };

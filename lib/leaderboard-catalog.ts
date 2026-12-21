@@ -1,6 +1,8 @@
 import type { LLMModel } from "./model-types";
 import type { ReasoningEffort } from "./model-reasoning";
-import { matchCatalogRun, matchCatalogRuns, type CatalogRunInfo } from "./benchmark-run-catalog";
+import { comparableName, resolveModelSlug } from "./model-identity";
+import { modelKind } from "./model-kind";
+import { catalogRunInfo, matchCatalogRun, matchCatalogRuns, type CatalogRunInfo } from "./benchmark-run-catalog";
 import type { LeaderboardData } from "./leaderboard-data";
 
 const EFFORTS: ReadonlySet<string> = new Set<ReasoningEffort>(["minimal", "low", "medium", "high", "xhigh", "max"]);
@@ -27,6 +29,54 @@ export function runFromName(name: string): { candidates: string[]; effort: Reaso
  */
 export function matchLeaderboardNames(models: LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
   return matchCatalogRuns(models, data.boards.flatMap((board) => board.rows), (row) => ({ id: row.id, name: row.name, ...runFromName(row.name) }));
+}
+
+/**
+ * Ties Terminal-Bench rows to the catalogue. The source drops "Claude" from
+ * Anthropic's names, and a row without a stated effort names only a family.
+ */
+export function matchTerminalBenchModels(models: LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
+  return matchCatalogRuns(models, data.boards.flatMap((board) => board.rows), (row) => {
+    const run = runFromName(row.organisation === "Anthropic" && !/^claude\b/i.test(row.name) ? `Claude ${row.name}` : row.name);
+    return { id: row.id, name: row.name, ...run, candidates: run.effort ? run.candidates : [] };
+  });
+}
+
+/** What Artificial Analysis measured for a transcription model: its row stands for the model when two sources list it. */
+const MEASURED_TRANSCRIPTION = "artificial_analysis_media_speech_to_text_wer";
+
+/**
+ * Ties the rows of a speech recognition leaderboard that names no creator to
+ * the catalogue's transcription models, by name ("3.0" and "3" are one
+ * version). A name two models share is tied to the one that was measured, and
+ * to none when that does not settle it; any other row is matched as usual.
+ */
+export function matchTranscriptionNames(models: LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
+  const nameKey = (name: string, creator: string) => comparableName(name.replace(/(\d)\.0\b/g, "$1").replace(/^[^:]+: /, ""), creator);
+  const named = new Map<string, LLMModel[]>();
+  for (const model of models) {
+    if (modelKind(model) !== "stt") continue;
+    const key = nameKey(model.name, model.model_creator.name);
+    named.set(key, [...(named.get(key) ?? []), model]);
+  }
+  const matches = matchLeaderboardNames(models, data);
+  for (const row of data.boards.flatMap((board) => board.rows)) {
+    const candidates = named.get(nameKey(row.name, "")) ?? [];
+    const measured = candidates.filter((model) => model.evaluations[MEASURED_TRANSCRIPTION] != null);
+    const match = candidates.length === 1 ? candidates[0] : measured.length === 1 ? measured[0] : null;
+    if (match) matches[row.id] = catalogRunInfo(match);
+    else if (candidates.length) delete matches[row.id];
+  }
+  return matches;
+}
+
+/** Ties the rows whose id is an Artificial Analysis slug to the catalogue model of that slug. */
+export function matchLeaderboardSlugs(models: LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
+  const bySlug = new Map(models.map((model) => [model.slug, model]));
+  return Object.fromEntries(data.boards.flatMap((board) => board.rows).flatMap((row) => {
+    const model = bySlug.get(row.id) ?? bySlug.get(resolveModelSlug(models, row.id));
+    return model ? [[row.id, catalogRunInfo(model)]] : [];
+  }));
 }
 
 /**

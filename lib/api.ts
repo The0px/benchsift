@@ -5,6 +5,7 @@ import {
   combineAAIndexV5Entries,
   mergeAAIndexV5,
   parseAAEvaluationPage,
+  withoutAmbiguousVersions,
   type AAIndexV5Entry,
   type AAIndexV5Key,
 } from "@/lib/aa-index-v5";
@@ -18,7 +19,9 @@ import { LMARENA_EVALUATION_KEYS } from "@/lib/lmarena-data";
 import { getArcAgiData } from "@/lib/arc-agi";
 import { ARC_AGI_EVALUATION_KEYS } from "@/lib/arc-agi-data";
 import { mergeLeaderboardScores } from "@/lib/leaderboard-catalog";
-import { mergeLeaderboardModels, mtebEntries, openAsrEntries } from "@/lib/leaderboard-models";
+import { decisionEntries, handOverDecisionModels, mergeLeaderboardModels, mtebEntries, openAsrEntries } from "@/lib/leaderboard-models";
+import { getAaArenasData } from "@/lib/aa-arenas";
+import { getDecisionIndexData } from "@/lib/decision-index";
 import { mergeAnnouncedModels } from "@/lib/announced-models";
 import { fillPrices } from "@/lib/creator-prices";
 import { getMtebData } from "@/lib/mteb";
@@ -43,6 +46,7 @@ import {
 import { attachOfficialHuggingFaceHints, enrichModelsWithHuggingFace } from "@/lib/huggingface";
 import {
   fetchAAMediaModels,
+  mergeAAArenaModels,
   mergeAAMediaDuplicateModels,
   mergeAAMediaModels,
 } from "@/lib/aa-media";
@@ -63,12 +67,14 @@ import { enrichStealthModels } from "./stealth-source";
 import { errorReason, logEvent } from "./logger";
 import { reportProgress } from "./refresh-progress";
 import { createPageReads } from "./page-reads";
+import { mapPool } from "./map-pool";
 import { isExcludedOpenRouterModelId, isOpenRouterFreeVariantId } from "@/lib/openrouter-model-filter";
 import {
   AA_LANGUAGE_MODELS_ENDPOINT,
   AA_LANGUAGE_MODELS_PRO_ENDPOINT,
   collectAAPaginatedData,
   normaliseAAV2LanguageModels,
+  normaliseCachedEvaluations,
   refreshedPerformance,
   type AAApiEnvelope,
   type AAV2LanguageModel,
@@ -80,8 +86,8 @@ const SCRAPE_FETCH_TIMEOUT_MS = 6_000;
 const SITEMAP_FETCH_TIMEOUT_MS = 30_000;
 const HOME_FETCH_TIMEOUT_MS = 15_000;
 const MIN_SITEMAP_MODEL_SLUGS = 250;
-const PARTIAL_MODEL_CHUNK_SIZE = 5;
-const CAPABILITY_CHUNK_SIZE = 6;
+/** Artificial Analysis model pages read at the same time. */
+const AA_PAGE_CONCURRENCY = 6;
 const SCRAPE_USER_AGENT = "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.nxtaigen.com)";
 
 /**
@@ -118,7 +124,7 @@ function getApiKeys(): string[] {
 const getOpenRouterModels = cached(
   async () => fetchOpenRouterModels({ apiKey: process.env.OPENROUTER_API_KEY }),
   ["openrouter-models"],
-  { revalidate: CACHE_API_SECONDS }
+  { revalidate: CACHE_API_SECONDS, serveStale: true }
 );
 
 function getHuggingFaceApiKey(): string | undefined {
@@ -483,13 +489,8 @@ async function fetchAAEvaluationPage(key: AAIndexV5Key, page: string): Promise<A
  */
 async function fetchAAIndexV5(): Promise<AAIndexV5Entry[]> {
   const pages = Object.entries(AA_EVALUATION_PAGES) as [AAIndexV5Key, { page: string }][];
-  const lists: AAIndexV5Entry[][] = [];
-  for (let i = 0; i < pages.length; i += AA_EVALUATION_PAGE_CONCURRENCY) {
-    lists.push(...await Promise.all(
-      pages.slice(i, i + AA_EVALUATION_PAGE_CONCURRENCY).map(([key, { page }]) => fetchAAEvaluationPage(key, page)),
-    ));
-  }
-  const entries = combineAAIndexV5Entries(lists);
+  const lists = await mapPool(pages, AA_EVALUATION_PAGE_CONCURRENCY, ([key, { page }]) => fetchAAEvaluationPage(key, page));
+  const entries = combineAAIndexV5Entries(lists.map((list) => list ?? []));
   if (entries.length === 0) logEvent("warn", "source.aa_index_v5_empty");
   return entries;
 }
@@ -604,7 +605,7 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
   const retriesBefore = getFetchRetryCount();
   reportProgress("Reading the sources…");
   const kept = "unavailable, previous scores kept";
-  const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi, mteb, openAsr] = await Promise.all([
+  const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi, mteb, openAsr, arenas, decisions] = await Promise.all([
     announced(atStage("aa_language", fetchAALanguageModels()), (models) => `Artificial Analysis: ${models.length} language models`),
     announced(atStage("aa_sitemap", scrapeAllModelSlugs()), (slugs) => `Artificial Analysis: ${slugs.length} model pages listed`),
     announced(atStage("aa_media", fetchAAMediaModels(apiFetchPreferred)), (models) => `Artificial Analysis: ${models.length} media models`),
@@ -619,13 +620,15 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
     announced(getArcAgiData(), (data) => `ARC-AGI: ${data.fetched_at ? `${data.boards.length} boards` : kept}`),
     announced(getMtebData(), (data) => `MTEB: ${data.fetched_at ? `${data.boards.length} boards` : kept}`),
     announced(getOpenAsrData(), (data) => `Open ASR Leaderboard: ${data.fetched_at ? "scores received" : kept}`),
+    announced(getAaArenasData(), (data) => `Artificial Analysis arenas: ${data.fetched_at ? `${data.boards.length} boards` : kept}`),
+    announced(getDecisionIndexData(), (data) => `Decision Index: ${data.rows.length ? `${data.rows.length} results` : kept}`),
   ]);
   // The models only these leaderboards rank join last, so that a model another
   // source already brought, OpenRouter included, takes their scores instead
   // of standing twice.
   let leaderboardModels = 0;
   const withLeaderboardModels = (models: LLMModel[]): LLMModel[] => {
-    const merged = mergeLeaderboardModels(models, [...mtebEntries(mteb), ...openAsrEntries(openAsr)]);
+    const merged = mergeLeaderboardModels(models, [...mtebEntries(mteb), ...openAsrEntries(openAsr), ...decisionEntries(decisions.rows, models)]);
     leaderboardModels = merged.added;
     return merged.models;
   };
@@ -645,7 +648,7 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
 
   const validSlugSet = new Set(validSlugs);
   const apiModelsInSitemap = apiModels.filter((m) => validSlugSet.has(m.slug));
-  const apiAndMediaModels = mergeAAMediaModels(apiModels, mediaModels);
+  const apiAndMediaModels = mergeAAArenaModels(mergeAAMediaModels(apiModels, mediaModels), arenas);
 
   const baseSlugSet = new Set(apiAndMediaModels.map((m) => m.slug));
   const missingSlugs = validSlugs.filter((s) => !baseSlugSet.has(s));
@@ -659,45 +662,11 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
   };
 
   logEvent("info", "refresh.sources_received", { ...statsBase, cyberIndexEntries: cyberEntries.length, indexV5Entries: indexV5Entries.length, frontierMathEntries: frontierMath.tiers.tiers_1_3.length + frontierMath.tiers.tier_4.length });
-  if (missingSlugs.length === 0) {
-    const cyber = mergeAACyberIndex(apiAndMediaModels, cyberEntries);
-    const indexV5 = mergeAAIndexV5(cyber.models, indexV5Entries);
-    const math = mergeFrontierMath(indexV5.models, frontierMath);
-    const arena = mergeLeaderboardScores(math.models, lmArena, LMARENA_EVALUATION_KEYS);
-    const arc = mergeLeaderboardScores(arena.models, arcAgi, ARC_AGI_EVALUATION_KEYS);
-    const models = withLeaderboardModels(await atStage("enrichment", enrichCronModelsWithSources(arc.models, validSlugSet)));
-    return {
-      models,
-      sources,
-      stats: {
-        ...statsBase,
-        builtPartialModels: 0,
-        failedPartialModels: 0,
-        cyberIndexModels: cyber.matched,
-        indexV5Models: indexV5.matched,
-      frontierMathModels: math.matched,
-      lmArenaModels: arena.matched,
-      arcAgiModels: arc.matched,
-      leaderboardModels,
-        transientRetries: getFetchRetryCount() - retriesBefore,
-      },
-    };
-  }
-
-  reportProgress(`Reading ${missingSlugs.length} Artificial Analysis pages missing from its API…`);
-  const extraModels: LLMModel[] = [];
-  let pagesWithoutModel = 0;
-  for (let i = 0; i < missingSlugs.length; i += PARTIAL_MODEL_CHUNK_SIZE) {
-    const chunk = missingSlugs.slice(i, i + PARTIAL_MODEL_CHUNK_SIZE);
-    const settled = await Promise.allSettled(chunk.map((slug) => buildPartialModel(slug)));
-    for (const r of settled) {
-      if (r.status !== "fulfilled" || !r.value) continue;
-      if (r.value === NOT_A_MODEL_PAGE) pagesWithoutModel++;
-      else extraModels.push(r.value);
-    }
-  }
-
-  reportProgress(`Artificial Analysis pages: ${extraModels.length} models built`);
+  if (missingSlugs.length > 0) reportProgress(`Reading ${missingSlugs.length} Artificial Analysis pages missing from its API…`);
+  const built = await mapPool(missingSlugs, AA_PAGE_CONCURRENCY, (slug) => buildPartialModel(slug));
+  const extraModels = built.filter((model): model is LLMModel => model !== null && model !== NOT_A_MODEL_PAGE);
+  const pagesWithoutModel = built.filter((model) => model === NOT_A_MODEL_PAGE).length;
+  if (missingSlugs.length > 0) reportProgress(`Artificial Analysis pages: ${extraModels.length} models built`);
   // A page read and found not to be a model's is an answer, not a failure: only the others are expected.
   const expectedModels = missingSlugs.length - pagesWithoutModel;
   const coverage = checkPartialSitemapCoverage(extraModels.length, expectedModels, statsBase, previousStats);
@@ -820,7 +789,7 @@ async function performModelsRefresh(): Promise<{ count: number; stats: CronFetch
   const { models: rawModels, stats, sources } = await fetchModelsForCron(previous?.stats);
   const freshModels = normaliseCatalogModels(rawModels);
   const previousModels = previous
-    ? normaliseCatalogModels(previous.models)
+    ? handOverDecisionModels(normaliseCatalogModels(previous.models), freshModels)
     : [];
   const mergedCatalog = mergeModelHistory(
     freshModels,
@@ -855,7 +824,7 @@ function mergeHistoricalModelData(
     name: fresh.name,
     slug: fresh.slug,
     model_creator: fresh.model_creator,
-    evaluations: mergeDefinedModel(previous.evaluations, fresh.evaluations),
+    evaluations: mergeDefinedModel(withoutAmbiguousVersions(previous.evaluations), fresh.evaluations),
     pricing: mergeDefinedModel(previous.pricing, fresh.pricing),
   }, previous);
 }
@@ -897,7 +866,10 @@ const normalizedSnapshots = new WeakMap<LLMModel[], LLMModel[]>();
 function normaliseCatalogModels(models: LLMModel[]): LLMModel[] {
   const existing = normalizedSnapshots.get(models);
   if (existing) return existing;
-  const restored = models.filter((model) => !isPlaceholderModel(model)).map(restoreStealthIdentity);
+  const restored = models.filter((model) => !isPlaceholderModel(model)).map((model) => {
+    const evaluations = normaliseCachedEvaluations(model.evaluations);
+    return restoreStealthIdentity(evaluations === model.evaluations ? model : { ...model, evaluations });
+  });
   const primary = restored.filter((model) => !model.id.startsWith("modelsdev:"));
   const supplemental = restored.filter((model) => model.id.startsWith("modelsdev:"));
   const merged = mergeModelsDev(primary, supplemental);
@@ -951,23 +923,12 @@ export async function getLLMModels(): Promise<LLMModel[]> {
 }
 
 
-/** Enriches models in parallel (chunked to avoid flooding). / Par chunks pour éviter le flood. */
-async function chunkedScrape(
-  models: LLMModel[],
-  scrape: (slug: string) => Promise<Partial<LLMModel> | null>,
-  chunkSize = CAPABILITY_CHUNK_SIZE
-): Promise<Array<Partial<LLMModel> | null>> {
-  const results: Array<Partial<LLMModel> | null> = [];
-  for (let i = 0; i < models.length; i += chunkSize) {
-    const chunk = models.slice(i, i + chunkSize);
-    const settled = await Promise.allSettled(chunk.map((model) => scrape(model.slug)));
-    results.push(...settled.map((r) => (r.status === "fulfilled" ? r.value : null)));
-    if (i % (chunkSize * 10) === 0 || results.length === models.length) {
-      logEvent("info", "refresh.capabilities_progress", { processed: results.length, total: models.length });
-      reportProgress(`Model capabilities: ${results.length}/${models.length}`);
-    }
-  }
-  return results;
+const CAPABILITY_PROGRESS_STEP = 60;
+
+function reportCapabilityProgress(processed: number, total: number) {
+  if (processed % CAPABILITY_PROGRESS_STEP !== 0 && processed !== total) return;
+  logEvent("info", "refresh.capabilities_progress", { processed, total });
+  reportProgress(`Model capabilities: ${processed}/${total}`);
 }
 
 function mergeDefinedModel<T extends object>(model: T, patch: Partial<T>): T {
@@ -1043,7 +1004,7 @@ async function enrichModelsWithScrapedCapabilities(
   const now = Date.now();
   const due = scrapable.filter((model) => capabilityReads.due(model.slug, now));
   reportProgress(`Model capabilities: ${due.length} pages to read, ${scrapable.length - due.length} read within the last day`);
-  const reads = await chunkedScrape(due, readAACapabilities);
+  const reads = await mapPool(due, AA_PAGE_CONCURRENCY, (model) => readAACapabilities(model.slug), (done) => reportCapabilityProgress(done, due.length));
   due.forEach((model, i) => capabilityReads.record(model.slug, reads[i], now));
   capabilityReads.keepOnly(scrapable.map((model) => model.slug));
   const scrapableModels = new Set(scrapable);

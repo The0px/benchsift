@@ -205,7 +205,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
         />
       </section>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <SearchField value={query} onChange={setQuery} placeholder={ui.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={bestOnly ? "best" : "all"}

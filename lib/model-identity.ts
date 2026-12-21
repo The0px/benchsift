@@ -56,6 +56,19 @@ export function isPlaceholderModel(model: Pick<LLMModel, "id" | "slug" | "name">
   return model.id === model.slug && (model.name === "Model Name" || model.name === "Models");
 }
 
+/**
+ * A name as sources can be compared on: without the creator one of them puts
+ * first ("Microsoft AI: MAI-Transcribe 2", "Mistral Voxtral 3 TTS"), and
+ * whatever the case, hyphens and dots. Only for comparing two names of one
+ * creator: it is never shown.
+ */
+export function comparableName(name: string, creatorName: string): string {
+  const words = (value: string) => value.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const full = words(name);
+  const maker = words(creatorName);
+  return maker && full.startsWith(`${maker} `) ? full.slice(maker.length + 1) : full;
+}
+
 interface SlugIndex {
   slugs: Set<string>;
   /** Each alias to the first model that lists it. */

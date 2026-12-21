@@ -1,4 +1,5 @@
 import type { LLMModel } from "@/lib/api";
+import { mapPool } from "./map-pool";
 import { fetchWithRetry } from "@/lib/fetch-with-retry";
 
 const HF_BASE = "https://huggingface.co";
@@ -374,6 +375,10 @@ function shouldSearchHuggingFace(model: LLMModel): boolean {
   return OPEN_SOURCE_CREATOR_SLUGS.has(creatorSlug);
 }
 
+/** Hub requests in flight at the same time: searches weigh more on its rate limit than reads. */
+const SEARCH_CONCURRENCY = 4;
+const READ_CONCURRENCY = 8;
+
 export async function enrichModelsWithHuggingFace(
   models: LLMModel[],
   options: HuggingFaceEnrichmentOptions = {},
@@ -387,25 +392,10 @@ export async function enrichModelsWithHuggingFace(
     .filter(({ model }) => shouldSearchHuggingFace(model));
 
   const inferredIds = new Map<number, string>();
-  const searchBatchSize = 4;
-  for (let i = 0; i < searchable.length; i += searchBatchSize) {
-    const batch = searchable.slice(i, i + searchBatchSize);
-    const settled = await Promise.allSettled(
-      batch.map(({ model }) =>
-        searchHuggingFaceRepo(
-          model.model_creator.slug.toLowerCase(),
-          model.slug,
-          model.name,
-          options.apiKey,
-        ),
-      ),
-    );
-    settled.forEach((result, j) => {
-      if (result.status === "fulfilled" && result.value) {
-        inferredIds.set(batch[j].index, result.value);
-      }
-    });
-  }
+  await mapPool(searchable, SEARCH_CONCURRENCY, async ({ model, index }) => {
+    const repo = await searchHuggingFaceRepo(model.model_creator.slug.toLowerCase(), model.slug, model.name, options.apiKey);
+    if (repo) inferredIds.set(index, repo);
+  });
 
   // Apply the inferred ids before phase 2 so the metadata fetch picks them up.
   const modelsWithInferred = hintedModels.map((model, index) => {
@@ -438,18 +428,9 @@ export async function enrichModelsWithHuggingFace(
   if (repos.length === 0) return modelsWithInferred;
 
   const patches = new Map<string, Partial<LLMModel>>();
-  const batchSize = 8;
-  for (let i = 0; i < repos.length; i += batchSize) {
-    const batch = repos.slice(i, i + batchSize);
-    const settled = await Promise.allSettled(
-      batch.map((repo) =>
-        getHuggingFaceModelInfo(repo, repoOfficialOrgs.get(repo) ?? new Set(), options.apiKey),
-      ),
-    );
-    settled.forEach((result, index) => {
-      if (result.status === "fulfilled") patches.set(batch[index], result.value);
-    });
-  }
+  await mapPool(repos, READ_CONCURRENCY, async (repo) => {
+    patches.set(repo, await getHuggingFaceModelInfo(repo, repoOfficialOrgs.get(repo) ?? new Set(), options.apiKey));
+  });
 
   const enrichedModels = modelsWithInferred.map((model) => {
     const patch = model.huggingface_id ? patches.get(model.huggingface_id) : undefined;
@@ -468,18 +449,10 @@ export async function enrichModelsWithHuggingFace(
   }
 
   const avatarByCreator = new Map<string, string>();
-  const owners = [...ownerByCreator.entries()];
-  for (let i = 0; i < owners.length; i += batchSize) {
-    const batch = owners.slice(i, i + batchSize);
-    const settled = await Promise.allSettled(
-      batch.map(([, owner]) => getHuggingFaceProfileAvatar(owner)),
-    );
-    settled.forEach((result, index) => {
-      if (result.status === "fulfilled" && result.value) {
-        avatarByCreator.set(batch[index][0], result.value);
-      }
-    });
-  }
+  await mapPool([...ownerByCreator], READ_CONCURRENCY, async ([creator, owner]) => {
+    const avatar = await getHuggingFaceProfileAvatar(owner);
+    if (avatar) avatarByCreator.set(creator, avatar);
+  });
 
   return enrichedModels.map((model) => ({
     ...model,

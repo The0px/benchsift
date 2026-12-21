@@ -19,6 +19,8 @@ export const BENCHMARK_LOGOS = {
   arcPrize: { src: "/logos/benchmarks/arc-prize.webp", owner: "ARC Prize Foundation" },
   lmArena: { src: "/logos/benchmarks/lmarena.webp", owner: "Arena" },
   mathArena: { src: "/logos/benchmarks/matharena.webp", owner: "MathArena" },
+  terminalBench: { src: "/logos/benchmarks/terminal-bench.png", owner: "Terminal-Bench" },
+  davidAi: { src: "/logos/benchmarks/david-ai.png", owner: "David AI", monochrome: true },
   mteb: { src: "/logos/benchmarks/mteb.webp", owner: "MTEB" },
 } as const;
 

@@ -96,7 +96,7 @@ export function SafetyView({
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {AA_SAFETY_COMPONENTS.map((component) => (
             <li key={component.key} className="flex flex-col gap-1.5 surface p-3">
-              <div className="flex items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                 <a
                   href={component.href}
                   target="_blank"

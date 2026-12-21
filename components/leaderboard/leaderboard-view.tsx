@@ -82,7 +82,7 @@ export function LeaderboardView({
     null,
   );
   const columns = spec.columns.filter((column) => allRows.some((row) => row.values[column.key] != null));
-  const boardName = (id: string) => copy.boards[id] ?? id;
+  const boardName = (id: string) => copy.boards[id] ?? data.boards.find((entry) => entry.id === id)?.title ?? id;
   const boardOptions = data.boards.map((entry) => ({ value: entry.id, label: boardName(entry.id) }));
   const selectBoardId = (value: string) =>
     onSearchChange(parseLeaderboardSearch({ ...search, board: value === data.boards[0].id ? undefined : value }));
@@ -100,7 +100,7 @@ export function LeaderboardView({
   );
 
   const tiles: StatTile[] = [
-    { key: "entries", label: shared.stats.entries, value: formatNumber(allRows.length, lang, 0), hint: copy.entriesHint },
+    { key: "entries", label: shared.stats.entries, value: formatNumber(allRows.length, lang, 0), detail: board.title ?? undefined, hint: copy.entriesHint },
     {
       key: "best",
       label: shared.stats.best,

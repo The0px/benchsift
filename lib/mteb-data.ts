@@ -13,7 +13,7 @@ export const MTEB_SOURCE_URL = "https://huggingface.co/spaces/mteb/leaderboard";
 export const MTEB_BOARDS = [
   ["multilingual", "MTEB(Multilingual, v2)"],
   ["english", "MTEB(eng, v2)"],
-  ["retrieval", "RTEB(beta)"],
+  ["retrieval", "RTEB(eng, v1)"],
 ] as const;
 
 export function mtebScoresUrl(benchmark: string): string {

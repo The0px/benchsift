@@ -93,7 +93,7 @@ export function OpenAsrView({
     entityMatch: allRows.some((row) => row.entity_match !== null),
     coverage: allRows.some((row) => row.coverage !== null),
   };
-  const lowest = allRows.find((row) => row.average !== null) ?? null;
+  const lowest = allRows.reduce<OpenAsrRow | null>((best, row) => (row.average !== null && (best === null || row.average < best.average!) ? row : best), null);
   const fastest = allRows.reduce<OpenAsrRow | null>((best, row) => (row.rtfx !== null && (best === null || row.rtfx > best.rtfx!) ? row : best), null);
   const ranked = allRows.filter((row) => row.rank !== null).length;
   const languages = allRows.find((row) => row.coverage !== null)?.coverage?.total ?? null;

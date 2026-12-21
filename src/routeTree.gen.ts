@@ -28,11 +28,13 @@ import { Route as DotwellKnownSecurityDottxtRouteImport } from './routes/[.]well
 import { Route as AgentsCodingRouteImport } from './routes/agents/coding'
 import { Route as BenchmarksIndexRouteImport } from './routes/benchmarks/index'
 import { Route as BenchmarksAa3dRouteImport } from './routes/benchmarks/aa-3d'
+import { Route as BenchmarksAaArenasRouteImport } from './routes/benchmarks/aa-arenas'
 import { Route as BenchmarksAndroidBenchRouteImport } from './routes/benchmarks/android-bench'
 import { Route as BenchmarksArcAgiRouteImport } from './routes/benchmarks/arc-agi'
 import { Route as BenchmarksBenchsiftScoreRouteImport } from './routes/benchmarks/benchsift-score'
 import { Route as BenchmarksCursorbenchRouteImport } from './routes/benchmarks/cursorbench'
 import { Route as BenchmarksCyberRouteImport } from './routes/benchmarks/cyber'
+import { Route as BenchmarksDaisRouteImport } from './routes/benchmarks/dais'
 import { Route as BenchmarksDecisionIndexRouteImport } from './routes/benchmarks/decision-index'
 import { Route as BenchmarksDeepsweRouteImport } from './routes/benchmarks/deepswe'
 import { Route as BenchmarksFrontiercodeRouteImport } from './routes/benchmarks/frontiercode'
@@ -45,8 +47,10 @@ import { Route as BenchmarksMtebRouteImport } from './routes/benchmarks/mteb'
 import { Route as BenchmarksOpenAsrRouteImport } from './routes/benchmarks/open-asr'
 import { Route as BenchmarksOpennessRouteImport } from './routes/benchmarks/openness'
 import { Route as BenchmarksPersonalityRouteImport } from './routes/benchmarks/personality'
+import { Route as BenchmarksProgressIndexRouteImport } from './routes/benchmarks/progress-index'
 import { Route as BenchmarksRoboticsRouteImport } from './routes/benchmarks/robotics'
 import { Route as BenchmarksSafetyRouteImport } from './routes/benchmarks/safety'
+import { Route as BenchmarksTerminalBenchRouteImport } from './routes/benchmarks/terminal-bench'
 import { Route as ComparePairRouteImport } from './routes/compare_.$pair'
 import { Route as CreatorsSlugRouteImport } from './routes/creators/$slug'
 import { Route as DocsApiRouteImport } from './routes/docs/api'
@@ -159,6 +163,11 @@ const BenchmarksAa3dRoute = BenchmarksAa3dRouteImport.update({
   path: '/benchmarks/aa-3d',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BenchmarksAaArenasRoute = BenchmarksAaArenasRouteImport.update({
+  id: '/benchmarks/aa-arenas',
+  path: '/benchmarks/aa-arenas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BenchmarksAndroidBenchRoute = BenchmarksAndroidBenchRouteImport.update({
   id: '/benchmarks/android-bench',
   path: '/benchmarks/android-bench',
@@ -183,6 +192,11 @@ const BenchmarksCursorbenchRoute = BenchmarksCursorbenchRouteImport.update({
 const BenchmarksCyberRoute = BenchmarksCyberRouteImport.update({
   id: '/benchmarks/cyber',
   path: '/benchmarks/cyber',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenchmarksDaisRoute = BenchmarksDaisRouteImport.update({
+  id: '/benchmarks/dais',
+  path: '/benchmarks/dais',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenchmarksDecisionIndexRoute = BenchmarksDecisionIndexRouteImport.update({
@@ -246,6 +260,11 @@ const BenchmarksPersonalityRoute = BenchmarksPersonalityRouteImport.update({
   path: '/benchmarks/personality',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BenchmarksProgressIndexRoute = BenchmarksProgressIndexRouteImport.update({
+  id: '/benchmarks/progress-index',
+  path: '/benchmarks/progress-index',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BenchmarksRoboticsRoute = BenchmarksRoboticsRouteImport.update({
   id: '/benchmarks/robotics',
   path: '/benchmarks/robotics',
@@ -254,6 +273,11 @@ const BenchmarksRoboticsRoute = BenchmarksRoboticsRouteImport.update({
 const BenchmarksSafetyRoute = BenchmarksSafetyRouteImport.update({
   id: '/benchmarks/safety',
   path: '/benchmarks/safety',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenchmarksTerminalBenchRoute = BenchmarksTerminalBenchRouteImport.update({
+  id: '/benchmarks/terminal-bench',
+  path: '/benchmarks/terminal-bench',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComparePairRoute = ComparePairRouteImport.update({
@@ -351,11 +375,13 @@ export interface FileRoutesByFullPath {
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/agents/coding': typeof AgentsCodingRoute
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
+  '/benchmarks/aa-arenas': typeof BenchmarksAaArenasRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
+  '/benchmarks/dais': typeof BenchmarksDaisRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
   '/benchmarks/deepswe': typeof BenchmarksDeepsweRoute
   '/benchmarks/frontiercode': typeof BenchmarksFrontiercodeRoute
@@ -368,8 +394,10 @@ export interface FileRoutesByFullPath {
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
+  '/benchmarks/progress-index': typeof BenchmarksProgressIndexRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
+  '/benchmarks/terminal-bench': typeof BenchmarksTerminalBenchRoute
   '/compare/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
@@ -405,11 +433,13 @@ export interface FileRoutesByTo {
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/agents/coding': typeof AgentsCodingRoute
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
+  '/benchmarks/aa-arenas': typeof BenchmarksAaArenasRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
+  '/benchmarks/dais': typeof BenchmarksDaisRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
   '/benchmarks/deepswe': typeof BenchmarksDeepsweRoute
   '/benchmarks/frontiercode': typeof BenchmarksFrontiercodeRoute
@@ -422,8 +452,10 @@ export interface FileRoutesByTo {
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
+  '/benchmarks/progress-index': typeof BenchmarksProgressIndexRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
+  '/benchmarks/terminal-bench': typeof BenchmarksTerminalBenchRoute
   '/compare/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
@@ -460,11 +492,13 @@ export interface FileRoutesById {
   '/.well-known/security.txt': typeof DotwellKnownSecurityDottxtRoute
   '/agents/coding': typeof AgentsCodingRoute
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
+  '/benchmarks/aa-arenas': typeof BenchmarksAaArenasRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
+  '/benchmarks/dais': typeof BenchmarksDaisRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
   '/benchmarks/deepswe': typeof BenchmarksDeepsweRoute
   '/benchmarks/frontiercode': typeof BenchmarksFrontiercodeRoute
@@ -477,8 +511,10 @@ export interface FileRoutesById {
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
+  '/benchmarks/progress-index': typeof BenchmarksProgressIndexRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
+  '/benchmarks/terminal-bench': typeof BenchmarksTerminalBenchRoute
   '/compare_/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
@@ -516,11 +552,13 @@ export interface FileRouteTypes {
     | '/.well-known/security.txt'
     | '/agents/coding'
     | '/benchmarks/aa-3d'
+    | '/benchmarks/aa-arenas'
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
     | '/benchmarks/benchsift-score'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
+    | '/benchmarks/dais'
     | '/benchmarks/decision-index'
     | '/benchmarks/deepswe'
     | '/benchmarks/frontiercode'
@@ -533,8 +571,10 @@ export interface FileRouteTypes {
     | '/benchmarks/open-asr'
     | '/benchmarks/openness'
     | '/benchmarks/personality'
+    | '/benchmarks/progress-index'
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
+    | '/benchmarks/terminal-bench'
     | '/compare/$pair'
     | '/creators/$slug'
     | '/docs/api'
@@ -570,11 +610,13 @@ export interface FileRouteTypes {
     | '/.well-known/security.txt'
     | '/agents/coding'
     | '/benchmarks/aa-3d'
+    | '/benchmarks/aa-arenas'
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
     | '/benchmarks/benchsift-score'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
+    | '/benchmarks/dais'
     | '/benchmarks/decision-index'
     | '/benchmarks/deepswe'
     | '/benchmarks/frontiercode'
@@ -587,8 +629,10 @@ export interface FileRouteTypes {
     | '/benchmarks/open-asr'
     | '/benchmarks/openness'
     | '/benchmarks/personality'
+    | '/benchmarks/progress-index'
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
+    | '/benchmarks/terminal-bench'
     | '/compare/$pair'
     | '/creators/$slug'
     | '/docs/api'
@@ -624,11 +668,13 @@ export interface FileRouteTypes {
     | '/.well-known/security.txt'
     | '/agents/coding'
     | '/benchmarks/aa-3d'
+    | '/benchmarks/aa-arenas'
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
     | '/benchmarks/benchsift-score'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
+    | '/benchmarks/dais'
     | '/benchmarks/decision-index'
     | '/benchmarks/deepswe'
     | '/benchmarks/frontiercode'
@@ -641,8 +687,10 @@ export interface FileRouteTypes {
     | '/benchmarks/open-asr'
     | '/benchmarks/openness'
     | '/benchmarks/personality'
+    | '/benchmarks/progress-index'
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
+    | '/benchmarks/terminal-bench'
     | '/compare_/$pair'
     | '/creators/$slug'
     | '/docs/api'
@@ -679,11 +727,13 @@ export interface RootRouteChildren {
   DotwellKnownSecurityDottxtRoute: typeof DotwellKnownSecurityDottxtRoute
   AgentsCodingRoute: typeof AgentsCodingRoute
   BenchmarksAa3dRoute: typeof BenchmarksAa3dRoute
+  BenchmarksAaArenasRoute: typeof BenchmarksAaArenasRoute
   BenchmarksAndroidBenchRoute: typeof BenchmarksAndroidBenchRoute
   BenchmarksArcAgiRoute: typeof BenchmarksArcAgiRoute
   BenchmarksBenchsiftScoreRoute: typeof BenchmarksBenchsiftScoreRoute
   BenchmarksCursorbenchRoute: typeof BenchmarksCursorbenchRoute
   BenchmarksCyberRoute: typeof BenchmarksCyberRoute
+  BenchmarksDaisRoute: typeof BenchmarksDaisRoute
   BenchmarksDecisionIndexRoute: typeof BenchmarksDecisionIndexRoute
   BenchmarksDeepsweRoute: typeof BenchmarksDeepsweRoute
   BenchmarksFrontiercodeRoute: typeof BenchmarksFrontiercodeRoute
@@ -696,8 +746,10 @@ export interface RootRouteChildren {
   BenchmarksOpenAsrRoute: typeof BenchmarksOpenAsrRoute
   BenchmarksOpennessRoute: typeof BenchmarksOpennessRoute
   BenchmarksPersonalityRoute: typeof BenchmarksPersonalityRoute
+  BenchmarksProgressIndexRoute: typeof BenchmarksProgressIndexRoute
   BenchmarksRoboticsRoute: typeof BenchmarksRoboticsRoute
   BenchmarksSafetyRoute: typeof BenchmarksSafetyRoute
+  BenchmarksTerminalBenchRoute: typeof BenchmarksTerminalBenchRoute
   ComparePairRoute: typeof ComparePairRoute
   CreatorsSlugRoute: typeof CreatorsSlugRoute
   DocsApiRoute: typeof DocsApiRoute
@@ -850,6 +902,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BenchmarksAa3dRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/benchmarks/aa-arenas': {
+      id: '/benchmarks/aa-arenas'
+      path: '/benchmarks/aa-arenas'
+      fullPath: '/benchmarks/aa-arenas'
+      preLoaderRoute: typeof BenchmarksAaArenasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/benchmarks/android-bench': {
       id: '/benchmarks/android-bench'
       path: '/benchmarks/android-bench'
@@ -883,6 +942,13 @@ declare module '@tanstack/react-router' {
       path: '/benchmarks/cyber'
       fullPath: '/benchmarks/cyber'
       preLoaderRoute: typeof BenchmarksCyberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/dais': {
+      id: '/benchmarks/dais'
+      path: '/benchmarks/dais'
+      fullPath: '/benchmarks/dais'
+      preLoaderRoute: typeof BenchmarksDaisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benchmarks/decision-index': {
@@ -969,6 +1035,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BenchmarksPersonalityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/benchmarks/progress-index': {
+      id: '/benchmarks/progress-index'
+      path: '/benchmarks/progress-index'
+      fullPath: '/benchmarks/progress-index'
+      preLoaderRoute: typeof BenchmarksProgressIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/benchmarks/robotics': {
       id: '/benchmarks/robotics'
       path: '/benchmarks/robotics'
@@ -981,6 +1054,13 @@ declare module '@tanstack/react-router' {
       path: '/benchmarks/safety'
       fullPath: '/benchmarks/safety'
       preLoaderRoute: typeof BenchmarksSafetyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/terminal-bench': {
+      id: '/benchmarks/terminal-bench'
+      path: '/benchmarks/terminal-bench'
+      fullPath: '/benchmarks/terminal-bench'
+      preLoaderRoute: typeof BenchmarksTerminalBenchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/compare_/$pair': {
@@ -1103,11 +1183,13 @@ const rootRouteChildren: RootRouteChildren = {
   DotwellKnownSecurityDottxtRoute: DotwellKnownSecurityDottxtRoute,
   AgentsCodingRoute: AgentsCodingRoute,
   BenchmarksAa3dRoute: BenchmarksAa3dRoute,
+  BenchmarksAaArenasRoute: BenchmarksAaArenasRoute,
   BenchmarksAndroidBenchRoute: BenchmarksAndroidBenchRoute,
   BenchmarksArcAgiRoute: BenchmarksArcAgiRoute,
   BenchmarksBenchsiftScoreRoute: BenchmarksBenchsiftScoreRoute,
   BenchmarksCursorbenchRoute: BenchmarksCursorbenchRoute,
   BenchmarksCyberRoute: BenchmarksCyberRoute,
+  BenchmarksDaisRoute: BenchmarksDaisRoute,
   BenchmarksDecisionIndexRoute: BenchmarksDecisionIndexRoute,
   BenchmarksDeepsweRoute: BenchmarksDeepsweRoute,
   BenchmarksFrontiercodeRoute: BenchmarksFrontiercodeRoute,
@@ -1120,8 +1202,10 @@ const rootRouteChildren: RootRouteChildren = {
   BenchmarksOpenAsrRoute: BenchmarksOpenAsrRoute,
   BenchmarksOpennessRoute: BenchmarksOpennessRoute,
   BenchmarksPersonalityRoute: BenchmarksPersonalityRoute,
+  BenchmarksProgressIndexRoute: BenchmarksProgressIndexRoute,
   BenchmarksRoboticsRoute: BenchmarksRoboticsRoute,
   BenchmarksSafetyRoute: BenchmarksSafetyRoute,
+  BenchmarksTerminalBenchRoute: BenchmarksTerminalBenchRoute,
   ComparePairRoute: ComparePairRoute,
   CreatorsSlugRoute: CreatorsSlugRoute,
   DocsApiRoute: DocsApiRoute,

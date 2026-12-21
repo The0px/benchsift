@@ -1,4 +1,4 @@
-import type { LLMModel } from "./model-types";
+import type { Evaluations, LLMModel } from "./model-types";
 import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 
 /*
@@ -9,43 +9,48 @@ import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
  */
 
 /**
- * Catalogue evaluation key for each benchmark and the AA field it comes from;
- * an array is a path into a nested object.
+ * Catalogue evaluation key for each benchmark and the AA fields it comes from:
+ * the current name first, then the names earlier payloads used. A dot steps
+ * into a nested object.
  */
 export const AA_INDEX_V5_FIELDS = {
-  frontiercode_2_0: "frontierCode20",
-  terminalbench_science: "terminalBenchScience",
-  hle_diamond: "hleDiamond",
-  critpt_v2_hard: "critptAgenticHard",
-  critpt_v2: "critptAgentic",
-  automationbench_aa: "automationBenchPartialScore",
-  gdp_pdf: "gdpPdfAllPass",
-  aa_briefcase: "briefcaseElo",
+  frontiercode_2_0: ["frontiercode20", "frontierCode20"],
+  terminalbench_science: ["terminalBenchScience"],
+  hle_diamond: ["hleDiamond"],
+  critpt_v2_hard: ["critptAgenticHard"],
+  critpt_v2: ["critptAgentic"],
+  // A versioned key follows a change of method: the key without a version holds the earlier scores.
+  automationbench_aa_v1_5: ["automationbenchPartialScore"],
+  gdp_pdf_v1_1: ["gdpPdfAllPass"],
+  aa_briefcase: ["briefcaseBreakdown.overall.elo", "briefcaseElo"],
   // Intelligence Index v5.0.2 scores Terminal-Bench 4.1; 4.0 stays for older results.
-  terminalbench_v4_1: "terminalBench41",
-  terminalbench_v4_0: "terminalBench40",
-  mmmu_pro: "mmmuPro",
-  critpt: "critpt",
-  frontiercode_v1_1: "frontierCode",
-  vials_aa: "vialsScore",
-  apex_agents: "apexAgents",
-  itbench_aa: "itbenchSre",
-  gdpval: "gdpval",
+  terminalbench_v4_1: ["terminalBench41"],
+  terminalbench_v4_0: ["terminalBench40"],
+  mmmu_pro: ["mmmuPro"],
+  critpt: ["critpt"],
+  frontiercode_v1_1: ["frontiercode", "frontierCode"],
+  vials_aa: ["vials", "vialsScore"],
+  apex_agents: ["apexAgents"],
+  itbench_aa: ["itBenchSre", "itbenchSre"],
+  gdpval: ["gdpval"],
   // `omniscience` on the page is the net Omniscience Index; the catalogue key is the accuracy.
-  omniscience: ["omniscienceBreakdown", "accuracy"],
-  harvey_lab_aa: "harveyLab",
-  mlcr_aa: "mlcrOverall",
-  healthbench: "healthbench",
-  healthbench_professional: "healthbenchProfessional",
-  analyst_agent_aa: "analystAgent",
-  enterprise_ops_gym_aa: "enterpriseOpsGym",
-  code2video_aa: "code2videoElo",
-  mka_aa: "mkaClimbWsr",
-  frontierphysics: "frontierphysics",
+  omniscience: ["omniscienceAccuracy", "omniscienceBreakdown.accuracy"],
+  harvey_lab_aa_v1_1: ["harveyLab"],
+  mlcr_aa: ["mlcrOverall"],
+  healthbench: ["healthbench"],
+  healthbench_professional: ["healthbenchProfessional"],
+  analyst_agent_aa: ["analystAgent"],
+  enterprise_ops_gym_aa: ["enterpriseOpsGym"],
+  code2video_aa: ["code2videoElo"],
+  mka_aa: ["mkaClimbWsr"],
+  frontierphysics: ["frontierphysics"],
+  calendarbench_aa: ["calendarbench"],
+  atlas_finance_aa: ["atlasFinance"],
+  tinkerbench_aa: ["tinkerbench"],
   // The API publishes these two for more models; the page fills its gaps.
-  tau_banking: "tauBanking",
-  terminalbench_v2_1: "terminalBench21",
-} as const satisfies Record<string, string | readonly string[]>;
+  tau_banking: ["tauBanking"],
+  terminalbench_v2_1: ["terminalBench21"],
+} as const satisfies Record<string, readonly string[]>;
 
 export type AAIndexV5Key = keyof typeof AA_INDEX_V5_FIELDS;
 
@@ -70,9 +75,9 @@ function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
-function field(model: Props, path: string | readonly string[]): unknown {
+function field(model: Props, path: string): unknown {
   let value: unknown = model;
-  for (const part of typeof path === "string" ? [path] : path) {
+  for (const part of path.split(".")) {
     if (!isProps(value)) return undefined;
     value = value[part];
   }
@@ -87,9 +92,13 @@ function score(key: AAIndexV5Key, value: unknown): number | null {
 /** The scores one Artificial Analysis model record publishes, by catalogue key. */
 export function aaIndexV5Scores(model: Record<string, unknown>): AAIndexV5Entry["scores"] {
   const scores: AAIndexV5Entry["scores"] = {};
-  for (const [key, path] of Object.entries(AA_INDEX_V5_FIELDS) as [AAIndexV5Key, string | readonly string[]][]) {
-    const value = score(key, field(model, path));
-    if (value !== null) scores[key] = value;
+  for (const [key, paths] of Object.entries(AA_INDEX_V5_FIELDS) as [AAIndexV5Key, readonly string[]][]) {
+    for (const path of paths) {
+      const value = score(key, field(model, path));
+      if (value === null) continue;
+      scores[key] = value;
+      break;
+    }
   }
   return scores;
 }
@@ -117,16 +126,16 @@ export function parseAAIndexV5(payload: string): AAIndexV5Entry[] {
  * The evaluation page each key is read from, and the field of its records that
  * holds the key's value. Since December 2026 the Intelligence Index page sends
  * only the index, while each evaluation page sends its own charted models with
- * their `score`. CritPt v2's hard subset and HealthBench's consumer score have
+ * their `score`, a 0–1 fraction or an Elo unless `outOf` gives its scale. CritPt v2's hard subset and HealthBench's consumer score have
  * no page of their own: the API alone supplies them.
  */
-export const AA_EVALUATION_PAGES: Partial<Record<AAIndexV5Key, { page: string; field: string }>> = {
+export const AA_EVALUATION_PAGES: Partial<Record<AAIndexV5Key, { page: string; field: string; outOf?: number }>> = {
   frontiercode_2_0: { page: "frontiercode-2-0", field: "score" },
   terminalbench_science: { page: "terminal-bench-science", field: "score" },
   hle_diamond: { page: "hle-diamond", field: "score" },
   critpt_v2: { page: "critpt-v2", field: "score" },
-  automationbench_aa: { page: "automationbench-aa", field: "score" },
-  gdp_pdf: { page: "gdp-pdf", field: "score" },
+  automationbench_aa_v1_5: { page: "automationbench-aa", field: "score" },
+  gdp_pdf_v1_1: { page: "gdp-pdf", field: "score" },
   aa_briefcase: { page: "aa-briefcase", field: "score" },
   terminalbench_v4_1: { page: "terminalbench-4-1", field: "score" },
   terminalbench_v4_0: { page: "terminalbench-4-0", field: "score" },
@@ -139,7 +148,7 @@ export const AA_EVALUATION_PAGES: Partial<Record<AAIndexV5Key, { page: string; f
   gdpval: { page: "gdpval-aa", field: "score" },
   // The page's `score` is the net Omniscience Index; the catalogue key is the accuracy.
   omniscience: { page: "omniscience", field: "accuracy" },
-  harvey_lab_aa: { page: "harvey-lab-aa", field: "score" },
+  harvey_lab_aa_v1_1: { page: "harvey-lab-aa", field: "score" },
   mlcr_aa: { page: "mlcr-aa", field: "score" },
   healthbench_professional: { page: "healthbench", field: "score" },
   analyst_agent_aa: { page: "aa-analyst-agent", field: "score" },
@@ -147,6 +156,9 @@ export const AA_EVALUATION_PAGES: Partial<Record<AAIndexV5Key, { page: string; f
   code2video_aa: { page: "code2video-aa", field: "score" },
   mka_aa: { page: "mka", field: "score" },
   frontierphysics: { page: "frontierphysics", field: "score" },
+  calendarbench_aa: { page: "aa-calendarbench", field: "score" },
+  atlas_finance_aa: { page: "atlas-finance-aa", field: "score" },
+  tinkerbench_aa: { page: "tinkerbench-aa", field: "score", outOf: 100 },
   tau_banking: { page: "tau3-banking", field: "score" },
   terminalbench_v2_1: { page: "terminalbench-2-1", field: "score" },
 };
@@ -165,11 +177,23 @@ export function parseAAEvaluationPage(key: AAIndexV5Key, payload: string): AAInd
   return (props.initialModels as unknown[]).flatMap((model): AAIndexV5Entry[] => {
     if (!isProps(model)) return [];
     const slug = text(model.slug);
-    const value = score(key, model[source.field]);
+    const raw = model[source.field];
+    const value = score(key, source.outOf && typeof raw === "number" ? raw / source.outOf : raw);
     if (!slug || !SLUG_PATTERN.test(slug) || seen.has(slug) || value === null) return [];
     seen.add(slug);
     return [{ aa_id: text(model.id), slug, scores: { [key]: value } }];
   });
+}
+
+/**
+ * Keys whose cached scores may come from either of two versions of the method:
+ * they were still filled for a while after AA changed it. A refresh drops them
+ * rather than carry them over under a version's label.
+ */
+const AMBIGUOUS_VERSION_KEYS: ReadonlySet<string> = new Set(["automationbench_aa", "gdp_pdf", "harvey_lab_aa"]);
+
+export function withoutAmbiguousVersions(evaluations: Evaluations): Evaluations {
+  return Object.fromEntries(Object.entries(evaluations).filter(([key]) => !AMBIGUOUS_VERSION_KEYS.has(key))) as Evaluations;
 }
 
 /** Joins the entries of several pages into one per configuration, by AA id, then slug; a first value wins. */

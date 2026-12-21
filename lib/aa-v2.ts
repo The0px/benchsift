@@ -74,7 +74,37 @@ const EVALUATION_ALIASES: Readonly<Record<string, string>> = {
   gpqa_diamond: "gpqa",
   mlcr_overall: "mlcr_aa",
   tau2_telecom: "tau2",
+  aa_analyst_agent: "analyst_agent_aa",
+  apex_agents_aa: "apex_agents",
+  code2video_aa_elo: "code2video_aa",
+  mka_climb_wsr: "mka_aa",
 };
+
+/** The API names no version for these; AA runs the one the catalogue key states. */
+const CURRENT_VERSIONS: Readonly<Record<string, string>> = {
+  automationbench_aa: "automationbench_aa_v1_5",
+  gdp_pdf: "gdp_pdf_v1_1",
+};
+
+/** Fields that are no benchmark score of the model, or that another source of the catalogue already gives with its detail. */
+const LEFT_OUT_EVALUATIONS =
+  /^(?:artificial_analysis_(?:cyber|openness)_index|cwe_bench_aa|deepsecbench_aa|cybergym_e2e_aa)(?:_refusal_rate)?$|^aa_personalitybench_|^atlas_finance_aa_rubric_score$/;
+
+/**
+ * The evaluations of a cached model under today's keys: caches written before
+ * a field of the API was known hold it under the API's own name.
+ */
+export function normaliseCachedEvaluations(evaluations: Evaluations): Evaluations {
+  if (!Object.keys(evaluations).some((key) => Object.hasOwn(EVALUATION_ALIASES, key) || LEFT_OUT_EVALUATIONS.test(key))) return evaluations;
+  const next = { ...evaluations };
+  for (const [key, value] of Object.entries(evaluations)) {
+    const alias = Object.hasOwn(EVALUATION_ALIASES, key) ? EVALUATION_ALIASES[key] : null;
+    if (!alias && !LEFT_OUT_EVALUATIONS.test(key)) continue;
+    delete next[key];
+    if (alias) next[alias] ??= value;
+  }
+  return next;
+}
 
 function endpointForPage(endpoint: string, page: number): string {
   const url = new URL(endpoint, "https://artificialanalysis.ai");
@@ -162,7 +192,8 @@ function normaliseEvaluations(raw: unknown): Evaluations {
 
   for (const [rawKey, rawValue] of Object.entries(raw)) {
     if (rawValue !== null && optionalFiniteNumber(rawValue) === undefined) continue;
-    const key = EVALUATION_ALIASES[rawKey] ?? rawKey;
+    if (LEFT_OUT_EVALUATIONS.test(rawKey)) continue;
+    const key = EVALUATION_ALIASES[rawKey] ?? CURRENT_VERSIONS[rawKey] ?? rawKey;
     evaluations[key] = rawValue === null ? null : finiteNumber(rawValue);
   }
 
