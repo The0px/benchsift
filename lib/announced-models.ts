@@ -1,3 +1,4 @@
+import { comparableName } from "./model-identity";
 import { createEmptyEvaluations } from "./model-metrics";
 import type { LLMModel } from "./model-types";
 
@@ -648,6 +649,87 @@ export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
       },
     ],
   },
+  {
+    slug: "voxtral-small-transcribe-3-1",
+    name: "Voxtral Small Transcribe 3.1",
+    creatorSlug: "mistral",
+    announcement: { en: "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family", fr: "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family" },
+    summary: [
+      {
+        en: "Voxtral Small Transcribe 3.1 is the transcription model Mistral presents as the most accurate of its Voxtral 3.1 family. It transcribes recordings in 54 languages and tells speakers apart. It is in public preview on the Mistral API, at $0.004 per minute of audio.",
+        fr: "Voxtral Small Transcribe 3.1 est le modèle de transcription que Mistral présente comme le plus précis de sa famille Voxtral 3.1. Il transcrit des enregistrements dans 54 langues et distingue les personnes qui parlent. Il est en préversion publique sur l'API de Mistral, à 0,004 $ la minute d'audio.",
+      },
+    ],
+    examples: [],
+    facts: {
+      release_date: "2026-12-21",
+      input_modality_speech: true,
+      openrouter_input_modalities: ["audio"],
+      openrouter_output_modalities: ["transcription"],
+    },
+    figures: [],
+  },
+  {
+    slug: "voxtral-mini-transcribe-3-1",
+    name: "Voxtral Mini Transcribe 3.1",
+    creatorSlug: "mistral",
+    announcement: { en: "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family", fr: "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family" },
+    summary: [
+      {
+        en: "Voxtral Mini Transcribe 3.1 is the fast, low-cost transcription model of Mistral's Voxtral 3.1 family. It transcribes recordings in 54 languages and tells speakers apart. It is in public preview on the Mistral API, at $0.0035 per minute of audio.",
+        fr: "Voxtral Mini Transcribe 3.1 est le modèle de transcription rapide et économique de la famille Voxtral 3.1 de Mistral. Il transcrit des enregistrements dans 54 langues et distingue les personnes qui parlent. Il est en préversion publique sur l'API de Mistral, à 0,0035 $ la minute d'audio.",
+      },
+    ],
+    examples: [],
+    facts: {
+      release_date: "2026-12-21",
+      input_modality_speech: true,
+      openrouter_input_modalities: ["audio"],
+      openrouter_output_modalities: ["transcription"],
+    },
+    figures: [],
+  },
+  {
+    slug: "voxtral-mini-transcribe-realtime-3-1",
+    name: "Voxtral Mini Transcribe Realtime 3.1",
+    creatorSlug: "mistral",
+    announcement: { en: "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family", fr: "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family" },
+    summary: [
+      {
+        en: "Voxtral Mini Transcribe Realtime 3.1 transcribes speech as it is spoken, for voice agents. Mistral states a latency under 500 ms, end-of-turn detection, and 46 languages and dialects. It is in public preview on the Mistral API, at $0.008 per minute of audio.",
+        fr: "Voxtral Mini Transcribe Realtime 3.1 transcrit la parole au fil de l'eau, pour les agents vocaux. Mistral annonce une latence sous 500 ms, la détection de fin de tour de parole, et 46 langues et dialectes. Il est en préversion publique sur l'API de Mistral, à 0,008 $ la minute d'audio.",
+      },
+    ],
+    examples: [],
+    facts: {
+      release_date: "2026-12-21",
+      input_modality_speech: true,
+      openrouter_input_modalities: ["audio"],
+      openrouter_output_modalities: ["transcription"],
+    },
+    figures: [],
+  },
+  {
+    slug: "voxtral-mini-tts-3-1",
+    name: "Voxtral Mini TTS 3.1",
+    creatorSlug: "mistral",
+    announcement: { en: "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family", fr: "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family" },
+    summary: [
+      {
+        en: "Voxtral Mini TTS 3.1 is the text-to-speech model of Mistral's Voxtral 3.1 family. It speaks 39 languages with 43 preset voices, can clone a voice, and streams in real time. It is in public preview on the Mistral API, at $13 per million characters.",
+        fr: "Voxtral Mini TTS 3.1 est le modèle de synthèse vocale de la famille Voxtral 3.1 de Mistral. Il parle 39 langues avec 43 voix prédéfinies, peut cloner une voix et diffuse l'audio en temps réel. Il est en préversion publique sur l'API de Mistral, à 13 $ le million de caractères.",
+      },
+    ],
+    examples: [],
+    facts: {
+      release_date: "2026-12-21",
+      input_modality_text: true,
+      output_modality_speech: true,
+      openrouter_input_modalities: ["text"],
+      openrouter_output_modalities: ["speech"],
+    },
+    figures: [],
+  },
 ];
 
 const BY_SLUG = new Map(ANNOUNCED_MODELS.map((entry) => [entry.slug, entry]));
@@ -678,12 +760,15 @@ function announcedCatalogModel(entry: AnnouncedModel, creator: LLMModel["model_c
 
 /**
  * Adds the announced models no source lists yet. One a source already brings
- * under its slug, or one of its variants, is left to that source. A creator
+ * under its slug, its name or one of its variants is left to that source. A creator
  * the catalogue does not list adds nothing: its name would be a guess.
  */
 export function mergeAnnouncedModels(models: LLMModel[]): LLMModel[] {
   const additions = ANNOUNCED_MODELS.flatMap((entry) => {
-    if (entry.figuresOnly || models.some((model) => announcedModel(model.slug) === entry || model.alias_slugs?.includes(entry.slug))) return [];
+    if (entry.figuresOnly || models.some((model) =>
+      announcedModel(model.slug) === entry ||
+      model.alias_slugs?.includes(entry.slug) ||
+      (model.model_creator.slug === entry.creatorSlug && comparableName(model.name, model.model_creator.name) === comparableName(entry.name, model.model_creator.name)))) return [];
     const creator = models.find((model) => model.model_creator.slug === entry.creatorSlug)?.model_creator;
     return creator ? [announcedCatalogModel(entry, creator)] : [];
   });

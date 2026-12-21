@@ -13,25 +13,40 @@ interface Entry<T> {
   /** Served while a refresh runs until then; dropped after. */
   staleUntil: number;
 }
-const memory = new Map<string, Entry<unknown>>();
-const pending = new Map<string, Promise<unknown>>();
 const MAX_ENTRIES = 128;
 /** After a failed background refresh, the stale value is served this long before the source is tried again. */
 const STALE_RETRY_MS = 30_000;
-let expiryTimer: ReturnType<typeof setTimeout> | undefined;
-
 /** Told when a labelled cache finished loading from its source, or failed to. */
 type LoadListener = (label: string, ok: boolean) => void;
-const loadListeners = new Set<LoadListener>();
+
+interface CacheState {
+  memory: Map<string, Entry<unknown>>;
+  pending: Map<string, Promise<unknown>>;
+  loadListeners: Set<LoadListener>;
+  expiryTimer?: ReturnType<typeof setTimeout>;
+}
+// Le build place les plugins Nitro et le rendu des pages dans deux bundles, chacun avec sa copie de ce module :
+// l'état passe par globalThis pour que le préchauffage au démarrage remplisse le cache que lisent les pages.
+const STATE_KEY = Symbol.for("benchsift.revalidate-cache");
+const runtime = globalThis as typeof globalThis & { [STATE_KEY]?: CacheState };
+const state: CacheState = runtime[STATE_KEY] ??= { memory: new Map(), pending: new Map(), loadListeners: new Set() };
+const { memory, pending, loadListeners } = state;
 
 export function watchLoads(listener: LoadListener): () => void {
   loadListeners.add(listener);
   return () => { loadListeners.delete(listener); };
 }
 
-/** Settles once every load running now has finished, failed ones included. */
-export async function waitForLoads(): Promise<void> {
-  await Promise.allSettled(pending.values());
+/**
+ * Calls `read` and settles once the load it started has finished, failed or
+ * in the background; the loads of other sources are not waited for.
+ */
+export async function readAndSettle(read: () => Promise<unknown>): Promise<void> {
+  const before = new Set(pending.values());
+  // A cached read starts its load before its first `await`, so what is new here is its own.
+  const reading = read();
+  const own = [...pending.values()].filter((load) => !before.has(load));
+  await Promise.allSettled([reading, ...own]);
 }
 
 function notifyLoad(label: string | undefined, ok: boolean) {
@@ -42,17 +57,17 @@ function notifyLoad(label: string | undefined, ok: boolean) {
 }
 
 function scheduleExpiry() {
-  clearTimeout(expiryTimer);
+  clearTimeout(state.expiryTimer);
   if (!memory.size) return;
   const nextExpiry = Math.min(...Array.from(memory.values(), (entry) => entry.staleUntil));
-  expiryTimer = setTimeout(() => {
+  state.expiryTimer = setTimeout(() => {
     const now = Date.now();
     for (const [key, entry] of memory) {
       if (entry.staleUntil <= now) memory.delete(key);
     }
     scheduleExpiry();
   }, Math.min(2_147_483_647, Math.max(1, nextExpiry - Date.now())));
-  expiryTimer.unref();
+  state.expiryTimer.unref();
 }
 
 export function cached<Args extends unknown[], T>(

@@ -35,6 +35,10 @@ export const SITE_PAGES: ReadonlyArray<{ path: string; title: string; descriptio
   { path: "/benchmarks/mteb", title: "MTEB", description: "The Massive Text Embedding Benchmark leaderboard: embedding models by mean score over all tasks, on the multilingual, English and retrieval (RTEB) benchmarks, with size and vector dimensions." },
   { path: "/benchmarks/arc-agi", title: "ARC-AGI", description: "ARC Prize Foundation results on the semi-private sets of ARC-AGI-1, ARC-AGI-2 and ARC-AGI-3: score and cost per task of each model and reasoning setting." },
   { path: "/benchmarks/matharena", title: "MathArena", description: "MathArena's overall ranking on recent mathematics competitions: expected performance with its 95% interval and expected cost per problem." },
+  { path: "/benchmarks/terminal-bench", title: "Terminal-Bench", description: "The official Terminal-Bench leaderboard: share of terminal tasks each model resolves in its agent, with its 95% interval, the cost of the full run and its tokens." },
+  { path: "/benchmarks/progress-index", title: "AA Progress Index", description: "Artificial Analysis Progress Index: the language models released since 2022 on one scale that stays the same over time, with their release date." },
+  { path: "/benchmarks/aa-arenas", title: "AA Music & Video Arenas", description: "Artificial Analysis arena ratings from blind votes: music with vocals, instrumental music and video editing, with confidence intervals and vote counts." },
+  { path: "/benchmarks/dais", title: "DAIS-2", description: "David AI's speech recognition leaderboard on real conversations in 21 languages: transcription error rate, errors that change the meaning, and diarization error rate." },
   { path: "/benchmarks/open-asr", title: "Open ASR Leaderboard", description: "Hugging Face's speech recognition leaderboard: average word error rate (lower is better) and speed factor of open and proprietary models, on English short-form, multilingual and long-form audio." },
   { path: "/examples", title: "Official examples", description: "Sample images and audio that model creators publish in their Hugging Face repositories, shown as they are, pinned to a commit, for the catalogue models that have them." },
   { path: "/about", title: "About and data sources", description: "Where the data comes from and how BenchSift relates to Artificial Analysis." },
@@ -487,6 +491,7 @@ Entrypoints:
 - MTEB: ${absoluteUrl("/benchmarks/mteb")}
 - ARC-AGI: ${absoluteUrl("/benchmarks/arc-agi")}
 - MathArena: ${absoluteUrl("/benchmarks/matharena")}
+- Terminal-Bench: ${absoluteUrl("/benchmarks/terminal-bench")}
 
 Use these pages when an agent needs coding-specific rankings rather than general model rankings.
 `,

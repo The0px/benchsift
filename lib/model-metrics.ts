@@ -5,6 +5,7 @@ export type ModelPrimaryCategory =
   | "image"
   | "audio"
   | "video"
+  | "music"
   | "embeddings"
   | "rerank"
   | "transcription"
@@ -35,23 +36,24 @@ const AA_INDEX_KEYS = new Set<string>([
 
 /**
  * Intelligence Index v5 benchmarks published as 0–1 fractions (AA-Briefcase is
- * an Elo). The index scores CritPt v2 on its Hard Subset, not the full set.
+ * an Elo): those of v5.1, which replaced CritPt v2 with FrontierPhysics.
  */
 export const AA_INDEX_V5_FRACTION_KEYS = [
-  "terminalbench_v4_1", "frontiercode_2_0", "terminalbench_science", "hle_diamond", "critpt_v2_hard", "automationbench_aa",
-  "gdp_pdf",
+  "terminalbench_v4_1", "frontiercode_2_0", "terminalbench_science", "hle_diamond", "frontierphysics",
+  "automationbench_aa_v1_5", "gdp_pdf_v1_1",
 ] as const;
 
-/** 0–1 benchmarks read from the AA Intelligence Index page outside the index itself. */
+/** 0–1 benchmarks Artificial Analysis publishes outside the index itself, versions that left it included. */
 export const AA_INDEX_PAGE_FRACTION_KEYS = [
-  "critpt_v2", "vials_aa", "harvey_lab_aa", "mlcr_aa", "healthbench", "healthbench_professional", "analyst_agent_aa",
-  "enterprise_ops_gym_aa", "mka_aa", "frontierphysics",
+  "critpt_v2_hard", "critpt_v2", "automationbench_aa", "gdp_pdf", "vials_aa", "harvey_lab_aa_v1_1", "harvey_lab_aa", "mlcr_aa", "healthbench", "healthbench_professional", "analyst_agent_aa",
+  "enterprise_ops_gym_aa", "mka_aa", "calendarbench_aa", "atlas_finance_aa", "tinkerbench_aa",
 ] as const;
 
 /** Epoch AI's own runs (FrontierMath v2, then its other evaluations), 0–1 fractions written by the catalogue refresh. */
 export const EPOCH_FRACTION_KEYS = [
   "frontiermath_tiers_1_3", "frontiermath_tier_4",
   "epoch_gpqa_diamond", "epoch_otis_mock_aime", "epoch_simpleqa_verified", "epoch_chess_puzzles", "epoch_mirrorcode",
+  "epoch_ebr_bench", "epoch_mystery_games", "epoch_furniture_assembly", "epoch_spireclimb",
 ] as const;
 
 /** ARC Prize's own runs on its semi-private set, a 0–1 fraction written by the catalogue refresh. */
@@ -136,6 +138,27 @@ export const AA_MEDIA_BENCHMARK_DEFS = [
     appearancesKey: "artificial_analysis_media_text_to_speech_appearances",
     label: { fr: "Texte vers voix ELO", en: "Text-to-speech ELO" },
   },
+  {
+    kind: "video_editing",
+    eloKey: "artificial_analysis_media_video_editing_elo",
+    rankKey: "artificial_analysis_media_video_editing_rank",
+    appearancesKey: "artificial_analysis_media_video_editing_appearances",
+    label: { fr: "Édition de vidéo ELO", en: "Video editing ELO" },
+  },
+  {
+    kind: "music_vocals",
+    eloKey: "artificial_analysis_media_music_vocals_elo",
+    rankKey: "artificial_analysis_media_music_vocals_rank",
+    appearancesKey: "artificial_analysis_media_music_vocals_appearances",
+    label: { fr: "Musique chantée ELO", en: "Music with vocals ELO" },
+  },
+  {
+    kind: "music_instrumental",
+    eloKey: "artificial_analysis_media_music_instrumental_elo",
+    rankKey: "artificial_analysis_media_music_instrumental_rank",
+    appearancesKey: "artificial_analysis_media_music_instrumental_appearances",
+    label: { fr: "Musique instrumentale ELO", en: "Instrumental music ELO" },
+  },
 ] as const;
 
 /**
@@ -192,10 +215,17 @@ export const LEADERBOARD_SCORE_DEFS = [
     label: { fr: "MTEB anglais (moyenne des tâches)", en: "MTEB English (mean over tasks)" },
   },
   {
-    key: "mteb_retrieval",
-    shortLabel: "RTEB",
+    key: "mteb_retrieval_english",
+    shortLabel: "RTEB (eng)",
     lowerIsBetter: false,
-    label: { fr: "RTEB, recherche (moyenne des tâches)", en: "RTEB, retrieval (mean over tasks)" },
+    label: { fr: "RTEB anglais, recherche (moyenne des tâches)", en: "RTEB English, retrieval (mean over tasks)" },
+  },
+  {
+    // MTEB a retiré la version bêta : la clé ne sert qu'aux scores déjà en cache.
+    key: "mteb_retrieval",
+    shortLabel: "RTEB (beta)",
+    lowerIsBetter: false,
+    label: { fr: "RTEB bêta, recherche (moyenne des tâches)", en: "RTEB beta, retrieval (mean over tasks)" },
   },
   {
     key: "open_asr_english_wer",
@@ -353,6 +383,7 @@ export function getPrimaryCategory(model: LLMModel): ModelPrimaryCategory {
   if (output.has("text")) return "text";
   if (output.has("image")) return "image";
   if (output.has("video")) return "video";
+  if (output.has("music")) return "music";
   if (output.has("audio") || output.has("speech")) return "audio";
   if (output.has("transcription")) return "transcription";
   if (output.has("embeddings")) return "embeddings";

@@ -1,6 +1,8 @@
 import type { LLMModel } from "./model-types";
 import type { LeaderboardData } from "./leaderboard-data";
 import type { OpenAsrData, OpenAsrView } from "./open-asr-data";
+import type { DecisionIndexRow } from "./decision-index-data";
+import { matchDecisionIndexModels } from "./decision-index-catalog";
 import { catalogRunInfo, type CatalogRunInfo } from "./benchmark-run-catalog";
 import { createEmptyEvaluations } from "./model-metrics";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
@@ -8,7 +10,8 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
 /*
  * Models the catalogue knows only through a leaderboard that ranks a kind of
  * model its other sources barely list: embedding models on MTEB, speech
- * recognition on the Open ASR Leaderboard. A row becomes a catalogue model
+ * recognition on the Open ASR Leaderboard, decision models on the Artificial
+ * Analysis Decision Index. A row becomes a catalogue model
  * with what its source states and nothing else: a name, the organisation its
  * id starts with, its repository, the figures of its row. On a model the
  * catalogue already has, the leaderboard writes its own scores and no other
@@ -19,7 +22,7 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
 export const MTEB_EVALUATION_KEYS = {
   multilingual: "mteb_multilingual",
   english: "mteb_english",
-  retrieval: "mteb_retrieval",
+  retrieval: "mteb_retrieval_english",
 } as const;
 
 /** Open ASR's average word error rate of each table, stored as a 0–1 fraction: lower is better. */
@@ -31,7 +34,7 @@ export const OPEN_ASR_EVALUATION_KEYS: Record<OpenAsrView, string> = {
 
 /** A leaderboard row read as a model. */
 export interface LeaderboardEntry {
-  source: "mteb" | "open-asr";
+  source: "mteb" | "open-asr" | "decision-index";
   /** The model as the source names it, "organisation/name": unique within the source. */
   ref: string;
   name: string;
@@ -128,6 +131,56 @@ export function openAsrEntries(data: OpenAsrData): LeaderboardEntry[] {
     }
   }
   return [...entries.values()];
+}
+
+/**
+ * The decision models of the Decision Index the catalogue does not list yet,
+ * one per model however many hosts were measured. They carry no score: their
+ * page reads the index itself. The language models of the index already come
+ * from Artificial Analysis.
+ */
+export function decisionEntries(rows: readonly DecisionIndexRow[], models: LLMModel[]): LeaderboardEntry[] {
+  const known = matchDecisionIndexModels(models, rows);
+  const entries = new Map<string, LeaderboardEntry>();
+  for (const row of rows) {
+    if (row.kind !== "decision" || known[row.id] || !row.creator_slug || !row.creator_name || entries.has(row.model_slug)) continue;
+    entries.set(row.model_slug, {
+      source: "decision-index",
+      ref: `${row.creator_slug}/${row.model_slug}`,
+      name: row.name,
+      organisation: row.creator_name,
+      repository: null,
+      scores: {},
+      facts: {
+        // The index names the model by this slug, which its display name does not always give.
+        alias_slugs: [row.model_slug],
+        input_modality_text: true,
+        openrouter_input_modalities: ["text"],
+        openrouter_output_modalities: ["decisions"],
+      },
+    });
+  }
+  return [...entries.values()];
+}
+
+/**
+ * Hands the previous catalogue's decision models added from the index over to
+ * the model another source now lists: history then joins them, and the address
+ * they had stays an alias instead of a second page.
+ */
+export function handOverDecisionModels(previous: LLMModel[], fresh: LLMModel[]): LLMModel[] {
+  const prefix = "decision-index:";
+  const rows = previous.flatMap((model) =>
+    model.id.startsWith(prefix) ? [{ id: model.id, model_slug: model.id.slice(model.id.indexOf("/") + 1) }] : []);
+  if (!rows.length) return previous;
+  const matches = matchDecisionIndexModels(fresh, rows);
+  const freshIds = new Map(fresh.map((model) => [model.slug, model.id]));
+  return previous.map((model) => {
+    const slug = matches[model.id]?.slug;
+    const id = slug && freshIds.get(slug);
+    if (!id || id === model.id) return model;
+    return { ...model, id, slug, alias_slugs: [...new Set([model.slug, ...(model.alias_slugs ?? [])])].filter((alias) => alias !== slug) };
+  });
 }
 
 const entryId = (entry: Pick<LeaderboardEntry, "source" | "ref">) => `${entry.source}:${entry.ref}`;

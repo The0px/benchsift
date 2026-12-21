@@ -29,6 +29,10 @@ const DESCRIPTIONS: Record<BenchmarkHubHref, (t: Translations) => string> = {
   "/benchmarks/mteb": (t) => t.mteb.description,
   "/benchmarks/arc-agi": (t) => t.arcAgi.description,
   "/benchmarks/matharena": (t) => t.mathArena.description,
+  "/benchmarks/terminal-bench": (t) => t.terminalBench.description,
+  "/benchmarks/progress-index": (t) => t.progressIndex.description,
+  "/benchmarks/aa-arenas": (t) => t.aaArenas.description,
+  "/benchmarks/dais": (t) => t.dais.description,
 };
 
 export function BenchmarkHubView({ entries }: { entries: BenchmarkHubEntry[] }) {

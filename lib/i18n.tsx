@@ -15,10 +15,10 @@ export interface AnalysisPlacement { label: string; rank: number; total: number 
 
 export type SeoPageKey =
   | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
-  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
+  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
 
 /** Benchmark pages with a "what to take away" sentence. */
-export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena";
+export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais";
 
 /** What a page built on the shared ranked-table view says of its own source. */
 export interface LeaderboardCopy {
@@ -53,7 +53,7 @@ export interface Translations {
       media: (name: string, creator: string, category: string, benchmark: string) => string;
       text: (name: string, creator: string) => string;
       other: (name: string, creator: string, category: string, pricing: boolean) => string;
-      categories: Record<"text" | "image" | "audio" | "video" | "embeddings" | "rerank" | "transcription" | "decisions" | "unknown", string>;
+      categories: Record<"text" | "image" | "audio" | "video" | "music" | "embeddings" | "rerank" | "transcription" | "decisions" | "unknown", string>;
     };
     breadcrumb: { home: string; models: string; compare: string };
     /** A creator profile: its title, and a description built from its counts. */
@@ -304,6 +304,10 @@ export interface Translations {
     mteb: string;
     arcAgi: string;
     mathArena: string;
+    terminalBench: string;
+    progressIndex: string;
+    aaArenas: string;
+    dais: string;
     models: string;
     about: string;
     examples: string;
@@ -511,6 +515,7 @@ export interface Translations {
       speech: string;
       transcription: string;
       voice: string;
+      music: string;
       decisions: string;
     };
   };
@@ -551,7 +556,7 @@ export interface Translations {
     openRouterRankHint: string;
     overviewTitle: string;
     categoriesTitle: string;
-    categories: Record<"text" | "image" | "audio" | "video" | "embeddings" | "rerank" | "transcription" | "decisions" | "unknown", string>;
+    categories: Record<"text" | "image" | "audio" | "video" | "music" | "embeddings" | "rerank" | "transcription" | "decisions" | "unknown", string>;
     releasesTitle: string;
     capabilitiesTitle: string;
     capabilitiesHint: string;
@@ -1052,6 +1057,10 @@ export interface Translations {
   mteb: LeaderboardCopy;
   arcAgi: LeaderboardCopy;
   mathArena: LeaderboardCopy;
+  terminalBench: LeaderboardCopy;
+  progressIndex: LeaderboardCopy;
+  aaArenas: LeaderboardCopy;
+  dais: LeaderboardCopy;
   openAsr: {
     title: string;
     description: string;
@@ -1478,13 +1487,23 @@ export interface Translations {
     epoch_simpleqa_verified: string;
     epoch_chess_puzzles: string;
     epoch_mirrorcode: string;
+    epoch_ebr_bench: string;
+    epoch_mystery_games: string;
+    epoch_furniture_assembly: string;
+    epoch_spireclimb: string;
     critpt_v2_hard: string;
     vials_aa: string;
     frontiercode_v1_1: string;
     automationbench_aa: string;
+    automationbench_aa_v1_5: string;
     gdp_pdf: string;
+    gdp_pdf_v1_1: string;
     aa_briefcase: string;
     harvey_lab_aa: string;
+    harvey_lab_aa_v1_1: string;
+    calendarbench_aa: string;
+    atlas_finance_aa: string;
+    tinkerbench_aa: string;
     mlcr_aa: string;
     healthbench: string;
     healthbench_professional: string;

@@ -131,21 +131,31 @@ source. It ranks the home page's Overall tab. Figures from a creator's
 announcement never enter it.
 
 Artificial Analysis's V2 language models endpoint names some evaluations
-differently from the catalogue: `aa_briefcase_elo`, `frontiercode_v2_0` and
-`mlcr_overall` are stored as `aa_briefcase`, `frontiercode_2_0` and `mlcr_aa`.
+differently from the catalogue (`EVALUATION_ALIASES` in `lib/aa-v2.ts`):
+`aa_briefcase_elo`, `frontiercode_v2_0` and `mlcr_overall` are stored as
+`aa_briefcase`, `frontiercode_2_0` and `mlcr_aa`. Caches written under the
+API's own names are renamed when they are read. Left out: the Cyber and
+Openness Index fields, which their own pages supply, the personality indexes
+and ATLAS-Finance-AA's rubric score.
 AA's evaluation pages fill the gaps the API
 leaves and never replaces an API value; it is also the only source for
-VIALS-AA (`vialsScore`, its pass^3 score) and MKA (`mka_aa`, the Climb WSR
+VIALS-AA (`vials`, its pass^3 score) and MKA (`mka_aa`, the Climb WSR
 `mkaClimbWsr`; the regression WSR and per-vertical breakdowns are left out).
 τ³-Banking (`tauBanking`) and Terminal-Bench 2.1 (`terminalBench21`) fill gaps
 in the API keys `tau_banking` and `terminalbench_v2_1`. AA-Omniscience v1.1 is
-read as its accuracy (`omniscienceBreakdown.accuracy`); the net index and the
+read as its accuracy (`omniscienceAccuracy`); the net index and the
 v1 block (`omniscienceV1`) stay out. CritPt v2 has two scores: the full
 set (`critpt_v2`) and the Hard Subset the Intelligence Index weights
 (`critpt_v2_hard`). Intelligence Index v5.0.2 replaced Terminal-Bench 4.0 with
 Terminal-Bench 4.1 (the same 66 tasks with updated verifiers): `terminalBench41`
 is stored as `terminalbench_v4_1`, and `terminalbench_v4_0` stays as its own
-key so older results keep their label. FrontierPhysics (`frontierphysics`, its
+key so older results keep their label. Intelligence Index v5.1 (December 2026)
+replaced CritPt v2 with FrontierPhysics and moved to AutomationBench-AA v1.5 and
+GDP.pdf v1.1, whose scores do not compare with the earlier versions: they are
+stored as `automationbench_aa_v1_5` and `gdp_pdf_v1_1`, and Harvey LAB-AA v1.1 as
+`harvey_lab_aa_v1_1`. The keys without a version stay readable in older caches,
+but a refresh drops them (`withoutAmbiguousVersions`): AA had filled them with
+both versions. FrontierPhysics (`frontierphysics`, its
 headline score; the pass@1, verifier and per-domain breakdowns are left out) is
 read from the same array. The page's cyber fields (`cweBench`, `deepsecBench`,
 `cybergymE2e`) stay out: the Cyber Index page supplies them. Since December
@@ -154,7 +164,12 @@ are read from each evaluation's own page instead (`AA_EVALUATION_PAGES` in
 `lib/aa-index-v5.ts`, four pages at a time): its `initialModels` carry the
 evaluation's `score`, and Omniscience's `accuracy`. HealthBench's page scores
 `healthbench_professional`; CritPt v2's hard subset and HealthBench's consumer
-score have no page, so only the API supplies them. A page that fails only
+score have no page, so only the API supplies them. Also read there:
+AA-CalendarBench (`calendarbench_aa`, its pass^5 score), ATLAS-Finance-AA
+(`atlas_finance_aa`, its pass rate) and TinkerBench-AA (`tinkerbench_aa`, its
+Pareto Lift Score, published out of 100 and stored 0–1). A field AA renamed is
+read under its current name first, then the earlier one. The Progress Index is
+left out: its page lists no model records. A page that fails only
 leaves its key out (`source.aa_evaluation_page_failed`).
 
 The Cyber Index reads the `initialModels` array of
@@ -336,14 +351,17 @@ still links to its model: the family's page, as a collapsed list shows it
 (`matchCatalogFamily`), under the source's own name. The link carries a logo
 and an address only; scores are written by the strict match alone.
 
-The same refresh reads, from the same archive and by the same matching, five
+The same refresh reads, from the same archive and by the same matching, nine
 other evaluations Epoch runs itself (`EPOCH_RUN_FILES`): GPQA Diamond
 (`epoch_gpqa_diamond`), OTIS Mock AIME 2024-2025 (`epoch_otis_mock_aime`),
 SimpleQA Verified (`epoch_simpleqa_verified`), Chess Puzzles
-(`epoch_chess_puzzles`) and MirrorCode (`epoch_mirrorcode`), each a 0–1
+(`epoch_chess_puzzles`), MirrorCode (`epoch_mirrorcode`), EBR-bench
+(`epoch_ebr_bench`), Mystery Game Puzzles (`epoch_mystery_games`), Furniture
+Assembly (`epoch_furniture_assembly`) and SpireClimb (`epoch_spireclimb`), each a 0–1
 fraction shown on model pages and in comparisons with "(Epoch AI)" in its
 label. An Artificial Analysis key of the same benchmark (`gpqa`) is another
-run and keeps its own value. Left out: Epoch's copies of other leaderboards
+run and keeps its own value. Left out: Precision Chess, whose score is on
+another scale; Epoch's copies of other leaderboards
 (`*_external.csv`), which are not its measurements; its v1 and stale files;
 and the Epoch Capabilities Index, published per model without a setting, which
 the per-configuration matching cannot place yet. A missing file leaves its key
@@ -403,13 +421,14 @@ join. Task counts come from the column hints. A row needs a name and a score in
 [0, 100]; per-task results, the agent filter and the changelog are left out.
 The page is cached for 6 h and writes no catalogue field.
 
-LMArena, MTEB, ARC-AGI and MathArena share one ranked-table page
+LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, the AA Progress Index, the
+AA arenas and DAIS-2 share one ranked-table page
 (`lib/leaderboard-data.ts`, `components/leaderboard/`): each has only its own
 parser and fetch. They are cached for 6 h and tie a row to a catalogue model
 for its name, logo and link. A board with more than 100 rows shows the first
 100 until the visitor asks for the rest.
 
-Two of them also write scores to the catalogue during a refresh
+LMArena and ARC-AGI also write scores to the catalogue during a refresh
 (`mergeLeaderboardScores`), as optional sources: on an outage the catalogue
 keeps the previous scores. LMArena writes the rating of its text,
 text-to-image and text-to-video arenas (`lmarena_text`,
@@ -429,7 +448,7 @@ answers) gives it its scores and nothing else. Any other row becomes a model
 of its own, with what the row states and no more: name, organisation,
 repository, scores, and for MTEB the parameters and maximum tokens, for Open
 ASR the open-weights badge. MTEB writes the mean over tasks of its three
-boards (`mteb_multilingual`, `mteb_english`, `mteb_retrieval`, 0–1) and marks
+boards (`mteb_multilingual`, `mteb_english`, `mteb_retrieval_english`, 0–1) and marks
 the model as an embedding model; Open ASR writes the average error rate of
 its three tables (`open_asr_english_wer`, `open_asr_multilingual_wer`,
 `open_asr_longform_wer`, 0–1, lower is better) and marks it as a
@@ -445,7 +464,8 @@ or price. The model page shows the scores under "Specialised leaderboards".
   `text`, `vision`, `webdev`, `search`, `document`, `text_to_image`,
   `image_edit`, `text_to_video`, `image_to_video` and `video_edit`. A row
   needs a name, a rating and a rank; it keeps the rating interval, the vote
-  count, the licence and the publication date. An arena that does not answer
+  count, the licence and the publication date. The API often leaves a request
+  without an answer: each page has a short timeout and up to six attempts. An arena that does not answer
   is left out until the next refresh; without the text arena nothing is
   cached. Left out: the per-topic and per-style categories, and the `agent`
   configurations, scored on another scale. Names match the catalogue by slug
@@ -454,7 +474,9 @@ or price. The model page shows the scores under "Specialised leaderboards".
 - **MTEB** reads the leaderboard's backend
   (`https://mteb-leaderboard-backend.hf.space/v1/benchmarks/<name>/scores`,
   about 2 MB each; results under CC0 1.0): `MTEB(Multilingual, v2)`,
-  `MTEB(eng, v2)` and `RTEB(beta)`. A row needs a model name and a mean over
+  `MTEB(eng, v2)` and `RTEB(eng, v1)`. MTEB withdrew `RTEB(beta)` in December
+  2026: its scores stay under `mteb_retrieval` in older caches. `RTEB(v1)`, over
+  every language, is left out: almost no model has run all its tasks. A row needs a model name and a mean over
   the tasks (`meanTask`, 0–1); the source gives none to a model that has not
   run every task, and that model is left out. Rows are ordered by that mean:
   the source's rank is a Borda count over all its models and is not carried
@@ -475,6 +497,43 @@ or price. The model page shows the scores under "Specialised leaderboards".
   expected performance; it keeps the 95 % margin as an interval and the
   expected cost per problem. Systems listed without a figure are skipped;
   per-competition tables are left out.
+- **Terminal-Bench** reads the RSC payload of `https://www.tbench.ai/` (about
+  140 KB; no licence stated for the results, figures only, with attribution):
+  the record holding the leaderboard and its rows. The server sends the current
+  version only (4.1 in December 2026) and its title is shown as published. A
+  row needs `status: "display"`, a model, an agent, a rank and an accuracy; it
+  keeps the 95 % half width as an interval, the cost and the tokens of the
+  whole run. Left out: pass@k, durations and per-task results. No task is
+  copied: the site asks that its data stay out of training corpora. The site
+  drops "Claude" from Anthropic's names, and a row without a stated effort is
+  tied to the model's family only. It writes nothing to the catalogue:
+  `terminalbench_v4_1` is Artificial Analysis's own run.
+- **AA Progress Index** reads the RSC payload of
+  `/evaluations/artificial-analysis-progress-index` (v1). A row needs a slug, a
+  name and an index; rows join the catalogue by slug or alias. The source gives
+  no rank. The index is not written to the catalogue.
+- **DAIS-2** (David AI) reads the RSC payload of
+  `https://research.withdavid.ai/blog/dais` (about 4 MB; no licence stated,
+  figures only, with attribution). Three boards, over the public and private
+  sets together: transcription (metric `primary`, separated channels),
+  semantic errors (`critical / reference`, mean over languages) and
+  diarization (`der`, combined audio). The page computes its average rank in
+  the browser; BenchSift computes it the same way (an unsupported language
+  counts as the place after the last system), checked against the published
+  tables. Left out: the split by set and by version, overlap levels, error
+  types, speaker count, and languages other than English and French as
+  columns. Rows name no creator and are tied to the catalogue's transcription
+  models by name. It writes nothing to the catalogue.
+- **AA arenas** read the RSC payloads of `/music/leaderboard/vocals`,
+  `/music/leaderboard/instrumental` and `/video/leaderboard/video-editing`,
+  which the V2 API does not publish. A row needs an id, a name, a rank and an
+  Elo. Video editing takes the arena with sound, in the entry covering every
+  kind of edit. Left out: ratings by genre or edit, the arena without sound,
+  the controlled-voice arena, and all audio and video. A refresh writes the
+  Elo, rank and votes of each row (`mergeAAArenaModels` in `lib/aa-media.ts`)
+  as an optional source: a row whose creator and name are those of one media
+  model gives it its figures, any other becomes a model, of kind "music" for
+  the two music arenas.
 
 Rows are tied to the catalogue for their logo and link
 (`lib/benchmark-run-catalog.ts`): to the configuration the source ran when the
@@ -491,7 +550,7 @@ own page rather than a guessed merge.
 
 The home page lists the benchmark pages opened last (`BENCHMARK_ADDED_ON`) and
 the leaderboards whose source dates its own update (DeepSWE, Harness
-Leaderboard, LMArena, Open ASR). The other sources publish no date and are
+Leaderboard, LMArena, Open ASR, Terminal-Bench). The other sources publish no date and are
 never shown as updated.
 
 The Harness Leaderboard reads the JSON index of harness-hub's Space on Hugging
@@ -522,7 +581,7 @@ The Open ASR Leaderboard reads the Gradio configuration of Hugging Face's
 behind it are private. Three of its `dataframe` components are kept, found by
 `elem_id`: `leaderboard-table` (English short-form), `multilingual-table` and
 `longform-table`. Columns are found by their header, whatever arrows or flags
-it carries: the average error rate the table is ranked by, RTFx (seconds of
+it carries: the average error rate, RTFx (seconds of
 audio per second of compute, higher is faster), VoiceCodeBench Entity Match,
 the multilingual `Coverage` ("3/8"), and one error rate per dataset or
 language. Error rates are percentages where lower is better: the page draws no
@@ -531,7 +590,10 @@ them lowest first (`better: "lower"`, scale `wer`). The model cell is HTML: only
 its text ("org/name", sometimes with a note in brackets), its `https` link and
 its "Open weights" and "Ensemble" badges are read, never the markup. A row
 needs an "org/name" id and one figure; "NA" and "—" are null; a multilingual
-model without every language keeps a null rank and average, as published. The
+model without every language keeps a null rank and average, as published. Rows
+follow the source's rank: since v1.20 the multilingual table is ranked by the
+average of a model's places per language (`Average Rank`), which is not kept and
+not an error rate. The
 version and its date come from the "Last updated on … (vX.Y.Z)" line, else from
 the first entry of the version menu. The configuration carries the default
 selection only: the other languages, the optional columns (license, size,
@@ -583,11 +645,14 @@ AA-3D reads the same `initialModels` array from Artificial Analysis's
 element's `models` prop, joined by AA id; an interval that does not bracket the
 Elo is dropped. The reference model AA
 fixes at 1,000 has a zero-width interval and is shown as the reference. Cost
-and output tokens per scene are read as FrontierCode's are, over the 55 tasks;
-the launch article's figures for "Default Fallback" Claude configurations also
-price fallback-served turns and are not reproduced. The median turn count comes
-from `turnsPerScene.p50` (`aa3dBreakdown.turns.p50` before), the tool calls
-from `toolCallsPerScene`. Rows join the catalogue as FrontierCode's do.
+and output tokens per scene are read as FrontierCode's are, over the tasks of the
+version the scene explorer names (`AA3D_TASKS`): 55 in v1, 51 in v2. AA publishes
+15 of v2's tasks and does not state its size: 51 is deduced from the costs per
+scene its page shows, and an unknown version gets no cost nor tokens. v2 starts a
+new Elo scale and no longer publishes turns, tool calls, win rates by domain or
+the panel's size: their sections hide. In v1 the median turn count came from
+`turnsPerScene.p50` (`aa3dBreakdown.turns.p50` before), the tool calls from
+`toolCallsPerScene`. Rows join the catalogue as FrontierCode's do.
 
 The Decision Index reads the `contestants` array of Artificial Analysis's
 `/evaluations/artificial-analysis-decision-index` RSC response: the published
@@ -601,7 +666,10 @@ weights to AA's published index. Ids are
 the same slug with dots read as dashes (AA writes `jev-1.13` as `jev-1-13`)
 against catalogue slugs and OpenRouter model ids, and an ambiguous loose match
 stays unlinked. Model pages stream the matched result after the first render,
-keeping a model's best host when AA measured several.
+keeping a model's best host when AA measured several. A refresh also adds the
+decision models of the index that no other source lists (`decisionEntries` in
+`lib/leaderboard-models.ts`), with their name and creator and no score; language
+models are never added from it.
 
 AA-Robotics has no RSC or API data: the `/articles/aa-robotics` charts import
 it from module literals in the article's page chunk. BenchSift reads the
@@ -654,8 +722,10 @@ is not cached as a successful empty response for six hours. These caches are
 not stored in Redis. Past six hours a value is still served for six more while
 the source loads in the background (`serveStale` in `lib/revalidate-cache.ts`);
 a failed background load keeps the old value and is retried after 30 seconds.
-`lib/benchmark-warmup.ts` reads every source in turn when the server starts and
-after each scheduled refresh, so visitors seldom wait on a source. The catalogue
+`lib/benchmark-warmup.ts` reads every source, three at a time, when the server starts and
+after each scheduled refresh, so visitors seldom wait on a source. The build puts
+the server plugins and the pages in two bundles, so the cache keeps its state on
+`globalThis`: what the start-up reads is what the pages find. The catalogue
 refresh reads FrontierMath, LMArena, ARC-AGI, MTEB and Open ASR through the same
 caches, so it may merge scores up to one refresh cycle older than the source.
 
@@ -699,6 +769,9 @@ announcement (a few paragraphs, in both languages) and the pictures the
 announcement shows of its work, each opened and described by hand and linked
 from OpenAI's own servers (`cdn.openai.com`, `images.ctfassets.net`), never
 copied, with the link to OpenAI's interactive tour of the JavaScript engine.
+The four Voxtral 3.1 models come from Mistral's release note of 21 December
+2026. Their prices are per minute or per character, so they stand in the text
+and never in the token price fields.
 
 ## Before publication
 

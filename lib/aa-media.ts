@@ -1,5 +1,8 @@
 import type { LLMModel, ModelCreator, Pricing } from "@/lib/api";
-import { mergeIdentityMetadata } from "@/lib/model-identity";
+import type { AaArenaId } from "@/lib/aa-arenas-data";
+import { catalogRunInfo, type CatalogRunInfo } from "@/lib/benchmark-run-catalog";
+import type { LeaderboardData } from "@/lib/leaderboard-data";
+import { comparableName, mergeIdentityMetadata } from "@/lib/model-identity";
 import { createEmptyEvaluations, outputModalities } from "@/lib/model-metrics";
 import {
   getCanonicalCreatorSlug,
@@ -13,7 +16,8 @@ type AAMediaKind =
   | "image_to_video"
   | "text_to_speech"
   | "speech_to_text"
-  | "speech_to_speech";
+  | "speech_to_speech"
+  | AaArenaId;
 
 type AAFetcher = <T>(freeEndpoint: string, proEndpoint: string) => Promise<T>;
 
@@ -184,6 +188,22 @@ function mediaCapabilities(kind: AAMediaKind): Partial<LLMModel> {
       openrouter_output_modalities: ["video"],
     };
   }
+  if (kind === "video_editing") {
+    return {
+      input_modality_text: true,
+      input_modality_video: true,
+      output_modality_video: true,
+      openrouter_input_modalities: ["text", "video"],
+      openrouter_output_modalities: ["video"],
+    };
+  }
+  if (kind === "music_vocals" || kind === "music_instrumental") {
+    return {
+      input_modality_text: true,
+      openrouter_input_modalities: ["text"],
+      openrouter_output_modalities: ["music"],
+    };
+  }
   if (kind === "speech_to_text") {
     return {
       input_modality_speech: true,
@@ -324,7 +344,8 @@ function mergeModel(base: LLMModel, patch: LLMModel): LLMModel {
 
 /**
  * One creator and one name, however a source writes them: OpenRouter puts the
- * creator before a colon ("Microsoft AI: MAI-Transcribe 2"), and sources
+ * creator before a colon ("Microsoft AI: MAI-Transcribe 2"), Artificial
+ * Analysis sometimes before the name ("Mistral Voxtral 3 TTS"), and sources
  * differ on case, hyphens and spaces ("MAI-Transcribe-2").
  */
 function mediaIdentityKey(model: LLMModel): string {
@@ -334,7 +355,7 @@ function mediaIdentityKey(model: LLMModel): string {
   if (colon > 0 && getCanonicalCreatorSlug(slugify(name.slice(0, colon))) === creator) {
     name = name.slice(colon + 2);
   }
-  return `${creator}:${name.toLocaleLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()}`;
+  return `${creator}:${comparableName(name, model.model_creator.name)}`;
 }
 
 function canonicalMediaSlugScore(model: LLMModel): number {
@@ -344,7 +365,7 @@ function canonicalMediaSlugScore(model: LLMModel): number {
   return 2 + model.slug.length / 1_000;
 }
 
-const MEDIA_OUTPUTS = ["image", "video", "speech", "audio", "transcription"];
+const MEDIA_OUTPUTS = ["image", "video", "speech", "audio", "music", "transcription"];
 
 function isAAMediaModel(model: LLMModel): boolean {
   if (Object.entries(model.evaluations).some(
@@ -417,6 +438,58 @@ export function mergeAAMediaModels(
   }
 
   return [...bySlug.values()];
+}
+
+/** The catalogue's media models by creator and name; one two models share names neither. */
+function mediaModelsByIdentity(models: readonly LLMModel[]): Map<string, LLMModel | null> {
+  const byIdentity = new Map<string, LLMModel | null>();
+  for (const model of models) {
+    if (!isAAMediaModel(model)) continue;
+    const key = mediaIdentityKey(model);
+    byIdentity.set(key, byIdentity.has(key) ? null : model);
+  }
+  return byIdentity;
+}
+
+function arenaModels(data: LeaderboardData): Array<{ rowId: string; model: LLMModel }> {
+  return data.boards.flatMap((board) => board.rows.flatMap((row) => {
+    const model = mediaModelFromRow({
+      name: row.name,
+      model_creator: { name: row.organisation ?? undefined },
+      elo: row.score,
+      rank: row.rank,
+      appearances: row.values.votes ?? undefined,
+      release_date: row.values.released == null ? null : new Date(row.values.released).toISOString().slice(0, 10),
+      open_weights_url: row.url,
+    }, board.id as AaArenaId);
+    return model ? [{ rowId: row.id, model }] : [];
+  }));
+}
+
+/**
+ * Brings the arenas read from their pages into the catalogue. Their rows carry
+ * no slug: a model already listed takes the measurements and keeps its own
+ * slug, another one is added.
+ */
+export function mergeAAArenaModels(models: LLMModel[], data: LeaderboardData): LLMModel[] {
+  const byIdentity = mediaModelsByIdentity(models);
+  const patched = new Map<LLMModel, LLMModel>();
+  const added: LLMModel[] = [];
+  for (const { model } of arenaModels(data)) {
+    const existing = byIdentity.get(mediaIdentityKey(model));
+    if (existing) patched.set(existing, mergeModel(patched.get(existing) ?? existing, { ...model, slug: existing.slug }));
+    else if (existing === undefined) added.push(model);
+  }
+  return mergeAAMediaModels(models.map((model) => patched.get(model) ?? model), added);
+}
+
+/** Ties the rows of the arenas to the catalogue by creator and name. */
+export function matchAAArenaModels(models: readonly LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
+  const byIdentity = mediaModelsByIdentity(models);
+  return Object.fromEntries(arenaModels(data).flatMap(({ rowId, model }) => {
+    const existing = byIdentity.get(mediaIdentityKey(model));
+    return existing ? [[rowId, catalogRunInfo(existing)]] : [];
+  }));
 }
 
 export async function fetchAAMediaModels(fetcher: AAFetcher): Promise<LLMModel[]> {

@@ -111,9 +111,9 @@ export function BenchmarkRow({
   const clamped = Math.min(Math.max(share, 0), 1);
   return (
     <div className="flex min-w-0 flex-col gap-2 border-b border-border/70 py-3 last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
-      <div className="flex items-center justify-between gap-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-sm">
         <Label label={label} tooltip={tooltip} />
-        <span className="figure shrink-0 font-medium">{value}</span>
+        <span className="figure ml-auto shrink-0 font-medium">{value}</span>
       </div>
       <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-muted">
         <span

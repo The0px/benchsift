@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
@@ -22,7 +22,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "next-themes": "^0.4.6",
-    "radix-ui": "^1.8.3",
+    "radix-ui": "^1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tailwind-merge": "^3.7.3"
@@ -30,14 +30,14 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/intent": "^0.5.7",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "nitro": "^3.0.261103-rc",
     "tailwindcss": "^4.3.5",
-    "typescript": "^6.0.3",
-    "vite": "^8.4.1"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
   },
   "overrides": {
     "@babel/core": "^7.29.7",

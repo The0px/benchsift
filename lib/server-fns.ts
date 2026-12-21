@@ -34,7 +34,16 @@ import { getOpenAsrData, type OpenAsrData } from "@/lib/open-asr";
 import { getHarnessLeaderboardData, type HarnessLeaderboardData } from "@/lib/harness-leaderboard";
 import { harnessProfile, harnessSlug, type HarnessProfile } from "@/lib/harness-profile";
 import type { LeaderboardData } from "@/lib/leaderboard-data";
-import { matchLeaderboardNames } from "@/lib/leaderboard-catalog";
+import { matchLeaderboardNames, matchLeaderboardSlugs, matchTerminalBenchModels, matchTranscriptionNames } from "@/lib/leaderboard-catalog";
+import { matchAAArenaModels } from "@/lib/aa-media";
+import { getAaArenasData } from "@/lib/aa-arenas";
+import { AA_ARENAS_SPEC } from "@/lib/aa-arenas-data";
+import { getDaisData } from "@/lib/dais";
+import { DAIS_SPEC } from "@/lib/dais-data";
+import { getProgressIndexData } from "@/lib/progress-index";
+import { PROGRESS_INDEX_SPEC } from "@/lib/progress-index-data";
+import { getTerminalBenchData } from "@/lib/terminal-bench";
+import { TERMINAL_BENCH_SPEC } from "@/lib/terminal-bench-data";
 import { matchMtebModels, matchOpenAsrModels } from "@/lib/leaderboard-models";
 import { getLmArenaData } from "@/lib/lmarena";
 import { LMARENA_SPEC } from "@/lib/lmarena-data";
@@ -459,6 +468,42 @@ export const fetchMathArenaData = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/** Terminal-Bench's official leaderboard, matched to the catalogue by name and reasoning effort. */
+export const fetchTerminalBenchData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getTerminalBenchData(), getLLMModels()]);
+    return { ...data, catalog: matchTerminalBenchModels(models, data) };
+  },
+);
+
+/** Artificial Analysis Progress Index, matched to the catalogue by slug. */
+export const fetchProgressIndexData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getProgressIndexData(), getLLMModels()]);
+    return { ...data, catalog: matchLeaderboardSlugs(models, data) };
+  },
+);
+
+/** Artificial Analysis music and video editing arenas, matched to the catalogue by creator and name. */
+export const fetchAaArenasData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getAaArenasData(), getLLMModels()]);
+    return { ...data, catalog: matchAAArenaModels(models, data) };
+  },
+);
+
+/** DAIS-2 speech recognition leaderboard, matched to the catalogue by name. */
+export const fetchDaisData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getDaisData(), getLLMModels()]);
+    return { ...data, catalog: matchTranscriptionNames(models, data) };
+  },
+);
+
 /** Le score BenchSift de chaque modèle de texte, avec la place qu'il tient dans chaque source. */
 export const fetchBenchSiftScoreData = createServerFn({ method: "GET" }).handler(
   async (): Promise<BenchSiftScoreData> => {
@@ -694,6 +739,10 @@ type HubSnapshots = [
   LeaderboardData,
   LeaderboardData,
   LeaderboardData,
+  LeaderboardData,
+  LeaderboardData,
+  LeaderboardData,
+  LeaderboardData,
 ];
 
 const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedAt: string | null; entries: BenchmarkHubEntry[] }>();
@@ -721,7 +770,7 @@ function benchSiftHubEntry(models: LLMModel[], refreshedAt: string | null): Benc
 function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: string | null): BenchmarkHubEntry[] {
   const known = hubEntries.get(models);
   if (known && known.refreshedAt === refreshedAt && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.entries;
-  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena] = snapshots;
+  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena, terminalBench, progressIndex, aaArenas, dais] = snapshots;
   const entries: BenchmarkHubEntry[] = [
     benchmarkHubEntry("/agents/coding", codingAgentsSummary(agents)),
     benchmarkHubEntry("/benchmarks/harness-leaderboard", harnessLeaderboardSummary(harness)),
@@ -745,6 +794,10 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     benchmarkHubEntry("/benchmarks/mteb", leaderboardSummary("MTEB", "mteb", { ...mteb, catalog: matchMtebModels(models, mteb) }, MTEB_SPEC)),
     benchmarkHubEntry("/benchmarks/arc-agi", leaderboardSummary("ARC-AGI", "arcAgi", { ...arcAgi, catalog: matchLeaderboardNames(models, arcAgi) }, ARC_AGI_SPEC)),
     benchmarkHubEntry("/benchmarks/matharena", leaderboardSummary("MathArena", "mathArena", { ...mathArena, catalog: matchLeaderboardNames(models, mathArena) }, MATHARENA_SPEC)),
+    benchmarkHubEntry("/benchmarks/terminal-bench", leaderboardSummary("Terminal-Bench", "terminalBench", { ...terminalBench, catalog: matchTerminalBenchModels(models, terminalBench) }, TERMINAL_BENCH_SPEC)),
+    benchmarkHubEntry("/benchmarks/progress-index", leaderboardSummary("AA Progress Index", "progressIndex", { ...progressIndex, catalog: matchLeaderboardSlugs(models, progressIndex) }, PROGRESS_INDEX_SPEC)),
+    benchmarkHubEntry("/benchmarks/aa-arenas", leaderboardSummary("AA Arenas", "aaArenas", { ...aaArenas, catalog: matchAAArenaModels(models, aaArenas) }, AA_ARENAS_SPEC)),
+    benchmarkHubEntry("/benchmarks/dais", leaderboardSummary("DAIS-2", "dais", { ...dais, catalog: matchTranscriptionNames(models, dais) }, DAIS_SPEC)),
   ];
   hubEntries.set(models, { snapshots, refreshedAt, entries });
   return entries;
@@ -798,6 +851,10 @@ async function loadBenchmarkHub(): Promise<BenchmarkHubEntry[]> {
         getMtebData(),
         getArcAgiData(),
         getMathArenaData(),
+        getTerminalBenchData(),
+        getProgressIndexData(),
+        getAaArenasData(),
+        getDaisData(),
       ]),
     ]);
     return benchmarkHub(models, snapshots as HubSnapshots, refreshedAt);

@@ -38,6 +38,10 @@ export const EPOCH_RUN_FILES = {
   epoch_simpleqa_verified: "simpleqa_verified.csv",
   epoch_chess_puzzles: "chess_puzzles.csv",
   epoch_mirrorcode: "mirrorcode.csv",
+  epoch_ebr_bench: "ebr_bench.csv",
+  epoch_mystery_games: "mystery_game_puzzles.csv",
+  epoch_furniture_assembly: "furniture_assembly.csv",
+  epoch_spireclimb: "spireclimb.csv",
 } as const;
 export type EpochRunKey = keyof typeof EPOCH_RUN_FILES;
 export const EPOCH_RUN_KEYS = Object.keys(EPOCH_RUN_FILES) as EpochRunKey[];

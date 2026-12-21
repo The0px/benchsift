@@ -101,6 +101,10 @@ application's MIT licence:
   Hugging Face organisations lmarena-ai (Arena), mteb, arcprize (ARC Prize
   Foundation) and MathArena, served by cdn-avatars.huggingface.co as WebP,
   retrieved 2026-12-07 and unchanged
+- david-ai.png: https://research.withdavid.ai/favicon.png, retrieved 2026-12-21
+  and unchanged (David AI)
+- terminal-bench.png: https://www.tbench.ai/fav.png, retrieved 2026-12-21 and
+  unchanged (Terminal-Bench)
 CursorBench uses the Cursor logo from the Artificial Analysis set above
 (/logos/artificial-analysis/cursor_small.svg).
 The Open ASR Leaderboard uses the Hugging Face logo from the Models.dev set

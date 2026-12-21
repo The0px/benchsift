@@ -48,7 +48,7 @@ export function Aa3dTasks({
         <h2 id="aa3d-tasks-title" className="text-base font-semibold">{copy.title}</h2>
         <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{copy.hint}</p>
       </div>
-      <div role="group" aria-label={copy.domain} className="flex flex-wrap gap-2">
+      {domains.length > 1 && <div role="group" aria-label={copy.domain} className="flex flex-wrap gap-2">
         <button type="button" aria-pressed={domain === null} className={chip(domain === null)} onClick={() => setDomain(null)}>
           {copy.all}
         </button>
@@ -57,13 +57,13 @@ export function Aa3dTasks({
             {label(item.id)}
           </button>
         ))}
-      </div>
+      </div>}
       <p role="status" className="text-xs text-muted-foreground">
         {copy.count(formatNumber(shown.length, lang, 0), formatNumber(tasks.length, lang, 0))}
       </p>
       <ul className="grid grid-cols-1 items-start gap-2 lg:grid-cols-2">
         {shown.map((task) => (
-          <TaskItem key={task.id} task={task} domainLabel={label(task.domain)} models={models} order={order} modelCount={modelCount} />
+          <TaskItem key={task.id} task={task} domainLabel={domains.length > 1 ? label(task.domain) : null} models={models} order={order} modelCount={modelCount} />
         ))}
       </ul>
     </section>
@@ -79,7 +79,8 @@ function TaskItem({
   modelCount,
 }: {
   task: Aa3dTask;
-  domainLabel: string;
+  /** Null when the tasks have a single domain, which then tells nothing. */
+  domainLabel: string | null;
   models: ReadonlyMap<string, Aa3dSceneModel>;
   order: readonly string[];
   modelCount: number;
@@ -95,7 +96,7 @@ function TaskItem({
           <span className="min-w-0">
             <span lang="en" className="block text-sm font-medium">{task.title}</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">
-              {domainLabel} · {copy.coverage(formatNumber(scenes.length, lang, 0), formatNumber(modelCount, lang, 0))}
+              {domainLabel && `${domainLabel} · `}{copy.coverage(formatNumber(scenes.length, lang, 0), formatNumber(modelCount, lang, 0))}
             </span>
           </span>
           <ChevronDown aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
