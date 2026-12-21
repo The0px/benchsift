@@ -1,8 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Trophy } from "@/components/icons";
 import { Link } from "@/components/link";
-import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
-import { PageCat } from "@/components/diorama/page-cat";
+import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { TradeoffChart, type ChartScale, type ChartSeries } from "@/components/tradeoff-chart";
@@ -81,8 +79,8 @@ export function RoboticsView({
   if (data.rows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="robotics" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -96,7 +94,7 @@ export function RoboticsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="robotics" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>{preview}</BenchmarkHeader>
+      <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>{preview}</BenchmarkHeader>
 
       <div className="relative">
         <StatTiles
@@ -119,7 +117,7 @@ export function RoboticsView({
         />
       </div>
 
-      <section aria-labelledby="robotics-chart-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+      <section aria-labelledby="robotics-chart-title" className="min-w-0 space-y-4 surface p-4 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h2 id="robotics-chart-title" className="text-base font-semibold">{copy.chartTitle}</h2>
@@ -167,9 +165,9 @@ export function RoboticsView({
 
       <ol className="grid grid-cols-1 gap-2 lg:hidden">
         {data.rows.map((row, index) => (
-          <li key={row.slug} className="rounded-xl border bg-card p-4">
+          <li key={row.slug} className="surface p-4">
             <div className="flex items-start gap-3">
-              <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{index + 1}</span>
+              <RankBadge rank={index + 1} />
               {iconOf(row)}
               <div className="min-w-0 flex-1">
                 <ModelName row={row} info={data.catalog[row.slug]} />
@@ -187,8 +185,8 @@ export function RoboticsView({
         ))}
       </ol>
 
-      <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-        <table data-essential="4" className="w-full text-sm">
+      <div className="hidden overflow-clip surface lg:block">
+        <table className="w-full text-sm">
           <caption className="sr-only">{copy.title}</caption>
           <thead className="model-table-head">
             <tr>
@@ -206,7 +204,7 @@ export function RoboticsView({
             {data.rows.map((row, index) => (
               <tr key={row.slug} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
                 <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                  {row === top ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : index + 1}
+                  <RankBadge rank={index + 1} />
                 </td>
                 <td className="px-2 py-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -229,7 +227,7 @@ export function RoboticsView({
         </table>
       </div>
 
-      <section aria-labelledby="robotics-tasks-title" className="min-w-0 rounded-xl border bg-card">
+      <section aria-labelledby="robotics-tasks-title" className="min-w-0 surface">
         <div className="p-4 sm:px-6">
           <h2 id="robotics-tasks-title" className="text-base font-semibold">{copy.tasksTitle}</h2>
           <p className="mt-1 text-xs leading-5 text-muted-foreground">{copy.tasksHint}</p>

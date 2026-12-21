@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
-import { BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { HarnessIcon } from "@/components/harness-icon";
 import { HarnessLink } from "@/components/harness-link";
 import { InfoTip } from "@/components/info-tip";
@@ -15,7 +14,6 @@ import { useI18n } from "@/lib/i18n";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { cn } from "@/lib/utils";
-import { PageCat } from "@/components/diorama/page-cat";
 
 type SortKey = "index" | "cost" | "time" | "tokens" | `bench:${string}`;
 type Direction = "asc" | "desc";
@@ -106,8 +104,8 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
   if (!agents.length) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="agents" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -140,7 +138,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="agents" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>
+      <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <span className="flex items-center gap-1 font-medium text-foreground">
             {copy.indexLabel}
@@ -167,7 +165,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
         />
       </div>
 
-      <section aria-labelledby="agents-chart-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+      <section aria-labelledby="agents-chart-title" className="min-w-0 space-y-4 surface p-4 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h2 id="agents-chart-title" className="text-base font-semibold">{ui.chartTitle}</h2>
@@ -220,14 +218,14 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 xl:hidden">
             {rows.map((agent) => (
-              <li key={agent.id} className="rounded-xl border bg-card p-4">
+              <li key={agent.id} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(agent.id)}</span>
+                  <RankBadge rank={ranks.get(agent.id)} />
                   <HarnessIcon slug={agent.agent_slug} creator={agent.agent_creator_slug} size={28} />
                   <div className="min-w-0 flex-1">
                     <p className="font-medium"><HarnessLink slug={agent.agent_slug} name={agent.agent_name} /></p>
@@ -247,8 +245,8 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
             ))}
           </ol>
 
-          <div className="hidden overflow-clip rounded-xl border bg-card xl:block">
-            <table data-essential="4" className="w-full text-sm">
+          <div className="hidden overflow-clip surface xl:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>
@@ -271,7 +269,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
                 {rows.map((agent) => (
                   <tr key={agent.id} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {agent === top ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : ranks.get(agent.id)}
+                      <RankBadge rank={ranks.get(agent.id)} />
                     </td>
                     <th scope="row" className="px-2 py-3 text-left font-medium">
                       <span className="flex items-center gap-2.5">
@@ -309,7 +307,7 @@ function AgentModels({ agent }: { agent: CodingAgent }) {
           <span key={`${index}-${model.name}`} className="flex min-w-0 items-center gap-2 text-sm">
             <ModelProviderIcon provider={getModelLogoKey(base.toLowerCase().replace(/\s+/g, "-"), model.creator ?? agent.model_creator_slug)} size={18} />
             <span className="min-w-0 wrap-break-word">{base}</span>
-            {effort && <span className="rounded border bg-muted px-1 font-mono text-[10px] uppercase text-muted-foreground">{effort}</span>}
+            {effort && <span className="rounded border bg-muted px-1 text-[11px] text-muted-foreground">{effort}</span>}
           </span>
         );
       })}

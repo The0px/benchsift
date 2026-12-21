@@ -10,7 +10,6 @@ import {
   useTags,
 } from "@tanstack/react-router";
 import type { CSSProperties, ReactNode } from "react";
-import { Motion } from "@/components/motion";
 import { Providers } from "@/components/providers";
 import { RouteError } from "@/components/error-page";
 import { WebMcpProvider } from "@/components/webmcp-provider";
@@ -18,11 +17,9 @@ import { fetchPreferences } from "@/lib/server-fns";
 import { loadTranslations, useI18n } from "@/lib/i18n";
 import { SITE_NAME, seo, websiteJsonLd } from "@/lib/seo";
 import { localeFromPath } from "@/lib/locale";
-import { PAGE_MOTION, pageThemeOf, type PageTheme } from "@/lib/page-theme";
-import { creatorTheme } from "@/components/diorama/creator-tint";
-import type { ViewMode } from "@/lib/view-mode";
 import { LanguageSuggestion } from "@/components/language-suggestion";
 import { MobileTabBar } from "@/components/mobile-tab-bar";
+import { CommandPalette } from "@/components/command-palette";
 import appCss from "../styles/globals.css?url";
 
 export const Route = createRootRoute({
@@ -72,19 +69,19 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const { theme, viewMode, analyticsConsent } = Route.useLoaderData();
+  const { theme, analyticsConsent } = Route.useLoaderData();
   const { lang } = Route.useRouteContext();
   return (
-    <RootDocument lang={lang} viewMode={viewMode}>
-      <Providers initialLang={lang} initialTheme={theme} initialViewMode={viewMode} initialAnalyticsConsent={analyticsConsent}>
+    <RootDocument lang={lang}>
+      <Providers initialLang={lang} initialTheme={theme} initialAnalyticsConsent={analyticsConsent}>
         <SkipLink />
         <LanguageSuggestion />
-        <div className="flex flex-1 flex-col">
+        <div className="app-shell flex flex-1 flex-col">
           <Outlet />
         </div>
         <MobileTabBar />
+        <CommandPalette />
         <WebMcpProvider />
-        <Motion />
       </Providers>
     </RootDocument>
   );
@@ -106,32 +103,14 @@ function RootError(props: ErrorComponentProps) {
 function RootDocument({
   children,
   lang = "en",
-  viewMode = "normal",
 }: {
   children: ReactNode;
   lang?: string;
-  /** The level of detail the server rendered; a change made in the page is written on <html> by `lib/view-mode.tsx`. */
-  viewMode?: ViewMode;
 }) {
-  // The page's theme and, on a model or creator page, the creator's colour (lib/page-theme.ts).
-  const [theme, tint] = useRouterState({
-    select: (state) => {
-      const page = state.matches.at(-1);
-      const name = pageThemeOf(page?.pathname ?? state.location.pathname);
-      if (name !== "creator") return name;
-      const data = page?.loaderData as { slug?: string; model?: { model_creator?: { slug?: string } } } | undefined;
-      const creator = page?.routeId === "/creators/$slug" ? data?.slug : data?.model?.model_creator?.slug;
-      return creator ? `creator|${creatorTheme(creator).tint}` : "benchsift";
-    },
-  }).split("|") as [PageTheme, string?];
   return (
     <html
       lang={lang}
       className="h-full"
-      data-page-theme={theme}
-      data-page-motion={PAGE_MOTION[theme]}
-      data-view-mode={viewMode}
-      style={tint ? ({ "--theme-tint": tint } as CSSProperties) : undefined}
       suppressHydrationWarning
     >
       <head>

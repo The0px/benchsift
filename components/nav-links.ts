@@ -3,6 +3,7 @@ import type { Translations } from "@/lib/i18n";
 
 /** Benchmark pages, in the order the header menu and the mobile sheet list them. */
 export const BENCHMARK_LINKS: ReadonlyArray<{ href: string; logo: BenchmarkLogoKey; label: (t: Translations) => string }> = [
+  { href: "/benchmarks/benchsift-score", logo: "benchsift", label: (t) => t.nav.benchsiftScore },
   { href: "/agents/coding", logo: "artificialAnalysis", label: (t) => t.nav.codingAgents },
   { href: "/benchmarks/deepswe", logo: "datacurve", label: (t) => t.nav.deepSwe },
   { href: "/benchmarks/frontiercode", logo: "cognition", label: (t) => t.nav.frontierCode },
@@ -31,3 +32,8 @@ export const DATA_SOURCE_LINKS: ReadonlyArray<{ href: string; label: (t: Transla
   { href: "https://models.dev/", label: () => "Models.dev" },
   { href: "https://huggingface.co", label: (t) => t.nav.huggingFace },
 ];
+
+/** The hub, a benchmark page, or a page reached from one (a harness). */
+export function isBenchmarkPath(pathname: string): boolean {
+  return pathname.startsWith("/benchmarks") || pathname.startsWith("/agents") || pathname.startsWith("/harnesses");
+}

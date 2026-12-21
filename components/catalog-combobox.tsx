@@ -159,7 +159,7 @@ export function Combobox({
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={open ? listboxId : undefined}
-        className="flex h-11 w-full items-center justify-between gap-1.5 rounded-lg border border-input bg-card py-2 pr-2 pl-2.5 text-sm transition-colors outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex h-11 w-full items-center justify-between gap-1.5 rounded-full sm:h-9 border border-input bg-card py-2 pr-2.5 pl-3.5 text-sm transition-colors outline-none hover:bg-muted focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <span className="line-clamp-1 flex-1 text-left">{selectedLabel}</span>
         <ChevronDown
@@ -198,7 +198,7 @@ export function Combobox({
             {[...groups.entries()].map(([group, groupItems]) => (
               <div key={group}>
                 {group && (
-                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                  <p className="px-3 pb-1 pt-2 text-[11px] font-semibold text-muted-foreground">
                     {group}
                   </p>
                 )}

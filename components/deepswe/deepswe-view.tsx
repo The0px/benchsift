@@ -1,8 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { Link } from "@/components/link";
-import { BenchmarkDisclosure as Disclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { BenchmarkDisclosure as Disclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { CreatorMark } from "@/components/creator-mark";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -24,7 +23,6 @@ import { useI18n } from "@/lib/i18n";
 import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
-import { PageCat } from "@/components/diorama/page-cat";
 
 type XAxis = "cost" | "time";
 
@@ -100,8 +98,8 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
   if (data.leaderboards.every((entry) => entry.rows.length === 0)) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="deepswe" />} logo="datacurve" title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo="datacurve" title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -125,7 +123,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="deepswe" />} logo="datacurve" title={copy.title} description={copy.description} source={source} summary={summary}>
+      <BenchmarkHeader logo="datacurve" title={copy.title} description={copy.description} source={source} summary={summary}>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <SegmentedControl
             value={version}
@@ -162,7 +160,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
         />
       </div>
 
-      <section aria-labelledby="deepswe-chart-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+      <section aria-labelledby="deepswe-chart-title" className="min-w-0 space-y-4 surface p-4 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h2 id="deepswe-chart-title" className="text-base font-semibold">{ui.chartTitle}</h2>
@@ -224,14 +222,14 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 lg:hidden">
             {rows.map((row) => (
-              <li key={row.config} className="rounded-xl border bg-card p-4">
+              <li key={row.config} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(row)}</span>
+                  <RankBadge rank={ranks.get(row)} />
                   <ModelProviderIcon provider={getModelLogoKey(info(row)?.slug ?? row.model, creatorOf(row))} iconUrl={info(row)?.iconUrl} size={28} />
                   <div className="min-w-0 flex-1">
                     <ModelName row={row} info={info(row)} name={nameOf(row)} />
@@ -256,8 +254,8 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
             ))}
           </ol>
 
-          <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-            <table data-essential="3" className="w-full text-sm">
+          <div className="hidden overflow-clip surface lg:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>
@@ -279,7 +277,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
                 {rows.map((row) => (
                   <tr key={row.config} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {row === top ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : ranks.get(row)}
+                      <RankBadge rank={ranks.get(row)} />
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex min-w-0 items-center gap-3">
@@ -321,7 +319,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
           <p>{copy.methodDescription}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {["pass@1", "pass@4", ...new Set(leaderboard.rows.map((row) => row.harness).filter((value): value is string => Boolean(value)))].map((item) => (
-              <Badge key={item} variant="secondary" className="font-mono text-xs">{item}</Badge>
+              <Badge key={item} variant="secondary" className="text-xs">{item}</Badge>
             ))}
           </div>
           {leaderboard.generated_at && (
@@ -360,7 +358,7 @@ function ModelName({ row, info, name }: { row: DeepSweRow; info: DeepSweModelInf
       ) : (
         <span className="min-w-0 wrap-break-word font-medium">{name}</span>
       )}
-      {row.reasoning_effort && <Badge variant="secondary" className="font-mono text-[10px] uppercase">{row.reasoning_effort}</Badge>}
+      {row.reasoning_effort && <Badge variant="secondary" className="text-[11px]">{row.reasoning_effort}</Badge>}
     </span>
   );
 }
@@ -408,7 +406,7 @@ function VersionComparison({
           {comparison.configs.map((row) => (
             <tr key={row.config} className="border-b last:border-b-0">
               <td className="py-1.5 text-foreground">
-                {nameOf(row.model)} <span className="font-mono text-[10px] uppercase text-muted-foreground">{row.reasoning_effort ?? ""}</span>
+                {nameOf(row.model)} <span className="text-[11px] text-muted-foreground">{row.reasoning_effort ?? ""}</span>
               </td>
               <td className="py-1.5 text-right tabular-nums">{formatPercent(row.v1, lang)}</td>
               <td className="py-1.5 text-right tabular-nums">{formatPercent(row.current, lang)}</td>

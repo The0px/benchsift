@@ -35,7 +35,7 @@ export function StealthHistory({ model }: { model: Identity }) {
     <CardContent>
       <ul className="flex flex-col gap-5">
         {model.stealth_history.map((row) => <li key={row.id} className="flex min-w-0 flex-col gap-2 text-sm">
-          <p className="font-medium">{row.name} <span className="font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">{row.id}</span></p>
+          <p className="font-medium">{row.name} <span className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{row.id}</span></p>
           <dl className="flex flex-wrap gap-x-8 gap-y-2 text-xs">
             {[[t.stealth.listed, row.listedAt], [t.stealth.firstSeen, row.firstSeenAt]].map(([label, value]) => value && Number.isFinite(Date.parse(value)) ? <div key={label}><dt className="text-muted-foreground">{label}</dt><dd><time dateTime={value}>{formatDate(value)}</time></dd></div> : null)}
             {row.revealedAs && <div><dt className="text-muted-foreground">{t.stealth.revealed}</dt><dd className="[overflow-wrap:anywhere]">{row.revealedAs}</dd></div>}

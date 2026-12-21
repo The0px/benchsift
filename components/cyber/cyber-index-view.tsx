@@ -1,6 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Trophy } from "@/components/icons";
-import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { CatalogSelect } from "@/components/catalog-select";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
@@ -27,7 +26,6 @@ import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
 import { AccessRestrictionBadge } from "@/components/model-availability";
-import { PageCat } from "@/components/diorama/page-cat";
 import { CyberBenchmarkScore, CyberLegend, CyberOutcomeBar, formatCyberScore } from "./cyber-outcome";
 
 const AA_CYBER_URL = "https://artificialanalysis.ai/evaluations/artificial-analysis-cyber-index";
@@ -113,8 +111,8 @@ export function CyberIndexView({
   if (data.rows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="cyber" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -136,20 +134,22 @@ export function CyberIndexView({
   const colon = lang === "fr" ? " : " : ": ";
   const directionHint = (key: string) =>
     sort === key ? (direction === "asc" ? t.grid.direction.asc : t.grid.direction.desc) : undefined;
+  const hasCost = data.rows.some((row) => row.result.cost_per_task_usd != null);
   const headers = [
     { key: "index", label: copy.headers.index },
     { key: "blocks", label: copy.headers.safetyBlocks },
     ...data.benchmarks.map((benchmark) => ({ key: benchmark.id, label: benchmark.label })),
-    { key: "cost", label: copy.headers.cost },
+    // AA ne publie pas toujours de coût au niveau de l'indice : une colonne vide n'apprend rien.
+    ...(hasCost ? [{ key: "cost", label: copy.headers.cost }] : []),
   ];
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="cyber" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>
+      <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary}>
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          {data.version && <Badge variant="outline" className="font-mono text-xs">{copy.version(data.version)}</Badge>}
+          {data.version && <Badge variant="outline" className="text-xs">{copy.version(data.version)}</Badge>}
           {data.benchmarks.map((benchmark) => (
-            <Badge key={benchmark.id} variant="secondary" className="font-mono text-xs">{benchmark.label}</Badge>
+            <Badge key={benchmark.id} variant="secondary" className="text-xs">{benchmark.label}</Badge>
           ))}
         </div>
       </BenchmarkHeader>
@@ -192,7 +192,7 @@ export function CyberIndexView({
         />
       </div>
 
-      <section aria-labelledby="cyber-chart-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+      <section aria-labelledby="cyber-chart-title" className="min-w-0 space-y-4 surface p-4 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h2 id="cyber-chart-title" className="text-base font-semibold">{copy.chartTitle}</h2>
@@ -260,14 +260,14 @@ export function CyberIndexView({
       <CyberLegend trusted={hasTrusted} />
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 lg:hidden">
             {rows.map((row) => (
-              <li key={row.slug} className="rounded-xl border bg-card p-4">
+              <li key={row.slug} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{row.rank}</span>
+                  <RankBadge rank={row.rank} />
                   <ModelProviderIcon provider={getModelLogoKey(row.slug, row.creatorSlug)} iconUrl={row.iconUrl} size={28} />
                   <div className="min-w-0 flex-1">
                     <ModelName row={row} />
@@ -283,17 +283,19 @@ export function CyberIndexView({
                       <dd className="mt-0.5 font-medium tabular-nums"><CyberBenchmarkScore benchmark={benchmark} /></dd>
                     </div>
                   ))}
-                  <div className="min-w-0">
-                    <dt className="truncate text-muted-foreground">{copy.headers.cost}</dt>
-                    <dd className="mt-0.5 font-medium tabular-nums">{formatMoney(row.result.cost_per_task_usd, lang)}</dd>
-                  </div>
+                  {hasCost && (
+                    <div className="min-w-0">
+                      <dt className="truncate text-muted-foreground">{copy.headers.cost}</dt>
+                      <dd className="mt-0.5 font-medium tabular-nums">{formatMoney(row.result.cost_per_task_usd, lang)}</dd>
+                    </div>
+                  )}
                 </dl>
               </li>
             ))}
           </ol>
 
-          <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-            <table data-essential="3" className="w-full text-sm">
+          <div className="hidden overflow-x-auto surface lg:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>
@@ -321,7 +323,7 @@ export function CyberIndexView({
                 {rows.map((row) => (
                   <tr key={row.slug} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {row.rank === 1 ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : row.rank}
+                      <RankBadge rank={row.rank} />
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex min-w-0 items-center gap-3">
@@ -349,7 +351,7 @@ export function CyberIndexView({
                         </td>
                       );
                     })}
-                    <Cell active={sort === "cost"}>{formatMoney(row.result.cost_per_task_usd, lang)}</Cell>
+                    {hasCost && <Cell active={sort === "cost"}>{formatMoney(row.result.cost_per_task_usd, lang)}</Cell>}
                   </tr>
                 ))}
               </tbody>
@@ -365,7 +367,7 @@ export function CyberIndexView({
           <p>{copy.methodDescription}</p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {data.benchmarks.map((benchmark) => (
-              <Badge key={benchmark.id} variant="secondary" className="font-mono text-xs">{benchmark.label}</Badge>
+              <Badge key={benchmark.id} variant="secondary" className="text-xs">{benchmark.label}</Badge>
             ))}
           </div>
           <p className="mt-3"><span className="font-medium text-foreground">{copy.legend.safetyBlocks}{colon}</span>{t.glossary.safetyBlocks}</p>

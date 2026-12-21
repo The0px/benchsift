@@ -3,7 +3,7 @@ import type { ModelBenchmarkResult } from "@/lib/model-benchmark-results";
 import { useNavigate } from "@tanstack/react-router";
 import { CatalogSelect } from "@/components/catalog-select";
 import { CompareModelSearch } from "@/components/compare-model-search";
-import { GitCompareArrows, Link2, Check } from "@/components/icons";
+import { Link2, Check } from "@/components/icons";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
@@ -15,18 +15,15 @@ import type { ComparisonFamily } from "@/lib/model-insights";
 import { useCompare } from "@/lib/compare-store";
 import { buildComparisonRows } from "@/lib/comparison-rows";
 import { useI18n } from "@/lib/i18n";
-import { useViewMode } from "@/lib/view-mode";
-import { MoreInAdvanced } from "@/components/more-in-advanced";
 import { getModelLogoKey } from "@/lib/provider-map";
-import { ComparedModel } from "./compared-model";
+import { ComparisonLineup } from "./comparison-lineup";
+import { ComparisonOverview } from "./comparison-overview";
 import { ComparisonMatrix } from "./comparison-matrix";
 import { ComparisonStack } from "./comparison-stack";
 import { ComparisonBenchmarks } from "./comparison-benchmarks";
 import { ComparisonTradeoff } from "./comparison-tradeoff";
 import { visibleSections, type ComparisonView } from "./row-sections";
 import { useComparisonModels } from "./use-comparison-models";
-import { PageCat } from "@/components/diorama/page-cat";
-import { TitleLetters } from "@/components/title-letters";
 
 export const MAX_COMPARED_MODELS = 4;
 const FRESH_COLUMN_MS = 700;
@@ -162,9 +159,7 @@ export function CompareWorkspace({
     capabilities: t.compare.sections.capabilities,
     info: t.compare.sections.info,
   };
-  // Normal mode reads the essential rows only; the other views and the charts are Advanced.
-  const { advanced } = useViewMode();
-  const shownView: ComparisonView = advanced ? view : "essential";
+  const shownView: ComparisonView = view;
   const sections = visibleSections(rows, shownView, models.length > 1 && differencesOnly, groupTitles);
   const views: Array<{ value: ComparisonView; label: string }> = [
     { value: "essential", label: copy.essential },
@@ -188,23 +183,21 @@ export function CompareWorkspace({
   );
 
   return (
-    <div ref={root} tabIndex={-1} className="flex min-w-0 flex-col gap-6 outline-none">
+    <div ref={root} tabIndex={-1} className="flex min-w-0 flex-col gap-4 outline-none sm:gap-5">
       <header className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
-        <PageCat kind="compare" className="page-cat-compact shrink-0 self-end sm:order-last" />
         <div className="min-w-0 flex-1">
-          <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            <GitCompareArrows aria-hidden="true" className="size-5 shrink-0 text-muted-foreground sm:size-6" />
-            <TitleLetters text={heading?.title ?? t.compare.title} />
+          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">
+            {heading?.title ?? t.compare.title}
           </h1>
           {heading ? heading.intro : <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{copy.lead}</p>}
         </div>
         {models.length > 0 && (
           <div className="flex gap-2">
-            <Button variant="outline" className="touch-target gap-2" disabled={pending} onClick={share}>
+            <Button variant="outline" size="control" className="touch-target gap-2" disabled={pending} onClick={share}>
               {shareState === "copied" ? <Check className="size-4" /> : <Link2 className="size-4" />}
               {shareState === "copied" ? copy.copied : copy.share}
             </Button>
-            <Button variant="ghost" className="touch-target" disabled={pending} onClick={() => update([])}>
+            <Button variant="ghost" size="control" className="touch-target" disabled={pending} onClick={() => update([])}>
               {t.compare.clear}
             </Button>
           </div>
@@ -231,22 +224,20 @@ export function CompareWorkspace({
         <EmptyComparison allModels={allModels} search={search(false)} pending={pending} onAdd={add} />
       ) : (
         <>
-          <section aria-label={t.compare.selectedModels(models.length)} className="space-y-3 lg:hidden">
-            <ol className="grid gap-2 sm:grid-cols-2">
-              {models.map((model, index) => (
-                <li
-                  key={model.slug}
-                  className={`rounded-xl border bg-card p-3 ${model.slug === fresh ? "compare-column-fresh" : ""} ${model.slug === leaving ? "compare-column-leaving" : ""}`}
-                >
-                  <ComparedModel model={model} index={index} disabled={pending} onRemove={() => remove(model.slug)} />
-                </li>
-              ))}
-            </ol>
-            {canAdd && search(false)}
-          </section>
+          <ComparisonLineup
+            models={models}
+            pending={pending}
+            leaving={leaving}
+            fresh={fresh}
+            onRemove={remove}
+            addSlot={canAdd ? search(true) : null}
+            max={MAX_COMPARED_MODELS}
+          />
 
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="advanced-only w-full sm:hidden!">
+          <ComparisonOverview models={models} />
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
+            <div className="w-full sm:hidden!">
               <CatalogSelect value={view} onChange={setView} label={copy.metrics} options={views} />
             </div>
             <SegmentedControl
@@ -255,9 +246,9 @@ export function CompareWorkspace({
               options={views}
               label={copy.metrics}
               size="sm"
-              className="advanced-only hidden overflow-x-auto sm:inline-flex"
+              className="hidden overflow-x-auto sm:inline-flex"
             />
-            <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
+            <label className="flex min-h-9 cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
               <Switch
                 checked={models.length > 1 && differencesOnly}
                 disabled={models.length < 2}
@@ -265,11 +256,10 @@ export function CompareWorkspace({
               />
               {copy.differences}
             </label>
+            <p className="w-full text-xs leading-5 text-muted-foreground lg:ml-auto lg:w-auto lg:max-w-md lg:text-right">
+              {models.length < 2 ? copy.addSecond : copy.legend}
+            </p>
           </div>
-
-          <p className="-mt-3 text-xs leading-5 text-muted-foreground">
-            {models.length < 2 ? copy.addSecond : copy.legend}
-          </p>
 
           <ComparisonMatrix
             models={models}
@@ -278,15 +268,6 @@ export function CompareWorkspace({
             pending={pending}
             leaving={leaving}
             fresh={fresh}
-            addColumn={canAdd ? (
-              <div className="space-y-2">
-                <p className="text-xs font-medium text-muted-foreground">
-                  {t.compare.addModel} · {models.length}/{MAX_COMPARED_MODELS}
-                </p>
-                {search(true)}
-              </div>
-            ) : null}
-            onRemove={remove}
             empty={copy.noMetrics}
           />
           <ComparisonStack
@@ -298,11 +279,10 @@ export function CompareWorkspace({
           />
           <p className="text-xs text-muted-foreground">{copy.configurations}</p>
 
-          <div className="advanced-only contents">
+          <div className="contents">
             <ComparisonTradeoff models={models} families={families} onSelectVariant={swap} />
             <ComparisonBenchmarks models={models} promise={benchmarkResults} />
           </div>
-          <MoreInAdvanced />
         </>
       )}
     </div>
@@ -324,18 +304,26 @@ function EmptyComparison({
   const copy = t.compareWorkspace;
   if (!allModels.length) {
     return (
-      <section className="rounded-xl border border-dashed p-8 text-center">
+      <section className="rounded-3xl border border-dashed p-8 text-center">
         <h2 className="font-medium">{t.grid.unavailableTitle}</h2>
         <p className="mt-1 text-sm text-muted-foreground">{t.grid.unavailableDescription}</p>
       </section>
     );
   }
+  // Un modèle par famille : ses niveaux de raisonnement (« Max », « High »…) ne font pas quatre suggestions.
+  const families = new Set<string>();
   const suggestions = [...allModels]
     .filter((model) => model.intelligence_score != null)
     .sort((a, b) => (b.intelligence_score ?? 0) - (a.intelligence_score ?? 0))
+    .filter((model) => {
+      const family = model.name.replace(/\s*\([^)]*\)\s*$/, "").toLowerCase();
+      if (families.has(family)) return false;
+      families.add(family);
+      return true;
+    })
     .slice(0, 4);
   return (
-    <section className="rounded-xl border bg-card p-5 sm:p-8">
+    <section className="surface p-5 sm:p-8">
       <h2 className="text-base font-semibold">{copy.start}</h2>
       <p className="mt-1 text-sm text-muted-foreground">{copy.startHint}</p>
       <div className="mt-5 max-w-xl">{search}</div>
@@ -349,7 +337,7 @@ function EmptyComparison({
                 type="button"
                 disabled={pending}
                 onClick={() => onAdd(model.slug)}
-                className="flex min-h-14 items-center gap-3 rounded-lg border bg-background px-3 py-2 text-left transition-[background-color,border-color,transform] duration-150 hover:border-foreground/25 hover:bg-muted/40 active:scale-[0.98]"
+                className="flex min-h-12 items-center gap-3 rounded-full border bg-background py-2 pr-4 pl-2 text-left transition-[background-color,border-color,transform] duration-150 hover:border-foreground/25 hover:bg-muted/40 active:scale-[0.98]"
               >
                 <ModelProviderIcon
                   provider={getModelLogoKey(model.slug, model.model_creator.slug)}

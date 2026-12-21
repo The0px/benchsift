@@ -1,9 +1,8 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
-import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, type StatTile } from "@/components/benchmark-page";
+import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, type StatTile, RankBadge } from "@/components/benchmark-page";
 import type { BenchmarkLogoKey } from "@/components/benchmark-logo";
-import { PageCat, type PageCatKind } from "@/components/diorama/page-cat";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -20,7 +19,7 @@ import {
 } from "@/lib/leaderboard-data";
 import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 import { useI18n, type LeaderboardCopy } from "@/lib/i18n";
-import { getModelLogoKey } from "@/lib/provider-map";
+import { getCreatorDisplayName, getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
 
 /** Rows shown before the visitor asks for the rest: a board of several hundred would weigh on every visit. */
@@ -36,7 +35,6 @@ export function LeaderboardView({
   copy,
   spec,
   logo,
-  scene,
   sourceUrl,
   summary,
   search,
@@ -46,8 +44,6 @@ export function LeaderboardView({
   copy: LeaderboardCopy;
   spec: LeaderboardSpec;
   logo: BenchmarkLogoKey;
-  /** The 3D scene of the page. */
-  scene: PageCatKind;
   sourceUrl: string;
   summary?: ReactNode;
   search: LeaderboardSearch;
@@ -72,8 +68,8 @@ export function LeaderboardView({
   if (!board) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind={scene} />} logo={logo} title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo={logo} title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -122,13 +118,13 @@ export function LeaderboardView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind={scene} />} logo={logo} title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo={logo} title={copy.title} description={copy.description} source={source} summary={summary} />
 
       <StatTiles tiles={tiles} />
 
       <div className="flex flex-col gap-3">
         {data.boards.length > 1 && (
-          <SegmentedControl value={board.id} onChange={selectBoardId} label={shared.board} options={boardOptions} size="sm" wrap className="self-start" />
+          <SegmentedControl value={board.id} onChange={selectBoardId} label={shared.board} options={boardOptions} variant="tabs" wrap />
         )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <SearchField value={query} onChange={setQuery} placeholder={shared.search} clearLabel={t.compare.clear} className="flex-1" />
@@ -150,14 +146,14 @@ export function LeaderboardView({
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 lg:hidden">
             {rows.map((row) => (
-              <li key={row.id} className="rounded-xl border bg-card p-4">
+              <li key={row.id} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{row.rank}</span>
+                  <RankBadge rank={row.rank} />
                   <RowIcon row={row} info={data.catalog[row.id]} size={28} />
                   <div className="min-w-0 flex-1">
                     <RowName row={row} info={data.catalog[row.id]} note={row.note && (copy.notes?.[row.note] ?? row.note)} />
@@ -176,12 +172,12 @@ export function LeaderboardView({
             ))}
           </ol>
 
-          <div className="hidden lg:block">
-            <table data-essential="3" className="w-full text-sm">
+          <div className="surface hidden overflow-hidden lg:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{`${copy.title} · ${boardName(board.id)}`}</caption>
               <thead>
-                <tr className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-                  <th scope="col" className="w-10 px-2 py-2 text-left font-medium">#</th>
+                <tr className="border-b bg-muted/40 text-xs text-muted-foreground">
+                  <th scope="col" className="w-12 px-3 py-2 text-left font-medium">#</th>
                   <th scope="col" className="px-2 py-2 text-left font-medium">{shared.model}</th>
                   <th scope="col" aria-sort={sort === "rank" ? "descending" : undefined} title={copy.scoreHint} className="px-3 py-2 text-right font-medium">{copy.score}</th>
                   {columns.map((column) => (
@@ -192,8 +188,8 @@ export function LeaderboardView({
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id} className="border-t transition-colors duration-150 hover:bg-muted/50">
-                    <td className="px-2 py-2 text-xs tabular-nums text-muted-foreground">{row.rank}</td>
+                  <tr key={row.id} className="border-t border-border/60 transition-colors duration-150 first:border-t-0 hover:bg-muted/40">
+                    <td className="px-3 py-3"><RankBadge rank={row.rank} /></td>
                     <td className="px-2 py-2">
                       <span className="flex min-w-0 items-center gap-2.5">
                         <RowIcon row={row} info={data.catalog[row.id]} size={22} />
@@ -233,9 +229,19 @@ export function LeaderboardView({
   );
 }
 
+function organisationSlug(row: BoardRow): string {
+  return (row.organisation ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+/** Le nom d'usage du créateur : la source l'écrit parfois en minuscules (« openai »). */
+function creatorLabel(row: BoardRow, info: CatalogRunInfo | undefined): string | null {
+  if (info) return getCreatorDisplayName(info.creatorSlug, info.creatorName);
+  return row.organisation ? getCreatorDisplayName(organisationSlug(row), row.organisation) : null;
+}
+
 /** The catalogue model's mark when the row matched one, otherwise its organisation's. */
 function RowIcon({ row, info, size }: { row: BoardRow; info: CatalogRunInfo | undefined; size: number }) {
-  const organisation = (row.organisation ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const organisation = organisationSlug(row);
   return <ModelProviderIcon provider={getModelLogoKey(info?.slug ?? row.name, info?.creatorSlug ?? organisation)} iconUrl={info?.iconUrl} size={size} />;
 }
 
@@ -246,7 +252,7 @@ function RowIcon({ row, info, size }: { row: BoardRow; info: CatalogRunInfo | un
  */
 function RowName({ row, info, note }: { row: BoardRow; info: CatalogRunInfo | undefined; note: string | null }) {
   const linked = "rounded-sm font-medium underline-offset-2 [overflow-wrap:anywhere] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-  const second = [info && info.name.toLowerCase() !== row.name.toLowerCase() ? row.name : null, info ? info.creatorName : row.organisation, note].filter(Boolean).join(" · ");
+  const second = [info && info.name.toLowerCase() !== row.name.toLowerCase() ? row.name : null, creatorLabel(row, info), note].filter(Boolean).join(" · ");
   return (
     <>
       <span className="block min-w-0">

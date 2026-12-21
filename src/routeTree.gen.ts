@@ -30,6 +30,7 @@ import { Route as BenchmarksIndexRouteImport } from './routes/benchmarks/index'
 import { Route as BenchmarksAa3dRouteImport } from './routes/benchmarks/aa-3d'
 import { Route as BenchmarksAndroidBenchRouteImport } from './routes/benchmarks/android-bench'
 import { Route as BenchmarksArcAgiRouteImport } from './routes/benchmarks/arc-agi'
+import { Route as BenchmarksBenchsiftScoreRouteImport } from './routes/benchmarks/benchsift-score'
 import { Route as BenchmarksCursorbenchRouteImport } from './routes/benchmarks/cursorbench'
 import { Route as BenchmarksCyberRouteImport } from './routes/benchmarks/cyber'
 import { Route as BenchmarksDecisionIndexRouteImport } from './routes/benchmarks/decision-index'
@@ -168,6 +169,12 @@ const BenchmarksArcAgiRoute = BenchmarksArcAgiRouteImport.update({
   path: '/benchmarks/arc-agi',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BenchmarksBenchsiftScoreRoute =
+  BenchmarksBenchsiftScoreRouteImport.update({
+    id: '/benchmarks/benchsift-score',
+    path: '/benchmarks/benchsift-score',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const BenchmarksCursorbenchRoute = BenchmarksCursorbenchRouteImport.update({
   id: '/benchmarks/cursorbench',
   path: '/benchmarks/cursorbench',
@@ -346,6 +353,7 @@ export interface FileRoutesByFullPath {
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
+  '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
@@ -399,6 +407,7 @@ export interface FileRoutesByTo {
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
+  '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
@@ -453,6 +462,7 @@ export interface FileRoutesById {
   '/benchmarks/aa-3d': typeof BenchmarksAa3dRoute
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
+  '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/decision-index': typeof BenchmarksDecisionIndexRoute
@@ -508,6 +518,7 @@ export interface FileRouteTypes {
     | '/benchmarks/aa-3d'
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
+    | '/benchmarks/benchsift-score'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/decision-index'
@@ -561,6 +572,7 @@ export interface FileRouteTypes {
     | '/benchmarks/aa-3d'
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
+    | '/benchmarks/benchsift-score'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/decision-index'
@@ -614,6 +626,7 @@ export interface FileRouteTypes {
     | '/benchmarks/aa-3d'
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
+    | '/benchmarks/benchsift-score'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/decision-index'
@@ -668,6 +681,7 @@ export interface RootRouteChildren {
   BenchmarksAa3dRoute: typeof BenchmarksAa3dRoute
   BenchmarksAndroidBenchRoute: typeof BenchmarksAndroidBenchRoute
   BenchmarksArcAgiRoute: typeof BenchmarksArcAgiRoute
+  BenchmarksBenchsiftScoreRoute: typeof BenchmarksBenchsiftScoreRoute
   BenchmarksCursorbenchRoute: typeof BenchmarksCursorbenchRoute
   BenchmarksCyberRoute: typeof BenchmarksCyberRoute
   BenchmarksDecisionIndexRoute: typeof BenchmarksDecisionIndexRoute
@@ -848,6 +862,13 @@ declare module '@tanstack/react-router' {
       path: '/benchmarks/arc-agi'
       fullPath: '/benchmarks/arc-agi'
       preLoaderRoute: typeof BenchmarksArcAgiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/benchsift-score': {
+      id: '/benchmarks/benchsift-score'
+      path: '/benchmarks/benchsift-score'
+      fullPath: '/benchmarks/benchsift-score'
+      preLoaderRoute: typeof BenchmarksBenchsiftScoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benchmarks/cursorbench': {
@@ -1084,6 +1105,7 @@ const rootRouteChildren: RootRouteChildren = {
   BenchmarksAa3dRoute: BenchmarksAa3dRoute,
   BenchmarksAndroidBenchRoute: BenchmarksAndroidBenchRoute,
   BenchmarksArcAgiRoute: BenchmarksArcAgiRoute,
+  BenchmarksBenchsiftScoreRoute: BenchmarksBenchsiftScoreRoute,
   BenchmarksCursorbenchRoute: BenchmarksCursorbenchRoute,
   BenchmarksCyberRoute: BenchmarksCyberRoute,
   BenchmarksDecisionIndexRoute: BenchmarksDecisionIndexRoute,

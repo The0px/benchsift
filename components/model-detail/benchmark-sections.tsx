@@ -274,7 +274,7 @@ export function OtherBenchmarksCard({ promise }: { promise: Promise<ModelBenchma
               <ul className="flex min-w-0 flex-col gap-1.5 sm:items-end">
                 {result.entries.map((entry, index) => (
                   <li key={`${entry.slug}-${entry.detail ?? index}`} className="flex min-w-0 items-baseline justify-between gap-3 text-sm sm:justify-end">
-                    {entry.detail && <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{entry.detail}</span>}
+                    {entry.detail && <span className="min-w-0 truncate text-xs text-muted-foreground">{entry.detail}</span>}
                     <span className="flex shrink-0 items-baseline gap-2">
                       <span className="font-semibold tabular-nums">{formatBenchmarkScore(entry.score, result.scale, lang)}</span>
                       <RankNote rank={{ rank: entry.rank, total: result.total }} />
@@ -388,7 +388,7 @@ export function ExtraBenchmarks({ model }: { model: LLMModel }) {
   const entries = applicableExtraBenchmarkEntries(model);
   if (!entries.length) return null;
   return (
-    <details className="group rounded-xl border bg-card">
+    <details className="group surface">
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-xl px-4 text-sm font-medium transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <BarChart3 aria-hidden="true" className="size-4 text-muted-foreground" />
         {t.detail.extraBenchmarks}

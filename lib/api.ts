@@ -19,6 +19,8 @@ import { getArcAgiData } from "@/lib/arc-agi";
 import { ARC_AGI_EVALUATION_KEYS } from "@/lib/arc-agi-data";
 import { mergeLeaderboardScores } from "@/lib/leaderboard-catalog";
 import { mergeLeaderboardModels, mtebEntries, openAsrEntries } from "@/lib/leaderboard-models";
+import { mergeAnnouncedModels } from "@/lib/announced-models";
+import { fillPrices } from "@/lib/creator-prices";
 import { getMtebData } from "@/lib/mteb";
 import { getOpenAsrData } from "@/lib/open-asr";
 import { enrichModelsWithModelsDev } from "@/lib/models-dev-source";
@@ -864,9 +866,17 @@ function mergeHistoricalModelData(
  * creator is Moonshot AI). The slug is kept intact for icon mapping.
  */
 function normaliseCreatorNames(models: LLMModel[]): LLMModel[] {
+  // Models.dev nomme parfois le créateur par son identifiant (« openai ») : il prend alors le nom
+  // que les autres sources donnent au même créateur (« OpenAI »).
+  const usual = new Map<string, string>();
+  for (const m of models) {
+    const slug = getCanonicalCreatorSlug(m.model_creator.slug);
+    if (!usual.has(slug) && m.model_creator.name !== m.model_creator.name.toLowerCase()) usual.set(slug, m.model_creator.name);
+  }
   return models.map((m) => {
     const slug = getCanonicalCreatorSlug(m.model_creator.slug);
-    const display = getCreatorDisplayName(slug, m.model_creator.name);
+    const named = m.model_creator.name === m.model_creator.name.toLowerCase() ? usual.get(slug) ?? m.model_creator.name : m.model_creator.name;
+    const display = getCreatorDisplayName(slug, named);
     if (slug === m.model_creator.slug && display === m.model_creator.name) return m;
     return { ...m, model_creator: { ...m.model_creator, name: display, slug } };
   });
@@ -891,11 +901,11 @@ function normaliseCatalogModels(models: LLMModel[]): LLMModel[] {
   const primary = restored.filter((model) => !model.id.startsWith("modelsdev:"));
   const supplemental = restored.filter((model) => model.id.startsWith("modelsdev:"));
   const merged = mergeModelsDev(primary, supplemental);
-  const result = mergeRevealedStealthModels(dedupeOpenRouterVariantModels(
+  const result = fillPrices(mergeAnnouncedModels(mergeRevealedStealthModels(dedupeOpenRouterVariantModels(
     normaliseCreatorNames(
       mergeAAMediaDuplicateModels(removeExcludedOpenRouterModels(merged)),
     ),
-  ));
+  ))));
   normalizedSnapshots.set(models, result);
   return result;
 }

@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useCallback, useMemo, type ReactNo
 import { switchLocaleHref } from "./locale";
 import type { BenchmarkHubGroup } from "./benchmark-hub";
 import type { OpenAsrView } from "./open-asr-data";
+import type { AccessProgram } from "./model-availability";
 
 export type Lang = "fr" | "en";
 
@@ -14,7 +15,7 @@ export interface AnalysisPlacement { label: string; rank: number; total: number 
 
 export type SeoPageKey =
   | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
-  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "examples" | "about" | "privacy" | "legal" | "accessibility";
+  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
 
 /** Benchmark pages with a "what to take away" sentence. */
 export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena";
@@ -255,6 +256,27 @@ export interface Translations {
     legalContact: string;
   };
   brand: string;
+  insight: {
+    distribution: (total: number) => string;
+    peersTitle: string;
+    peersHint: string;
+    lowerIsBetter: string;
+    higherIsBetter: string;
+    pricePer1m: string;
+    overviewTitle: string;
+    overviewHint: string;
+    topTen: string;
+  };
+  palette: {
+    open: string;
+    placeholder: string;
+    pages: string;
+    models: string;
+    benchmarks: string;
+    empty: string;
+    loading: string;
+    navigate: string;
+  };
   nav: {
     allModels: string;
     back: string;
@@ -270,6 +292,7 @@ export interface Translations {
     androidBench: string;
     aa3d: string;
     decisionIndex: string;
+    benchsiftScore: string;
     cyber: string;
     safety: string;
     openness: string;
@@ -341,10 +364,11 @@ export interface Translations {
     showMore: string;
     search: string;
     sortBy: string;
-    viewModes: {
+    /** Les deux façons d'afficher le catalogue de l'accueil. */
+    display: {
       label: string;
-      normal: string;
-      advanced: string;
+      ranking: string;
+      table: string;
     };
     modelColumn: string;
     ranking: {
@@ -356,6 +380,9 @@ export interface Translations {
       speed: string;
       price: string;
       cyber: string;
+      special: string;
+      /** Ce que liste l'onglet des modèles à part, et pourquoi ils ne sont pas classés. */
+      specialNote: string;
       image: string;
       image_editing: string;
       video: string;
@@ -379,7 +406,7 @@ export interface Translations {
       openAsrLink: string;
       rank: (position: number) => string;
       /** Which benchmark a ranking follows when it is not an Artificial Analysis index. */
-      sources: Record<"coding" | "math", string>;
+      sources: Record<"intelligence" | "coding" | "math", string>;
       sourceLink: string;
       /** The ranking's source did not answer the latest refresh: its scores date from `date`. */
       scoresAsOf: (date: string) => string;
@@ -570,6 +597,7 @@ export interface Translations {
     trustedAccess: string;
     capabilityIndexes: string;
     notPublic: string;
+    limitedAccess: string;
     infoLabel: string;
   };
   card: {
@@ -589,6 +617,7 @@ export interface Translations {
     unavailableBadge: string;
     notPublicBadge: string;
     trustedAccessBadge: string;
+    limitedAccessBadge: string;
   };
   detail: {
     reasoningConfiguration: string;
@@ -622,6 +651,7 @@ export interface Translations {
     performance: string;
     pricing: string;
     pricePerMillion: string;
+    creatorPrice: string;
     outputSpeed: string;
     ttft: string;
     firstAnswer: string;
@@ -671,8 +701,28 @@ export interface Translations {
     unavailableTitle: string;
     unavailableDescription: string;
     trustedAccessSource: string;
-    fableUnavailableDescription: string;
-    unavailableSource: string;
+    /** Why a creator closes a model to the public, and the link to its announcement. */
+    accessPrograms: Record<AccessProgram, { description: string; source: string }>;
+    limitedAccessTitle: string;
+    /** The figures a creator publishes in its announcement, shown apart from the measurements. */
+    announcedFigures: {
+      title: string;
+      description: (creator: string) => string;
+      source: string;
+      beside: string;
+      noNumber: string;
+      aboutTitle: string;
+      examplesTitle: string;
+      examplesDescription: (creator: string) => string;
+      videoBadge: (creator: string) => string;
+      watchVideos: (creator: string) => string;
+      resourcesTitle: string;
+      resourcesDescription: string;
+      summaryLabel: (creator: string) => string;
+      summaryVerdict: string;
+      summaryCounts: (figures: number, examples: number) => string;
+      summaryLink: string;
+    };
     modalityLabels: { text: string; image: string; speech: string; video: string; decisions: string };
     /** What the model produces, in a row of its capabilities. */
     modelKind: string;
@@ -683,7 +733,7 @@ export interface Translations {
     rankLabel: (rank: number, total: number) => string;
     rankHint: string;
     /** The model page in Normal: three verdicts in plain words, read from the ranks. */
-    plain: Record<"quality" | "speed" | "price", { label: string; hint: string; top: string; upper: string; lower: string }>;
+    plain: Record<"quality" | "speed" | "price" | "context", { label: string; hint: string; top: string; upper: string; lower: string }>;
     similarTitle: string;
     similarHint: string;
     compareWith: (name: string) => string;
@@ -709,8 +759,6 @@ export interface Translations {
     cyberCounterpartTrusted: string;
     cyberCounterpartPublic: string;
   };
-  /** The site-wide level of detail (lib/view-mode.tsx). */
-  viewMode: { moreHint: string; showAdvanced: string };
   /** What a kind of model is called, as a heading or within a sentence. */
   modelKinds: Record<import("./model-kind").CatalogueModelKind, string>;
   compare: {
@@ -1329,6 +1377,27 @@ export interface Translations {
       showMore: string;
       noClips: string;
     };
+  };
+  benchsiftScore: {
+    title: string;
+    description: string;
+    notBenchmark: string;
+    methodLink: string;
+    tiles: { models: string; sources: string; leader: string; leaderDetail: (score: string) => string };
+    methodTitle: string;
+    steps: Array<{ title: string; body: string }>;
+    sourcesTitle: string;
+    measured: (count: string) => string;
+    notYet: string;
+    weight: (weight: number) => string;
+    announcedNote: string;
+    leaderboard: string;
+    model: string;
+    score: string;
+    places: string;
+    percentileOf: (source: string, percentile: string, count: string) => string;
+    showMore: (count: number) => string;
+    empty: string;
   };
   decisionIndex: {
     title: string;

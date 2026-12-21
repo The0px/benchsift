@@ -1,7 +1,6 @@
 import {
   ChevronLeft,
   ChevronRight,
-  LibraryBig,
   SlidersHorizontal,
 } from "@/components/icons";
 import { CompareToggle } from "@/components/compare-toggle";
@@ -18,8 +17,6 @@ import type {
 } from "@/lib/model-catalog";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
-import { PageCat } from "@/components/diorama/page-cat";
-import { TitleLetters } from "@/components/title-letters";
 
 function pageHref(page: number): string {
   return page === 1 ? "/models" : `/models/page/${page}`;
@@ -53,7 +50,7 @@ function formatScore(value: number | null): string {
 
 function formatSpeed(value: number | null): string {
   if (value === null) return "—";
-  return `${Math.round(value)} tok/s`;
+  return `${Math.round(value)} t/s`;
 }
 
 function formatPrice(value: number | null): string {
@@ -74,7 +71,7 @@ function CatalogModelRow({ model }: { model: CatalogModelSummary }) {
       data-selected={selected ? "true" : undefined}
       className="grid min-h-17 grid-cols-[2.5rem_minmax(0,1fr)_2.75rem] items-center gap-3 border-t border-border/70 px-3 py-2.5 transition-colors first:border-t-0 hover:bg-muted/25 data-[selected=true]:bg-chart-1/[0.055] sm:px-4 md:grid-cols-[2.5rem_minmax(0,1fr)_7rem_7rem_7rem_2.75rem]"
     >
-      <span className="flex size-10 items-center justify-center rounded-lg bg-muted">
+      <span className="flex size-10 items-center justify-center rounded-xl border border-border/70 bg-card">
         <ModelProviderIcon
           provider={providerKey}
           size={21}
@@ -89,36 +86,35 @@ function CatalogModelRow({ model }: { model: CatalogModelSummary }) {
         <span className="flex min-w-0 flex-wrap items-center gap-1.5">
           <span className="min-w-0 wrap-break-word text-sm font-medium sm:text-[15px]">{model.name}</span>
           {model.reasoning_model ? (
-            <Badge variant="outline" className="hidden h-4.5 px-1.5 text-[10px] sm:inline-flex">
+            <Badge variant="outline" className="hidden h-5 rounded-full px-2 text-[11px] sm:inline-flex">
               {t.detail.reasoning}
             </Badge>
           ) : null}
           {model.is_open_weights ? (
-            <Badge variant="outline" className="hidden h-4.5 px-1.5 text-[10px] sm:inline-flex">
+            <Badge variant="outline" className="hidden h-5 rounded-full px-2 text-[11px] sm:inline-flex">
               {t.detail.openWeights}
             </Badge>
           ) : null}
         </span>
         <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground md:hidden">
-          <span className="font-mono tabular-nums text-chart-2">
-            {formatScore(model.intelligence_score)}
+          <span className="figure text-foreground">
+            {t.card.intelligence} {formatScore(model.intelligence_score)}
           </span>
           <span aria-hidden="true">·</span>
-          <span className="font-mono tabular-nums">{formatPrice(model.blended_price)}</span>
+          <span className="figure">{formatPrice(model.blended_price)}</span>
         </span>
       </Link>
 
       <span
         aria-label={`${t.card.intelligence}: ${formatScore(model.intelligence_score)}`}
-        className="hidden items-center gap-2 font-mono text-sm tabular-nums md:flex"
+        className="figure hidden text-sm font-medium md:block"
       >
-        <span aria-hidden="true" className="size-2 rounded-full bg-chart-2" />
         {formatScore(model.intelligence_score)}
       </span>
-      <span className="hidden font-mono text-sm tabular-nums text-muted-foreground md:block">
+      <span className="figure hidden text-sm text-muted-foreground md:block">
         {formatSpeed(model.output_speed)}
       </span>
-      <span className="hidden font-mono text-sm tabular-nums text-muted-foreground md:block">
+      <span className="figure hidden text-sm text-muted-foreground md:block">
         {formatPrice(model.blended_price)}
       </span>
 
@@ -148,31 +144,22 @@ export function ModelCatalogPage({
   );
 
   return (
-    <main id="main-content" tabIndex={-1} className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pb-24 pt-7 sm:px-6 sm:pt-9 lg:px-8">
-      <header className="flex flex-col gap-5 border-b border-border/70 pb-7 sm:flex-row sm:items-start">
-        {/* The scene stands on the header's rule. */}
-        <PageCat kind="catalog" className="page-cat-compact -mb-7 shrink-0 self-end sm:order-2" />
-        <div className="flex min-w-0 flex-1 items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-chart-1/12 text-chart-1">
-            <LibraryBig className="size-5" />
-          </span>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight"><TitleLetters text={t.catalog.title} /></h1>
-              <Badge variant="secondary" className="font-mono tabular-nums">
-                {t.grid.results(totalModels, totalModels)}
-              </Badge>
-            </div>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              {t.catalog.description}
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t.catalog.page(page, totalPages)} · {t.catalog.sortedBy}
-            </p>
-          </div>
+    <main id="main-content" tabIndex={-1} className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pb-24 pt-5 sm:px-6 sm:pt-8 lg:px-8">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="flex flex-wrap items-baseline gap-x-3 text-3xl font-semibold leading-tight sm:text-4xl">
+            {t.catalog.title}
+            <span className="figure text-lg font-medium text-muted-foreground">{totalModels}</span>
+          </h1>
+          <p className="mt-2 max-w-2xl text-base leading-7 text-muted-foreground">
+            {t.catalog.description}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t.catalog.page(page, totalPages)} · {t.catalog.sortedBy}
+          </p>
         </div>
 
-        <Button asChild variant="outline" size="sm" className="touch-target shrink-0 self-start sm:order-3">
+        <Button asChild variant="outline" size="control" className="shrink-0 self-start rounded-full sm:self-auto">
           <Link href="/">
             <SlidersHorizontal data-icon="inline-start" />
             {t.catalog.explore}
@@ -180,8 +167,8 @@ export function ModelCatalogPage({
         </Button>
       </header>
 
-      <section aria-label={t.catalog.directoryLabel} className="mt-7 overflow-hidden rounded-xl border border-border/70 bg-card">
-        <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_7rem_7rem_7rem_2.75rem] items-center gap-3 border-b border-border/70 bg-muted/30 px-4 py-2.5 text-xs font-medium text-muted-foreground md:grid">
+      <section aria-label={t.catalog.directoryLabel} className="surface mt-6 overflow-hidden">
+        <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_7rem_7rem_7rem_2.75rem] items-center gap-3 border-b border-border/70 px-4 py-2.5 text-xs font-medium text-muted-foreground md:grid">
           <span aria-hidden="true" />
           <span>{t.catalog.model}</span>
           <span>{t.card.intelligence}</span>
@@ -192,14 +179,14 @@ export function ModelCatalogPage({
 
         {groups.map((group) => (
           <section key={group.provider} aria-labelledby={`catalog-provider-${group.models[0].model_creator.slug}`}>
-            <div className="flex items-center gap-2 border-y border-border/70 bg-muted/20 px-4 py-2 first:border-t-0">
+            <div className="flex items-center gap-2 border-y border-border/70 bg-muted/40 px-4 py-2 first:border-t-0">
               <h2
                 id={`catalog-provider-${group.models[0].model_creator.slug}`}
-                className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+                className="text-sm font-semibold"
               >
                 <CreatorName slug={group.models[0].model_creator.slug} name={group.provider} />
               </h2>
-              <span className="font-mono text-[11px] tabular-nums text-muted-foreground/70">
+              <span className="figure text-xs text-muted-foreground">
                 {group.models.length}
               </span>
             </div>
@@ -219,7 +206,7 @@ export function ModelCatalogPage({
             aria-disabled={page <= 1}
             tabIndex={page <= 1 ? -1 : undefined}
             className={cn(
-              "touch-target inline-flex size-11 items-center justify-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+              "touch-target inline-flex size-11 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
               page <= 1 && "pointer-events-none opacity-40",
             )}
             aria-label={t.catalog.previous}
@@ -234,7 +221,7 @@ export function ModelCatalogPage({
             aria-disabled={page >= totalPages}
             tabIndex={page >= totalPages ? -1 : undefined}
             className={cn(
-              "touch-target inline-flex size-11 items-center justify-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+              "touch-target inline-flex size-11 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
               page >= totalPages && "pointer-events-none opacity-40",
             )}
             aria-label={t.catalog.next}
@@ -249,7 +236,7 @@ export function ModelCatalogPage({
             aria-disabled={page <= 1}
             tabIndex={page <= 1 ? -1 : undefined}
             className={cn(
-              "touch-target inline-flex size-11 items-center justify-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+              "touch-target inline-flex size-11 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
               page <= 1 && "pointer-events-none opacity-40",
             )}
             aria-label={t.catalog.previous}
@@ -264,7 +251,7 @@ export function ModelCatalogPage({
                 href={pageHref(item)}
                 aria-current={item === page ? "page" : undefined}
                 className={cn(
-                  "touch-target inline-flex size-11 items-center justify-center rounded-md border bg-card font-mono text-sm font-medium tabular-nums transition-colors hover:bg-muted",
+                  "touch-target inline-flex size-11 items-center justify-center rounded-full border bg-card text-sm font-medium tabular-nums transition-colors hover:bg-muted",
                   item === page && "border-primary bg-primary text-primary-foreground hover:bg-primary",
                 )}
               >
@@ -282,7 +269,7 @@ export function ModelCatalogPage({
             aria-disabled={page >= totalPages}
             tabIndex={page >= totalPages ? -1 : undefined}
             className={cn(
-              "touch-target inline-flex size-11 items-center justify-center rounded-md border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+              "touch-target inline-flex size-11 items-center justify-center rounded-full border bg-card text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
               page >= totalPages && "pointer-events-none opacity-40",
             )}
             aria-label={t.catalog.next}

@@ -25,6 +25,7 @@ export const en: Translations = {
       cursorbench: { title: "CursorBench Benchmark - BenchSift", description: "Which AI models solve CursorBench's ambiguous, multi-file coding tasks? Scores Cursor publishes, with cost, tokens and steps per task." },
       frontiercode: { title: "FrontierCode Benchmark - BenchSift", description: "Which AI models write changes a maintainer would merge? FrontierCode scores on real open-source repositories, with cost and time per task." },
       aa3d: { title: "AA-3D Benchmark - BenchSift", description: "Compare AI models at building interactive three.js scenes: Elo from blind votes, cost per scene and agent turns, with sample scenes." },
+      benchsiftScore: { title: "BenchSift score: the overall ranking of AI models - BenchSift", description: "BenchSift's overall ranking combines where each model stands at Artificial Analysis, Arena, Epoch AI and ARC Prize. Its method, source by source." },
       decisionIndex: { title: "Decision Index: AI Decision-Making Benchmark - BenchSift", description: "Compare decision models and language models on document reading, consistency, tool calling, knowledge and reasoning, with cost and time per task." },
       cyber: { title: "Cyber Index: AI Cybersecurity Benchmark - BenchSift", description: "How AI models perform on cybersecurity tasks in one ranking: scores, safety refusals, trusted-access models and cost per task." },
       robotics: { title: "AA-Robotics: AI Robot Arm Benchmark - BenchSift", description: "Language models drive a robot arm on tabletop tasks: score, cost and time per task, compared with a human baseline, with run videos." },
@@ -306,7 +307,7 @@ export const en: Translations = {
           },
           {
                 "title": "What the site stores",
-                "body": "Your chosen language, theme and level of detail (Normal or Advanced) are remembered for one year in functional cookies. The theme and comparison selection may also remain in browser local storage until you delete them. These values restore your choices; they are not used for advertising."
+                "body": "Your chosen language and theme are remembered for one year in functional cookies. The theme and comparison selection may also remain in browser local storage until you delete them. These values restore your choices; they are not used for advertising."
           },
           {
                 "title": "Analytics and external services",
@@ -333,7 +334,7 @@ export const en: Translations = {
           },
           {
                 "title": "Independence and rights",
-                "body": "BenchSift is not affiliated with or endorsed by the listed providers. Trademarks and logos belong to their owners. The project code is MIT licensed; this does not transfer rights to third-party data or brands. Rune normal icons are used under Apache 2.0. Asset licence notices are available with the site."
+                "body": "BenchSift is not affiliated with or endorsed by the listed providers. Trademarks and logos belong to their owners. The project code is MIT licensed; this does not transfer rights to third-party data or brands. Phosphor icons are used under the MIT licence. Asset licence notices are available with the site."
           }
     ],
     "accessibilityLead": "The site targets WCAG 2.2 AA. This page is not a certification of compliance.",
@@ -350,9 +351,30 @@ export const en: Translations = {
     "regulator": "Belgian Data Protection Authority",
     "licenses": "Asset licences",
     "resetFilters": "Reset filters",
-    "catalogNote": "Search also includes models without scores, shown without a rank. The full catalogue is available in Advanced mode.",
+    "catalogNote": "Search also includes models without scores, shown without a rank.",
 },
   brand: "BenchSift",
+  insight: {
+    distribution: (total) => `Spread of the ${total.toLocaleString("en-US")} models measured; this model's bucket is blue.`,
+    peersTitle: "Against similar models",
+    peersHint: "This model, in blue, next to models of a similar level.",
+    lowerIsBetter: "Lower is better",
+    higherIsBetter: "Higher is better",
+    pricePer1m: "Price · $ / 1M tokens",
+    overviewTitle: "At a glance",
+    overviewHint: "The main measures, each model in its own colour.",
+    topTen: "Top 10",
+  },
+  palette: {
+    open: "Search",
+    placeholder: "Models, creators, benchmarks…",
+    pages: "Pages",
+    models: "Models",
+    benchmarks: "Benchmarks",
+    empty: "No results.",
+    loading: "Loading the catalogue…",
+    navigate: "to open",
+  },
   nav: {
     back: "Back",
     home: "BenchSift home",
@@ -367,6 +389,7 @@ export const en: Translations = {
     androidBench: "Android Bench",
     aa3d: "AA-3D",
     decisionIndex: "Decision Index",
+    benchsiftScore: "BenchSift score",
     cyber: "Cyber Index",
     safety: "Safety Index",
     openness: "Openness Index",
@@ -418,11 +441,11 @@ export const en: Translations = {
     differences: [
       {
         title: "A simpler first read",
-        description: "Normal mode prioritizes rankings and essential information without forcing every score into view.",
+        description: "The home page opens on a ranking of cards with the figures most people look for.",
       },
       {
         title: "The detail remains available",
-        description: "Advanced mode keeps benchmarks, pricing, speed, and capabilities for people who want to investigate further.",
+        description: "Every page still holds the benchmarks, pricing, speed and capabilities, and the model directory lists the whole catalogue.",
       },
       {
         title: "Several sources, one profile",
@@ -456,10 +479,10 @@ export const en: Translations = {
     showMore: "Show more models",
     search: "Search a model or provider…",
     sortBy: "Sort by",
-    viewModes: {
-      label: "Level of detail",
-      normal: "Normal",
-      advanced: "Advanced",
+    display: {
+      label: "Display",
+      ranking: "Ranking",
+      table: "Full table",
     },
     ranking: {
       label: "Rank by",
@@ -470,6 +493,8 @@ export const en: Translations = {
       speed: "Speed",
       price: "Price",
       cyber: "Cyber",
+      special: "Special",
+      specialNote: "Models their creator keeps for chosen organisations, by invitation or through a programme. They are not ranked: few independent sources could measure them. Newest first.",
       image: "Generation",
       image_editing: "Editing",
       video: "Text to video",
@@ -503,8 +528,9 @@ export const en: Translations = {
       openAsrLink: "Another measure: Open ASR Leaderboard",
       rank: (position) => `Rank ${position}`,
       sources: {
-        coding: "Ranked by Artificial Analysis FrontierCode 2.0, which covers current models. Its former Coding Index remains in Advanced mode.",
-        math: "Ranked by Epoch AI FrontierMath Tiers 1–3: unpublished research-level problems, run on current models. The Artificial Analysis Math Index, which no longer covers new models, remains in Advanced mode.",
+        intelligence: "Ranked by the BenchSift score, which combines where each model stands at Artificial Analysis, Arena, Epoch AI and ARC Prize.",
+        coding: "Ranked by Artificial Analysis FrontierCode 2.0, which covers current models. Its former Coding Index remains on each model page.",
+        math: "Ranked by Epoch AI FrontierMath Tiers 1–3: unpublished research-level problems, run on current models. The Artificial Analysis Math Index, which no longer covers new models, remains on each model page.",
       },
       sourceLink: "See the benchmark",
       scoresAsOf: (date) => `Scores as of ${date}.`,
@@ -591,7 +617,7 @@ export const en: Translations = {
       n === total ? `${n} model${n !== 1 ? "s" : ""}` : `${n} result${n !== 1 ? "s" : ""} of ${total}`,
     noResults: "No models match your search.",
     noOptions: "No options match your search.",
-    loadingDetails: "Loading benchmarks and advanced details…",
+    loadingDetails: "Loading the full table…",
     unavailableTitle: "Catalog temporarily unavailable",
     unavailableDescription: "The live model data could not be loaded. Please try again in a moment.",
     models: "models",
@@ -713,6 +739,7 @@ export const en: Translations = {
     trustedAccess: "A version reserved for a trusted-access programme, not publicly available, evaluated without the standard safeguards of the public model.",
     capabilityIndexes: "Artificial Analysis indexes (0–100) measuring performance in specific industries.",
     notPublic: "Artificial Analysis measured this model but marks it as not publicly available (checkered pattern in its charts). Its rank still follows its measurements.",
+    limitedAccess: "Its creator opens this model by invitation only: access is limited, it is not public.",
     infoLabel: "Definition",
   },
   card: {
@@ -732,6 +759,7 @@ export const en: Translations = {
     unavailableBadge: "Not publicly available",
     notPublicBadge: "Not public",
     trustedAccessBadge: "Trusted access",
+    limitedAccessBadge: "Limited access",
   },
   detail: {
     reasoningConfiguration: "Reasoning level",
@@ -765,6 +793,7 @@ export const en: Translations = {
     performance: "Performance",
     pricing: "Pricing",
     pricePerMillion: "USD per million tokens",
+    creatorPrice: "Price published by the creator",
     outputSpeed: "Output speed",
     ttft: "Time to first token (TTFT)",
     firstAnswer: "Time to first answer",
@@ -817,8 +846,47 @@ export const en: Translations = {
     unavailableTitle: "Not publicly available",
     unavailableDescription: "Artificial Analysis marks this model as not publicly available (checkered pattern in its charts). Its measurements remain listed for comparison.",
     trustedAccessSource: "Read the Artificial Analysis article",
-    fableUnavailableDescription: "A US government directive requires Anthropic to suspend access to Fable 5 and Mythos 5 for all users. Anthropic is working to restore access as soon as possible, with no return date announced.",
-    unavailableSource: "Read Anthropic's announcement",
+    accessPrograms: {
+      fable_suspension: {
+        description: "A US government directive requires Anthropic to suspend access to Fable 5 and Mythos 5 for all users. Anthropic is working to restore access as soon as possible, with no return date announced.",
+        source: "Read Anthropic's announcement",
+      },
+      openai_voyager: {
+        description: "OpenAI opens GPT-Ada by invitation, through its Voyager programme, to a small group of companies and research organisations. It is not open to the public.",
+        source: "Read OpenAI's announcement",
+      },
+      anthropic_mythos: {
+        description: "Anthropic keeps Mythos to vetted organisations, through its verification programmes for cybersecurity and life sciences. It is not open to the public.",
+        source: "Read Anthropic's Mythos page",
+      },
+      openai_daybreak: {
+        description: "OpenAI opens its Cyber models only to organisations approved in its Daybreak programme, for cyber defence. They are not open to the public.",
+        source: "Read OpenAI's Daybreak page",
+      },
+      google_fairwind: {
+        description: "Google keeps Gemini Titanium to the Beacon tier of its Fairwind programme: critical infrastructure operators, allied governments and authorised security teams, on approval.",
+        source: "Read Google's announcement",
+      },
+    },
+    limitedAccessTitle: "Limited access, by invitation",
+    announcedFigures: {
+      title: "Announced figures",
+      description: (creator) => `Results ${creator} published in its announcement, before any independent measurement. They are neither verified nor comparable with the catalogue's measurements.`,
+      source: "Read the full announcement",
+      beside: "Beside it",
+      noNumber: "No figure",
+      aboutTitle: "The model",
+      examplesTitle: "Examples from the announcement",
+      examplesDescription: (creator) => `Work ${creator} credits to the model, shown from its servers. Each leads to the announcement, where the videos play.`,
+      videoBadge: (creator) => `Video at ${creator}`,
+      watchVideos: (creator) => `Watch the videos at ${creator}`,
+      resourcesTitle: "See its work",
+      resourcesDescription: "Demos, a game, code and pages the announcement cites. Each opens at its publisher.",
+      summaryLabel: (creator) => `${creator}'s announcement`,
+      summaryVerdict: "Not yet measured by an independent source",
+      summaryCounts: (figures, examples) => [figures ? `${figures} result${figures > 1 ? "s" : ""} published by the creator` : null, examples ? `${examples} example${examples > 1 ? "s" : ""}` : null].filter(Boolean).join(" · "),
+      summaryLink: "See the announced figures",
+    },
     modalityLabels: { text: "text", image: "image", speech: "speech", video: "video", decisions: "decisions" },
     rankOf: (rank, total) => `#${rank} of ${total}`,
     rankLabel: (rank, total) => `Rank ${rank} of ${total} measured models`,
@@ -826,6 +894,7 @@ export const en: Translations = {
       quality: { label: "Answer quality", hint: "From Artificial Analysis's Intelligence Index, which puts every model through the same tests.", top: "Among the best", upper: "Better than half of the models", lower: "Not as good as half of the models" },
       speed: { label: "Speed", hint: "How fast the model writes its answer, as measured by Artificial Analysis.", top: "Among the fastest", upper: "Faster than half of the models", lower: "Slower than half of the models" },
       price: { label: "Price", hint: "Price of use through the API, compared with the other models.", top: "Among the cheapest", upper: "Cheaper than half of the models", lower: "Pricier than half of the models" },
+      context: { label: "Working memory", hint: "Context window: how much the model can read in one request, compared with other text models.", top: "Among the largest", upper: "Larger than half of the models", lower: "Smaller than half of the models" },
     },
     rankHint: "Rank among the measured models in the catalog, every configuration included. #1 is the best: the highest score, the fastest or the cheapest. Green bar: top tenth; blue: top third.",
     similarTitle: "Models at a similar level",
@@ -861,10 +930,6 @@ export const en: Translations = {
     otherBenchmarksMore: (count) => `+${count} more configuration${count > 1 ? "s" : ""}`,
     cyberCounterpartTrusted: "Trusted-access version",
     cyberCounterpartPublic: "Publicly available version",
-  },
-  viewMode: {
-    moreHint: "Normal mode: the essentials, without jargon. Advanced mode adds every benchmark, control and specification.",
-    showAdvanced: "Switch to Advanced",
   },
   modelKinds: {
     text: "Language models (LLM)",
@@ -1755,6 +1820,32 @@ export const en: Translations = {
       showMore: "Show more",
       noClips: "No clips for these filters.",
     },
+  },
+  benchsiftScore: {
+    title: "BenchSift score",
+    description: "The home page's Overall ranking: where each model stands at several independent sources, brought onto one scale from 0 to 100.",
+    notBenchmark: "This is not a benchmark: BenchSift runs no test. The score sums up measurements published by others, so a model missing from one source is still ranked by the rest.",
+    methodLink: "How it is computed",
+    tiles: { models: "Ranked models", sources: "Combined sources", leader: "Leader", leaderDetail: (score) => `${score} out of 100` },
+    methodTitle: "How it is computed",
+    steps: [
+      { title: "A place in each source", body: "Each source ranks the models it measured on its own scale: an index, an Elo rating, a success rate. Only the model's place in that ranking is kept." },
+      { title: "One common scale", body: "That place becomes a percentile: 100 for the source's first model, 0 for its last, 50 in the middle. Tied models get the same percentile." },
+      { title: "A weighted mean", body: "The score is the mean of those percentiles. The Artificial Analysis Intelligence Index counts twice, since it already brings together about ten evaluations; every other source counts once." },
+      { title: "A neutral point", body: "A 50 is added as if it came from one more source. A model seen by a single source stays near the middle; the more others confirm it, the further its score moves away." },
+    ],
+    sourcesTitle: "The combined sources",
+    measured: (count) => `${count} models measured`,
+    notYet: "Not yet in this refresh's data",
+    weight: (weight) => `counts ×${weight}`,
+    announcedNote: "Figures a creator publishes in its announcement never count: a model known only from its announcement enters the score once one of these sources has measured it.",
+    leaderboard: "Ranking",
+    model: "Model",
+    score: "Score",
+    places: "Percentile per source",
+    percentileOf: (source, percentile, count) => `${source}: percentile ${percentile} of ${count} models`,
+    showMore: (count) => `Show ${count} more models`,
+    empty: "No source has measured a model yet.",
   },
   decisionIndex: {
     title: "Decision Index",

@@ -20,7 +20,7 @@ export function LinkPills({ id, title, links, className }: { id: string; title: 
             <Link
               href={link.href}
               className={cn(
-                "inline-flex min-h-10 items-center rounded-lg px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "inline-flex min-h-10 items-center rounded-full px-3.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 link.secondary ? "font-medium text-primary underline-offset-4 hover:underline" : "border bg-card hover:bg-muted",
               )}
             >

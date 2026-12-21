@@ -58,6 +58,9 @@ import {
   type ModelBenchmarkResult,
   MODEL_BENCHMARK_PAGES,
 } from "@/lib/model-benchmark-results";
+import { benchSiftScoreData, type BenchSiftScoreData } from "@/lib/benchsift-score";
+import { formatNumber } from "@/lib/format";
+import { collapseReasoningVariants } from "@/lib/model-reasoning";
 import { benchmarkHubEntry, benchmarkNews, type BenchmarkHubEntry, type BenchmarkNews } from "@/lib/benchmark-hub";
 import {
   aa3dSummary,
@@ -91,7 +94,6 @@ import {
   type ModelDecisionIndex,
 } from "@/lib/decision-index-catalog";
 import type { CompareModelOption } from "@/lib/compare-model";
-import { VIEW_MODE_COOKIE, parseViewMode, type ViewMode } from "@/lib/view-mode";
 import { modelKind, type CatalogueModelKind } from "@/lib/model-kind";
 import type { Lang } from "@/lib/i18n";
 import {
@@ -228,6 +230,39 @@ export const fetchCreatorProfile = createServerFn({ method: "GET" })
     return profile ? { ...profile, updatedAt: await catalogueRefreshedAt() } : null;
   });
 
+const searchOptionsCache = new WeakMap<LLMModel[], CompareModelOption[]>();
+
+/** Options de recherche de tout le catalogue : les champs absents sont omis, car la liste est sérialisée dans la page. */
+function modelSearchOptions(models: LLMModel[]): CompareModelOption[] {
+  const cached = searchOptionsCache.get(models);
+  if (cached) return cached;
+  const options = models.map((model): CompareModelOption => {
+    const option: CompareModelOption = {
+      id: model.id,
+      name: model.name,
+      slug: model.slug,
+      model_creator: { name: model.model_creator.name, slug: model.model_creator.slug },
+      intelligence_score: model.evaluations.artificial_analysis_intelligence_index ?? null,
+    };
+    const kind = modelKind(model);
+    if (kind !== "text") option.kind = kind;
+    if (model.provider_icon_url) option.provider_icon_url = model.provider_icon_url;
+    if (model.search_aliases?.length) option.search_aliases = model.search_aliases;
+    if (model.stealth_history?.length) option.stealth_history = model.stealth_history;
+    return option;
+  });
+  searchOptionsCache.set(models, options);
+  return options;
+}
+
+/** La liste que la recherche globale (⌘K) charge à sa première ouverture. */
+export const fetchSearchIndex = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CompareModelOption[]> => {
+    setResponseCache();
+    return modelSearchOptions(await getLLMModels());
+  },
+);
+
 /** Lightweight search options + the selected, enriched comparison models. */
 export const fetchCompareData = createServerFn({ method: "GET" })
   .validator((slugs: string[]) => slugs)
@@ -248,23 +283,7 @@ export const fetchCompareData = createServerFn({ method: "GET" })
       const models = await getLLMModels();
       const bySlug = new Map(models.map(model => [model.slug, model]));
       const selectedModels = [...new Set(slugs.map(slug => resolveModelSlug(models, slug)))].map(slug => bySlug.get(slug));
-      // Search options for every model: absent fields are omitted, since this
-      // list is serialised into the page.
-      const allModels = models.map((model): CompareModelOption => {
-        const option: CompareModelOption = {
-          id: model.id,
-          name: model.name,
-          slug: model.slug,
-          model_creator: { name: model.model_creator.name, slug: model.model_creator.slug },
-          intelligence_score: model.evaluations.artificial_analysis_intelligence_index ?? null,
-        };
-        const kind = modelKind(model);
-        if (kind !== "text") option.kind = kind;
-        if (model.provider_icon_url) option.provider_icon_url = model.provider_icon_url;
-        if (model.search_aliases?.length) option.search_aliases = model.search_aliases;
-        if (model.stealth_history?.length) option.stealth_history = model.stealth_history;
-        return option;
-      });
+      const allModels = modelSearchOptions(models);
       const known = selectedModels.filter(
         (m): m is NonNullable<typeof m> => m != null,
       );
@@ -437,6 +456,15 @@ export const fetchMathArenaData = createServerFn({ method: "GET" }).handler(
     setResponseCache();
     const [data, models] = await Promise.all([getMathArenaData(), getLLMModels()]);
     return { ...data, catalog: matchLeaderboardNames(models, data) };
+  },
+);
+
+/** Le score BenchSift de chaque modèle de texte, avec la place qu'il tient dans chaque source. */
+export const fetchBenchSiftScoreData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<BenchSiftScoreData> => {
+    setResponseCache();
+    const models = await getLLMModels();
+    return benchSiftScoreData(models, collapseReasoningVariants(models));
   },
 );
 
@@ -670,6 +698,22 @@ type HubSnapshots = [
 
 const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedAt: string | null; entries: BenchmarkHubEntry[] }>();
 
+/** Le score BenchSift n'a pas de source externe : son entrée vient du catalogue lui-même. */
+function benchSiftHubEntry(models: LLMModel[], refreshedAt: string | null): BenchmarkHubEntry {
+  const { rows } = benchSiftScoreData(models, collapseReasoningVariants(models));
+  const leader = rows[0];
+  return {
+    href: "/benchmarks/benchsift-score",
+    leader: leader
+      ? { name: leader.name, href: `/models/${encodeURIComponent(leader.slug)}`, score: { en: formatNumber(leader.score, "en"), fr: formatNumber(leader.score, "fr") } }
+      : null,
+    count: rows.length,
+    unit: "models",
+    updatedAt: refreshedAt,
+    sourceDate: null,
+  };
+}
+
 /**
  * The leader and size of every standalone leaderboard, from the summaries the
  * pages show; computed once per catalogue and set of snapshots.
@@ -693,6 +737,7 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     benchmarkHubEntry("/benchmarks/openness", opennessSummary({ ...openness, catalog: matchOpennessModels(models, openness.rows) })),
     benchmarkHubEntry("/benchmarks/aa-3d", aa3dSummary({ ...aa3d, catalog: matchFrontierCodeModels(models, aa3d.rows) })),
     benchmarkHubEntry("/benchmarks/robotics", roboticsSummary({ ...robotics, catalog: matchFrontierCodeModels(models, robotics.rows) })),
+    benchSiftHubEntry(models, refreshedAt),
     // Personality rates traits, so it has no leader: only its rated models.
     { href: "/benchmarks/personality", leader: null, count: personality.rows.length, unit: "models", updatedAt: personality.fetched_at ?? null, sourceDate: null },
     benchmarkHubEntry("/benchmarks/open-asr", openAsrSummary({ ...openAsr, catalog: matchOpenAsrModels(models, openAsr.tables) })),
@@ -762,8 +807,6 @@ export interface Preferences {
   /** The language the visitor last picked, if any; the page's own comes from its URL. */
   savedLang: Lang | null;
   theme: string;
-  /** The level of detail the visitor chose for the whole site. */
-  viewMode: ViewMode;
   analyticsConsent: AnalyticsConsent;
 }
 
@@ -781,6 +824,6 @@ export const fetchPreferences = createServerFn({ method: "GET" }).handler(
     const theme = ["dark", "light", "system"].includes(storedTheme ?? "")
       ? storedTheme!
       : "system";
-    return { savedLang, theme, viewMode: parseViewMode(read(VIEW_MODE_COOKIE)), analyticsConsent: readAnalyticsConsent(cookie) };
+    return { savedLang, theme, analyticsConsent: readAnalyticsConsent(cookie) };
   },
 );

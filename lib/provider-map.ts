@@ -281,7 +281,9 @@ const MODEL_FAMILIES_BY_CREATOR: Readonly<Record<string, readonly ModelFamilyRul
  * Unlike getModelProviderKey, this is presentation only, never an identity.
  */
 export function getModelLogoKey(modelSlug: string, creatorSlug: string): string {
-  const slug = modelSlug.toLowerCase();
+  // Models.dev préfixe ses slugs par le créateur (« modelsdev-anthropic-claude-… ») :
+  // sans ce préfixe, le modèle retrouve la marque de sa famille comme les autres.
+  const slug = modelSlug.toLowerCase().replace(`modelsdev-${creatorSlug.toLowerCase()}-`, "");
   const rule = MODEL_FAMILIES_BY_CREATOR[getCanonicalCreatorSlug(creatorSlug)]?.find((item) =>
     item.modelSlugPattern.test(slug),
   );

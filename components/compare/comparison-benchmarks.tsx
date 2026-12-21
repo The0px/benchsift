@@ -73,7 +73,7 @@ function BenchmarkRows({ models, promise }: { models: LLMModel[]; promise: Promi
           <span className={cn(winner && "font-semibold")}>{formatBenchmarkScore(cell.score, row.result.scale, lang)}</span>
           <RankNote rank={{ rank: cell.rank, total: row.result.total }} />
         </span>
-        {cell.detail && <span title={cell.detail} className="max-w-full truncate font-mono text-[11px] text-muted-foreground">{cell.detail}</span>}
+        {cell.detail && <span title={cell.detail} className="max-w-full truncate text-[11px] text-muted-foreground">{cell.detail}</span>}
       </span>
     );
   };
@@ -91,7 +91,7 @@ function BenchmarkRows({ models, promise }: { models: LLMModel[]; promise: Promi
         <p className="mt-1 max-w-3xl text-xs leading-5 text-muted-foreground">{copy.benchmarksHint}</p>
       </div>
 
-      <div className="hidden overflow-hidden rounded-xl border bg-card sm:block">
+      <div className="hidden overflow-hidden surface sm:block">
         <table className="w-full table-fixed text-sm">
           <thead>
             <tr className="border-b text-left text-xs text-muted-foreground">
@@ -114,7 +114,7 @@ function BenchmarkRows({ models, promise }: { models: LLMModel[]; promise: Promi
         </table>
       </div>
 
-      <ul className="divide-y divide-border/70 rounded-xl border bg-card sm:hidden">
+      <ul className="divide-y divide-border/70 surface sm:hidden">
         {rows.map((row) => (
           <li key={row.result.key} className="flex flex-col gap-2 p-3 text-sm">
             {benchmark(row)}

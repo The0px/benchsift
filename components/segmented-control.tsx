@@ -20,6 +20,7 @@ export function SegmentedControl<T extends string>({
   stretch = false,
   stackOnMobile = false,
   wrap = false,
+  variant = "pill",
 }: {
   value: T;
   onChange: (value: T) => void;
@@ -36,10 +37,13 @@ export function SegmentedControl<T extends string>({
   stackOnMobile?: boolean;
   /** Options that do not fit one row go on to the next, for a choice among many. */
   wrap?: boolean;
+  /** `tabs` : une rangée de pastilles, pour le choix qui décide de ce que toute la page liste. */
+  variant?: "pill" | "tabs";
 }) {
+  const tabs = variant === "tabs";
   const root = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{ left: number; top: number; width: number; height: number } | null>(null);
-  const rows = stackOnMobile && options.length > MOBILE_ROW;
+  const rows = stackOnMobile && options.length > MOBILE_ROW && variant === "pill";
 
   useLayoutEffect(() => {
     const container = root.current;
@@ -66,23 +70,21 @@ export function SegmentedControl<T extends string>({
       // The track matches the 44px toolbar controls; options fill its height so
       // their touch targets stay 44px while the highlight is inset.
       className={cn(
-        "segmented relative inline-flex h-11 max-w-full items-stretch rounded-lg bg-muted/60 px-1 ring-1 ring-input ring-inset",
-        stackOnMobile && "max-sm:h-auto",
-        wrap && "h-auto flex-wrap",
+        tabs
+          ? "relative flex max-w-full items-center gap-1.5 overflow-x-auto py-0.5 [scrollbar-width:none]"
+          : "relative inline-flex h-11 max-w-full items-stretch rounded-full bg-muted p-1 sm:h-9",
+        stackOnMobile && !tabs && "max-sm:h-auto",
+        // Sur plusieurs lignes, la piste suit son contenu : une hauteur fixe ferait déborder la seconde ligne.
+        wrap && (tabs ? "flex-wrap overflow-visible" : "h-auto flex-wrap rounded-3xl sm:h-auto"),
         rows && "max-sm:grid! max-sm:grid-cols-4",
         className,
       )}
     >
-      {indicator && (
+      {indicator && !tabs && (
         <span
           aria-hidden="true"
-          className="segmented-indicator absolute top-1 left-0 rounded-md bg-card shadow-sm ring-1 ring-input"
-          // Inset by the track's 4px above and below, on whichever row the option stands.
-          style={{
-            transform: `translate(${indicator.left}px, ${indicator.top}px)`,
-            width: indicator.width,
-            height: indicator.height - 8,
-          }}
+          className="segmented-indicator absolute top-0 left-0 rounded-full bg-card shadow-[0_1px_3px_rgb(15_17_21/0.12)] dark:bg-[color-mix(in_oklch,var(--foreground)_18%,var(--card))] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]"
+          style={{ transform: `translate(${indicator.left}px, ${indicator.top}px)`, width: indicator.width, height: indicator.height }}
         />
       )}
       {options.map((option) => {
@@ -95,22 +97,24 @@ export function SegmentedControl<T extends string>({
             aria-controls={option.controls}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative z-10 rounded-md",
-              stretch ? "flex-1" : "shrink-0",
-              wrap && "min-h-11",
+              "relative z-10 rounded-full",
+              tabs && "h-9 border px-3.5 pointer-coarse:h-11",
+              tabs && (active ? "border-foreground bg-foreground text-background" : "bg-card hover:border-foreground/30"),
+              stretch && !tabs ? "flex-1" : "shrink-0",
+              wrap && !tabs && "min-h-11 sm:min-h-0",
               // Stacked options get equal columns on phones; elsewhere none shrinks below its label.
               stackOnMobile && "max-sm:min-w-0",
               "font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-              size === "sm" ? "px-3 text-xs" : "px-4 text-sm",
-              stackOnMobile && "max-sm:min-h-13 max-sm:px-1 max-sm:py-1.5 max-sm:text-xs",
-              active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
-              // Without a measured indicator (first paint), the active option still reads as selected.
-              active && !indicator && "my-1 bg-card shadow-sm ring-1 ring-input",
+              size === "sm" ? "px-2 text-xs min-[360px]:px-3" : tabs ? "text-sm" : "px-3.5 text-sm",
+              stackOnMobile && !tabs && "max-sm:min-h-13 max-sm:px-1 max-sm:py-1.5 max-sm:text-xs",
+              !tabs && (active ? "text-foreground" : "text-muted-foreground hover:text-foreground"),
+              // Sans indicateur mesuré (premier rendu), l'option active se lit déjà comme choisie.
+              active && !indicator && !tabs && "bg-card shadow-[0_1px_3px_rgb(15_17_21/0.12)] dark:bg-[color-mix(in_oklch,var(--foreground)_18%,var(--card))] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]",
             )}
           >
-            <span className={cn("flex items-center justify-center gap-1.5", stackOnMobile && "max-sm:flex-col max-sm:gap-1")}>
+            <span className={cn("flex items-center justify-center gap-1.5", stackOnMobile && !tabs && "max-sm:flex-col max-sm:gap-1")}>
               {option.icon && <option.icon aria-hidden="true" className="size-4 shrink-0" />}
-              <span className={cn("whitespace-nowrap", stackOnMobile && "max-sm:max-w-full max-sm:truncate")}>{option.label}</span>
+              <span className={cn("whitespace-nowrap", stackOnMobile && !tabs && "max-sm:max-w-full max-sm:truncate")}>{option.label}</span>
             </span>
           </button>
         );

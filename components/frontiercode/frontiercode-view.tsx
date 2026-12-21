@@ -1,12 +1,11 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, Trophy } from "@/components/icons";
+import { ChevronDown } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { Link } from "@/components/link";
-import { BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { CreatorMark } from "@/components/creator-mark";
 import { SegmentedControl } from "@/components/segmented-control";
-import { PageCat } from "@/components/diorama/page-cat";
 import { TradeoffChart, type ChartScale, type ChartSeries } from "@/components/tradeoff-chart";
 import { Badge } from "@/components/ui/badge";
 import type { FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
@@ -82,8 +81,8 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
   if (data.rows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="frontiercode" />} logo="cognition" title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo="cognition" title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -98,7 +97,7 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="frontiercode" />} logo="cognition" title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo="cognition" title={copy.title} description={copy.description} source={source} summary={summary} />
 
       <div className="relative">
         <StatTiles
@@ -127,7 +126,7 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
         />
       </div>
 
-      <section aria-labelledby="frontiercode-chart-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+      <section aria-labelledby="frontiercode-chart-title" className="min-w-0 space-y-4 surface p-4 sm:p-6">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h2 id="frontiercode-chart-title" className="text-base font-semibold">{copy.chartTitle}</h2>
@@ -199,14 +198,14 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 lg:hidden">
             {rows.map((row) => (
-              <li key={row.slug} className="rounded-xl border bg-card p-4">
+              <li key={row.slug} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(row)}</span>
+                  <RankBadge rank={ranks.get(row)} />
                   <ModelProviderIcon provider={getModelLogoKey(data.catalog[row.slug]?.slug ?? row.slug, creatorOf(row))} iconUrl={data.catalog[row.slug]?.iconUrl} size={28} />
                   <div className="min-w-0 flex-1">
                     <ModelName row={row} info={data.catalog[row.slug]} />
@@ -225,8 +224,8 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
             ))}
           </ol>
 
-          <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-            <table data-essential="3" className="w-full text-sm">
+          <div className="hidden overflow-clip surface lg:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>
@@ -244,7 +243,7 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
                 {rows.map((row) => (
                   <tr key={row.slug} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {row === top ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : ranks.get(row)}
+                      <RankBadge rank={ranks.get(row)} />
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex min-w-0 items-center gap-3">
@@ -273,7 +272,7 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
         </>
       )}
 
-      <details className="group rounded-xl border bg-card">
+      <details className="group surface">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 text-sm font-medium transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
           {t.benchmarkUi.methodology}
           <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
@@ -302,7 +301,7 @@ function ModelName({ row, info }: { row: FrontierCodeRow; info: FrontierCodeMode
       ) : (
         <span className="truncate font-medium" title={row.name}>{row.family_name}</span>
       )}
-      {row.configuration && <Badge variant="secondary" className="font-mono text-[10px] uppercase">{row.configuration}</Badge>}
+      {row.configuration && <Badge variant="secondary" className="text-[11px]">{row.configuration}</Badge>}
     </span>
   );
 }

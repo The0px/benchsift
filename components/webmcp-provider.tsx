@@ -99,13 +99,13 @@ export function WebMcpProvider() {
       {
         name: "open_benchsift_page",
         description:
-          "Navigate to a primary BenchSift page for model discovery, comparison, the benchmark hub, coding benchmarks, FrontierMath, CursorBench, the Hermes Index, Android Bench, AA-3D, the Decision Index, the Cyber Index, the Safety Index, the Openness Index, AA-Robotics, AA-PersonalityBench, the Open ASR Leaderboard, or the Harness Leaderboard.",
+          "Navigate to a primary BenchSift page for model discovery, comparison, the benchmark hub, coding benchmarks, FrontierMath, CursorBench, the Hermes Index, Android Bench, AA-3D, the Decision Index, the BenchSift score, the Cyber Index, the Safety Index, the Openness Index, AA-Robotics, AA-PersonalityBench, the Open ASR Leaderboard, or the Harness Leaderboard.",
         inputSchema: {
           type: "object",
           properties: {
             page: {
               type: "string",
-              enum: ["home", "compare", "benchmarks", "coding_agents", "deepswe", "frontiercode", "frontiermath", "cursorbench", "hermes_index", "android_bench", "aa_3d", "decision_index", "cyber", "safety", "openness", "robotics", "personality", "open_asr", "harness_leaderboard", "lmarena", "mteb", "arc_agi", "matharena"],
+              enum: ["home", "compare", "benchmarks", "coding_agents", "deepswe", "frontiercode", "frontiermath", "cursorbench", "hermes_index", "android_bench", "aa_3d", "decision_index", "benchsift_score", "cyber", "safety", "openness", "robotics", "personality", "open_asr", "harness_leaderboard", "lmarena", "mteb", "arc_agi", "matharena"],
             },
           },
           required: ["page"],
@@ -125,6 +125,7 @@ export function WebMcpProvider() {
             android_bench: "/benchmarks/android-bench",
             aa_3d: "/benchmarks/aa-3d",
             decision_index: "/benchmarks/decision-index",
+            benchsift_score: "/benchmarks/benchsift-score",
             cyber: "/benchmarks/cyber",
             safety: "/benchmarks/safety",
             openness: "/benchmarks/openness",

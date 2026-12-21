@@ -111,6 +111,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           live("/benchmarks/android-bench"),
           live("/benchmarks/aa-3d"),
           live("/benchmarks/decision-index"),
+          catalogue("/benchmarks/benchsift-score", 0.8),
           catalogue("/benchmarks/cyber", 0.8),
           live("/benchmarks/safety"),
           live("/benchmarks/openness"),

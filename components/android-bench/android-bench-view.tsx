@@ -1,10 +1,8 @@
 import { useMemo, type ReactNode } from "react";
-import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
-import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
-import { PageCat } from "@/components/diorama/page-cat";
+import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Badge } from "@/components/ui/badge";
@@ -70,8 +68,8 @@ export function AndroidBenchView({
   if (data.long_horizon.rows.length === 0 && data.v1.rows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="android" />} logo="android" title={title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo="android" title={title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -87,7 +85,7 @@ export function AndroidBenchView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="android" />} logo="android" title={title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo="android" title={title} description={copy.description} source={source} summary={summary} />
 
       <div className="relative">
         <StatTiles
@@ -121,7 +119,7 @@ export function AndroidBenchView({
             { value: "v1", label: copy.views.v1 },
           ]}
         />
-        <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1 sm:min-w-64" />
+        <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={openWeights ? "open" : "all"}
           onChange={(value) => onSearchChange(parseAndroidBenchSearch({ ...search, open: value === "open" }))}
@@ -146,14 +144,14 @@ export function AndroidBenchView({
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 lg:hidden">
             {rows.map((row) => (
-              <li key={row.id} className="rounded-xl border bg-card p-4">
+              <li key={row.id} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(row)}</span>
+                  <RankBadge rank={ranks.get(row)} />
                   <RowIcon row={row} info={data.catalog[row.id]} />
                   <div className="min-w-0 flex-1">
                     <ModelName row={row} info={data.catalog[row.id]} openLabel={copy.openOnly} />
@@ -171,8 +169,8 @@ export function AndroidBenchView({
             ))}
           </ol>
 
-          <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-            <table data-essential="3" className="w-full text-sm">
+          <div className="hidden overflow-clip surface lg:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{`${title} · ${copy.views[view]}`}</caption>
               <thead className="model-table-head">
                 <tr>
@@ -189,7 +187,7 @@ export function AndroidBenchView({
                 {rows.map((row) => (
                   <tr key={row.id} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {ranks.get(row) === 1 ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : ranks.get(row)}
+                      <RankBadge rank={ranks.get(row)} />
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex min-w-0 items-center gap-3">
@@ -258,7 +256,7 @@ function RowIcon({ row, info }: { row: AndroidBenchRow; info: CatalogRunInfo | u
 /** The reasoning level and the coding agent Google names. */
 function RowDetail({ row }: { row: AndroidBenchRow }) {
   const detail = [row.effort, row.agent].filter(Boolean).join(" · ");
-  return detail ? <p className="truncate font-mono text-xs text-muted-foreground">{detail}</p> : null;
+  return detail ? <p className="truncate text-xs text-muted-foreground">{detail}</p> : null;
 }
 
 function ModelName({ row, info, openLabel }: { row: AndroidBenchRow; info: CatalogRunInfo | undefined; openLabel: string }) {

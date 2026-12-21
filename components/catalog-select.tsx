@@ -29,12 +29,13 @@ export function CatalogSelect<T extends string>({
   }, []);
   return (
     <Select value={value} onValueChange={(next) => onChange(next as T)}>
-      <SelectTrigger aria-label={label} className={cn("min-h-11 w-full min-w-0 text-sm sm:w-auto", className)}>
-        <SelectValue />
+      <SelectTrigger aria-label={label} className={cn("min-h-11 w-full min-w-0 text-sm sm:min-h-9 sm:w-auto", className)}>
+        {/* Le libellé est donné d'avance : rendu côté serveur, Radix laisserait le champ vide jusqu'à l'hydratation. */}
+        <SelectValue>{options.find((option) => option.value === value)?.label}</SelectValue>
       </SelectTrigger>
       <SelectContent position="popper" align="end" className="max-h-[min(26rem,70dvh)]">
         {groups.map((group) => <SelectGroup key={group.name ?? "default"}>
-          {group.name && <div className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{group.name}</div>}
+          {group.name && <div className="px-3 pb-1 pt-2 text-[11px] font-semibold text-muted-foreground">{group.name}</div>}
           {group.items.map((option) => (
             <SelectItem key={option.value} value={option.value} className="min-h-10 px-3 py-2 pr-9">{option.label}</SelectItem>
           ))}

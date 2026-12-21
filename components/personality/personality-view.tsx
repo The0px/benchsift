@@ -1,12 +1,11 @@
 import { useMemo, useState } from "react";
 
 import { BenchmarkTakeaway } from "@/components/data-summary";
-import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { CatalogSelect } from "@/components/catalog-select";
 import { CreatorMark } from "@/components/creator-mark";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { PageCat } from "@/components/diorama/page-cat";
 import { SearchField } from "@/components/search-field";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -54,8 +53,8 @@ export function PersonalityView({
   if (!trait || ranked.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="personality" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -86,7 +85,7 @@ export function PersonalityView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="personality" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={<BenchmarkTakeaway page="personality" />} />
+      <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={<BenchmarkTakeaway page="personality" />} />
 
       <div className="relative">
         <StatTiles
@@ -104,7 +103,7 @@ export function PersonalityView({
         />
       </div>
 
-      <section aria-labelledby="personality-ranking-title" className="min-w-0 rounded-xl border bg-card p-4 sm:p-6">
+      <section aria-labelledby="personality-ranking-title" className="min-w-0 surface p-4 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <h2 id="personality-ranking-title" className="text-base font-semibold">{copy.rankingTitle(traitText.label)}</h2>
@@ -136,14 +135,14 @@ export function PersonalityView({
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
-        <ol aria-labelledby="personality-ranking-title" className="overflow-clip rounded-xl border bg-card">
+        <ol aria-labelledby="personality-ranking-title" className="overflow-clip surface">
           {rows.map((row) => {
             const info = data.catalog[row.slug];
             return (
               <li key={row.slug} className="flex items-center gap-3 border-b px-4 py-3 transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
-                <span className="w-7 shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(row)}</span>
+                <RankBadge rank={ranks.get(row)} />
                 <ModelProviderIcon provider={getModelLogoKey(info?.slug ?? row.slug, creatorOf(row))} iconUrl={info?.iconUrl} size={28} />
                 <div className="min-w-0 flex-1">
                   <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -154,7 +153,7 @@ export function PersonalityView({
                     ) : (
                       <span className="truncate font-medium" title={row.name}>{row.family_name}</span>
                     )}
-                    {row.configuration && <Badge variant="secondary" className="font-mono text-[10px] uppercase">{row.configuration}</Badge>}
+                    {row.configuration && <Badge variant="secondary" className="text-[11px]">{row.configuration}</Badge>}
                   </span>
                   <p className="mt-0.5 truncate text-xs text-muted-foreground">
                     <CreatorMark slug={creatorName(row) ? creatorOf(row) : null} />{creatorName(row) ?? "—"}

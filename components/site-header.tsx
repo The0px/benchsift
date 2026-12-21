@@ -1,38 +1,21 @@
+import { useEffect, useRef } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { switchLocaleHref } from "@/lib/locale";
 import { Link } from "@/components/link";
-import {
-  ChevronDown,
-  ChevronLeft,
-  Coffee,
-  ExternalLink,
-  ImageIcon,
-  Info,
-  MessageSquarePlus,
-  PanelsTopLeft,
-} from "@/components/icons";
+import { ChevronRight, Coffee, GlobeIcon, ExternalLink, GitCompareArrows, GalleryIcon, Info, MessageSquarePlus, PanelsTopLeft, Search, Ranking } from "@/components/icons";
+import { SearchTrigger, openCommandPalette } from "@/components/command-palette";
+import { useCompare } from "@/lib/compare-store";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
-import { BENCHMARK_LINKS, DATA_SOURCE_LINKS } from "@/components/nav-links";
+import { BENCHMARK_LINKS, DATA_SOURCE_LINKS, isBenchmarkPath } from "@/components/nav-links";
+import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { ViewModeToggle } from "@/components/view-mode-toggle";
 import { useI18n, type Lang } from "@/lib/i18n";
 
-function GithubIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg" fill="currentColor" className={className}>
-      <path fillRule="evenodd" clipRule="evenodd" d="M512 0C229.12 0 0 229.12 0 512c0 226.56 146.56 417.92 350.08 485.76 25.6 4.48 35.2-10.88 35.2-24.32 0-12.16-.64-52.48-.64-95.36-128.64 23.68-161.92-31.36-172.16-60.16-5.76-14.72-30.72-60.16-52.48-72.32-17.92-9.6-43.52-33.28-.64-33.92 40.32-.64 69.12 37.12 78.72 52.48 46.08 77.44 119.68 55.68 149.12 42.24 4.48-33.28 17.92-55.68 32.64-68.48-113.92-12.8-232.96-56.96-232.96-252.8 0-55.68 19.84-101.76 52.48-137.6-5.12-12.8-23.04-65.28 5.12-135.68 0 0 42.88-13.44 140.8 52.48 40.96-11.52 84.48-17.28 128-17.28s87.04 5.76 128 17.28c97.92-66.56 140.8-52.48 140.8-52.48 28.16 70.4 10.24 122.88 5.12 135.68 32.64 35.84 52.48 81.28 52.48 137.6 0 196.48-119.68 240-233.6 252.8 18.56 16 34.56 46.72 34.56 94.72 0 68.48-.64 123.52-.64 140.8 0 13.44 9.6 29.44 35.2 24.32C877.44 929.92 1024 737.92 1024 512 1024 229.12 794.88 0 512 0" />
-    </svg>
-  );
-}
+const SIDE_ITEM =
+  "flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-[0_1px_2px_rgb(15_17_21/0.06)] dark:data-[active=true]:bg-[color-mix(in_oklch,var(--foreground)_14%,var(--card))] [&>svg]:size-[18px]";
+const SIDE_HEADING = "px-2.5 pt-6 pb-1.5 text-xs font-medium text-muted-foreground";
 
 /** A real link to this page in the other language, so crawlers follow it too. */
 function LangToggle() {
@@ -40,12 +23,7 @@ function LangToggle() {
   const next: Lang = lang === "fr" ? "en" : "fr";
   const publicHref = useRouterState({ select: (state) => state.location.publicHref });
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      asChild
-      className="touch-target h-10 px-2.5 text-xs font-mono font-medium sm:h-8"
-    >
+    <Button variant="ghost" size="sm" asChild className="touch-target h-10 gap-1.5 px-2.5 text-xs font-medium sm:h-8">
       <a
         href={switchLocaleHref(publicHref, next)}
         hrefLang={next}
@@ -57,165 +35,107 @@ function LangToggle() {
           setLang(next);
         }}
       >
-        <span key={next} className="language-label">{next.toUpperCase()}</span>
+        <GlobeIcon aria-hidden="true" className="size-3.5" />
+        {/* Chaque lettre dans sa case, pour tourner comme un panneau d'affichage. */}
+        <span className="lang-flap" aria-hidden="true">{[...next.toUpperCase()].map((letter, index) => <span key={index}>{letter}</span>)}</span>
       </a>
     </Button>
   );
 }
 
-interface SiteHeaderProps {
-  backHref?: string;
-  modelCount?: number;
+/** La navigation sur ordinateur : une barre latérale fixe, comme dans une application. */
+function Sidebar({ pathname }: { pathname: string }) {
+  const { t, lang } = useI18n();
+  const { selected, lastChange } = useCompare();
+  const onRanking = pathname === "/" || pathname.startsWith("/models") || pathname.startsWith("/creators");
+  const onBenchmark = isBenchmarkPath(pathname) && pathname !== "/benchmarks";
+  const compareSearch = selected.length ? `?models=${selected.join(",")}` : "";
+  const nav = useRef<HTMLElement>(null);
+  // La liste des benchmarks dépasse la hauteur de l'écran : la page ouverte est ramenée en vue.
+  useEffect(() => {
+    nav.current?.querySelector<HTMLElement>('[data-active="true"]')?.scrollIntoView({ block: "nearest" });
+  }, [pathname]);
+  return (
+    <aside className="app-sidebar fixed inset-y-0 left-0 z-30 hidden w-[var(--sidebar-width)] flex-col border-r bg-background lg:flex">
+      <Link href="/" aria-label={t.nav.home} className="mx-3 flex h-14 shrink-0 items-center gap-2 px-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <BrandMark className="size-5" />
+        <span className="text-[15px] font-semibold tracking-tight">{t.brand}</span>
+      </Link>
+      <nav ref={nav} aria-label={lang === "fr" ? "Navigation principale" : "Primary navigation"} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3">
+        <div className="flex flex-col gap-0.5">
+          <Link href="/" data-active={onRanking} aria-current={onRanking ? "page" : undefined} className={SIDE_ITEM}>
+            <Ranking className="size-4" />{t.mobile.ranking}
+          </Link>
+          <Link href={`/compare${compareSearch}`} data-active={pathname.startsWith("/compare")} className={SIDE_ITEM}>
+            <GitCompareArrows className="size-4" />{t.compare.compare}
+            {selected.length > 0 && <span key={selected.length} data-bump={lastChange ? true : undefined} className="figure ml-auto rounded bg-foreground px-1.5 text-[11px] font-medium text-background">{selected.length}</span>}
+          </Link>
+          <Link href="/examples" data-active={pathname === "/examples"} className={SIDE_ITEM}>
+            <GalleryIcon className="size-4" />{t.nav.examples}
+          </Link>
+        </div>
+        <p className={SIDE_HEADING}>{t.mobile.overview}</p>
+        <div className="flex flex-col gap-0.5">
+          <Link href="/benchmarks" data-active={pathname === "/benchmarks"} className={SIDE_ITEM}>
+            <PanelsTopLeft className="size-4" />{t.nav.allBenchmarks}
+          </Link>
+          {/* La liste complète reste repliée, sauf quand on lit l'un d'eux. */}
+          <details open={onBenchmark} className="group">
+            <summary className={cn(SIDE_ITEM, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
+              <ChevronRight className="size-4 transition-transform group-open:rotate-90" />{t.nav.otherBenchmarks}
+            </summary>
+            <div className="mt-0.5 ml-[1.1rem] flex flex-col gap-0.5 border-l pl-2">
+              {BENCHMARK_LINKS.map(({ href, logo, label }) => (
+                <Link key={href} href={href} data-active={pathname.startsWith(href)} aria-current={pathname.startsWith(href) ? "page" : undefined} className={cn(SIDE_ITEM, "min-h-8 text-[13px]")}>
+                  <BenchmarkLogo logo={logo} />
+                  <span className="truncate">{label(t)}</span>
+                </Link>
+              ))}
+            </div>
+          </details>
+        </div>
+        <p className={SIDE_HEADING}>{t.nav.dataSources}</p>
+        <div className="flex flex-col gap-0.5">
+          {DATA_SOURCE_LINKS.map(({ href, label }) => (
+            <a key={href} href={href} target="_blank" rel="noopener noreferrer" className={SIDE_ITEM}>
+              <ExternalLink className="size-4" />{label(t)}
+            </a>
+          ))}
+        </div>
+      </nav>
+      <div className="flex shrink-0 flex-col gap-0.5 border-t p-3">
+        <Link href="/about" data-active={pathname === "/about"} className={SIDE_ITEM}><Info className="size-4" />{t.nav.about}</Link>
+        <a href="https://github.com/The0px/benchsift/issues" target="_blank" rel="noopener noreferrer" className={SIDE_ITEM}><MessageSquarePlus className="size-4" />{t.nav.feedback}</a>
+        <a href="https://buymeacoffee.com/scorpion7slayer" target="_blank" rel="noopener noreferrer" className={SIDE_ITEM}><Coffee className="size-4" />{t.nav.buyMeACoffee}</a>
+      </div>
+    </aside>
+  );
 }
 
-export function SiteHeader({ backHref, modelCount }: SiteHeaderProps) {
-  const { t, lang } = useI18n();
+/** `backHref` et `modelCount` restent acceptés pour les pages qui les passent. */
+export function SiteHeader(_props: { backHref?: string; modelCount?: number }) {
+  const { t } = useI18n();
+  const pathname = useRouterState({ select: (state) => (state.resolvedLocation ?? state.location).pathname });
 
   return (
-    <header data-stays="header" className="sticky top-0 z-20 border-b bg-card dark:shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex h-14 items-center gap-3">
-        {/* Logo ou bouton retour */}
-        {backHref ? (
-          <div className="flex items-center gap-1">
-            <Link href="/" aria-label={t.nav.home} title={t.nav.home} className="flex size-10 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-[22rem]:hidden">
-              <BrandMark className="size-5" />
-            </Link>
-            <Button variant="ghost" size="sm" asChild className="touch-target h-8 px-2">
-              <Link href={backHref} className="flex items-center gap-1.5">
-                <ChevronLeft className="size-4" />
-                {/* A phone has room for the arrow alone, beside the level of detail. */}
-                <span className="max-[26rem]:sr-only">{t.nav.back}</span>
-              </Link>
-            </Button>
-          </div>
-        ) : (
-          <Link href="/" className="flex min-h-10 items-center gap-2 mr-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+    <>
+      <Sidebar pathname={pathname} />
+      <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-6 lg:px-8">
+          <Link href="/" aria-label={t.nav.home} className="mr-1 flex min-h-10 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
             <BrandMark className="size-5" />
-            <span className="font-semibold text-sm max-[26rem]:sr-only">{t.brand}</span>
+            <span className="hidden text-[15px] font-semibold tracking-tight min-[420px]:inline">{t.brand}</span>
           </Link>
-        )}
-
-        <div className="flex items-center gap-2 ml-auto">
-          {modelCount !== undefined && (
-            <span className="mr-1 hidden text-xs text-muted-foreground xl:inline">
-              {t.grid.results(modelCount, modelCount)}
-            </span>
-          )}
-
-          {/* Liens internes + externes — desktop uniquement */}
-          <nav aria-label={lang === "fr" ? "Navigation principale" : "Primary navigation"} className="hidden items-center gap-1 lg:flex">
-            <Link
-              href="/examples"
-              className="flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground data-[status=active]:text-foreground"
-            >
-              <ImageIcon className="size-3" />
-              {t.nav.examples}
-            </Link>
-            <Link
-              href="/about"
-              className="flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground data-[status=active]:text-foreground"
-            >
-              <Info className="size-3" />
-              {t.nav.about}
-            </Link>
-
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 px-1.5 text-xs font-normal text-muted-foreground"
-                >
-                  <PanelsTopLeft data-icon="inline-start" />
-                  {t.nav.otherBenchmarks}
-                  <ChevronDown
-                    data-icon="inline-end"
-                    className="transition-transform duration-200 ease-(--ease-out) group-data-[state=open]/button:rotate-180 motion-reduce:transition-none"
-                  />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" sideOffset={8} className="w-56">
-                <DropdownMenuItem asChild>
-                  <Link href="/benchmarks" className="font-medium">
-                    <PanelsTopLeft />
-                    {t.nav.allBenchmarks}
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                {BENCHMARK_LINKS.map(({ href, logo, label }) => (
-                  <DropdownMenuItem key={href} asChild>
-                    <Link href={href}>
-                      <BenchmarkLogo logo={logo} />
-                      {label(t)}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu modal={false}>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 px-1.5 text-xs font-normal text-muted-foreground"
-                >
-                  {t.nav.dataSources}
-                  <ChevronDown
-                    data-icon="inline-end"
-                    className="transition-transform duration-200 ease-(--ease-out) group-data-[state=open]/button:rotate-180 motion-reduce:transition-none"
-                  />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" sideOffset={8} className="w-56">
-                {DATA_SOURCE_LINKS.map(({ href, label }) => (
-                  <DropdownMenuItem key={href} asChild>
-                    <a href={href} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink />
-                      {label(t)}
-                    </a>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <div className="w-px h-4 bg-border mx-1" />
-            <a
-              href="https://buymeacoffee.com/scorpion7slayer"
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t.nav.buyMeACoffee}
-              className="flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-            >
-              <Coffee className="size-3" />
-              <span className="sr-only xl:not-sr-only">{t.nav.buyMeACoffee}</span>
-            </a>
-            <a
-              href="https://github.com/The0px/benchsift/issues"
-              target="_blank"
-              rel="noopener noreferrer"
-              title={t.nav.feedback}
-              className="flex min-h-8 items-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-            >
-              <MessageSquarePlus className="size-3" />
-              <span className="sr-only xl:not-sr-only">{t.nav.feedback}</span>
-            </a>
-            <a
-              href="https://github.com/The0px/benchsift"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-              aria-label="GitHub"
-            >
-              <GithubIcon className="size-4" />
-            </a>
-            <div className="w-px h-4 bg-border mx-1" />
-          </nav>
-
-          {/* Préférences — toujours visibles */}
-          <ViewModeToggle className="h-9" />
-          <LangToggle />
-          <ThemeToggle />        </div>
-      </div>    </header>
+          <SearchTrigger className="hidden w-full max-w-sm lg:flex" />
+          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+            <Button variant="ghost" size="icon" onClick={openCommandPalette} aria-label={t.palette.open} className="touch-target size-10 lg:hidden">
+              <Search className="size-4" />
+            </Button>
+            <LangToggle />
+            <ThemeToggle />
+          </div>
+        </div>
+      </header>
+    </>
   );
 }

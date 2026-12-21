@@ -1,10 +1,10 @@
 import { useRef, useState, type ReactNode } from "react";
 import { Link as RouterLink, useRouterState } from "@tanstack/react-router";
 import { Link } from "@/components/link";
-import { BarChart3, Coffee, ExternalLink, GitCompareArrows, ImageIcon, Info, Menu, MessageSquarePlus, PanelsTopLeft, Trophy } from "@/components/icons";
+import { BarChart3, Coffee, ExternalLink, GitCompareArrows, GalleryIcon, Info, Menu, MessageSquarePlus, PanelsTopLeft, Ranking, Trophy } from "@/components/icons";
 import { MobileSheet } from "@/components/mobile-sheet";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
-import { BENCHMARK_LINKS, DATA_SOURCE_LINKS } from "@/components/nav-links";
+import { BENCHMARK_LINKS, DATA_SOURCE_LINKS, isBenchmarkPath } from "@/components/nav-links";
 import { useCompare } from "@/lib/compare-store";
 import { useI18n } from "@/lib/i18n";
 
@@ -16,8 +16,7 @@ const SHEET_HEADING = "px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground"
 function TabIcon({ icon: Icon, active }: { icon: typeof Trophy; active: boolean }) {
   return (
     <span className="relative flex h-7 w-12 items-center justify-center rounded-full">
-      {/* The lit tab's ground is a thing of its own: it alone travels to the next tab, the icons stay where they are (globals.css, "From page to page"). */}
-      {active && <span aria-hidden="true" className="tab-here absolute inset-0 rounded-full bg-muted" />}
+      {active && <span aria-hidden="true" className="absolute inset-0 rounded-full bg-muted" />}
       <Icon aria-hidden="true" className="relative size-5" />
     </span>
   );
@@ -38,8 +37,7 @@ function SheetLink({ href, active, onNavigate, children }: { href: string; activ
  */
 export function MobileTabBar() {
   const { t } = useI18n();
-  const { selected } = useCompare();
-  // The page that is shown, not the one still loading: the lit tab changes with the page, so its pill travels in the page's transition.
+  const { selected, lastChange } = useCompare();
   const pathname = useRouterState({ select: (state) => (state.resolvedLocation ?? state.location).pathname });
   const [sheet, setSheet] = useState<"benchmarks" | "more" | null>(null);
   const benchmarksButton = useRef<HTMLButtonElement>(null);
@@ -52,22 +50,21 @@ export function MobileTabBar() {
     window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   };
 
-  const onHome = pathname === "/";
+  const onHome = pathname === "/" || pathname.startsWith("/models") || pathname.startsWith("/creators");
   const onCompare = pathname.startsWith("/compare");
-  const onBenchmark = pathname === "/benchmarks" || BENCHMARK_LINKS.some((link) => pathname === link.href);
-  const onMore = pathname.startsWith("/models") || pathname === "/examples" || pathname === "/about";
+  const onBenchmark = isBenchmarkPath(pathname);
+  const onMore = pathname === "/examples" || pathname === "/about";
   const compareSearch = selected.length ? { models: selected.join(",") } : {};
 
   return (
     <>
       <nav
-        data-mobile-tabs
         aria-label={t.mobile.navigation}
-        className="fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-2xl border bg-card/90 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.25)] backdrop-blur-md lg:hidden dark:shadow-[0_8px_30px_-8px_rgb(0_0_0/0.7)]"
       >
-        <div className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-1">
-          <Link href="/" onClick={scrollTopIfCurrent(onHome)} aria-current={onHome ? "page" : undefined} data-active={onHome} className={TAB}>
-            <TabIcon icon={Trophy} active={onHome} />
+        <div className="grid grid-cols-4 gap-1 p-1">
+          <Link href="/" onClick={scrollTopIfCurrent(pathname === "/")} aria-current={onHome ? "page" : undefined} data-active={onHome} className={TAB}>
+            <TabIcon icon={Ranking} active={onHome} />
             {t.mobile.ranking}
           </Link>
           <RouterLink
@@ -83,8 +80,9 @@ export function MobileTabBar() {
             {selected.length > 0 && (
               <span
                 key={selected.length}
+                data-bump={lastChange ? true : undefined}
                 aria-hidden="true"
-                className="tab-count absolute top-1 left-[calc(50%+0.5rem)] flex h-4.5 min-w-4.5 items-center justify-center rounded-full border-2 border-card bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground"
+                className="absolute top-1 left-[calc(50%+0.5rem)] flex h-4.5 min-w-4.5 items-center justify-center rounded-full border-2 border-card bg-primary px-1 text-[10px] font-semibold tabular-nums text-primary-foreground"
               >
                 {selected.length}
               </span>
@@ -137,7 +135,7 @@ export function MobileTabBar() {
       <MobileSheet open={sheet === "more"} onOpenChange={(open) => setSheet(open ? "more" : null)} title={t.mobile.more} returnFocus={moreButton}>
         <nav aria-label={t.mobile.more} className="grid gap-1 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <SheetLink href="/examples" active={pathname === "/examples"} onNavigate={close}>
-            <ImageIcon aria-hidden="true" className="size-5 shrink-0" />
+            <GalleryIcon aria-hidden="true" className="size-5 shrink-0" />
             {t.nav.examples}
           </SheetLink>
           <SheetLink href="/about" active={pathname === "/about"} onNavigate={close}>

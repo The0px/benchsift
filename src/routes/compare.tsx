@@ -8,7 +8,6 @@ import { ChevronLeft, GitCompareArrows } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/components/link";
-import { TitleLetters } from "@/components/title-letters";
 import { localizedUrl } from "@/lib/seo";
 import { pageHead } from "@/lib/route-seo";
 import { useI18n } from "@/lib/i18n";
@@ -70,8 +69,8 @@ function ComparePending() {
             </span>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-semibold tracking-tight">
-                  <TitleLetters text={t.compare.title} />
+                <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">
+                  {t.compare.title}
                 </h1>
                 <Badge variant="secondary">{t.compare.selectedCount(0)}</Badge>
               </div>

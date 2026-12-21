@@ -5,8 +5,6 @@ import { InfoTip } from "@/components/info-tip";
 import { Link } from "@/components/link";
 import { RankNote } from "@/components/model-detail/detail-primitives";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { PageCat } from "@/components/diorama/page-cat";
-import { creatorTheme } from "@/components/diorama/creator-tint";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SourceLink } from "@/components/source-link";
 import { Badge } from "@/components/ui/badge";
@@ -23,8 +21,6 @@ import {
 } from "@/lib/creator-profile";
 import { formatDate, formatMoney, formatNumber, formatPercent, formatSpeed } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import { useViewMode } from "@/lib/view-mode";
-import { MoreInAdvanced } from "@/components/more-in-advanced";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { getModelLogoKey, getProviderKey } from "@/lib/provider-map";
 import type { RuneIcon } from "@/components/icons";
@@ -69,7 +65,7 @@ function Counts({ title, counts, label }: { title: string; counts: CreatorCount[
           <li key={key}>
             <Badge variant="secondary" className="gap-1.5 font-normal">
               {label(key)}
-              <span className="font-mono tabular-nums text-muted-foreground">{count}</span>
+              <span className="tabular-nums text-muted-foreground">{count}</span>
             </Badge>
           </li>
         ))}
@@ -98,7 +94,6 @@ export function CreatorProfileView({
   onSearchChange: (next: CreatorSearch) => void;
 }) {
   const { t, lang } = useI18n();
-  const { advanced } = useViewMode();
   const sort: CreatorModelSort = search.sort ?? "score";
   const groups = useMemo(() => creatorModelsByKind(sortCreatorModels(data.models, sort)), [data.models, sort]);
   const otherSlugs = data.sourceSlugs.filter((slug) => slug !== data.slug);
@@ -138,15 +133,14 @@ export function CreatorProfileView({
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="relative mt-30 flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6 lg:mt-40">
-        <PageCat kind="detail" className="page-cat-compact absolute bottom-full right-4 sm:right-10" theme={creatorTheme(data.slug)} />
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-4">
-          <span data-subject="logo" className="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-muted">
+          <span className="flex size-14 shrink-0 items-center justify-center surface rounded-2xl">
             <ModelProviderIcon provider={providerKey} size={44} />
           </span>
           <div className="min-w-0">
             <p className="text-sm text-muted-foreground">{t.creator.eyebrow}</p>
-            <h1 data-subject="title" className="mt-0.5 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{data.name}</h1>
+            <h1 className="mt-0.5 break-words text-3xl font-semibold leading-tight sm:text-4xl">{data.name}</h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">{t.creator.description(data.name)}</p>
             {(data.huggingFace?.organizations.length || otherSlugs.length > 0) && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -170,8 +164,7 @@ export function CreatorProfileView({
 
       <StatTiles tiles={tiles} />
 
-      {/* Normal mode keeps the leaders and the list of models; the counts are Advanced. */}
-      <div className={cn("grid gap-6", advanced && "lg:grid-cols-2")}>
+      <div className="grid gap-6 lg:grid-cols-2">
         <Section icon={Trophy} title={t.creator.bestTitle} hint={t.creator.bestHint} contentClassName="divide-y">
           {data.best.length === 0 && <p className="py-2 text-sm text-muted-foreground">{t.creator.stats.noValue}</p>}
           {data.best.map((best) => (
@@ -212,7 +205,7 @@ export function CreatorProfileView({
           )}
         </Section>
 
-        <div className="advanced-only contents">
+        <div className="contents">
         <Section icon={Brain} title={t.creator.capabilitiesTitle} hint={t.creator.capabilitiesHint}>
           <div className="divide-y">
             <CountRow label={t.creator.capabilities.reasoning} count={data.capabilities.reasoning} total={data.modelCount} />
@@ -228,7 +221,7 @@ export function CreatorProfileView({
         </div>
       </div>
 
-      <div className="advanced-only grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Section icon={Boxes} title={t.creator.overviewTitle} contentClassName="divide-y">
           <Counts title={t.creator.categoriesTitle} counts={data.categories} label={category} />
           <Counts title={t.creator.releasesTitle} counts={data.releasesByYear} label={(key) => key} />
@@ -250,12 +243,12 @@ export function CreatorProfileView({
         )}
       </div>
 
-      <section aria-labelledby="creator-models" className="overflow-hidden rounded-xl border bg-card">
+      <section aria-labelledby="creator-models" className="overflow-hidden surface">
         <div className="flex flex-col gap-3 border-b px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 id="creator-models" className="text-base font-semibold">{t.creator.modelsTitle}</h2>
-              <Badge variant="secondary" className="font-mono tabular-nums">{data.modelCount}</Badge>
+              <Badge variant="secondary" className="tabular-nums">{data.modelCount}</Badge>
             </div>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">{t.creator.modelsHint}</p>
           </div>
@@ -278,7 +271,7 @@ export function CreatorProfileView({
         <section key={kind} aria-labelledby={`creator-models-${kind}`} className="border-b last:border-b-0">
         <div className="flex items-center gap-2 border-b bg-muted/30 px-4 py-2.5 md:px-6">
           <h3 id={`creator-models-${kind}`} className="text-sm font-medium">{t.modelKinds[kind]}</h3>
-          <Badge variant="secondary" className="font-mono tabular-nums">{models.length}</Badge>
+          <Badge variant="secondary" className="tabular-nums">{models.length}</Badge>
         </div>
         <div aria-hidden="true" className={cn("hidden gap-x-3 border-b px-6 py-2 text-xs font-medium text-muted-foreground md:grid", columns)}>
           <span />
@@ -345,8 +338,6 @@ export function CreatorProfileView({
           );
         })}
       </section>
-
-      <MoreInAdvanced />
 
       <BenchmarkDisclosure title={t.creator.methodTitle}>
         <p>{t.creator.methodBody}</p>

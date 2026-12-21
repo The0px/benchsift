@@ -18,7 +18,7 @@ Data comes from [Artificial Analysis](https://artificialanalysis.ai), [OpenRoute
 - **Side-by-side comparison** — pick up to several models and compare them on every metric
 - **Detailed model pages** — context window, output speed, pricing, text benchmarks (MMLU, HumanEval, MATH…) and media benchmarks when Artificial Analysis exposes them (arena Elo, AA-WER for transcription, Big Bench Audio, Full Duplex Bench and τ-Voice for voice conversation)
 - **Search & filter** — find models by name or provider instantly
-- **Light/dark theme** — persisted across sessions
+- **A plain, fast interface** — one neutral look on every page, light and dark, no decorative animation; a sidebar and a global search (⌘K) on desktop, a floating bottom tab bar on phones and tablets
 - **French & English** — every page has its own address in each language (`/models`, `/fr/models`); the browser language is only suggested, never forced
 - **No account required** — language, theme and comparison preferences stay in the browser
 - **Indexable comparisons** — static pages such as `/compare/<model-a>-vs-<model-b>` for the week's most used models, with a summary written from the data
@@ -77,7 +77,7 @@ lib/
   revalidate-cache.ts     # Revalidating in-memory cache
   cron-cache.ts           # Persisted models cache for Bun/Dokploy
   home-catalog.ts         # Lightweight homepage payload
-  model-reasoning.ts      # Reasoning families and Normal-mode collapse
+  model-reasoning.ts      # Reasoning families and their collapse in the ranking
   provider-map.ts         # Canonical creators/providers
   openrouter-model-filter.ts # OpenRouter model exclusions
   coding-agents.ts        # Coding-agent types + harness metadata (client-safe)
@@ -102,8 +102,8 @@ lib/
 
 ## Validation and contribution
 
-[AGENTS.md](AGENTS.md) defines repository contracts and checks by change type.
-[PRODUCT.md](PRODUCT.md) describes the intended UI and interaction behavior.
+[AGENTS.md](AGENTS.md) defines repository contracts, the interface rules and
+the checks by change type.
 Use [SECURITY.md](SECURITY.md) to report vulnerabilities privately.
 
 ## Deploying

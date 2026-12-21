@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
  */
 export const BENCHMARK_LOGOS = {
   android: { src: "/logos/benchmarks/android.svg", owner: "Google" },
+  // La marque du site, pour son propre score : une seule encre, retournée sur fond sombre.
+  benchsift: { src: "/logos/benchmarks/benchsift.svg", owner: "BenchSift", monochrome: true },
   artificialAnalysis: { src: "/logos/benchmarks/artificial-analysis.svg", owner: "Artificial Analysis" },
   cognition: { src: "/logos/benchmarks/cognition.svg", owner: "Cognition" },
   cursor: { src: "/logos/artificial-analysis/cursor_small.svg", owner: "Cursor" },

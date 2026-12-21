@@ -27,6 +27,19 @@ function key(value: string): string {
   return value.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+/**
+ * Un nom ramené à sa forme commune : Models.dev écrit « Claude Sonnet 4.5 » ou
+ * « Claude Haiku 4.5 (latest) » ce qu'Artificial Analysis nomme « Claude 4.5
+ * Sonnet (Non-reasoning) ». La variante qui raisonne garde sa marque.
+ */
+function canonicalName(value: string): string {
+  return key(
+    value
+      .replace(/\((?:latest|non-reasoning)\)/gi, "")
+      .replace(/\bclaude\s+(\d+(?:\.\d+)?)\s+(opus|sonnet|haiku)\b/i, "claude $2 $1"),
+  );
+}
+
 /** Canonical models.json entries only. Provider endpoints never become models. */
 export function parseModelsDev(payload: unknown): LLMModel[] {
   return Object.entries(record(payload)).flatMap(([id, raw]) => {
@@ -137,6 +150,7 @@ export function mergeModelsDev(
       .map((id) => { const [lab, ...parts] = id.toLowerCase().split("/"); return `id:${owner(lab)}/${parts.join("/")}`; })
       .concat([
         `${prefix}${key(m.name)}`,
+        `${prefix}name:${canonicalName(m.name)}`,
         `${prefix}${key(m.slug.replace(/^modelsdev-[^-]+-/, ""))}`,
       ]);
   };

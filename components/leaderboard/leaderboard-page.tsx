@@ -2,7 +2,6 @@ import { useMemo } from "react";
 import { RelatedBenchmarks } from "@/components/benchmark-page";
 import type { BenchmarkLogoKey } from "@/components/benchmark-logo";
 import { DataSummary } from "@/components/data-summary";
-import type { PageCatKind } from "@/components/diorama/page-cat";
 import { LeaderboardView } from "@/components/leaderboard/leaderboard-view";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -13,8 +12,6 @@ import type { LeaderboardData, LeaderboardSearch, LeaderboardSpec } from "@/lib/
 
 /** The pages built on the shared ranked-table view, by the key of their texts. */
 export type LeaderboardPageKey = Extract<TakeawayKey, "lmArena" | "mteb" | "arcAgi" | "mathArena">;
-
-const SCENES: Record<LeaderboardPageKey, PageCatKind> = { lmArena: "lmarena", mteb: "mteb", arcAgi: "arcagi", mathArena: "matharena" };
 
 /** The whole page of a ranked-table leaderboard: its route only names the source. */
 export function LeaderboardPage({
@@ -50,7 +47,6 @@ export function LeaderboardPage({
           copy={t[page]}
           spec={spec}
           logo={logo}
-          scene={SCENES[page]}
           sourceUrl={sourceUrl}
           summary={<DataSummary data={summary} />}
           search={search}

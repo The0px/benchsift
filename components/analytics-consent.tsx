@@ -84,8 +84,8 @@ export function AnalyticsConsentProvider({ children, initialConsent = null }: {
     const titleId = modal ? "analytics-dialog-title" : "analytics-banner-title";
     const buttonClass = modal ? "min-h-11 min-w-24" : "h-8 min-w-20 text-xs pointer-coarse:min-h-11";
     return (
-      <div className={cn(modal ? "flex flex-col gap-3 p-4" : "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2 px-3 py-2.5 sm:px-4 md:grid-cols-[auto_minmax(0,1fr)_auto] md:items-center")} data-analytics-consent>
-        {!modal && <Lock aria-hidden="true" className="mt-0.5 size-4 text-muted-foreground md:mt-0" />}
+      <div className={cn(modal ? "flex flex-col gap-3 p-4" : "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2.5 p-3.5")} data-analytics-consent>
+        {!modal && <Lock aria-hidden="true" className="mt-0.5 size-4 text-muted-foreground" />}
         <div className="min-w-0">
           {/* Not a heading: consent UI stays out of the page outline. */}
           <p id={titleId} className={modal ? "text-sm" : "text-[13px] leading-[18px]"}><strong className="font-semibold">{modal ? copy.title : copy.bannerTitle}</strong></p>
@@ -95,7 +95,7 @@ export function AnalyticsConsentProvider({ children, initialConsent = null }: {
           <p className="text-xs leading-5 text-muted-foreground">{copy.duration}</p>
           <p className="text-sm" role="status">{consent === "accepted" ? copy.accepted : consent === "rejected" ? copy.rejected : copy.undecided}</p>
         </>}
-        <div className={cn("flex flex-wrap items-center gap-2", !modal && "col-span-2 md:col-span-1 md:justify-end")}>
+        <div className={cn("flex flex-wrap items-center gap-2", !modal && "col-span-2")}>
           <Button variant="outline" className={buttonClass} onClick={() => choose("rejected")}>{copy.reject}</Button>
           <Button variant="outline" className={buttonClass} onClick={() => choose("accepted")}>{copy.accept}</Button>
           <Link href="/privacy" className={cn("inline-flex items-center underline underline-offset-4", modal ? "min-h-11 text-sm" : "min-h-8 text-xs pointer-coarse:min-h-11")} onClick={() => setManaging(false)}>{t.trust.privacy}</Link>
@@ -114,7 +114,7 @@ export function AnalyticsConsentProvider({ children, initialConsent = null }: {
           ref={banner}
           data-cookie-banner
           aria-labelledby="analytics-banner-title"
-          className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 mx-auto max-h-[70dvh] max-w-4xl overflow-y-auto rounded-xl border bg-card text-card-foreground shadow-lg sm:inset-x-6 lg:bottom-[max(1.25rem,env(safe-area-inset-bottom))]"
+          className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-50 max-h-[70dvh] overflow-y-auto rounded-xl border bg-card text-card-foreground shadow-lg sm:right-auto sm:left-6 sm:w-[23rem] lg:bottom-[max(1.25rem,env(safe-area-inset-bottom))]"
         >
           {controls(false)}
         </section>

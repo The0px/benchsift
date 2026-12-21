@@ -1,11 +1,9 @@
 import { useMemo, type ReactNode } from "react";
-import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
-import { BenchmarkDisclosure, BenchmarkHeader, StatTiles } from "@/components/benchmark-page";
+import { BenchmarkDisclosure, BenchmarkHeader, StatTiles, RankBadge, ShowMoreRows, usePagedRows } from "@/components/benchmark-page";
 import { CatalogSelect } from "@/components/catalog-select";
-import { PageCat } from "@/components/diorama/page-cat";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Badge } from "@/components/ui/badge";
@@ -73,17 +71,18 @@ export function OpenAsrView({
     () => selectOpenAsrRows(allRows, { query: search.q ?? "", sort, openWeights, searchText: (row) => data.catalog[row.id]?.name ?? "" }),
     [allRows, search.q, sort, openWeights, data.catalog],
   );
+  const paged = usePagedRows(rows);
 
   const source = { href: OPEN_ASR_SOURCE_URL, label: copy.viewOnSource };
   const header = (
-    <BenchmarkHeader scene={<PageCat kind="openasr" />} logo="huggingFace" title={copy.title} description={copy.description} source={source} summary={summary} />
+    <BenchmarkHeader logo="huggingFace" title={copy.title} description={copy.description} source={source} summary={summary} />
   );
 
   if (OPEN_ASR_VIEWS.every((key) => data.tables[key].rows.length === 0)) {
     return (
       <div className="space-y-6">
         {header}
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -145,7 +144,7 @@ export function OpenAsrView({
           label={copy.title}
           options={OPEN_ASR_VIEWS.map((key) => ({ value: key, label: copy.views[key] }))}
         />
-        <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1 sm:min-w-64" />
+        <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={openWeights ? "open" : "all"}
           onChange={(value) => onSearchChange(parseOpenAsrSearch({ ...search, open: value === "open" }))}
@@ -177,14 +176,14 @@ export function OpenAsrView({
       </p>
 
       {allRows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{copy.emptyView}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{copy.emptyView}</p>
       ) : rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 lg:hidden">
-            {rows.map((row) => (
-              <li key={row.id} className="rounded-xl border bg-card p-4">
+            {paged.visible.map((row) => (
+              <li key={row.id} className="surface p-4">
                 <div className="flex items-start gap-3">
                   <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">
                     {row.rank === null ? <Unranked label={copy.unranked} /> : `#${row.rank}`}
@@ -213,12 +212,12 @@ export function OpenAsrView({
 
           {/* One column per dataset or language: the table scrolls inside its card and keeps the model in sight. */}
           <div
-            className="hidden overflow-x-auto rounded-xl border bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:block"
+            className="hidden overflow-x-auto surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring lg:block"
             tabIndex={0}
             role="region"
             aria-label={caption}
           >
-            <table data-essential="3" className="w-full text-sm">
+            <table className="w-full text-sm">
               <caption className="sr-only">{caption}</caption>
               {/* Not sticky: inside a scroll container a sticky header would offset over the first row. */}
               <thead className="border-b bg-muted/30">
@@ -235,10 +234,10 @@ export function OpenAsrView({
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {paged.visible.map((row) => (
                   <tr key={row.id} className="border-b last:border-b-0">
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {row.rank === null ? <Unranked label={copy.unranked} /> : row.rank === 1 ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : row.rank}
+                      {row.rank === null ? <Unranked label={copy.unranked} /> : <RankBadge rank={row.rank} />}
                     </td>
                     <th scope="row" className="sticky left-0 z-[1] min-w-64 max-w-80 bg-card px-2 py-3 text-left font-normal">
                       <div className="flex min-w-0 items-center gap-3">
@@ -263,6 +262,8 @@ export function OpenAsrView({
           </div>
         </>
       )}
+
+      <ShowMoreRows paged={paged} />
 
       <BenchmarkDisclosure title={t.benchmarkUi.methodology}>
         <p>{copy.methodDescription}</p>
@@ -331,7 +332,7 @@ function RowIcon({ row, info }: { row: OpenAsrRow; info: CatalogRunInfo | undefi
 
 /** What the leaderboard adds in brackets, e.g. the library the model was run with. */
 function RowNote({ row }: { row: OpenAsrRow }) {
-  return row.note ? <p className="font-mono text-xs text-muted-foreground [overflow-wrap:anywhere]">{row.note}</p> : null;
+  return row.note ? <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{row.note}</p> : null;
 }
 
 /**

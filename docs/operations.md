@@ -4,11 +4,12 @@ The runtime stays Bun 1.4.5, TanStack Start, Vite and Nitro (`node-server`). Rea
 and Radix provide the interface; Tailwind and its small utility packages provide
 styling. LobeHub, Lucide, router devtools and the shadcn CLI dependency were removed.
 The checked-in shadcn components remain usable without its CLI in production.
-Rune normal SVGs are local React components; Artificial Analysis, Models.dev and
-selected Lobe brand SVGs and Geist fonts are
-local static files. See `public/licenses/` for licences and provenance. To add a
-Rune icon, copy the normal SVG, preserve its geometry and adapt colour to
-`currentColor` in `components/icons.tsx`. Do not install an unofficial package.
+Interface icons come from the official `@phosphor-icons/react` package, exposed
+through `components/icons.tsx` only: objects are drawn in duotone, gestures
+(chevrons, checks, arrows) in the regular weight. Artificial Analysis,
+Models.dev and selected Lobe brand SVGs and Geist fonts are local static files.
+See `public/licenses/` for licences and provenance. To add an icon, add one line
+to `components/icons.tsx`; never import Phosphor elsewhere.
 
 ## Runtime image
 
@@ -111,6 +112,23 @@ unauthenticated refresh route. No production refresh or infrastructure change is
 performed by this implementation.
 
 ## Sources
+
+**Creators' published prices and figures.** `lib/creator-prices.ts` fills the
+token prices of models no price source covers (restricted models above all)
+from the creator's own pricing page, in dollars as published, and never
+replaces a price a source gives; the model page links that page. A missing
+blended price is the usual 3:1 mix of the input and output prices the model
+has. `lib/announced-models.ts` holds the figures creators publish for their
+invitation-only models (Mythos, GPT Cyber, Gemini Titanium, Muse Wonder Full,
+GPT-Ada); `figuresOnly` entries lend figures to a model a source lists and
+never add it. Prices published in another currency are left out.
+
+The BenchSift score (`lib/benchsift-score.ts`) is computed, not fetched: for
+each text model, its percentile among the models each source measured
+(Artificial Analysis Intelligence Index ×2, Arena text, FrontierMath Tiers 1–3,
+ARC-AGI-2, Epoch's GPQA Diamond ×1), averaged with a neutral 50 weighted as one
+source. It ranks the home page's Overall tab. Figures from a creator's
+announcement never enter it.
 
 Artificial Analysis's V2 language models endpoint names some evaluations
 differently from the catalogue: `aa_briefcase_elo`, `frontiercode_v2_0` and
@@ -241,14 +259,14 @@ It fills missing specifications and can add models; it supplies no AA benchmark,
 speed or pricing fields. Every enriched record retains its Models.dev ID and link.
 Ambiguous matches are skipped. Historical Models.dev rows are merged when a
 first-party record arrives, rather than being retained as duplicate models.
-Models without benchmark values remain visible through Advanced/catalogue flows.
+Models without benchmark values remain visible in the home page's search and in the model directory (`/models`).
 
 xAI, x-ai, SpaceXAI and SpaceXSI share one creator identity displayed as SpaceXSI. Duplicate
 Models.dev rows merge into the measured model on both refresh and cache reads;
 their old detail URLs redirect to the canonical model.
 
-Stealth previews stay searchable without requiring a benchmark score. Advanced
-mode has a Stealth filter, including former previews. Scheduled refreshes read
+Stealth previews stay searchable without requiring a benchmark score. The full
+table has a Stealth filter, including former previews. Scheduled refreshes read
 OpenRouter's official stealth listings and each preview's structured model/FAQ
 data, including older "cloaked model" descriptions. A small source-linked list
 of OpenRouter announcements covers previews whose descriptions omit anonymity.
@@ -354,8 +372,7 @@ Artificial Analysis no longer publishes its Coding and Math indices for new
 models (the Intelligence Index v5 has neither). The home page's Coding ranking
 therefore follows FrontierCode 2.0 (`frontiercode_2_0`) and its Math ranking
 FrontierMath Tiers 1–3 (`frontiermath_tiers_1_3`); each column names its
-benchmark. The AA Coding and Math indices stay available as Advanced sorts and
-columns under their own names.
+benchmark. The AA Coding and Math indices stay on each model page under their own names.
 
 The Hermes Index reads the `models` prop of Nous Research's
 `https://hermesagent.com/bench` RSC response (the page moved there from `portal.nousresearch.com/bench`, which redirects) (`RSC: 1`). Each model
@@ -652,9 +669,7 @@ collection after two minutes, or 30 seconds for unused preloads.
 The comparison uses one responsive table with grouped views and URL-backed
 selection. Only distinct numeric values with a known better direction receive
 an advantage marker. Missing values remain missing; prices with different units
-have separate rows. Unknown benchmark units remain raw values. Selection motion
-uses the browser animation API, with cancellation and reduced-motion support;
-navigation does not wait for a decorative exit animation.
+have separate rows. Unknown benchmark units remain raw values. Nothing waits for an animation.
 
 Provider and agent logos use locally hosted Artificial Analysis assets first,
 with Models.dev and bundled Lobe SVG fallbacks, then the marks of
@@ -665,8 +680,25 @@ site for a logo. A creator or organisation without any of these keeps its
 initials. Compound Devin Fusion configurations use the creator
 mapping published by Artificial Analysis; unknown component creators stay
 unassigned. Original logo artwork is preserved, including monochrome brands.
-Source colours tint the surrounding tiles, with semantic accents on controls.
-The latest three catalogue models appear together without a rotating carousel.
+Pages share one neutral palette: a source's colour shows only in its logo.
+The latest catalogue models and benchmarks appear as one row of links under
+the home page's title.
+
+A model announced by its creator before any source lists it is added from
+`lib/announced-models.ts` when the catalogue is read, under the creator the
+catalogue already has, with nothing measured: GPT-Ada, from OpenAI's Voyager
+announcement (`https://openai.com/index/voyager/`), by invitation
+(`availability_status: "limited_access"`). Its figures are the creator's own,
+shown on its page in their own "Announced figures" card with their units and
+conditions as published, and never written as an evaluation key, ranked or
+compared. A source that brings the model under the same slug, or one of its
+variants, replaces the entry; the card stays. The announcement gives no
+release date, price, context window or API id, and those stay empty.
+The same entry carries what BenchSift writes of the model from the
+announcement (a few paragraphs, in both languages) and the pictures the
+announcement shows of its work, each opened and described by hand and linked
+from OpenAI's own servers (`cdn.openai.com`, `images.ctfassets.net`), never
+copied, with the link to OpenAI's interactive tour of the JavaScript engine.
 
 ## Before publication
 
