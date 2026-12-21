@@ -1,24 +1,20 @@
-import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@/components/link";
 import { Combobox, type ComboboxItem } from "@/components/catalog-combobox";
 import { CatalogSelect } from "@/components/catalog-select";
 import { Blocks, Loader2, SlidersHorizontal } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { MobileCompareBar } from "@/components/mobile-compare-bar";
-import { CheckeredMark } from "@/components/model-availability";
-import { ModelTable } from "@/components/model-table";
-import { RankedListHeader, RankedModelRow } from "@/components/ranked-model-row";
+import { RankedModelCard, RankingTopChart, SpecialModelCard } from "@/components/ranked-model-card";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import type { CatalogSearch } from "@/lib/catalog-search";
-import { refreshContent } from "@/lib/motion";
 import { HOME_PREVIEW_SIZE, type HomeCatalogModel } from "@/lib/home-catalog";
 import { isSourcedRanking, type SourcedRanking } from "@/lib/catalogue-sources";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import {
   KIND_RANKINGS,
-  advancedSortValue,
   hasNormalRankingValue,
   type NormalRankingKey,
   hasBenchmarkPage,
@@ -26,28 +22,18 @@ import {
   RANKING_BENCHMARK_PAGES,
   normalRankingValue,
   rankingKind,
-  matchesCategory,
   matchesSearch,
-  matchesThresholds,
   matchesWeightAccess,
-  sortAdvancedModels,
   sortHomeModels,
 } from "@/lib/model-grid-logic";
-import { matchesAvailability, modelAccessRestriction } from "@/lib/model-availability";
-import { isOpenWeightsModel } from "@/lib/model-metrics";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
 import { CatalogFilters } from "./catalog/catalog-filters";
 import { ActiveFilters } from "./catalog/active-filters";
 import { MODEL_KIND_OPTIONS, NORMAL_RANKING_OPTIONS } from "./catalog/catalog-options";
 import { SourceLink } from "@/components/source-link";
-import { SortControls } from "./catalog/sort-controls";
-import { ColumnPicker, ExportCsvButton, useTableColumns } from "./catalog/table-columns";
-import { preloadAdvancedModels, useAdvancedModels } from "./catalog/use-advanced-models";
-import { useViewModeReach } from "@/lib/view-mode";
 import { useCatalogState } from "./catalog/use-catalog-state";
 
-const ModelCard = lazy(() => import("@/components/model-card").then((module) => ({ default: module.ModelCard })));
 
 /** Rows rendered first (the size of the server preview), then added per "show more". */
 const INITIAL_ROWS = HOME_PREVIEW_SIZE;
@@ -74,7 +60,7 @@ function matchesProvider(provider: string, creatorSlug: string): boolean {
 
 function StatusPanel({ children }: { children: React.ReactNode }) {
   return (
-    <div role="status" aria-live="polite" className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/50 px-6 text-center">
+    <div role="status" aria-live="polite" className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border border-dashed bg-card/50 px-6 text-center">
       {children}
     </div>
   );
@@ -103,9 +89,8 @@ function CatalogStatus({ failed, onRetry }: { failed: boolean; onRetry?: () => v
 }
 
 /**
- * Home catalogue. Normal mode ranks models on one measure; Advanced mode lists
- * the full catalogue (a table on desktop, cards below). Every control is
- * mirrored in the URL through `useCatalogState`.
+ * Home catalogue: the models of one kind, ranked as cards on one measure. Every
+ * control is mirrored in the URL through `useCatalogState`.
  */
 export function ModelGrid({
   models,
@@ -125,19 +110,10 @@ export function ModelGrid({
   onSearchChange: (search: CatalogSearch) => void;
 }) {
   const { t, lang } = useI18n();
-  const { state, update, sortBy, reverseSort, resetFilters, activeFilterCount } = useCatalogState(search, onSearchChange);
+  const { state, update, resetFilters, activeFilterCount } = useCatalogState(search, onSearchChange);
   const appliedQuery = useDeferredValue(state.query).toLowerCase().trim();
-  const { minScore, maxPrice, minContext, minSpeed, reasoning } = state;
-  const thresholds = useMemo(
-    () => ({ minScore, maxPrice, minContext, minSpeed, reasoning }),
-    [minScore, maxPrice, minContext, minSpeed, reasoning],
-  );
-  const advanced = state.viewMode === "advanced";
   const kind = rankingKind(state.ranking);
-  const advancedData = useAdvancedModels(advanced);
-  useViewModeReach(preloadAdvancedModels);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [columns, setColumns] = useTableColumns();
   const filtersButton = useRef<HTMLButtonElement>(null);
   const [visibleCount, setVisibleCount] = useState(INITIAL_ROWS);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -145,8 +121,7 @@ export function ModelGrid({
   // Any change to the result set restarts paging and briefly marks the update.
   useEffect(() => {
     setVisibleCount(INITIAL_ROWS);
-    refreshContent(resultsRef.current);
-  }, [appliedQuery, state.sort, state.direction, state.viewMode, state.ranking, state.provider, state.weights, state.availability, state.category, thresholds]);
+  }, [appliedQuery, state.ranking, state.provider, state.weights]);
 
   const providerItems = useMemo<ComboboxItem[]>(() => {
     const names = new Map<string, string>();
@@ -159,27 +134,6 @@ export function ModelGrid({
     const sorted = [...names.entries()].sort((a, b) => a[1].localeCompare(b[1]));
     return [{ value: "all", label: t.grid.allProviders }, ...sorted.map(([value, label]) => ({ value, label }))];
   }, [models, t.stealth.unknownCreator, t.grid.allProviders]);
-
-  const advancedResults = useMemo(() => {
-    const filtered = (advancedData.models ?? []).filter(
-      (model) =>
-        matchesProvider(state.provider, model.model_creator.slug) &&
-        (state.category === "all" || matchesCategory(model, state.category)) &&
-        matchesWeightAccess(isOpenWeightsModel(model), state.weights) &&
-        matchesAvailability(modelAccessRestriction(model), state.availability) &&
-        matchesThresholds(model, thresholds) &&
-        matchesSearch(model, appliedQuery),
-    );
-    return sortAdvancedModels(filtered, state.sort, state.direction);
-  }, [advancedData.models, appliedQuery, state.sort, state.direction, state.provider, state.weights, state.availability, state.category, thresholds]);
-  const restrictedResults = useMemo(
-    () => (advanced ? advancedResults.filter((model) => modelAccessRestriction(model) !== null).length : 0),
-    [advanced, advancedResults],
-  );
-  const missingSortValue = useMemo(
-    () => state.sort === "name" ? 0 : advancedResults.filter((model) => advancedSortValue(model, state.sort) === null).length,
-    [advancedResults, state.sort],
-  );
 
   // Global ranks are computed before filtering, so filters never renumber them.
   const ranked = useMemo<RankedEntry[]>(
@@ -208,11 +162,9 @@ export function ModelGrid({
   // A preview holds only the default ranking's first rows: that view counts
   // the full ranking, and any other normal view waits for the full list.
   const defaultView = !appliedQuery && state.ranking === "intelligence" && state.provider === "all" && state.weights === "all";
-  const awaitingCatalog = Boolean(preview) && !advanced && (!defaultView || visibleCount > normalResults.length);
-  const resultCount = advanced ? advancedResults.length : preview && defaultView ? preview.total : normalResults.length;
-  const totalCount = advanced
-    ? (advancedData.models?.length ?? models.length)
-    : preview ? preview.total : appliedQuery ? models.length : ranked.length;
+  const awaitingCatalog = Boolean(preview) && (!defaultView || visibleCount > normalResults.length);
+  const resultCount = preview && defaultView ? preview.total : normalResults.length;
+  const totalCount = preview ? preview.total : appliedQuery ? models.length : ranked.length;
   const hasMore = visibleCount < resultCount;
   const filtersApplied = Boolean(state.query) || activeFilterCount > 0;
 
@@ -228,7 +180,7 @@ export function ModelGrid({
 
   // Wide screens keep the two most used filters in view, as the sheet does on mobile.
   const inlineFilters = (
-    <div className="hidden items-center gap-2 lg:flex">
+    <div className="hidden items-center gap-2 2xl:flex">
       <Combobox
         items={providerItems}
         value={state.provider}
@@ -236,13 +188,13 @@ export function ModelGrid({
         placeholder={t.grid.allProviders}
         label={t.grid.providerLabel}
         withSearch
-        width="w-56"
+        width="w-48"
       />
       <CatalogSelect
         value={state.weights}
         onChange={(value) => update("weights", value)}
         label={t.grid.weightAccess.label}
-        className="w-44"
+        className="w-36"
         options={[
           { value: "all", label: t.grid.weightAccess.all },
           { value: "open", label: t.grid.weightAccess.open },
@@ -253,71 +205,53 @@ export function ModelGrid({
   );
 
   return (
-    <div className="flex flex-col gap-4 sm:gap-5">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <SearchField
-          value={state.query}
-          onChange={(value) => update("query", value)}
-          placeholder={t.grid.search}
-          clearLabel={t.compare.clear}
-        />
-        <Button
-          ref={filtersButton}
-          variant="outline"
-          size="control"
-          onClick={() => setFiltersOpen(true)}
-          aria-haspopup="dialog"
-        >
-          <SlidersHorizontal aria-hidden="true" className="size-4" />
-          {t.catalogUi.filters}
-          {activeFilterCount > 0 && <span className="rounded bg-muted px-1.5 text-xs tabular-nums">{activeFilterCount}</span>}
-        </Button>
-      </div>
+    <div className="flex flex-col gap-4">
+      <SegmentedControl
+        value={kind}
+        // A kind opens on its first ranking; the ranking alone is kept in the URL.
+        onChange={(value) => update("ranking", KIND_RANKINGS[value][0])}
+        label={t.grid.ranking.kindLabel}
+        variant="tabs"
+        options={MODEL_KIND_OPTIONS.map((option) => ({ value: option.value, label: t.grid.ranking.kinds[option.value], icon: option.icon }))}
+        className="w-full min-w-0 overflow-x-auto [scrollbar-width:none] sm:w-auto sm:self-start"
+      />
 
-      {advanced ? (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {/* A kind measured one way has nothing to choose between. */}
+        {KIND_RANKINGS[kind].length > 1 && (
+          <SegmentedControl
+            value={state.ranking}
+            onChange={(value) => update("ranking", value)}
+            label={t.grid.ranking.label}
+            className="order-2 w-full overflow-x-auto [scrollbar-width:none] sm:order-none sm:w-auto"
+            options={NORMAL_RANKING_OPTIONS
+              .filter((option) => KIND_RANKINGS[kind].includes(option.value))
+              .map((option) => ({ value: option.value, label: t.grid.ranking[option.label], icon: option.icon }))}
+          />
+        )}
+        <div className="flex min-w-0 flex-1 items-center gap-2 sm:ml-auto sm:flex-none">
+          <SearchField
+            value={state.query}
+            onChange={(value) => update("query", value)}
+            placeholder={t.grid.search}
+            clearLabel={t.compare.clear}
+            className="flex-1 sm:w-80 sm:flex-none"
+          />
           {inlineFilters}
-          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto lg:ml-auto">
-            <SortControls sort={state.sort} direction={state.direction} onSort={(value) => sortBy(value)} onReverse={reverseSort} />
-            <ColumnPicker columns={columns} onChange={setColumns} />
-            <ExportCsvButton models={advancedResults} columns={columns} />
-          </div>
+          <Button
+            ref={filtersButton}
+            variant="outline"
+            size="control"
+            onClick={() => setFiltersOpen(true)}
+            aria-haspopup="dialog"
+            aria-label={t.catalogUi.filters}
+          >
+            <SlidersHorizontal aria-hidden="true" className="size-4" />
+            <span className="hidden xl:inline">{t.catalogUi.filters}</span>
+            {activeFilterCount > 0 && <span className="rounded bg-muted px-1.5 text-xs tabular-nums">{activeFilterCount}</span>}
+          </Button>
         </div>
-      ) : (
-        <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex w-full min-w-0 flex-col gap-3 sm:w-auto">
-          <div>
-            <span className="mb-2 block text-xs font-medium text-muted-foreground">{t.grid.ranking.kindLabel}</span>
-            <SegmentedControl
-              value={kind}
-              // A kind opens on its first ranking; the ranking alone is kept in the URL.
-              onChange={(value) => update("ranking", KIND_RANKINGS[value][0])}
-              label={t.grid.ranking.kindLabel}
-              stretch
-              stackOnMobile
-              className="flex w-full sm:inline-flex sm:w-auto"
-              options={MODEL_KIND_OPTIONS.map((option) => ({ value: option.value, label: t.grid.ranking.kinds[option.value], icon: option.icon }))}
-            />
-          </div>
-          {/* A kind measured one way has nothing to choose between. */}
-          {KIND_RANKINGS[kind].length > 1 && <div>
-            <span className="mb-2 block text-xs font-medium text-muted-foreground">{t.grid.ranking.label}</span>
-            <SegmentedControl
-              value={state.ranking}
-              onChange={(value) => update("ranking", value)}
-              label={t.grid.ranking.label}
-              stretch
-              stackOnMobile
-              className="flex w-full sm:inline-flex sm:w-auto"
-              options={NORMAL_RANKING_OPTIONS
-                .filter((option) => KIND_RANKINGS[kind].includes(option.value))
-                .map((option) => ({ value: option.value, label: t.grid.ranking[option.label], icon: option.icon }))}
-            />
-          </div>}
-        </div>
-        {inlineFilters}
-        </div>
-      )}
+      </div>
 
       <CatalogFilters
         open={filtersOpen}
@@ -325,31 +259,14 @@ export function ModelGrid({
         returnFocus={filtersButton}
         state={state}
         update={update}
-        onReset={() => resetFilters({ ordering: true })}
+        onReset={() => resetFilters()}
         providerItems={providerItems}
-        advancedModels={advancedData.models}
         resultCount={resultCount}
       />
       <MobileCompareBar />
 
       {awaitingCatalog && !defaultView ? (
         <CatalogStatus failed={preview?.failed ?? false} onRetry={preview?.retry} />
-      ) : advanced && !advancedData.models ? (
-        <StatusPanel>
-          {advancedData.failed ? (
-            <>
-              <Blocks aria-hidden="true" className="size-7 text-muted-foreground" />
-              <p className="font-medium">{t.grid.unavailableTitle}</p>
-              <p className="max-w-md text-sm text-muted-foreground">{t.grid.unavailableDescription}</p>
-              <Button type="button" variant="outline" size="sm" onClick={advancedData.retry}>{t.errors.actions.retry}</Button>
-            </>
-          ) : (
-            <>
-              <Loader2 aria-hidden="true" className={cn("size-5 text-muted-foreground", advancedData.loading && "animate-spin")} />
-              <p className="text-sm text-muted-foreground">{t.grid.loadingDetails}</p>
-            </>
-          )}
-        </StatusPanel>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -360,45 +277,27 @@ export function ModelGrid({
               <ActiveFilters
                 state={state}
                 providerLabel={providerItems.find((item) => item.value === state.provider)?.label}
-                onRemove={(key) =>
-                  key === "provider" || key === "weights" || key === "availability" || key === "category" || key === "reasoning"
-                    ? update(key, "all")
-                    : update(key, null)}
+                onRemove={(key) => update(key, "all")}
               />
             </div>
             {filtersApplied && (
               <Button variant="ghost" size="sm" onClick={() => resetFilters({ query: true })}>{t.trust.resetFilters}</Button>
             )}
           </div>
-          {advanced && missingSortValue > 0 && missingSortValue < resultCount && (
-            <p className="-mt-2 text-xs text-muted-foreground">{t.grid.missingLast(missingSortValue)}</p>
-          )}
-          {advanced && restrictedResults > 0 && state.availability === "all" && (
-            <p className="-mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-              <CheckeredMark className="h-3 w-4" />
-              <span>{t.grid.restrictedInResults(restrictedResults)}</span>
-              <button
-                type="button"
-                onClick={() => update("availability", "public")}
-                className="rounded-sm font-medium text-foreground underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11"
-              >
-                {t.grid.availability.public}
-              </button>
-            </p>
-          )}
-          {!advanced && <p className="hidden text-xs text-muted-foreground sm:block">{t.trust.catalogNote}</p>}
-          {!advanced && hasBenchmarkPage(state.ranking) && (
+          {state.ranking !== "special" && <p className="hidden text-xs text-muted-foreground sm:block">{t.trust.catalogNote}</p>}
+          {state.ranking === "special" && <p className="text-xs text-muted-foreground">{t.grid.ranking.specialNote}</p>}
+          {hasBenchmarkPage(state.ranking) && (
             <p className="text-xs text-muted-foreground">
               {t.grid.ranking.sources[state.ranking]}{" "}
               <Link
                 href={RANKING_BENCHMARK_PAGES[state.ranking]}
                 className="font-medium text-foreground underline underline-offset-4"
               >
-                {t.grid.ranking.sourceLink}
+                {state.ranking === "intelligence" ? t.benchsiftScore.methodLink : t.grid.ranking.sourceLink}
               </Link>
             </p>
           )}
-          {!advanced && isMediaRanking(state.ranking) && (
+          {isMediaRanking(state.ranking) && (
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               <span>{t.grid.ranking.mediaSources[state.ranking]}</span>
               <SourceLink href={MEDIA_SOURCE_PAGES[state.ranking]} label={t.grid.ranking.mediaSourceLink} />
@@ -409,7 +308,7 @@ export function ModelGrid({
               )}
             </p>
           )}
-          {!advanced && isSourcedRanking(state.ranking) && carriedScores?.[state.ranking] && (
+          {isSourcedRanking(state.ranking) && carriedScores?.[state.ranking] && (
             <p className="text-xs text-muted-foreground">{t.grid.ranking.scoresAsOf(formatDate(carriedScores[state.ranking], lang))}</p>
           )}
 
@@ -419,33 +318,20 @@ export function ModelGrid({
               <div className="model-grid-empty-refresh flex flex-col items-center justify-center py-20 text-center">
                 <p className="text-muted-foreground">{t.grid.noResults}</p>
               </div>
-            ) : advanced ? (
-              <>
-                <ModelTable
-                  models={advancedResults.slice(0, visibleCount)}
-                  columns={columns}
-                  sort={state.sort}
-                  direction={state.direction}
-                  onSort={(value) => sortBy(value, { toggle: true })}
-                />
-                <Suspense fallback={<StatusPanel><Loader2 aria-hidden="true" className="size-5 animate-spin text-muted-foreground" /></StatusPanel>}>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:hidden">
-                    {advancedResults.slice(0, visibleCount).map((model) => (
-                      <div key={model.id} className="model-grid-item">
-                        <ModelCard model={model} sort={state.sort} />
-                      </div>
-                    ))}
-                  </div>
-                </Suspense>
-              </>
             ) : (
-              <div className="-mx-4 overflow-hidden border-y border-border/70 bg-card sm:mx-0 sm:rounded-xl sm:border-x">
-                <RankedListHeader metric={state.ranking} />
-                <ol>
-                  {normalResults.slice(0, visibleCount).map(({ model, rank }) => (
-                    <RankedModelRow key={model.slug} model={model} rank={rank} metric={state.ranking} best={rankingBest} />
-                  ))}
-                </ol>
+              <div className="flex flex-col gap-4">
+              {state.ranking === "special" ? (
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[1700px]:grid-cols-4">
+                {normalResults.slice(0, visibleCount).map(({ model }) => <SpecialModelCard key={model.slug} model={model} />)}
+              </ul>
+              ) : (<>
+              <RankingTopChart rows={normalResults} metric={state.ranking} />
+              <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 min-[1700px]:grid-cols-4">
+                {normalResults.slice(0, visibleCount).map(({ model, rank }) => (
+                  <RankedModelCard key={model.slug} model={model} rank={rank} metric={state.ranking} best={rankingBest} />
+                ))}
+              </ol>
+              </>)}
               </div>
             )}
             {awaitingCatalog ? (

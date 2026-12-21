@@ -1,14 +1,10 @@
-Rune Icons normal SVGs from Nexvyn/runeicons, commit f649e467d1bc9f272aae3f8daa329d4c924e7340. Apache-2.0. Adapted for React and currentColor.
+Interface icons: Phosphor Icons (@phosphor-icons/react 2.1.10), MIT.
 Models.dev logos from https://models.dev/; trademarks belong to their respective owners.
 
-Licence texts: /licenses/rune-icons.txt (Apache-2.0), /licenses/models-dev.txt (MIT), /licenses/geist.txt (OFL-1.1),
-/licenses/oswald.txt (OFL-1.1), /licenses/mona-sans.txt (OFL-1.1).
+Licence texts: /licenses/phosphor-icons.txt (MIT), /licenses/models-dev.txt (MIT), /licenses/geist.txt (OFL-1.1).
 Geist and Geist Mono (OFL-1.1, no Reserved Font Name) are served as Modified Versions:
 weight axis limited to 400-700 and characters subset to Latin, Latin-1, Latin Extended-A,
 punctuation, currency, arrows and common math signs (fonttools varLib.instancer + pyftsubset).
-Oswald (weight 300) and Mona Sans (OFL-1.1; Mona Sans has the Reserved Font Name "Mona") are served on the
-Hermes Index page as the Latin and Latin Extended WOFF2 files distributed by Google Fonts, unmodified,
-retrieved 2026-12-02. Other source sites use proprietary typefaces, which are not copied.
 Models.dev logos snapshot: c28ce719c50a6de8135eb51c8508a28853b45065.
 
 Artificial Analysis brand logos and published brand colors: https://artificialanalysis.ai/img/logos/
@@ -41,7 +37,6 @@ Qwen mark (/logos/qwen/qwen.svg): the symbol of the Qwen Chat logo,
 https://assets.alicdn.com/g/qwenweb/qwen-chat-fe/0.3.17/static/images/qwen-logo.svg,
 retrieved 2026-10-14; the wordmark is removed and the artwork is otherwise unchanged.
 Qwen is a trademark of Alibaba Cloud and is not covered by the application's MIT licence.
-Rune normal/git-branch and normal/eye use the same pinned Rune commit above.
 
 SpaceX logo (SpaceXSI creator): glyph path from Simple Icons 13.0.0 (CC0-1.0),
 icons/spacex.svg, placed on a black 48x48 tile like the other creator logos,

@@ -1,3 +1,4 @@
+import { benchSiftScores } from "@/lib/benchsift-score";
 import type { Evaluations, LLMModel, ModelCreator, Pricing } from "@/lib/api";
 import type { RankingSummary } from "@/lib/data-summary";
 import { modelAccessRestriction, type ModelAccessRestriction } from "@/lib/model-availability";
@@ -60,6 +61,8 @@ export interface HomeCatalogModel {
   search_aliases?: LLMModel["search_aliases"];
   stealth_history?: LLMModel["stealth_history"];
   provider_icon_url?: string;
+  /** Score BenchSift (lib/benchsift-score.ts), quand au moins une source a mesuré le modèle. */
+  benchsift_score?: number;
 }
 
 export interface LatestModelSummary {
@@ -113,6 +116,8 @@ function latestModelSummaries(models: LLMModel[], limit = 3): LatestModelSummary
 
 export function buildHomeCatalogData(models: LLMModel[]): HomeCatalogData {
   const catalogModels = collapseReasoningVariants(models);
+  // Le score se calcule sur chaque configuration ; la famille repliée garde celui de sa variante affichée.
+  const scores = benchSiftScores(models);
   const creators = new Map<string, Pick<ModelCreator, "name" | "slug">>();
   const compact = (model: LLMModel) => {
     const creatorSlug = model.model_creator.slug;
@@ -125,7 +130,10 @@ export function buildHomeCatalogData(models: LLMModel[]): HomeCatalogData {
       creators.set(creatorSlug, creator);
     }
 
-    return compactModel(model, creator);
+    const row = compactModel(model, creator);
+    const score = scores.get(model.slug);
+    if (score) row.benchsift_score = score.score;
+    return row;
   };
 
   return {

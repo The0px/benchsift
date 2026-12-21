@@ -1,9 +1,7 @@
 import { useMemo, type ReactNode } from "react";
-import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
-import { BenchmarkDisclosure, BenchmarkHeader, CatalogueRowIcon, CatalogueRowName, RowFigure as Figure, ScoreBar, StatTiles, type CatalogueRowModel } from "@/components/benchmark-page";
-import { PageCat } from "@/components/diorama/page-cat";
+import { BenchmarkDisclosure, BenchmarkHeader, CatalogueRowIcon, CatalogueRowName, RowFigure as Figure, ScoreBar, StatTiles, type CatalogueRowModel, RankBadge } from "@/components/benchmark-page";
 import { SegmentedControl } from "@/components/segmented-control";
 import type { FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
 import {
@@ -61,8 +59,8 @@ export function SafetyView({
   if (allRows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="safety" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -75,7 +73,7 @@ export function SafetyView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="safety" />} logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo="artificialAnalysis" title={copy.title} description={copy.description} source={source} summary={summary} />
 
       <div className="relative">
         <StatTiles
@@ -97,7 +95,7 @@ export function SafetyView({
         <h2 id="safety-evaluations" className="text-sm font-semibold">{copy.evaluationsTitle}</h2>
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {AA_SAFETY_COMPONENTS.map((component) => (
-            <li key={component.key} className="flex flex-col gap-1.5 rounded-xl border bg-card p-3">
+            <li key={component.key} className="flex flex-col gap-1.5 surface p-3">
               <div className="flex items-baseline justify-between gap-2">
                 <a
                   href={component.href}
@@ -116,7 +114,7 @@ export function SafetyView({
       </section>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1 sm:min-w-64" />
+        <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={openWeights ? "open" : "all"}
           onChange={(value) => onSearchChange(parseAaSafetySearch({ ...search, open: value === "open" }))}
@@ -142,14 +140,14 @@ export function SafetyView({
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 xl:hidden">
             {rows.map((row) => (
-              <li key={row.slug} className="rounded-xl border bg-card p-4">
+              <li key={row.slug} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(row)}</span>
+                  <RankBadge rank={ranks.get(row)} />
                   <CatalogueRowIcon model={rowModel(row, data.catalog[row.slug])} />
                   <div className="min-w-0 flex-1">
                     <CatalogueRowName model={rowModel(row, data.catalog[row.slug])} openLabel={copy.openOnly} />
@@ -168,8 +166,8 @@ export function SafetyView({
             ))}
           </ol>
 
-          <div className="hidden overflow-clip rounded-xl border bg-card xl:block">
-            <table data-essential="3" className="w-full text-sm">
+          <div className="hidden overflow-clip surface xl:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{copy.title}</caption>
               <thead className="model-table-head">
                 <tr>
@@ -189,7 +187,7 @@ export function SafetyView({
                 {rows.map((row) => (
                   <tr key={row.slug} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {ranks.get(row) === 1 ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : ranks.get(row)}
+                      <RankBadge rank={ranks.get(row)} />
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex min-w-0 items-center gap-3">

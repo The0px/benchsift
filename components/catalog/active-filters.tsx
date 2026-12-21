@@ -1,9 +1,8 @@
 import { X } from "@/components/icons";
 import type { CatalogState } from "@/lib/catalog-search";
-import { formatMoney, formatSpeed, formatTokens } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
-type FilterKey = "provider" | "weights" | "availability" | "category" | "minScore" | "maxPrice" | "minContext" | "minSpeed" | "reasoning";
+type FilterKey = "provider" | "weights";
 
 /**
  * The filters applied from the sheet, visible beside the results so each can
@@ -18,20 +17,10 @@ export function ActiveFilters({
   providerLabel: string | undefined;
   onRemove: (key: FilterKey) => void;
 }) {
-  const { t, lang } = useI18n();
-  const copy = t.grid.thresholds;
+  const { t } = useI18n();
   const chips: Array<{ key: FilterKey; label: string }> = [];
-  if (state.category !== "all") chips.push({ key: "category", label: t.grid.categories[state.category] });
   if (state.provider !== "all") chips.push({ key: "provider", label: providerLabel ?? state.provider });
   if (state.weights !== "all") chips.push({ key: "weights", label: t.grid.weightAccess[state.weights] });
-  if (state.viewMode === "advanced") {
-    if (state.availability !== "all") chips.push({ key: "availability", label: t.grid.availability[state.availability] });
-    if (state.minScore !== null) chips.push({ key: "minScore", label: copy.chipScore(String(state.minScore)) });
-    if (state.maxPrice !== null) chips.push({ key: "maxPrice", label: copy.chipPrice(formatMoney(state.maxPrice, lang)) });
-    if (state.minContext !== null) chips.push({ key: "minContext", label: copy.chipContext(formatTokens(state.minContext, lang)) });
-    if (state.minSpeed !== null) chips.push({ key: "minSpeed", label: copy.chipSpeed(formatSpeed(state.minSpeed, lang)) });
-    if (state.reasoning !== "all") chips.push({ key: "reasoning", label: state.reasoning === "yes" ? copy.reasoningYes : copy.reasoningNo });
-  }
   if (!chips.length) return null;
 
   return (

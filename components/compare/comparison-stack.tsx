@@ -3,7 +3,7 @@ import type { LLMModel } from "@/lib/model-types";
 import { bestComparisonValue } from "@/lib/comparison-rows";
 import { useI18n } from "@/lib/i18n";
 import { ComparisonCell } from "./comparison-cell";
-import { ModelMarker } from "./compared-model";
+import { ModelMarker, seriesColor } from "./compared-model";
 import type { RowSection } from "./row-sections";
 
 /**
@@ -25,16 +25,16 @@ export function ComparisonStack({
 }) {
   const { t } = useI18n();
   if (sections.length === 0) {
-    return <p role="status" className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground lg:hidden">{empty}</p>;
+    return <p role="status" className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground lg:hidden">{empty}</p>;
   }
   return (
-    <div key={viewKey} aria-busy={pending} className="compare-metrics-enter space-y-5 lg:hidden">
+    <div key={viewKey} aria-busy={pending} className="space-y-5 lg:hidden">
       {sections.map((section) => (
         <section key={section.key} className="space-y-2" aria-label={section.title ?? undefined}>
           {section.title && (
-            <h3 className="px-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{section.title}</h3>
+            <h3 className="px-1 text-sm font-semibold">{section.title}</h3>
           )}
-          <div className="divide-y overflow-hidden rounded-xl border bg-card">
+          <div className="divide-y overflow-hidden surface">
             {section.rows.map((row) => {
               const best = bestComparisonValue(row);
               return (
@@ -51,7 +51,7 @@ export function ComparisonStack({
                           <span className="min-w-0 wrap-break-word">{models[index].name}</span>
                         </dt>
                         <dd className="min-w-0 max-w-44 text-sm">
-                          <ComparisonCell row={row} value={value} best={best} align="end" />
+                          <ComparisonCell row={row} value={value} best={best} align="end" color={seriesColor(index)} />
                         </dd>
                       </div>
                     ))}

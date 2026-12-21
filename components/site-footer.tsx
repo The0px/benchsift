@@ -1,44 +1,30 @@
 import { Link } from "@/components/link";
 import { useI18n } from "@/lib/i18n";
 import { BrandMark } from "@/components/brand-mark";
-import { ExternalLink } from "@/components/icons";
 import { AnalyticsPreferencesButton } from "@/components/analytics-consent";
-import { Wordmark } from "@/components/diorama/wordmark";
 
+/** Un pied de page discret : la navigation vit dans la barre latérale et la barre mobile. */
 export function SiteFooter() {
   const { t } = useI18n();
-  return <footer className="site-footer border-t bg-card/40">
-    <div className="mx-auto max-w-7xl px-4 pt-8 pb-5 sm:px-6 sm:pt-10 lg:px-8">
-      <div className="grid gap-8 sm:grid-cols-[1.4fr_1fr_1fr] sm:gap-10">
-        <div>
-          <Link href="/" className="inline-flex items-center gap-2 text-lg font-semibold"><BrandMark className="size-7" />BenchSift</Link>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">{t.footer.description}</p>
-          <a href="https://github.com/The0px/benchsift" target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm">GitHub<ExternalLink className="size-4" /></a>
-        </div>
-        <nav aria-label={t.footer.explore}>
-          <h2 className="mb-2 text-sm font-semibold">{t.footer.explore}</h2>
-          <ul className="grid grid-cols-2 gap-x-4 text-sm text-muted-foreground sm:grid-cols-1">
-            <li><Link href="/">{t.mobile.ranking}</Link></li>
-            <li><Link href="/benchmarks">{t.nav.allBenchmarks}</Link></li>
-            <li><Link href="/compare">{t.compare.compare}</Link></li>
-            <li><Link href="/examples">{t.nav.examples}</Link></li>
-            <li><Link href="/about">{t.nav.about}</Link></li>
-          </ul>
-        </nav>
-        <nav aria-label={t.footer.sources}>
-          <h2 className="mb-2 text-sm font-semibold">{t.footer.sources}</h2>
-          <ul className="grid grid-cols-2 gap-x-4 text-sm text-muted-foreground sm:grid-cols-1">
-            {[["Artificial Analysis", "https://artificialanalysis.ai/"], ["OpenRouter", "https://openrouter.ai/"], ["Models.dev", "https://models.dev/"], ["Hugging Face", "https://huggingface.co/"]].map(([name, href]) => <li key={href}><a href={href} target="_blank" rel="noopener noreferrer">{name}</a></li>)}
-          </ul>
+  return (
+    <footer className="site-footer mt-8 border-t">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6 text-xs text-muted-foreground sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+        <p className="flex min-w-0 items-center gap-2.5">
+          <BrandMark className="size-4 shrink-0 text-foreground" />
+          <span><span className="font-medium text-foreground">BenchSift</span> · {t.footer.description}</span>
+        </p>
+        <nav aria-label={t.trust.legal} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Link href="/about">{t.nav.about}</Link>
+          <Link href="/privacy">{t.trust.privacy}</Link>
+          <Link href="/legal">{t.trust.legal}</Link>
+          <Link href="/accessibility">{t.trust.accessibility}</Link>
+          <AnalyticsPreferencesButton />
+          <a href="https://github.com/The0px/benchsift" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/The0px" target="_blank" rel="noopener noreferrer">© The0px</a>
+          <a href="https://nxtaigen.com/">NxtAIGen</a>
+          <a href="https://github.com/The0px/benchsift/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
         </nav>
       </div>
-      <div className="mt-7 flex flex-col gap-4 border-t pt-4 text-xs text-muted-foreground lg:flex-row lg:items-center lg:justify-between">
-        <p className="flex flex-wrap items-center gap-x-3"><a href="https://github.com/The0px" target="_blank" rel="noopener noreferrer">© The0px</a><span aria-hidden="true">·</span><a href="https://nxtaigen.com/">NxtAIGen</a><span aria-hidden="true">·</span><a href="https://github.com/The0px/benchsift/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a></p>
-        <nav aria-label={t.trust.legal} className="grid grid-cols-2 gap-x-5 sm:flex sm:flex-wrap sm:items-center">
-          <Link href="/privacy">{t.trust.privacy}</Link><Link href="/legal">{t.trust.legal}</Link><Link href="/accessibility">{t.trust.accessibility}</Link><AnalyticsPreferencesButton />
-        </nav>
-      </div>
-      <Wordmark />
-    </div>
-  </footer>;
+    </footer>
+  );
 }

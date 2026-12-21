@@ -459,10 +459,12 @@ export function buildComparisonRows(
     (m) => cyberIndexResult(m)?.cost_per_task_usd,
     { format: "money", direction: "lower" },
   );
-  // Only AA's restriction marker is shown: no marker does not prove public availability.
+  // Only a stated restriction is shown: no marker does not prove public availability.
   add("availability", t.grid.availability.label, "info", (m) => {
     const restriction = modelAccessRestriction(m);
-    return restriction === "trusted_access" ? t.card.trustedAccessBadge : restriction ? t.card.unavailableBadge : null;
+    if (restriction === "trusted_access") return t.card.trustedAccessBadge;
+    if (restriction === "limited_access") return t.card.limitedAccessBadge;
+    return restriction ? t.card.unavailableBadge : null;
   }, { essential: true });
   add(
     "openrouter_weekly_rank",

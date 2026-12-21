@@ -609,7 +609,7 @@ export function TradeoffChart({
                         <text x={label.box.x + 10} y={label.box.y + 14} textAnchor="middle" className="fill-foreground text-[11px] font-semibold tabular-nums">{label.title}</text>
                       </g>
                     ) : label.title && (
-                      <text x={x} y={label.box.y + 12} textAnchor={label.anchor} fill={label.color} className="text-[13px] font-semibold [paint-order:stroke] [stroke:var(--card)] [stroke-width:3px]">
+                      <text x={x} y={label.box.y + 12} textAnchor={label.anchor} fill={label.color} className="tradeoff-label text-[13px] font-semibold">
                         {label.title}
                       </text>
                     )}
@@ -619,7 +619,8 @@ export function TradeoffChart({
                         y={label.box.y + (label.title ? 26 : 11)}
                         textAnchor={label.anchor}
                         fill={label.color}
-                        className="font-mono text-[10px] uppercase tracking-wide opacity-75 [paint-order:stroke] [stroke:var(--card)] [stroke-width:3px]"
+                        fillOpacity={0.8}
+                        className="tradeoff-label text-[11px]"
                       >
                         {label.tag}
                       </text>
@@ -805,7 +806,7 @@ function SeriesPicker({
                 className="z-50 flex max-h-[min(26rem,var(--radix-popover-content-available-height))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-lg outline-none unfolds origin-(--radix-popover-content-transform-origin)"
               >
                 <div className="space-y-2 border-b p-2">
-                  <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="h-9" />
+                  <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="h-9 sm:min-w-0" />
                   <div className="flex gap-1">
                     <Button type="button" variant="outline" size="sm" className="flex-1" onClick={() => onChange(matching.map((entry) => entry.id), true)}>
                       {copy.showAll}

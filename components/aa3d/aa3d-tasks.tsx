@@ -43,7 +43,7 @@ export function Aa3dTasks({
     );
 
   return (
-    <section aria-labelledby="aa3d-tasks-title" className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+    <section aria-labelledby="aa3d-tasks-title" className="min-w-0 space-y-4 surface p-4 sm:p-6">
       <div className="min-w-0">
         <h2 id="aa3d-tasks-title" className="text-base font-semibold">{copy.title}</h2>
         <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">{copy.hint}</p>

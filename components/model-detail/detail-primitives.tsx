@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { InfoTip } from "@/components/info-tip";
 import type { RuneIcon } from "@/components/icons";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n";
 import type { MetricRank } from "@/lib/model-insights";
 import { cn } from "@/lib/utils";
 
 export function DetailCard({
+  id,
   icon: Icon,
   title,
   description,
@@ -15,6 +15,7 @@ export function DetailCard({
   className,
   contentClassName,
 }: {
+  id?: string;
   icon: RuneIcon;
   title: string;
   description?: string;
@@ -24,23 +25,21 @@ export function DetailCard({
   contentClassName?: string;
 }) {
   return (
-    <Card className={className}>
-      <CardHeader className="border-b border-border/70">
-        <CardTitle className="text-sm font-medium">
-          <h2 className="flex items-center gap-2">
-            <Icon aria-hidden="true" className="size-4 text-muted-foreground" />
-            {title}
-          </h2>
-        </CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-      </CardHeader>
-      <CardContent className={contentClassName}>{children}</CardContent>
+    <section id={id} className={cn("detail-card flex scroll-mt-28 break-inside-avoid flex-col overflow-hidden surface text-sm text-card-foreground", className)}>
+      <header className="flex items-start gap-3 px-5 pt-4 pb-1">
+        <span className="icon-chip" aria-hidden="true"><Icon className="size-[18px]" /></span>
+        <div className="min-w-0 pt-0.5">
+          <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+          {description && <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{description}</p>}
+        </div>
+      </header>
+      <div className={cn("px-5 pt-3 pb-5", contentClassName)}>{children}</div>
       {footer}
-    </Card>
+    </section>
   );
 }
 
-function Label({ label, tooltip }: { label: string; tooltip?: string }) {
+export function Label({ label, tooltip }: { label: string; tooltip?: string }) {
   const { t } = useI18n();
   return (
     <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
@@ -84,13 +83,14 @@ export function StatRow({ label, value, tooltip, rank, className }: { label: str
 /**
  * Bar colour from the model's rank among measured models, never from a fixed
  * score threshold (a "good" score differs from one benchmark to another):
- * green for the top tenth, blue for the top third, neutral otherwise.
+ * full blue for the top tenth, lighter blue for the top third, neutral otherwise.
  */
 function rankTone(rank: MetricRank | undefined): string {
-  if (!rank || rank.total < 10) return "color-mix(in oklch, var(--foreground) 55%, transparent)";
+  // Sans rang qui ait du sens, la barre garde le bleu des scores, adouci.
+  if (!rank || rank.total < 10) return "color-mix(in oklch, var(--chart-1) 70%, transparent)";
   const share = rank.rank / rank.total;
   if (share <= 0.1) return "var(--chart-1)";
-  if (share <= 1 / 3) return "var(--chart-2)";
+  if (share <= 1 / 3) return "color-mix(in oklch, var(--chart-1) 55%, transparent)";
   return "color-mix(in oklch, var(--foreground) 45%, transparent)";
 }
 
@@ -113,7 +113,7 @@ export function BenchmarkRow({
     <div className="flex min-w-0 flex-col gap-2 border-b border-border/70 py-3 last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0">
       <div className="flex items-center justify-between gap-3 text-sm">
         <Label label={label} tooltip={tooltip} />
-        <span className="shrink-0 font-medium tabular-nums">{value}</span>
+        <span className="figure shrink-0 font-medium">{value}</span>
       </div>
       <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-muted">
         <span

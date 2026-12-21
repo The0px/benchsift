@@ -69,7 +69,7 @@ function TaskVideos({ tasks, videos, onWatch }: { tasks: RoboticsTask[]; videos:
         {tasks.filter((task) => videos[task.id]).map((task) => {
           const text = roboticsTaskText(task, lang);
           return (
-            <li key={task.id} className="flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
+            <li key={task.id} className="flex min-w-0 flex-col overflow-hidden surface">
               <video
                 src={videos[task.id]}
                 aria-label={copy.demoLabel(text.name)}
@@ -109,7 +109,7 @@ function RunExplorer({ data, search, update }: { data: RoboticsData; search: Rob
   const score = row.task_scores[task.id];
 
   return (
-    <section id={RUNS_ID} aria-labelledby="robotics-runs-title" className="min-w-0 scroll-mt-24 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+    <section id={RUNS_ID} aria-labelledby="robotics-runs-title" className="min-w-0 scroll-mt-24 space-y-4 surface p-4 sm:p-6">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <h2 id="robotics-runs-title" className="text-base font-semibold">{copy.runsTitle}</h2>
@@ -439,7 +439,7 @@ function ClipGrid({ data, clips, issueLabel }: { data: RoboticsData; clips: Robo
   const copy = t.robotics.videos;
   const [shown, setShown] = useState(CLIPS_PAGE);
   if (clips.length === 0) {
-    return <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{copy.noClips}</p>;
+    return <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{copy.noClips}</p>;
   }
   const modelName = (slug: string) => data.rows.find((row) => row.slug === slug)?.name ?? slug;
   const taskName = (id: string) => {
@@ -452,7 +452,7 @@ function ClipGrid({ data, clips, issueLabel }: { data: RoboticsData; clips: Robo
         {clips.slice(0, shown).map((clip) => {
           const caption = roboticsClipCaption(clip, lang);
           return (
-            <li key={clip.url} className="min-w-0 overflow-hidden rounded-xl border bg-card">
+            <li key={clip.url} className="min-w-0 overflow-hidden surface">
               <video
                 src={clip.url}
                 aria-label={copy.clipLabel(modelName(clip.model), caption)}

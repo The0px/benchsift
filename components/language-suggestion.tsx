@@ -37,9 +37,9 @@ export function LanguageSuggestion() {
     setOpen(false);
   };
 
-  // It floats, so it never pushes the page down, and covers no title: with the
-  // bottom tabs it is a pill above them (and above the consent card while that
-  // is shown, see globals.css); without them, a card under the header's end.
+  // It floats, so it never pushes the page down: with the bottom tabs it is a
+  // pill above them (hidden while the consent card is shown, see globals.css);
+  // on a desktop, a card in the bottom-right corner, away from page headers.
   return (
     <Leaves open={open}>
       <div
@@ -47,7 +47,7 @@ export function LanguageSuggestion() {
         aria-label={copy.message}
         lang={suggested}
         data-language-suggestion
-        className="unfolds fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] origin-bottom flex-wrap items-center gap-1 rounded-full border bg-popover p-1.5 text-popover-foreground shadow-lg lg:top-[calc(3.5rem+0.5rem)] lg:right-6 lg:bottom-auto lg:left-auto lg:mx-0 lg:w-76 lg:origin-top-right lg:gap-2 lg:rounded-xl lg:p-3"
+        className="unfolds fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 mx-auto flex w-fit max-w-[calc(100vw-1.5rem)] origin-bottom flex-wrap items-center gap-1 rounded-full border bg-popover p-1.5 text-popover-foreground shadow-lg lg:right-6 lg:bottom-6 lg:left-auto lg:mx-0 lg:w-76 lg:origin-bottom-right lg:gap-2 lg:rounded-xl lg:p-3"
       >
         {/* The pill has no room for it: the button says the same, and the region is named by it. */}
         <p className="hidden w-full text-sm lg:block">{copy.message}</p>

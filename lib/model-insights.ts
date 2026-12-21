@@ -1,4 +1,5 @@
 import type { LLMModel } from "./model-types";
+import { modelKind } from "./model-kind";
 import { cyberCounterparts, type CyberCounterpart } from "./cyber-index";
 import { AA_CAPABILITY_INDEX_KEYS, ELO_BENCHMARK_KEYS, FRACTION_BENCHMARK_KEYS, textMetricValue } from "./model-metrics";
 import {
@@ -175,6 +176,69 @@ export function metricRank(models: LLMModel[], model: LLMModel, key: RankedMetri
   return { rank: countBetter(values, value, metric.better) + 1, total: values.length };
 }
 
+/* ----------------------------------------------------------- distributions */
+
+export const DISTRIBUTED_METRICS = ["artificial_analysis_intelligence_index", "speed", "price", "cost_per_task", "context"] as const;
+export type DistributedMetric = (typeof DISTRIBUTED_METRICS)[number];
+
+/** Un histogramme compact : `bins` compte les modèles par case, de la plus petite valeur à la plus grande. */
+export interface MetricDistribution {
+  bins: number[];
+  /** Case du modèle. */
+  at: number;
+  min: number;
+  max: number;
+  /** Cases réparties sur une échelle logarithmique (prix, coûts). */
+  log: boolean;
+}
+
+const DISTRIBUTION_BINS = 28;
+const LOG_METRICS = new Set<DistributedMetric>(["price", "cost_per_task", "context"]);
+const distributionCache = new WeakMap<LLMModel[], Map<string, Omit<MetricDistribution, "at"> | null>>();
+
+function distributionShape(models: LLMModel[], key: DistributedMetric): Omit<MetricDistribution, "at"> | null {
+  let cache = distributionCache.get(models);
+  if (!cache) {
+    cache = new Map();
+    distributionCache.set(models, cache);
+  }
+  if (cache.has(key)) return cache.get(key) ?? null;
+  const log = LOG_METRICS.has(key);
+  const values = rankTable(models, key).filter((value) => (log ? value > 0 : true));
+  let shape: Omit<MetricDistribution, "at"> | null = null;
+  if (values.length >= PLAIN_DISTRIBUTION_MIN) {
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const bins = new Array<number>(DISTRIBUTION_BINS).fill(0);
+    for (const value of values) bins[binOf(value, min, max, log)] += 1;
+    shape = { bins, min, max, log };
+  }
+  cache.set(key, shape);
+  return shape;
+}
+
+const PLAIN_DISTRIBUTION_MIN = 20;
+
+function binOf(value: number, min: number, max: number, log: boolean): number {
+  const scale = (v: number) => (log ? Math.log(v) : v);
+  const span = scale(max) - scale(min);
+  if (span <= 0) return 0;
+  const position = (scale(Math.min(max, Math.max(min, value))) - scale(min)) / span;
+  return Math.min(DISTRIBUTION_BINS - 1, Math.floor(position * DISTRIBUTION_BINS));
+}
+
+export function metricDistributions(models: LLMModel[], model: LLMModel): Partial<Record<DistributedMetric, MetricDistribution>> {
+  const result: Partial<Record<DistributedMetric, MetricDistribution>> = {};
+  for (const key of DISTRIBUTED_METRICS) {
+    const value = RANKED_METRICS[key].value(model);
+    if (value == null) continue;
+    const shape = distributionShape(models, key);
+    if (!shape || (shape.log && value <= 0)) continue;
+    result[key] = { ...shape, at: binOf(value, shape.min, shape.max, shape.log) };
+  }
+  return result;
+}
+
 /* --------------------------------------------------------- similar models */
 
 export interface SimilarModel {
@@ -238,15 +302,21 @@ export function similarModels(
 export interface ModelInsights {
   familyPoints: FamilyPoint[];
   ranks: Partial<Record<RankedMetric, MetricRank>>;
+  /** Répartition du catalogue sur les mesures du mode Normal, avec la case du modèle. */
+  distributions: Partial<Record<DistributedMetric, MetricDistribution>>;
   similar: SimilarModel[];
   /** The trusted-access and public versions of the same model, when AA measured one. */
   cyberCounterparts: CyberCounterpart[];
 }
 
 export function modelInsights(models: LLMModel[], family: ModelReasoningFamily, model: LLMModel): ModelInsights {
+  // Un modèle se classe parmi ceux de son genre : une fenêtre de contexte d'image ne se compare pas à celles des LLM.
+  const kind = modelKind(model);
+  const peers = models.filter((candidate) => modelKind(candidate) === kind);
   return {
     familyPoints: familyPoints(family),
-    ranks: metricRanks(models, model),
+    ranks: metricRanks(peers, model),
+    distributions: metricDistributions(peers, model),
     similar: similarModels(models, model, new Set(family.variants.map(({ model: variant }) => variant.slug))),
     cyberCounterparts: cyberCounterparts(models, model),
   };

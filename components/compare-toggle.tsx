@@ -1,4 +1,5 @@
-import { Check, Plus } from "@/components/icons";
+import { useState } from "react";
+import { CheckDrawn, PlusDrawn } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { useCompare } from "@/lib/compare-store";
 import { useI18n } from "@/lib/i18n";
@@ -14,6 +15,8 @@ export function CompareToggle({ slug, name, kind, className }: { slug: string; n
   const { t } = useI18n();
   const { toggle, isSelected, isFull, accepts, kind: comparedKind } = useCompare();
   const selected = isSelected(slug);
+  // Posé au premier clic seulement : l'icône qui arrive se dessine, rien ne bouge au chargement.
+  const [toggled, setToggled] = useState(false);
   const otherKind = !selected && !accepts(kind);
   const blocked = !selected && (isFull || otherKind);
   const hint = otherKind && comparedKind ? t.compare.otherKind(t.modelKinds[comparedKind]) : null;
@@ -22,14 +25,15 @@ export function CompareToggle({ slug, name, kind, className }: { slug: string; n
       type="button"
       variant={selected ? "default" : "outline"}
       size="icon-lg"
-      onClick={() => toggle(slug, kind)}
+      onClick={() => { setToggled(true); toggle(slug, kind); }}
+      data-toggled={toggled || undefined}
       disabled={blocked}
       aria-pressed={selected}
       aria-label={`${selected ? t.card.removeCompare : t.card.addCompare} · ${name}${hint ? ` · ${hint}` : ""}`}
       title={hint ?? (blocked ? t.compare.maxReached : selected ? t.card.removeCompare : t.card.addCompare)}
       className={cn("selection-button touch-target size-11 shrink-0 sm:size-9", className)}
     >
-      {selected ? <Check /> : <Plus />}
+      {selected ? <CheckDrawn key="check" /> : <PlusDrawn key="plus" />}
     </Button>
   );
 }

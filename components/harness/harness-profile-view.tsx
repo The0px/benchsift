@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
 import { ScoreBar, StatTiles, type StatTile } from "@/components/benchmark-page";
-import { PageCat } from "@/components/diorama/page-cat";
 import { HarnessIcon } from "@/components/harness-icon";
 import { Brain, Trophy, type RuneIcon } from "@/components/icons";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { MoreInAdvanced } from "@/components/more-in-advanced";
 import { SourceLink } from "@/components/source-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -44,7 +42,7 @@ function Section({ icon: Icon, title, hint, action, children }: {
 }
 
 function Effort({ effort }: { effort: string }) {
-  return <span className="rounded border bg-muted px-1 font-mono text-[10px] uppercase text-muted-foreground">{effort}</span>;
+  return <span className="rounded border bg-muted px-1 text-[11px] text-muted-foreground">{effort}</span>;
 }
 
 /** The models of one Artificial Analysis configuration, linked when the catalogue has their page. */
@@ -124,15 +122,14 @@ export function HarnessProfileView({ data }: { data: Data }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="relative mt-30 flex flex-col gap-4 rounded-xl border bg-card p-4 sm:flex-row sm:items-start sm:justify-between sm:p-6 lg:mt-40">
-        <PageCat kind="harness" className="page-cat-compact absolute bottom-full right-4 sm:right-10" />
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 items-start gap-4">
-          <span data-subject="logo" className="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-muted">
+          <span className="flex size-14 shrink-0 items-center justify-center surface rounded-2xl">
             <HarnessIcon slug={data.icon.slug} creator={data.icon.creator} size={44} />
           </span>
           <div className="min-w-0">
             <p className="text-sm text-muted-foreground">{copy.eyebrow}</p>
-            <h1 data-subject="title" className="mt-0.5 break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{data.name}</h1>
+            <h1 className="mt-0.5 break-words text-3xl font-semibold leading-tight sm:text-4xl">{data.name}</h1>
             <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">{copy.description(data.name)}</p>
             {(data.vendor || data.version) && (
               <p className="mt-2 text-xs text-muted-foreground">
@@ -146,7 +143,7 @@ export function HarnessProfileView({ data }: { data: Data }) {
       <StatTiles tiles={tiles} />
 
       {brief.length > 0 && (
-        <section aria-labelledby="harness-brief" className="rounded-xl border bg-card p-4 sm:p-5">
+        <section aria-labelledby="harness-brief" className="surface p-4 sm:p-5">
           <h2 id="harness-brief" className="text-sm font-medium">{t.summary.title}</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">{brief.join(" ")}</p>
         </section>
@@ -164,10 +161,10 @@ export function HarnessProfileView({ data }: { data: Data }) {
             </>
           )}
         >
-          <table data-essential="3" className="w-full text-sm">
+          <table className="w-full text-sm">
             <caption className="sr-only">{copy.aaTitle}</caption>
             <thead>
-              <tr className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+              <tr className="text-xs text-muted-foreground">
                 <th scope="col" className="w-12 px-4 py-2 text-left font-medium">#</th>
                 <th scope="col" className="px-2 py-2 text-left font-medium">{t.agents.headers.model}</th>
                 <th scope="col" className={HEAD}>{t.agents.headers.index}</th>
@@ -218,10 +215,10 @@ export function HarnessProfileView({ data }: { data: Data }) {
             </>
           )}
         >
-          <table data-essential="3" className="w-full text-sm">
+          <table className="w-full text-sm">
             <caption className="sr-only">{copy.hubTitle}</caption>
             <thead>
-              <tr className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+              <tr className="text-xs text-muted-foreground">
                 <th scope="col" className="w-16 px-4 py-2 text-left font-medium">#</th>
                 <th scope="col" className="px-2 py-2 text-left font-medium">{copy.setup}</th>
                 <th scope="col" title={t.harnessLeaderboard.rateHint} className={HEAD}>{t.harnessLeaderboard.headers.rate}</th>
@@ -256,8 +253,6 @@ export function HarnessProfileView({ data }: { data: Data }) {
           </table>
         </Section>
       )}
-
-      <MoreInAdvanced />
       <p className="text-xs text-muted-foreground">{copy.sourceNote}</p>
     </div>
   );

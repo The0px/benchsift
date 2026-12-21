@@ -8,6 +8,7 @@ import {
 import { filterOpenRouterCatalogEntries, isOpenRouterStealthEntry } from "@/lib/openrouter-model-filter";
 import { mergeIdentityMetadata } from "./model-identity";
 import { logEvent } from "./logger";
+import { blendedThreeToOne } from "@/lib/creator-prices";
 
 const OR_BASE = "https://openrouter.ai/api/v1";
 const OPENROUTER_APP_REFERER = "https://benchsift.nxtaigen.com";
@@ -842,10 +843,6 @@ function hasUnitDisplayPricing(or: OpenRouterModel): boolean {
   return false;
 }
 
-function blendedThreeToOne(input: number | null, output: number | null): number | null {
-  if (input == null || output == null) return null;
-  return (input * 3 + output) / 4;
-}
 
 function openRouterPricing(or: OpenRouterModel): LLMModel["pricing"] {
   const displayPrices = openRouterDisplayPrices(or);

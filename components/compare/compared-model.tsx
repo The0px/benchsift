@@ -60,7 +60,7 @@ export function ComparedModel({
         <Link
           href={`/models/${model.slug}`}
           title={model.name}
-          className="line-clamp-2 rounded-sm text-sm font-medium leading-5 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="line-clamp-2 rounded-sm text-sm font-semibold leading-5 underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {model.name}
         </Link>

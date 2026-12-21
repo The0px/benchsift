@@ -67,7 +67,7 @@ export function CompareModelSearch({
     >
       <Search
         className={cn(
-          "pointer-events-none absolute left-3 size-4 text-muted-foreground",
+          "pointer-events-none absolute left-3.5 size-4 text-muted-foreground",
           compact ? "top-3" : "top-4 sm:top-3.5",
         )}
         aria-hidden="true"
@@ -87,7 +87,7 @@ export function CompareModelSearch({
         value={query}
         placeholder={compact ? t.compareWorkspace.searchShort : t.compareWorkspace.search}
         className={cn(
-          "bg-background pl-9 pr-11",
+          "rounded-full bg-card pl-10 pr-11",
           compact ? "h-10 text-sm" : "h-12 text-base sm:h-11 sm:text-sm",
         )}
         onFocus={() => setOpen(true)}
@@ -139,7 +139,7 @@ export function CompareModelSearch({
       {expanded && (
         <div
           className={cn(
-            "compare-picker absolute top-full z-40 mt-2 rounded-xl border bg-popover text-popover-foreground shadow-lg",
+            "compare-picker absolute top-full z-40 mt-2 rounded-2xl border bg-popover text-popover-foreground shadow-lg",
             compact ? "right-0 w-[min(22rem,80vw)]" : "inset-x-0",
           )}
         >
@@ -160,7 +160,7 @@ export function CompareModelSearch({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(model.slug)}
                 className={cn(
-                  "flex min-h-12 w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-muted",
+                  "flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors hover:bg-muted",
                   activeIndex === index && "bg-muted",
                 )}
               >

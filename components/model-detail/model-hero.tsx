@@ -1,11 +1,11 @@
 import { Suspense, use } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { StealthBadge } from "@/components/stealth-history";
-import { Brain, GitCompareArrows, Lock, Unlock, Check } from "@/components/icons";
+import { BookOpen, Brain, CircleDollarSign, GitCompareArrows, Lock, Unlock, Check, Zap } from "@/components/icons";
+import { DistributionStrip } from "./distribution-strip";
 import { InfoTip } from "@/components/info-tip";
 import { ModelAvailabilityBadge } from "@/components/model-availability";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { Odometer } from "@/components/odometer";
 import { CreatorName } from "@/components/creator-name";
 import { SourceLink } from "@/components/source-link";
 import { Badge } from "@/components/ui/badge";
@@ -16,14 +16,13 @@ import { formatDate, formatMoney, formatNumber, formatSpeed, formatTokens } from
 import { useI18n } from "@/lib/i18n";
 import { modelAccessRestriction } from "@/lib/model-availability";
 import { isOpenWeightsModel, textMetricValue } from "@/lib/model-metrics";
-import type { FamilyPoint, MetricRank, ModelInsights, RankedMetric } from "@/lib/model-insights";
+import type { DistributedMetric, FamilyPoint, MetricRank, ModelInsights, RankedMetric } from "@/lib/model-insights";
 import type { ModelReasoningVariantOption } from "@/lib/model-reasoning";
 import { modelKind } from "@/lib/model-kind";
+import { AnnouncementSummary } from "./announced-figures";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { RankNote } from "./detail-primitives";
 import { ReasoningLevelPicker } from "./reasoning-levels";
-import { PageCat } from "@/components/diorama/page-cat";
-import { creatorTheme } from "@/components/diorama/creator-tint";
 
 type Caps = Partial<LLMModel>;
 
@@ -61,7 +60,9 @@ function StreamedHuggingFaceLink({ promise, label }: { promise: Promise<Caps>; l
 }
 
 /** The handful of figures most people look for first, when they are published. */
-function KeyFigures({ model, ranks }: { model: LLMModel; ranks: ModelInsights["ranks"] }) {
+const PLAIN_KEYS: ReadonlySet<string> = new Set(["intelligence", "speed", "price", "context"]);
+
+function KeyFigures({ model, ranks, distributions, exclude }: { model: LLMModel; ranks: ModelInsights["ranks"]; distributions: ModelInsights["distributions"]; exclude?: ReadonlySet<string> }) {
   const { t, lang } = useI18n();
   const unitPrice = model.pricing.openrouter_display_prices?.find((row) => row.kind === "unit");
   const figures: Array<{ key: string; label: string; hint?: string; value: number | null | undefined; format: (value: number) => string; rank?: RankedMetric }> = [
@@ -71,23 +72,28 @@ function KeyFigures({ model, ranks }: { model: LLMModel; ranks: ModelInsights["r
     unitPrice
       ? { key: "price", label: unitPrice.label, value: unitPrice.price, format: (v) => `${formatMoney(v, lang)} ${unitPrice.unit}` }
       : { key: "price", label: t.card.price1m, hint: t.detail.blendedTooltip, value: model.pricing.price_1m_blended_3_to_1, format: (v) => formatMoney(v, lang), rank: "price" },
-    { key: "context", label: t.detail.contextWindow, hint: t.glossary.contextWindow, value: model.context_window_tokens ?? null, format: (v) => formatTokens(v, lang), rank: "context" },
     { key: "task", label: t.detail.costPerTask, hint: t.detail.costPerTaskTooltip, value: model.intelligence_index_cost_per_task_usd ?? null, format: (v) => formatMoney(v, lang), rank: "cost_per_task" },
   ];
-  const shown = figures.filter((figure) => figure.value != null);
+  const shown = figures.filter((figure) => figure.value != null && !exclude?.has(figure.key));
   if (!shown.length) return null;
   return (
-    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]">
+    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
       {shown.map((figure) => {
         const rank: MetricRank | undefined = figure.rank ? ranks[figure.rank] : undefined;
+        const distribution = figure.rank ? distributions[figure.rank as DistributedMetric] : undefined;
         return (
-          <div key={figure.key} className="key-figure flex min-w-0 flex-col rounded-lg border bg-background/60 p-3">
+          <div key={figure.key} className="surface flex min-w-0 flex-col px-4 py-3.5">
             <dt className="flex items-center gap-1 text-xs text-muted-foreground">
               <span className="line-clamp-2">{figure.label}</span>
               {figure.hint && <InfoTip label={`${t.glossary.infoLabel} · ${figure.label}`} content={figure.hint} />}
             </dt>
-            <dd className="mt-1 text-lg font-semibold tracking-tight tabular-nums [overflow-wrap:anywhere]"><Odometer text={figure.format(figure.value!)} /></dd>
-            {rank && <dd className="mt-auto pt-1"><RankNote rank={rank} /></dd>}
+            <dd className="figure mt-1.5 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{figure.format(figure.value!)}</dd>
+            {rank && <dd className="pt-0.5"><RankNote rank={rank} /></dd>}
+            {distribution && rank && (
+              <dd className="mt-auto pt-3">
+                <DistributionStrip distribution={distribution} minLabel={figure.format(distribution.min)} maxLabel={figure.format(distribution.max)} label={t.insight.distribution(rank.total)} />
+              </dd>
+            )}
           </div>
         );
       })}
@@ -99,35 +105,55 @@ function KeyFigures({ model, ranks }: { model: LLMModel; ranks: ModelInsights["r
 const PLAIN_MIN_RANKED = 10;
 
 /**
- * Normal mode: what the model is like in plain words, read from its ranks.
+ * What the model is like in plain words, read from its ranks.
  * Top tenth, first half or second half of the models measured; the figure and
  * the rank stay underneath for whoever wants them.
  */
 function plainFigures(model: LLMModel, ranks: ModelInsights["ranks"]) {
-  const figures: Array<{ key: "quality" | "speed" | "price"; rank: MetricRank | undefined }> = [
-    { key: "quality", rank: textMetricValue(model, "artificial_analysis_intelligence_index") == null ? undefined : ranks.artificial_analysis_intelligence_index },
-    { key: "speed", rank: model.median_output_tokens_per_second == null ? undefined : ranks.speed },
+  const perToken = model.pricing.price_1m_blended_3_to_1 != null && ranks.price;
+  const figures: Array<{ key: "quality" | "speed" | "price" | "context"; metric: DistributedMetric; value: number | null | undefined; rank: MetricRank | undefined }> = [
+    { key: "quality", metric: "artificial_analysis_intelligence_index", value: textMetricValue(model, "artificial_analysis_intelligence_index"), rank: ranks.artificial_analysis_intelligence_index },
+    { key: "speed", metric: "speed", value: model.median_output_tokens_per_second, rank: ranks.speed },
     // A model with no price per token is read by what a task costs to run.
-    { key: "price", rank: (model.pricing.price_1m_blended_3_to_1 == null ? undefined : ranks.price) ?? (model.intelligence_index_cost_per_task_usd == null ? undefined : ranks.cost_per_task) },
+    perToken
+      ? { key: "price", metric: "price", value: model.pricing.price_1m_blended_3_to_1, rank: ranks.price }
+      : { key: "price", metric: "cost_per_task", value: model.intelligence_index_cost_per_task_usd, rank: ranks.cost_per_task },
+    // Ce qu'il peut lire d'un coup : la fenêtre de contexte ne dit quelque chose que d'un modèle de texte.
+    { key: "context", metric: "context", value: modelKind(model) === "text" ? model.context_window_tokens : null, rank: ranks.context },
   ];
-  return figures.flatMap(({ key, rank }) => (rank && rank.total >= PLAIN_MIN_RANKED ? [{ key, rank }] : []));
+  return figures.flatMap(({ key, metric, value, rank }) => (value != null && rank && rank.total >= PLAIN_MIN_RANKED ? [{ key, metric, value, rank }] : []));
 }
 
-function PlainFigures({ figures }: { figures: ReturnType<typeof plainFigures> }) {
-  const { t } = useI18n();
+const PLAIN_ICONS = { quality: Brain, speed: Zap, price: CircleDollarSign, context: BookOpen } as const;
+
+function PlainFigures({ figures, distributions }: { figures: ReturnType<typeof plainFigures>; distributions: ModelInsights["distributions"] }) {
+  const { t, lang } = useI18n();
+  const format = (metric: DistributedMetric, value: number) =>
+    metric === "speed" ? formatSpeed(value, lang) : metric === "artificial_analysis_intelligence_index" ? formatNumber(value, lang) : metric === "context" ? `${formatTokens(value, lang)} tokens` : formatMoney(value, lang);
   return (
-    <dl className="grid gap-2 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]">
-      {figures.map(({ key, rank }) => {
+    <dl className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+      {figures.map(({ key, metric, value, rank }) => {
         const copy = t.detail.plain[key];
         const verdict = rank.rank <= Math.max(1, Math.ceil(rank.total / 10)) ? copy.top : rank.rank <= rank.total / 2 ? copy.upper : copy.lower;
+        const distribution = distributions[metric];
+        const Icon = PLAIN_ICONS[key];
         return (
-          <div key={key} className="key-figure flex min-w-0 flex-col rounded-lg border bg-background/60 p-3">
-            <dt className="flex items-center gap-1 text-xs text-muted-foreground">
+          <div key={key} className="surface flex min-w-0 flex-col p-4">
+            <dt className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="icon-chip size-7" aria-hidden="true"><Icon className="size-4" /></span>
               <span>{copy.label}</span>
               <InfoTip label={`${t.glossary.infoLabel} · ${copy.label}`} content={copy.hint} />
             </dt>
-            <dd className="mt-1 text-base font-semibold leading-snug tracking-tight">{verdict}</dd>
-            <dd className="mt-auto pt-1"><RankNote rank={rank} /></dd>
+            <dd className="mt-3 text-lg font-semibold leading-snug tracking-tight">{verdict}</dd>
+            <dd className="mt-0.5 flex items-baseline gap-2 text-sm text-muted-foreground">
+              <span className="figure font-medium text-foreground">{format(metric, value)}</span>
+              <RankNote rank={rank} />
+            </dd>
+            {distribution && (
+              <dd className="mt-auto pt-4">
+                <DistributionStrip distribution={distribution} minLabel={format(metric, distribution.min)} maxLabel={format(metric, distribution.max)} label={t.insight.distribution(rank.total)} />
+              </dd>
+            )}
           </div>
         );
       })}
@@ -149,6 +175,7 @@ export function ModelHero({
   variants,
   points,
   ranks,
+  distributions,
   capabilitiesPromise,
 }: {
   model: LLMModel;
@@ -156,6 +183,7 @@ export function ModelHero({
   variants: ModelReasoningVariantOption[];
   points: FamilyPoint[];
   ranks: ModelInsights["ranks"];
+  distributions: ModelInsights["distributions"];
   capabilitiesPromise?: Promise<Caps>;
 }) {
   const { t, lang } = useI18n();
@@ -177,16 +205,15 @@ export function ModelHero({
   }
 
   return (
-    <section className="relative mt-30 flex flex-col gap-5 rounded-xl border bg-card p-4 sm:p-6 lg:mt-40">
-      <PageCat kind="detail" className="page-cat-compact absolute bottom-full right-4 sm:right-10" theme={creatorTheme(model.model_creator.slug, model.slug)} />
+    <section className="flex flex-col gap-5">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
         <div className="flex min-w-0 flex-1 items-start gap-4">
-          <span data-subject="logo" className="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-muted">
-            <ModelProviderIcon provider={getModelLogoKey(model.slug, model.model_creator.slug)} size={44} iconUrl={model.provider_icon_url} />
+          <span className="flex size-12 shrink-0 items-center justify-center surface">
+            <ModelProviderIcon provider={getModelLogoKey(model.slug, model.model_creator.slug)} size={34} iconUrl={model.provider_icon_url} />
           </span>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm text-muted-foreground"><CreatorName slug={model.model_creator.slug} name={model.model_creator.name} markSize={16} /></p>
-            <h1 data-subject="title" className="mt-0.5 text-balance break-words text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{title}</h1>
+            <h1 className="mt-0.5 text-balance break-words text-3xl font-semibold leading-tight sm:text-4xl">{title}</h1>
             {qualifier && <p className="mt-1 text-sm leading-5 text-muted-foreground">{qualifier}</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {model.release_date && formatDate(model.release_date, lang) !== "—" && (
@@ -203,7 +230,7 @@ export function ModelHero({
                 </Suspense>
               ) : <TraitBadges model={model} />}
               {/* Where the figures come from is for Advanced; `contents` keeps the links in the row of badges. */}
-              <span className="advanced-only contents">
+              <span className="contents">
                 {model.models_dev_url && <SourceLink href={model.models_dev_url} label="Models.dev" />}
                 {officialHuggingFace ? (
                   <SourceLink href={officialHuggingFace} label={t.card.huggingface} />
@@ -219,22 +246,19 @@ export function ModelHero({
           disabled={blocked}
           title={blocked ? blockedHint : undefined}
           onClick={openComparison}
-          // The floating mobile button stays opaque when disabled so content never shows through it.
-          className="touch-target fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 h-12 shadow-lg max-sm:bg-primary! max-sm:text-primary-foreground! max-sm:hover:bg-primary/90! disabled:opacity-100 disabled:text-muted-foreground max-sm:disabled:bg-muted! max-sm:disabled:text-muted-foreground! sm:static sm:z-auto sm:h-9 sm:w-auto sm:shadow-none"
+          size="control"
+          className="touch-target w-full sm:w-auto"
         >
           {inComparison ? <Check data-icon="inline-start" /> : <GitCompareArrows data-icon="inline-start" />}
           {!inComparison && isFull ? t.compare.maxReached : t.compare.compare}
         </Button>
       </div>
 
-      {plain.length > 0 ? (
-        <>
-          <div className="normal-only"><PlainFigures figures={plain} /></div>
-          <div className="advanced-only"><KeyFigures model={model} ranks={ranks} /></div>
-        </>
-      ) : <KeyFigures model={model} ranks={ranks} />}
+      {plain.length > 0 ? <PlainFigures figures={plain} distributions={distributions} /> : <AnnouncementSummary model={model} />}
+      {/* Les trois chiffres racontés au-dessus ne se répètent pas dans la grille. */}
+      <KeyFigures model={model} ranks={ranks} distributions={distributions} exclude={plain.length > 0 ? PLAIN_KEYS : undefined} />
 
-      {variants.length > 1 && <div className="advanced-only"><ReasoningLevelPicker variants={variants} points={points} currentSlug={model.slug} /></div>}
+      {variants.length > 1 && <ReasoningLevelPicker variants={variants} points={points} currentSlug={model.slug} />}
     </section>
   );
 }

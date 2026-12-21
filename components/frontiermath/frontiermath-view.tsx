@@ -1,10 +1,8 @@
 import { useMemo, type ReactNode } from "react";
-import { Trophy } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
-import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
-import { PageCat } from "@/components/diorama/page-cat";
+import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge, ShowMoreRows, usePagedRows } from "@/components/benchmark-page";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Badge } from "@/components/ui/badge";
@@ -58,6 +56,7 @@ export function FrontierMathView({
     () => selectFrontierMathRows(allRows, { query: search.q ?? "", sort, searchText: (row) => data.catalog[row.id]?.name ?? "" }),
     [allRows, search.q, sort, data.catalog],
   );
+  const paged = usePagedRows(rows);
 
   const source = { href: FRONTIERMATH_SOURCE_URL, label: copy.viewOnSource };
   const tierControl = (
@@ -75,9 +74,9 @@ export function FrontierMathView({
   if (allRows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={<PageCat kind="frontiermath" />} logo="epochAi" title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader logo="epochAi" title={copy.title} description={copy.description} source={source} />
         {data.tiers.tiers_1_3.length + data.tiers.tier_4.length > 0 && tierControl}
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -93,7 +92,7 @@ export function FrontierMathView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={<PageCat kind="frontiermath" />} logo="epochAi" title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo="epochAi" title={copy.title} description={copy.description} source={source} summary={summary} />
 
       <div className="flex flex-col items-start gap-2">
         <span className="text-xs font-medium text-muted-foreground">{copy.tierLabel}</span>
@@ -140,14 +139,14 @@ export function FrontierMathView({
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 lg:hidden">
-            {rows.map((row) => (
-              <li key={row.id} className="rounded-xl border bg-card p-4">
+            {paged.visible.map((row) => (
+              <li key={row.id} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{ranks.get(row)}</span>
+                  <RankBadge rank={ranks.get(row)} />
                   <ModelProviderIcon provider={getModelLogoKey(data.catalog[row.id]?.slug ?? row.model, data.catalog[row.id]?.creatorSlug ?? "")} iconUrl={data.catalog[row.id]?.iconUrl} size={28} />
                   <div className="min-w-0 flex-1">
                     <ModelName row={row} info={data.catalog[row.id]} />
@@ -163,8 +162,8 @@ export function FrontierMathView({
             ))}
           </ol>
 
-          <div className="hidden overflow-clip rounded-xl border bg-card lg:block">
-            <table data-essential="3" className="w-full text-sm">
+          <div className="hidden overflow-clip surface lg:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{`${copy.title} · ${copy.tiers[tier]}`}</caption>
               <thead className="model-table-head">
                 <tr>
@@ -176,10 +175,10 @@ export function FrontierMathView({
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {paged.visible.map((row) => (
                   <tr key={row.id} className="border-b transition-colors duration-150 last:border-b-0 hover:bg-muted/40">
                     <td className="px-4 py-3 text-xs font-semibold tabular-nums text-muted-foreground">
-                      {ranks.get(row) === 1 ? <Trophy aria-label="#1" className="size-4 text-foreground" /> : ranks.get(row)}
+                      <RankBadge rank={ranks.get(row)} />
                     </td>
                     <td className="px-2 py-3">
                       <div className="flex min-w-0 items-center gap-3">
@@ -204,6 +203,8 @@ export function FrontierMathView({
           </div>
         </>
       )}
+
+      <ShowMoreRows paged={paged} />
 
       <BenchmarkDisclosure title={t.benchmarkUi.methodology}>
         <p>{copy.methodDescription}</p>
@@ -238,7 +239,7 @@ function ModelName({ row, info }: { row: FrontierMathRow; info: FrontierMathMode
       ) : (
         <span className="truncate font-medium" title={row.id}>{row.group ?? row.name}</span>
       )}
-      {row.effort && <Badge variant="secondary" className="font-mono text-[10px] uppercase">{row.effort}</Badge>}
+      {row.effort && <Badge variant="secondary" className="text-[11px]">{row.effort}</Badge>}
     </span>
   );
 }

@@ -1,17 +1,15 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { Link, useRouter, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
 import { ExternalLink, Home, RefreshCw } from "@/components/icons";
-import { ErrorScene } from "@/components/diorama/error-scene";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { TitleLetters } from "@/components/title-letters";
 import { Button } from "@/components/ui/button";
 import { ERROR_STATUS, errorKind, isErrorKind, type ErrorKind } from "@/lib/error-kind";
 import { useI18n } from "@/lib/i18n";
 
 const ISSUES_URL = "https://github.com/The0px/benchsift/issues";
 
-/** Full error page: header, an animated scene for the kind of error, then what to do next. */
+/** Full error page: header, the kind of error, then what to do next. */
 export function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => void }) {
   const { t } = useI18n();
   const copy = t.errors[kind];
@@ -24,8 +22,7 @@ export function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => 
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="flex flex-1 items-center" aria-labelledby="error-title">
         <div className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 py-10 text-center sm:px-6 sm:py-14">
-          <ErrorScene kind={kind} />
-          <p className="mt-6 font-mono text-sm font-medium text-muted-foreground">
+          <p className="text-sm font-medium text-muted-foreground">
             {status != null && (
               <>
                 {status} <span aria-hidden="true">·</span>{" "}
@@ -34,7 +31,7 @@ export function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => 
             {copy.status}
           </p>
           <h1 id="error-title" className="mt-2 text-balance text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-            <TitleLetters text={copy.title} />
+            {copy.title}
           </h1>
           <p className="mt-3 max-w-[58ch] text-pretty text-base leading-7 text-muted-foreground">{copy.description}</p>
           <div className="mt-7 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">

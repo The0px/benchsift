@@ -75,6 +75,8 @@ export interface Pricing {
   // New AA fields / Nouveaux champs AA
   price_1m_cache_hit_tokens?: number | null;       // cache hit price
   price_1m_blended_7_2_1?: number | null;          // blended cache:input:output 7:2:1
+  /** The creator's page, when the token prices come from it (lib/creator-prices.ts). */
+  price_source_url?: string;
 }
 
 export interface LLMModel {

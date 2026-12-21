@@ -88,7 +88,7 @@ export function ComparisonTradeoff({
   if (scores.length === 0 || axes.length === 0) return null;
 
   return (
-    <section className="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6" aria-labelledby="comparison-tradeoff-title">
+    <section className="min-w-0 space-y-4 surface p-4 sm:p-6" aria-labelledby="comparison-tradeoff-title">
       <div className="flex flex-col gap-3">
         <div className="min-w-0">
           <h2 id="comparison-tradeoff-title" className="text-base font-semibold">{copy.compareTitle}</h2>

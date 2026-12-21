@@ -4,8 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useI18n } from "@/lib/i18n";
 import {
   AA_TRUSTED_ACCESS_ARTICLE,
-  ANTHROPIC_FABLE_ACCESS_ARTICLE,
-  isClaudeFable5,
+  accessProgram,
   modelAccessRestriction,
   type ModelAccessRestriction,
 } from "@/lib/model-availability";
@@ -43,8 +42,13 @@ export function AccessRestrictionBadge({
   const { t } = useI18n();
   if (!restriction) return null;
   const trusted = restriction === "trusted_access";
-  const label = trusted ? t.card.trustedAccessBadge : compact ? t.card.notPublicBadge : t.card.unavailableBadge;
-  const definition = trusted ? t.glossary.trustedAccess : t.glossary.notPublic;
+  const limited = restriction === "limited_access";
+  const label = trusted
+    ? t.card.trustedAccessBadge
+    : limited
+      ? t.card.limitedAccessBadge
+      : compact ? t.card.notPublicBadge : t.card.unavailableBadge;
+  const definition = trusted ? t.glossary.trustedAccess : limited ? t.glossary.limitedAccess : t.glossary.notPublic;
 
   return (
     <Badge
@@ -80,16 +84,17 @@ export function ModelAvailabilityNotice({
 }: {
   model: Pick<LLMModel, "slug" | "availability_status" | "cyber_index_result">;
 }) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const restriction = modelAccessRestriction(model);
   if (!restriction) return null;
 
   const trusted = restriction === "trusted_access";
-  const isFable = !trusted && isClaudeFable5(model.slug);
+  const program = trusted ? null : accessProgram(model.slug);
+  const programText = program ? t.detail.accessPrograms[program.id] : null;
   const source = trusted
     ? { href: AA_TRUSTED_ACCESS_ARTICLE, label: t.detail.trustedAccessSource }
-    : isFable
-      ? { href: ANTHROPIC_FABLE_ACCESS_ARTICLE, label: t.detail.unavailableSource }
+    : program && programText
+      ? { href: program.article[lang], label: programText.source }
       : null;
 
   return (
@@ -101,14 +106,16 @@ export function ModelAvailabilityNotice({
         <div className="space-y-1.5 text-sm">
           <div className="flex items-center gap-2 font-medium">
             <CheckeredMark className="h-3 w-4" />
-            {trusted ? t.cyber.legend.trustedAccess : t.detail.unavailableTitle}
+            {trusted
+              ? t.cyber.legend.trustedAccess
+              : restriction === "limited_access"
+                ? t.detail.limitedAccessTitle
+                : t.detail.unavailableTitle}
           </div>
           <p className="text-muted-foreground">
             {trusted
               ? t.glossary.trustedAccess
-              : isFable
-                ? t.detail.fableUnavailableDescription
-                : t.detail.unavailableDescription}
+              : (programText?.description ?? t.detail.unavailableDescription)}
           </p>
           {source && (
             <a

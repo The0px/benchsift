@@ -1,0 +1,220 @@
+/* ── Icon motion ──
+   Les icônes dessinées (components/animated-icons.tsx) jouent leur sujet une
+   fois quand on survole, focalise ou presse ce qui les porte. Une seule durée,
+   un seul ressort, des pièces décalées de 70 ms : le jeu reste une famille.
+   Au repos rien ne bouge, et rien du tout sous prefers-reduced-motion. */
+svg[data-anim] {
+  --ia-dur: 780ms;
+  --ia-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ia-out: cubic-bezier(.22, 1, .36, 1);
+  overflow: visible;
+}
+svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
+
+/* Ce qui n'apparaît qu'en jouant. */
+[data-anim="clapper"] [data-a="hit"],
+[data-anim="mic"] [data-a="w1"],
+[data-anim="mic"] [data-a="w2"],
+[data-anim="transcript"] [data-a="caret"] { opacity: 0; }
+
+@keyframes ia-draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
+@keyframes ia-pop { 0% { transform: scale(0); opacity: 0; } 60% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes ia-settle { from { transform: translateY(2.5px); } to { transform: none; } }
+@keyframes ia-grow-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ia-twinkle { 0%, 100% { transform: scale(1); } 40% { transform: scale(0); } 75% { transform: scale(1.35); } }
+@keyframes ia-blink { 0%, 100% { opacity: 0; } 20%, 45% { opacity: 1; } 30%, 60% { opacity: 0; } 70%, 90% { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button, label, summary, [role="button"], [role="tab"], [role="option"]):is(:hover, :focus-visible, :active) svg[data-anim] {
+    /* Texte : le A s'écrit, le a se pose. */
+    &[data-anim="text"] [data-a="A"] { animation: ia-draw 420ms var(--ia-out) both; }
+    &[data-anim="text"] [data-a="bar"] { animation: ia-draw 220ms var(--ia-out) 300ms both; }
+    &[data-anim="text"] [data-a="a"] { animation: ia-pop 460ms var(--ia-spring) 380ms both; }
+
+    /* Image : le soleil se lève, les collines se posent. */
+    &[data-anim="picture"] [data-a="sun"] { animation: ia-sun var(--ia-dur) var(--ia-spring) 120ms both; }
+    &[data-anim="picture"] [data-a="hills"] { animation: ia-settle 520ms var(--ia-spring) both; }
+
+    /* Vidéo : le clap s'ouvre, claque, la planche encaisse. */
+    &[data-anim="clapper"] [data-a="stick"] { transform-box: view-box; transform-origin: 3.5px 10px; animation: ia-clap var(--ia-dur) ease-in-out both; }
+    &[data-anim="clapper"] [data-a="body"] { animation: ia-thud var(--ia-dur) ease-out both; }
+    &[data-anim="clapper"] [data-a="hit"] { animation: ia-hit var(--ia-dur) ease-out both; }
+
+    /* Synthèse vocale : un égaliseur. */
+    &[data-anim="wave"] [data-a] { animation: ia-eq 900ms ease-in-out both; }
+    &[data-anim="wave"] [data-a="b2"] { animation-delay: 70ms; }
+    &[data-anim="wave"] [data-a="b3"] { animation-delay: 140ms; }
+    &[data-anim="wave"] [data-a="b4"] { animation-delay: 210ms; }
+    &[data-anim="wave"] [data-a="b5"] { animation-delay: 280ms; }
+
+    /* Transcription : les lignes s'écrivent, le curseur clignote. */
+    &[data-anim="transcript"] [data-a="l1"] { animation: ia-draw 380ms var(--ia-out) both; }
+    &[data-anim="transcript"] [data-a="l2"] { animation: ia-draw 280ms var(--ia-out) 300ms both; }
+    &[data-anim="transcript"] [data-a="caret"] { animation: ia-blink 900ms linear 480ms both; }
+
+    /* Voix : le micro vibre, la parole sort par ondes. */
+    &[data-anim="mic"] [data-a="cap"] { animation: ia-buzz 540ms linear both; }
+    &[data-anim="mic"] [data-a="w1"] { animation: ia-ripple 620ms var(--ia-out) 2 both; }
+    &[data-anim="mic"] [data-a="w2"] { animation: ia-ripple 620ms var(--ia-out) 140ms 2 both; }
+
+    /* Trophée : la coupe se soulève en oscillant, l'éclat scintille. */
+    &[data-anim="trophy"] [data-a="cup"] { animation: ia-lift var(--ia-dur) var(--ia-out) both; }
+    &[data-anim="trophy"] [data-a="shine"] { animation: ia-twinkle 620ms ease-out 260ms both; }
+
+    /* Lien sortant : la flèche file vers l'extérieur et revient. */
+    &[data-anim="external"] [data-a="arrow"] { animation: ia-escape 560ms var(--ia-out) both; }
+
+    /* Score BenchSift : l'étoile tourne, les petites scintillent. */
+    &[data-anim="sparkle"] [data-a="big"] { animation: ia-spark var(--ia-dur) var(--ia-spring) both; }
+    &[data-anim="sparkle"] [data-a="small"] { animation: ia-twinkle 600ms var(--ia-spring) 140ms both; }
+    &[data-anim="sparkle"] [data-a="dot"] { animation: ia-twinkle 600ms var(--ia-spring) 280ms both; }
+
+    /* Code : les chevrons s'écartent, la barre fait un tour. */
+    &[data-anim="code"] [data-a="l"] { animation: ia-push-l var(--ia-dur) var(--ia-spring) both; }
+    &[data-anim="code"] [data-a="r"] { animation: ia-push-r var(--ia-dur) var(--ia-spring) both; }
+    &[data-anim="code"] [data-a="s"] { animation: ia-turn var(--ia-dur) var(--ia-spring) 70ms both; }
+
+    /* Maths : la courbe se trace, son point se pose. */
+    &[data-anim="curve"] [data-a="curve"] { animation: ia-draw 520ms var(--ia-out) both; }
+    &[data-anim="curve"] [data-a="dot"] { animation: ia-pop 420ms var(--ia-spring) 440ms both; }
+
+    /* Vitesse : l'aiguille part de zéro et dépasse. */
+    &[data-anim="gauge"] [data-a="needle"] { transform-box: view-box; transform-origin: 12px 13.5px; animation: ia-needle var(--ia-dur) var(--ia-spring) both; }
+
+    /* Prix : l'étiquette se balance sur son œillet. */
+    &[data-anim="tag"] [data-a="tag"] { transform-box: view-box; transform-origin: 16.5px 7.5px; animation: ia-swing 900ms ease-out both; }
+
+    /* Sécurité : le bouclier encaisse, la coche se trace. */
+    &[data-anim="shield"] [data-a="shield"] { animation: ia-brace 520ms var(--ia-spring) both; }
+    &[data-anim="shield"] [data-a="check"] { animation: ia-draw 360ms var(--ia-out) 240ms both; }
+
+    /* Retouche : chaque curseur glisse. */
+    &[data-anim="sliders"] [data-a="k1"] { animation: ia-slide-a var(--ia-dur) var(--ia-spring) both; }
+    &[data-anim="sliders"] [data-a="k2"] { animation: ia-slide-b var(--ia-dur) var(--ia-spring) 70ms both; }
+    &[data-anim="sliders"] [data-a="k3"] { animation: ia-slide-a var(--ia-dur) var(--ia-spring) 140ms both; }
+
+    /* Image vers vidéo : le cercle se boucle, la lecture démarre. */
+    &[data-anim="play"] [data-a="ring"] { animation: ia-draw 520ms var(--ia-out) both; }
+    &[data-anim="play"] [data-a="tri"] { animation: ia-start var(--ia-dur) var(--ia-spring) 200ms both; }
+
+    /* Agent vocal : le chemin se trace jusqu'au but. */
+    &[data-anim="route"] [data-a="road"] { animation: ia-draw 560ms var(--ia-out) both; }
+    &[data-anim="route"] [data-a="pin"] { animation: ia-pop 420ms var(--ia-spring) 460ms both; }
+
+    /* Classement : troisième, deuxième, premier, puis l'étoile. */
+    &[data-anim="podium"] [data-a^="p"] { transform-origin: 50% 100%; animation: ia-grow-up 460ms var(--ia-spring) both; }
+    &[data-anim="podium"] [data-a="p2"] { animation-delay: 90ms; }
+    &[data-anim="podium"] [data-a="p1"] { animation-delay: 180ms; }
+    &[data-anim="podium"] [data-a="star"] { animation: ia-pop 420ms var(--ia-spring) 380ms both; }
+
+    /* Comparer : le fléau penche, chaque plateau suit son bras. */
+    &[data-anim="scales"] [data-a="beam"] { transform-box: view-box; transform-origin: 12px 7.5px; animation: ia-beam 900ms ease-in-out both; }
+    &[data-anim="scales"] [data-a="panL"] { animation: ia-pan-l 900ms ease-in-out both; }
+    &[data-anim="scales"] [data-a="panR"] { animation: ia-pan-r 900ms ease-in-out both; }
+
+    /* Exemples : les tirages s'ouvrent en éventail. */
+    &[data-anim="gallery"] [data-a="back"] { animation: ia-fan-back var(--ia-dur) var(--ia-spring) both; }
+    &[data-anim="gallery"] [data-a="front"] { animation: ia-fan-front var(--ia-dur) var(--ia-spring) both; }
+
+    /* Tuiles : elles se posent une à une, la première tourne. */
+    &[data-anim="tiles"] [data-a] { animation: ia-pop 440ms var(--ia-spring) both; }
+    &[data-anim="tiles"] [data-a="t1"] { animation-name: ia-tile-turn; }
+    &[data-anim="tiles"] [data-a="t2"] { animation-delay: 70ms; }
+    &[data-anim="tiles"] [data-a="t3"] { animation-delay: 140ms; }
+    &[data-anim="tiles"] [data-a="t4"] { animation-delay: 210ms; }
+
+    /* Tableau : les lignes se remplissent. */
+    &[data-anim="table"] [data-a="r1"] { animation: ia-draw 340ms var(--ia-out) both; }
+    &[data-anim="table"] [data-a="r2"] { animation: ia-draw 300ms var(--ia-out) 200ms both; }
+
+    /* À propos : le point tombe, le i s'écrit. */
+    &[data-anim="info"] [data-a="dot"] { animation: ia-drop 620ms var(--ia-spring) both; }
+    &[data-anim="info"] [data-a="stem"] { animation: ia-draw 320ms var(--ia-out) 220ms both; }
+
+    /* Avis : trois points qui écrivent. */
+    &[data-anim="chat"] [data-a^="d"] { animation: ia-type 520ms ease-in-out 2 both; }
+    &[data-anim="chat"] [data-a="d2"] { animation-delay: 110ms; }
+    &[data-anim="chat"] [data-a="d3"] { animation-delay: 220ms; }
+
+    /* Café : la vapeur monte. */
+    &[data-anim="coffee"] [data-a="s1"] { animation: ia-steam 900ms var(--ia-out) both; }
+    &[data-anim="coffee"] [data-a="s2"] { animation: ia-steam 900ms var(--ia-out) 180ms both; }
+
+    /* Recherche : la loupe balaie, le reflet tourne. */
+    &[data-anim="search"] [data-a="lens"] { animation: ia-scan var(--ia-dur) ease-in-out both; }
+    &[data-anim="search"] [data-a="glint"] { transform-box: view-box; transform-origin: 10.5px 10.5px; animation: ia-orbit var(--ia-dur) var(--ia-out) both; }
+
+    /* Langue : le globe tourne, ses méridiens passent de face. */
+    &[data-anim="globe"] [data-a="m1"] { animation: ia-meridian 900ms ease-in-out both; }
+    &[data-anim="globe"] [data-a="m2"] { animation: ia-meridian-back 900ms ease-in-out both; }
+
+    /* Export : la flèche descend dans le bac. */
+    &[data-anim="download"] [data-a="arrow"] { animation: ia-deliver var(--ia-dur) var(--ia-spring) both; }
+
+    /* Spéciaux : la clé entre dans la serrure et tourne. */
+    &[data-anim="key"] [data-a="key"] { animation: ia-insert var(--ia-dur) var(--ia-spring) both; }
+    &[data-anim="key"] [data-a="bit"] { transform-box: view-box; transform-origin: 18.5px 12px; animation: ia-unlock var(--ia-dur) ease-in-out both; }
+
+    /* Thèmes : les rayons s'étirent, la lune se balance. */
+    &[data-anim="sun"] [data-a="rays"] { transform-box: view-box; transform-origin: 12px 12px; animation: ia-rays var(--ia-dur) var(--ia-spring) both; }
+    &[data-anim="sun"] [data-a="core"] { animation: ia-brace 520ms var(--ia-spring) both; }
+    &[data-anim="moon"] [data-a="moon"] { animation: ia-rock var(--ia-dur) ease-in-out both; }
+    &[data-anim="moon"] [data-a="s1"] { animation: ia-twinkle 560ms var(--ia-spring) 120ms both; }
+    &[data-anim="moon"] [data-a="s2"] { animation: ia-twinkle 560ms var(--ia-spring) 260ms both; }
+  }
+}
+
+@keyframes ia-sun { from { transform: translateY(7px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ia-clap { 0% { transform: none; } 35% { transform: rotate(-26deg); } 58% { transform: none; } 70% { transform: rotate(-5deg); } 82%, 100% { transform: none; } }
+@keyframes ia-thud { 0%, 57% { transform: none; } 64% { transform: translateY(1px); } 78%, 100% { transform: none; } }
+@keyframes ia-hit { 0%, 56% { opacity: 0; transform: translate(-2px, 1px); } 64% { opacity: 1; } 90%, 100% { opacity: 0; transform: none; } }
+@keyframes ia-eq { 0%, 100% { transform: scaleY(1); } 25% { transform: scaleY(.35); } 50% { transform: scaleY(1.3); } 75% { transform: scaleY(.7); } }
+@keyframes ia-buzz { 0%, 100% { transform: none; } 12%, 37%, 62%, 87% { transform: translateX(-.5px); } 25%, 50%, 75% { transform: translateX(.5px); } }
+@keyframes ia-ripple { 0% { opacity: 0; transform: scale(.7); } 35% { opacity: 1; } 100% { opacity: 0; transform: scale(1.12); } }
+@keyframes ia-spark { from { transform: rotate(-90deg) scale(.7); } to { transform: none; } }
+@keyframes ia-push-l { 0%, 100% { transform: none; } 40% { transform: translateX(-2px); } }
+@keyframes ia-push-r { 0%, 100% { transform: none; } 40% { transform: translateX(2px); } }
+@keyframes ia-turn { from { transform: rotate(-180deg); } to { transform: none; } }
+@keyframes ia-needle { 0% { transform: rotate(-120deg); } 70% { transform: rotate(14deg); } 100% { transform: none; } }
+@keyframes ia-swing { 0%, 100% { transform: none; } 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 68% { transform: rotate(5deg); } 85% { transform: rotate(-2deg); } }
+@keyframes ia-brace { 0% { transform: scale(1); } 35% { transform: scale(.86); } 100% { transform: scale(1); } }
+@keyframes ia-slide-a { 0%, 100% { transform: none; } 40% { transform: translateX(5px); } }
+@keyframes ia-slide-b { 0%, 100% { transform: none; } 40% { transform: translateX(-6px); } }
+@keyframes ia-start { 0% { transform: scale(.6); opacity: .3; } 50% { transform: translateX(1.5px) scale(1.1); opacity: 1; } 100% { transform: none; } }
+@keyframes ia-beam { 0%, 100% { transform: none; } 25% { transform: rotate(-12deg); } 55% { transform: rotate(9deg); } 80% { transform: rotate(-3deg); } }
+@keyframes ia-pan-l { 0%, 100% { transform: none; } 25% { transform: translateY(1.5px); } 55% { transform: translateY(-1.1px); } 80% { transform: translateY(.4px); } }
+@keyframes ia-pan-r { 0%, 100% { transform: none; } 25% { transform: translateY(-1.5px); } 55% { transform: translateY(1.1px); } 80% { transform: translateY(-.4px); } }
+@keyframes ia-fan-back { 0%, 100% { transform: none; } 45% { transform: translate(1.5px, -1px) rotate(10deg); } }
+@keyframes ia-fan-front { 0%, 100% { transform: none; } 45% { transform: translate(-1px, .5px) rotate(-7deg); } }
+@keyframes ia-tile-turn { 0% { transform: scale(0) rotate(-90deg); opacity: 0; } 60% { transform: scale(1.2) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+@keyframes ia-drop { 0% { transform: translateY(-7px); opacity: 0; } 50% { opacity: 1; } 100% { transform: none; } }
+@keyframes ia-type { 0%, 100% { transform: none; } 30% { transform: translateY(-2px); } }
+@keyframes ia-steam { 0% { stroke-dasharray: 1; stroke-dashoffset: 1; transform: translateY(2px); opacity: 0; } 50% { opacity: 1; } 100% { stroke-dasharray: 1; stroke-dashoffset: 0; transform: none; opacity: 1; } }
+@keyframes ia-scan { 0%, 100% { transform: none; } 30% { transform: translate(-1.5px, -1px); } 65% { transform: translate(1.5px, .5px); } }
+@keyframes ia-orbit { from { transform: rotate(-200deg); } to { transform: none; } }
+@keyframes ia-rays { from { transform: rotate(-45deg) scale(.6); opacity: .2; } to { transform: none; opacity: 1; } }
+@keyframes ia-insert { 0% { transform: translateX(-3px); } 40%, 100% { transform: none; } }
+@keyframes ia-unlock { 0%, 40% { transform: scaleY(1); } 70% { transform: scaleY(-1); } 100% { transform: scaleY(1); } }
+@keyframes ia-rock { 0%, 100% { transform: none; } 30% { transform: rotate(-18deg); } 65% { transform: rotate(8deg); } }
+@keyframes ia-meridian { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 50.01% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
+@keyframes ia-meridian-back { 0%, 100% { transform: none; } 50% { transform: translateX(4px) scaleY(.98); opacity: .3; } }
+@keyframes ia-lift { 0%, 100% { transform: none; } 30% { transform: translateY(-2px) rotate(-7deg); } 60% { transform: translateY(-2px) rotate(6deg); } 80% { transform: translateY(-1px) rotate(-2deg); } }
+@keyframes ia-escape { 0%, 100% { transform: none; opacity: 1; } 40% { transform: translate(3px, -3px); opacity: 0; } 41% { transform: translate(-3px, 3px); opacity: 0; } }
+@keyframes ia-deliver { 0% { transform: none; } 30% { transform: translateY(-5px); opacity: 0; } 31% { transform: translateY(-7px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+/* ── Retours d'action ──
+   Ils ne jouent qu'après un geste de l'utilisateur, jamais au chargement :
+   `data-toggled` et `data-bump` ne sont posés qu'après un geste (le `lastChange` de la sélection). */
+@keyframes ia-badge { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); } }
+@keyframes ia-turn-in { from { transform: rotate(-135deg) scale(.4); } to { transform: none; } }
+@keyframes ia-flap { 0% { transform: none; } 45% { transform: translateY(-110%); } 45.01% { transform: translateY(110%); } 100% { transform: none; } }
+.lang-flap { display: inline-flex; overflow: hidden; }
+.lang-flap > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-toggled] svg[data-anim="check"] [data-a="check"] { animation: ia-draw 360ms var(--ia-out, ease-out) both; }
+  [data-toggled] svg[data-anim="plus"] [data-a="plus"] { transform-box: fill-box; transform-origin: center; animation: ia-turn-in 520ms cubic-bezier(.34, 1.56, .64, 1) both; }
+  [data-bump] { animation: ia-badge 420ms cubic-bezier(.34, 1.56, .64, 1); }
+  /* Le code de langue tourne comme un panneau d'affichage, lettre après lettre. */
+  :is(a, button):is(:hover, :focus-visible) .lang-flap > span { animation: ia-flap 520ms cubic-bezier(.22, 1, .36, 1) both; }
+  :is(a, button):is(:hover, :focus-visible) .lang-flap > span + span { animation-delay: 80ms; }
+}

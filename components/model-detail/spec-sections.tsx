@@ -13,11 +13,12 @@ import {
   formatTokens,
 } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { hasPricingData, inputModalities, outputModalities } from "@/lib/model-metrics";
 import type { MetricRank, ModelInsights } from "@/lib/model-insights";
 import { modelKind } from "@/lib/model-kind";
-import { DetailCard, StatRow } from "./detail-primitives";
+import { Label, RankNote } from "./detail-primitives";
 
 type Caps = Partial<LLMModel>;
 
@@ -33,14 +34,39 @@ interface Spec {
   hint?: string;
   value: ReactNode | null | undefined;
   rank?: MetricRank;
-  /** A row for specialists: left out of Normal mode. */
-  technical?: true;
 }
 
-function SpecRows({ specs }: { specs: Spec[] }) {
-  return specs
-    .filter((spec) => spec.value != null && spec.value !== false)
-    .map((spec) => <StatRow key={spec.key} label={spec.label} tooltip={spec.hint} value={spec.value} rank={spec.rank} className={spec.technical ? "advanced-only" : undefined} />);
+/**
+ * Un groupe de la section « Prix et capacités » : titre à gauche, valeurs en
+ * tuiles sur plusieurs colonnes. Les groupes se suivent dans un seul bloc plat.
+ */
+function SpecGroup({ icon: Icon, title, note, specs, after }: { icon: RuneIcon; title: string; note?: string; specs: Spec[]; after?: ReactNode }) {
+  const shown = specs.filter((spec) => spec.value != null && spec.value !== false);
+  if (shown.length === 0 && !after) return null;
+  return (
+    // Le filet du haut sépare deux groupes ; celui du premier glisse sous le bord du bloc, qui le masque.
+    <section className="-mt-px grid gap-3 border-t px-5 py-4 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-8">
+      <header className="flex items-start gap-2.5">
+        <span className="icon-chip size-8" aria-hidden="true"><Icon className="size-4" /></span>
+        <div className="min-w-0 pt-1">
+          <h3 className="text-sm font-semibold tracking-tight">{title}</h3>
+          {note && <p className="text-xs text-muted-foreground">{note}</p>}
+        </div>
+      </header>
+      <div className="min-w-0">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 xl:grid-cols-4">
+          {shown.map((spec) => (
+            <div key={spec.key} className="min-w-0">
+              <dt className="text-xs"><Label label={spec.label} tooltip={spec.hint} /></dt>
+              <dd className="figure mt-0.5 text-sm font-semibold">{spec.value}</dd>
+              {spec.rank && <dd><RankNote rank={spec.rank} /></dd>}
+            </div>
+          ))}
+        </dl>
+        {after}
+      </div>
+    </section>
+  );
 }
 
 /** Formats a present value, or returns null so the row is skipped. */
@@ -69,11 +95,11 @@ function ModalityBadges({ modalities }: { modalities: string[] }) {
   const { t } = useI18n();
   if (!modalities.length) return null;
   return (
-    <span className="flex flex-wrap justify-end gap-1.5">
+    <span className="flex flex-wrap gap-1.5">
       {modalities.map((modality) => {
         const Icon = MODALITY_ICONS[modality];
         return (
-          <span key={modality} className="inline-flex items-center gap-1 rounded-md border bg-muted px-1.5 py-0.5 text-xs font-normal">
+          <span key={modality} className="inline-flex items-center gap-1 rounded-full border bg-muted px-2 py-0.5 text-xs font-normal">
             {Icon && <Icon aria-hidden="true" className="size-3.5" />}
             {t.creator.modalityLabels[modality] ?? modality}
           </span>
@@ -95,36 +121,38 @@ export function CapabilitiesCard({ promise, model }: { promise: Promise<Caps>; m
 
   const specs: Spec[] = [
     { key: "kind", label: t.detail.modelKind, value: t.modelKinds[modelKind(caps)] },
-    { key: "context", label: t.detail.contextWindow, hint: t.glossary.contextWindow, value: when(caps.context_window_tokens, tokens), technical: true },
+    { key: "context", label: t.detail.contextWindow, hint: t.glossary.contextWindow, value: when(caps.context_window_tokens, tokens) },
     // A source that writes 0 here gives no limit: a transcription has no completion tokens.
-    { key: "max-output", label: t.detail.maxOutputTokens, value: when(caps.openrouter_max_completion_tokens || null, tokens), technical: true },
+    { key: "max-output", label: t.detail.maxOutputTokens, value: when(caps.openrouter_max_completion_tokens || null, tokens) },
     { key: "expiry", label: t.detail.deprecationDate, value: caps.openrouter_expiration_date },
     { key: "cutoff", label: t.detail.knowledgeCutoff, hint: t.detail.knowledgeCutoffTooltip, value: caps.knowledge_cutoff },
-    { key: "total", label: t.detail.totalParams, value: when(caps.total_parameters_b, (value) => formatParameters(value, lang)), technical: true },
-    { key: "active", label: t.detail.activeParams, value: when(caps.active_parameters_b, (value) => formatParameters(value, lang)), technical: true },
-    { key: "openness", label: t.detail.opennessIndex, hint: t.detail.opennessTooltip, value: when(caps.openness_index, (value) => `${formatNumber(value, lang, 0)} / 100`), technical: true },
+    { key: "total", label: t.detail.totalParams, value: when(caps.total_parameters_b, (value) => formatParameters(value, lang)) },
+    { key: "active", label: t.detail.activeParams, value: when(caps.active_parameters_b, (value) => formatParameters(value, lang)) },
+    { key: "openness", label: t.detail.opennessIndex, hint: t.detail.opennessTooltip, value: when(caps.openness_index, (value) => `${formatNumber(value, lang, 0)} / 100`) },
     { key: "input", label: t.detail.inputModality, value: input.length ? <ModalityBadges modalities={input} /> : null },
     { key: "output", label: t.detail.outputModality, value: output.length ? <ModalityBadges modalities={output} /> : null },
     { key: "voices", label: t.detail.voices, value: when(voices.length || null, (count) => formatNumber(count, lang, 0)) },
   ];
 
   return (
-    <DetailCard icon={BookOpen} title={t.detail.capabilities} contentClassName="divide-y">
-      <SpecRows specs={specs} />
-      {parameters.length > 0 && (
-        <details className="advanced-only group py-2.5 text-sm">
-          <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-3 rounded-sm text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+    <SpecGroup
+      icon={BookOpen}
+      title={t.detail.capabilities}
+      specs={specs}
+      after={parameters.length > 0 && (
+        <details className="group mt-3 text-sm">
+          <summary className="inline-flex min-h-8 cursor-pointer list-none items-center gap-2 rounded-sm text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
             {t.detail.supportedParameters}
-            <span className="tabular-nums text-foreground">{parameters.length}</span>
+            <span className="figure text-foreground">{parameters.length}</span>
           </summary>
           <div className="disclosure-content mt-2 flex flex-wrap gap-1">
             {parameters.map((parameter) => (
-              <Badge key={parameter} variant="secondary" className="font-mono text-[10px]">{parameter}</Badge>
+              <Badge key={parameter} variant="secondary" className="text-[11px]">{parameter}</Badge>
             ))}
           </div>
         </details>
       )}
-    </DetailCard>
+    />
   );
 }
 
@@ -150,9 +178,7 @@ export function HuggingFaceCard({ promise, model }: { promise?: Promise<Caps>; m
     { key: "providers", label: t.detail.hub.providers, value: providers.length ? providers.join(", ") : null },
   ];
   return (
-    <DetailCard icon={Boxes} title={t.card.huggingface} contentClassName="divide-y">
-      <SpecRows specs={specs} />
-    </DetailCard>
+    <SpecGroup icon={Boxes} title={t.card.huggingface} specs={specs} />
   );
 }
 
@@ -169,9 +195,7 @@ export function PerformanceCard({ model, ranks }: { model: LLMModel; ranks: Mode
   ];
   if (!specs.some((spec) => spec.value != null)) return null;
   return (
-    <DetailCard icon={Zap} title={t.detail.performance} contentClassName="divide-y">
-      <SpecRows specs={specs} />
-    </DetailCard>
+    <SpecGroup icon={Zap} title={t.detail.performance} specs={specs} />
   );
 }
 
@@ -198,14 +222,17 @@ export function PricingCard({ model, ranks }: { model: LLMModel; ranks: ModelIns
       ];
 
   return (
-    <DetailCard
+    <SpecGroup
       icon={DollarSign}
       title={t.detail.pricing}
-      description={unitPrices.length ? undefined : t.detail.pricePerMillion}
-      contentClassName="divide-y"
-    >
-      <SpecRows specs={specs} />
-    </DetailCard>
+      note={unitPrices.length ? undefined : t.detail.pricePerMillion}
+      specs={specs}
+      after={pricing.price_source_url && (
+        <p className="mt-3 text-xs text-muted-foreground">
+          <SourceLink href={pricing.price_source_url} label={t.detail.creatorPrice} />
+        </p>
+      )}
+    />
   );
 }
 
@@ -221,8 +248,6 @@ export function MetaEvalCard({ promise, model }: { promise: Promise<Caps>; model
   ];
   if (!specs.some((spec) => spec.value != null)) return null;
   return (
-    <DetailCard icon={Info} title={t.detail.metaInfo} contentClassName="divide-y">
-      <SpecRows specs={specs} />
-    </DetailCard>
+    <SpecGroup icon={Info} title={t.detail.metaInfo} specs={specs} />
   );
 }

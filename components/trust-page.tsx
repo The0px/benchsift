@@ -1,8 +1,6 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
-import { TitleLetters } from "@/components/title-letters";
 import { useI18n } from "@/lib/i18n";
-import { PageCat } from "@/components/diorama/page-cat";
 
 const CONTACT_EMAIL = "contact@nxtaigen.com";
 
@@ -24,10 +22,9 @@ export function TrustPage({
       >
         <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
           <div className="flex min-w-0 flex-col gap-3">
-            <h1 className="text-3xl font-semibold tracking-tight"><TitleLetters text={copy[kind]} /></h1>
+            <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">{copy[kind]}</h1>
             <p className="text-muted-foreground">{copy[`${kind}Lead`]}</p>
           </div>
-          <PageCat kind="reading" className="page-cat-compact shrink-0 max-sm:order-first max-sm:self-end" />
         </header>
         {sections.map((section) => (
           <section key={section.title} className="flex flex-col gap-2">

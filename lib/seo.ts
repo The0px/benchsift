@@ -5,11 +5,14 @@ export const SITE_NAME = "BenchSift";
 export const SITE_URL = "https://benchsift.nxtaigen.com";
 
 /**
- * Link preview shared by every page; its source is scripts/og-image.html. The
- * name carries the start of the file's SHA-256: networks keep a preview by its
- * address, so a redrawn image needs a new one.
+ * Link preview of every page, one per language; its source is
+ * scripts/og-image.html. Each name carries the start of the file's SHA-256:
+ * networks keep a preview by its address, so a redrawn image needs a new one.
  */
-export const OG_IMAGE = { path: "/og-image-c000e5a8.png", width: 1200, height: 630, alt: "BenchSift: compare AI models on real evidence" };
+export const OG_IMAGES: Record<Locale, { path: string; width: number; height: number; alt: string }> = {
+    en: { path: "/og-image-en-93e74b80.png", width: 1200, height: 630, alt: "BenchSift: compare AI models on real evidence" },
+    fr: { path: "/og-image-fr-9bba722b.png", width: 1200, height: 630, alt: "BenchSift : comparez les modèles d'IA sur des preuves" },
+};
 
 export const DEFAULT_DESCRIPTION =
     "Compare AI models with benchmarks, performance, pricing, coding scores and model capabilities.";
@@ -81,14 +84,15 @@ export function seo({
         { property: "og:url", content: url },
         { property: "og:locale", content: OG_LOCALE[lang] },
         ...LOCALES.filter((locale) => locale !== lang).map((locale) => ({ property: "og:locale:alternate", content: OG_LOCALE[locale] })),
-        { property: "og:image", content: absoluteUrl(OG_IMAGE.path) },
-        { property: "og:image:width", content: String(OG_IMAGE.width) },
-        { property: "og:image:height", content: String(OG_IMAGE.height) },
-        { property: "og:image:alt", content: OG_IMAGE.alt },
+        { property: "og:image", content: absoluteUrl(OG_IMAGES[lang].path) },
+        { property: "og:image:width", content: String(OG_IMAGES[lang].width) },
+        { property: "og:image:height", content: String(OG_IMAGES[lang].height) },
+        { property: "og:image:alt", content: OG_IMAGES[lang].alt },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
-        { name: "twitter:image", content: absoluteUrl(OG_IMAGE.path) },
+        { name: "twitter:image", content: absoluteUrl(OG_IMAGES[lang].path) },
+        { name: "twitter:image:alt", content: OG_IMAGES[lang].alt },
     ];
 
     const jsonLdItems = Array.isArray(jsonLd) ? jsonLd : jsonLd ? [jsonLd] : [];

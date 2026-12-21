@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./icon-motion.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -7,8 +8,8 @@
 }
 /* Phones and tablets navigate with the bottom tab bar; content and focus stay clear of it. */
 @media (max-width: 1023px) {
-  html { scroll-padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
-  body { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
 }
 
 @theme inline {
@@ -31,6 +32,8 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-chart-1-soft: var(--chart-1-soft);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -57,44 +60,38 @@
 }
 
 :root {
-  /* Locally hosted Geist fonts. */
   --font-geist-sans: "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-geist-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  /* Warm cream paper and a near-black ink: cards and rules read as quiet
-     structure, and the one accent is the blue of the pixel art. */
-  --background: #fbfbf8;
-  --foreground: #17172a;
-  --card: #FFFFFF;
-  --card-foreground: #17172a;
-  --popover: #FFFFFF;
-  --popover-foreground: #17172a;
-  --primary: #17172a;
-  --primary-foreground: #fbfbf8;
-  --secondary: #f3f2ec;
-  --secondary-foreground: #17172a;
-  --muted: #f3f2ec;
-  --muted-foreground: oklch(0.47 0.012 280);
-  --accent: #efede5;
-  --accent-foreground: #17172a;
-  /* Stepped accent ramp, sky to navy, for decoration only. */
-  --ramp-1: #a8d5ff;
-  --ramp-2: #5b9dff;
-  --ramp-3: #2f66f0;
-  --ramp-4: #2148c4;
-  --ramp-5: #1a3391;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #e9e7de;
-  --input: #d9d6cb;
-  /* 5.0:1 on the paper. */
-  --ring: #2f66f0;
-  --scrollbar-thumb: #aaa7a1;
-  --scrollbar-thumb-hover: #77736e;
-  --chart-1: oklch(0.54 0.2 262);
-  --chart-1-soft: oklch(0.93 0.04 258);
-  --chart-2: oklch(0.56 0.2 340);
-  --chart-3: oklch(0.68 0.19 72);
-  --chart-4: oklch(0.60 0.22 30);
-  --chart-5: oklch(0.45 0.006 85);
+  /* Fond gris neutre, surfaces blanches, une encre et un bleu : la couleur vient des données. */
+  --background: #f5f6f8;
+  --foreground: #0f1115;
+  --card: #ffffff;
+  --card-foreground: #0f1115;
+  --popover: #ffffff;
+  --popover-foreground: #0f1115;
+  --primary: #0f1115;
+  --primary-foreground: #ffffff;
+  --secondary: #eef0f3;
+  --secondary-foreground: #0f1115;
+  --muted: #eef0f3;
+  /* 6.0:1 sur blanc, 5.5:1 sur le fond. */
+  --muted-foreground: #565c66;
+  --accent: #eef0f3;
+  --accent-foreground: #0f1115;
+  --destructive: #c8312b;
+  --border: #e3e6ea;
+  --input: #d3d7dd;
+  /* 5.2:1 sur blanc. */
+  --ring: #2563eb;
+  --link: #1d4ed8;
+  --scrollbar-thumb: #b4b9c1;
+  --scrollbar-thumb-hover: #858b95;
+  --chart-1: #2563eb;
+  --chart-1-soft: #dbe6fd;
+  --chart-2: #c026d3;
+  --chart-3: #d97706;
+  --chart-4: #dc2626;
+  --chart-5: #6b7280;
   /* Compared models (column markers and chart lines); white text reads on each. */
   --series-1: oklch(0.53 0.15 255);
   --series-2: oklch(0.56 0.15 45);
@@ -113,61 +110,56 @@
   --provider-mistral: oklch(0.55 0.14 75);
   --provider-other: oklch(0.55 0.01 85);
   --radius: 0.625rem;
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: oklch(0.2 0.005 85);
-  --sidebar-primary: oklch(0.22 0.006 85);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.96 0.004 85);
-  --sidebar-accent-foreground: oklch(0.22 0.006 85);
-  --sidebar-border: oklch(0.905 0.004 85);
-  --sidebar-ring: oklch(0.62 0.01 88);
-  /* Motion: one curve and three durations shared by every interaction. */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f1115;
+  --sidebar-primary: #0f1115;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eef0f3;
+  --sidebar-accent-foreground: #0f1115;
+  --sidebar-border: #e3e6ea;
+  --sidebar-ring: #2563eb;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --duration-fast: 140ms;
-  --duration-base: 200ms;
-  --duration-slow: 420ms;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 300ms;
   --site-header-height: calc(3.5rem + 1px);
+  --brand: #2563eb;
+  --brand-foreground: #ffffff;
 }
 
 .dark {
-  --background: #111113;
-  --foreground: #f6f5ef;
-  --card: #18181b;
-  --card-foreground: #f6f5ef;
-  --popover: #18181b;
-  --popover-foreground: #f6f5ef;
-  --primary: #f6f5ef;
-  --primary-foreground: #111113;
-  --secondary: #222226;
-  --secondary-foreground: #f6f5ef;
-  --muted: #222226;
-  --muted-foreground: oklch(0.72 0.008 280);
-  --accent: #26262b;
-  --accent-foreground: #f6f5ef;
-  --ramp-1: #b9deff;
-  --ramp-2: #6aa8ff;
-  --ramp-3: #3f78ff;
-  --ramp-4: #2b59d6;
-  --ramp-5: #2143a8;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: #2a2a2f;
-  --input: #38383e;
-  --ring: #6aa8ff;
-  --scrollbar-thumb: #666461;
-  --scrollbar-thumb-hover: #928e89;
-  --chart-1: oklch(0.72 0.15 258);
-  --chart-1-soft: oklch(0.28 0.06 262);
-  --chart-2: oklch(0.72 0.17 340);
-  --chart-3: oklch(0.77 0.18 72);
-  --chart-4: oklch(0.70 0.20 30);
-  --chart-5: oklch(0.708 0 0);
-  /* Compared models; the dark card colour reads on each. */
+  --background: #0b0c0e;
+  --foreground: #eceef1;
+  --card: #131518;
+  --card-foreground: #eceef1;
+  --popover: #16181c;
+  --popover-foreground: #eceef1;
+  --primary: #eceef1;
+  --primary-foreground: #0b0c0e;
+  --secondary: #1b1e22;
+  --secondary-foreground: #eceef1;
+  --muted: #1b1e22;
+  /* 6.9:1 sur les cartes ; lien 7.9:1. */
+  --muted-foreground: #9aa1ab;
+  --accent: #1f2227;
+  --accent-foreground: #eceef1;
+  --destructive: #f87171;
+  --border: #24272c;
+  --input: #31353b;
+  --ring: #60a5fa;
+  --link: #7cb3fb;
+  --scrollbar-thumb: #4a4f57;
+  --scrollbar-thumb-hover: #6b717b;
+  --chart-1: #60a5fa;
+  --chart-1-soft: #1c2b44;
+  --chart-2: #e879f9;
+  --chart-3: #fbbf24;
+  --chart-4: #f87171;
+  --chart-5: #9ca3af;
   --series-1: oklch(0.76 0.12 255);
   --series-2: oklch(0.78 0.12 50);
   --series-3: oklch(0.78 0.12 158);
   --series-4: oklch(0.76 0.14 322);
-  /* Provider hues for multi-model charts. */
   --provider-anthropic: oklch(0.75 0.14 45);
   --provider-openai: oklch(0.75 0.13 158);
   --provider-google: oklch(0.75 0.15 255);
@@ -179,14 +171,16 @@
   --provider-meta: oklch(0.75 0.14 340);
   --provider-mistral: oklch(0.75 0.14 75);
   --provider-other: oklch(0.75 0.01 85);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar: #131518;
+  --sidebar-foreground: #eceef1;
+  --sidebar-primary: #eceef1;
+  --sidebar-primary-foreground: #0b0c0e;
+  --sidebar-accent: #1f2227;
+  --sidebar-accent-foreground: #eceef1;
+  --sidebar-border: #24272c;
+  --sidebar-ring: #60a5fa;
+  --brand: #60a5fa;
+  --brand-foreground: #0b0c0e;
 }
 
 @layer base {
@@ -223,7 +217,9 @@
   h2,
   h3 {
     text-wrap: balance;
+    letter-spacing: -0.025em;
   }
+  h1 { letter-spacing: -0.04em; }
   p {
     text-wrap: pretty;
   }
@@ -259,967 +255,48 @@ input[type="search"]::-ms-clear {
   contain-intrinsic-size: auto 460px;
 }
 
-/* Page themes (lib/page-theme.ts sets `data-page-theme` on the root). A
-   benchmark page is dressed as the site that publishes it: its paper, ink,
-   rules, corner radius, button shape, type and accent, in light and in dark,
-   as measured on that site. Typefaces are the nearest ones already here or on
-   the reader's system; nothing is copied from the source. A model or creator
-   page keeps BenchSift's dress, tinted with its creator's colour. Each theme
-   also gives three colours, bright, main and deep, for the pixel art, the
-   focus ring and the charts. */
-[data-page-theme="creator"] {
-  --theme-1: color-mix(in oklch, var(--theme-tint) 62%, white);
-  --theme-2: var(--theme-tint);
-  --theme-3: color-mix(in oklch, var(--theme-tint) 72%, black);
-  --background: color-mix(in oklch, var(--theme-2) 4%, #fbfbf8);
-  --secondary: color-mix(in oklch, var(--theme-2) 7%, #f3f2ec);
-  --muted: color-mix(in oklch, var(--theme-2) 7%, #f3f2ec);
-  --accent: color-mix(in oklch, var(--theme-2) 11%, #efede5);
-  --border: color-mix(in oklch, var(--theme-2) 13%, #e9e7de);
-  --input: color-mix(in oklch, var(--theme-2) 16%, #d9d6cb);
-}
-.dark[data-page-theme="creator"] {
-  --background: color-mix(in oklch, var(--theme-2) 5%, #111113);
-  --secondary: color-mix(in oklch, var(--theme-2) 9%, #222226);
-  --muted: color-mix(in oklch, var(--theme-2) 9%, #222226);
-  --accent: color-mix(in oklch, var(--theme-2) 13%, #26262b);
-  --border: color-mix(in oklch, var(--theme-2) 15%, #2a2a2f);
-  --input: color-mix(in oklch, var(--theme-2) 18%, #38383e);
-}
 
-/* Cursor: warm paper, brown-black ink, pill buttons, light tight headings, orange links. */
-[data-page-theme="cursor"] {
-  --theme-1: #ffb38a; --theme-2: #f54e00; --theme-3: #14120b;
-  --background: #f7f7f4; --foreground: #26251e;
-  --card: #fcfcfa; --card-foreground: #26251e; --popover: #fcfcfa; --popover-foreground: #26251e;
-  --primary: #26251e; --primary-foreground: #f7f7f4;
-  --secondary: #ebeae5; --secondary-foreground: #26251e; --muted: #ebeae5; --muted-foreground: #66655f;
-  --accent: #e6e5e0; --accent-foreground: #26251e; --border: #e1e0db; --input: #d0cfc8;
-  --radius: 0.25rem; --heading-weight: 400; --heading-tracking: -0.02em; --button-radius: 999px;
+/* ── Motion ──
+   Only what helps: colours fade on hover, what opens fades in, the choice of a
+   segmented control slides. Nothing arrives, nothing waits. */
+:where(a, button, [role="button"], [role="tab"], [role="switch"], summary, [role="menuitem"], [role="option"]) {
+  transition: color var(--duration-fast) ease-out, background-color var(--duration-fast) ease-out, border-color var(--duration-fast) ease-out, opacity var(--duration-fast) ease-out;
 }
-.dark[data-page-theme="cursor"] {
-  --theme-2: #ff6a24; --theme-3: #72716d;
-  --background: #14120b; --foreground: #edecec;
-  --card: #1b1913; --card-foreground: #edecec; --popover: #1b1913; --popover-foreground: #edecec;
-  --primary: #edecec; --primary-foreground: #14120b;
-  --secondary: #201e18; --secondary-foreground: #edecec; --muted: #201e18; --muted-foreground: #a3a19b;
-  --accent: #29261f; --accent-foreground: #edecec; --border: #2c2a23; --input: #3b3931;
-}
-
-/* Artificial Analysis: grey page, white cards, black ink, serif headings, pill buttons, purple accent. */
-[data-page-theme="aa"] {
-  --theme-1: #ffd400; --theme-2: #8b3dff; --theme-3: #ff7a1f;
-  --background: #f5f5f5; --foreground: #000000;
-  --card: #ffffff; --card-foreground: #000000; --popover: #ffffff; --popover-foreground: #000000;
-  --primary: #000000; --primary-foreground: #ffffff;
-  --secondary: #ebebeb; --secondary-foreground: #000000; --muted: #ebebeb; --muted-foreground: #636363;
-  --accent: #e7e7e7; --accent-foreground: #000000; --border: #e0e0e0; --input: #cfcfcf;
-  --radius: 0.5rem; --button-radius: 999px;
-  --heading-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --heading-weight: 400; --heading-tracking: 0;
-}
-.dark[data-page-theme="aa"] {
-  --theme-2: #9d6bff;
-  --background: #0c0c0d; --foreground: #fafafa;
-  --card: #171718; --card-foreground: #fafafa; --popover: #171718; --popover-foreground: #fafafa;
-  --primary: #fafafa; --primary-foreground: #0c0c0d;
-  --secondary: #212123; --secondary-foreground: #fafafa; --muted: #212123; --muted-foreground: #a6a6a6;
-  --accent: #29292b; --accent-foreground: #fafafa; --border: #2b2b2d; --input: #3d3d40;
-}
-
-/* Datacurve (DeepSWE): pure white, black ink, square corners, tight medium headings, mono labels. */
-[data-page-theme="datacurve"] {
-  --theme-1: #a1a1aa; --theme-2: #52525b; --theme-3: #18181b;
-  --background: #ffffff; --foreground: #0a0a0a;
-  --card: #ffffff; --card-foreground: #0a0a0a; --popover: #ffffff; --popover-foreground: #0a0a0a;
-  --primary: #0a0a0a; --primary-foreground: #ffffff;
-  --secondary: #f5f5f5; --secondary-foreground: #0a0a0a; --muted: #f5f5f5; --muted-foreground: #6b6b6b;
-  --accent: #ededed; --accent-foreground: #0a0a0a; --border: #e5e5e5; --input: #d4d4d4;
-  --radius: 0rem; --button-radius: 0;
-  --heading-weight: 500; --heading-tracking: -0.025em; --label-font: var(--font-geist-mono);
-}
-.dark[data-page-theme="datacurve"] {
-  --theme-1: #71717a; --theme-2: #d4d4d8; --theme-3: #fafafa;
-  --background: #0a0a0a; --foreground: #fafafa;
-  --card: #0f0f0f; --card-foreground: #fafafa; --popover: #0f0f0f; --popover-foreground: #fafafa;
-  --primary: #fafafa; --primary-foreground: #0a0a0a;
-  --secondary: #1c1c1c; --secondary-foreground: #fafafa; --muted: #1c1c1c; --muted-foreground: #a3a3a3;
-  --accent: #262626; --accent-foreground: #fafafa; --border: #262626; --input: #3a3a3a;
-}
-
-/* Cognition (FrontierCode): warm grey paper, serif text under light sans headings, square corners, blue links. */
-[data-page-theme="cognition"] {
-  --theme-1: #8f80ff; --theme-2: #2200ff; --theme-3: #12007a;
-  --background: #f7f6f5; --foreground: #191919;
-  --card: #fbfaf9; --card-foreground: #191919; --popover: #fbfaf9; --popover-foreground: #191919;
-  --primary: #191919; --primary-foreground: #f7f6f5;
-  --secondary: #edeceb; --secondary-foreground: #191919; --muted: #edeceb; --muted-foreground: #666564;
-  --accent: #e6e5e3; --accent-foreground: #191919; --border: #dcdbd9; --input: #c9c8c5;
-  --radius: 0rem; --button-radius: 0;
-  --body-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --heading-font: "Geist", ui-sans-serif, system-ui, sans-serif; --heading-weight: 400; --heading-tracking: -0.02em;
-}
-.dark[data-page-theme="cognition"] {
-  --theme-2: #6a55ff; --theme-3: #b3a8ff;
-  --background: #131312; --foreground: #f2f1ef;
-  --card: #1a1a19; --card-foreground: #f2f1ef; --popover: #1a1a19; --popover-foreground: #f2f1ef;
-  --primary: #f2f1ef; --primary-foreground: #131312;
-  --secondary: #232322; --secondary-foreground: #f2f1ef; --muted: #232322; --muted-foreground: #a5a4a1;
-  --accent: #2b2b29; --accent-foreground: #f2f1ef; --border: #30302e; --input: #42423f;
-}
-
-/* Epoch AI (FrontierMath): white page, teal pill buttons with deep teal text, bold headings. */
-[data-page-theme="epoch"] {
-  --theme-1: #35cdb7; --theme-2: #1a9c8b; --theme-3: #0f4046;
-  --background: #ffffff; --foreground: #111c1e;
-  --card: #ffffff; --card-foreground: #111c1e; --popover: #ffffff; --popover-foreground: #111c1e;
-  --primary: #74f0e0; --primary-foreground: #033841;
-  --secondary: #f1f3f4; --secondary-foreground: #111c1e; --muted: #f1f3f4; --muted-foreground: #566265;
-  --accent: #e2f6f3; --accent-foreground: #033841; --border: #dfe4e5; --input: #cad2d4;
-  --radius: 0.75rem; --button-radius: 999px; --heading-weight: 600; --heading-tracking: -0.01em;
-}
-.dark[data-page-theme="epoch"] {
-  --theme-2: #35cdb7; --theme-3: #8fe6d8;
-  --background: #071c1f; --foreground: #eef7f6;
-  --card: #0c2a2e; --card-foreground: #eef7f6; --popover: #0c2a2e; --popover-foreground: #eef7f6;
-  --secondary: #11343a; --secondary-foreground: #eef7f6; --muted: #11343a; --muted-foreground: #9fb8bb;
-  --accent: #163f45; --accent-foreground: #eef7f6; --border: #1c454b; --input: #2a5961;
-}
-
-/* Nous Research (Hermes Index): electric blue ink on pale grey, blue buttons, its own Oswald headings
-   and Mona Sans text, mono labels. */
-[data-page-theme="nous"] {
-  --theme-1: #8c90ff; --theme-2: #0000f2; --theme-3: #000091;
-  --background: #f2f2f2; --foreground: #000091;
-  --card: #fafafa; --card-foreground: #000091; --popover: #fafafa; --popover-foreground: #000091;
-  --primary: #0000f2; --primary-foreground: #f2f2f2;
-  --secondary: #e4e4ee; --secondary-foreground: #000091; --muted: #e4e4ee; --muted-foreground: #55558c;
-  --accent: #d9d9ec; --accent-foreground: #000091; --border: #c9c9e0; --input: #b3b3d3;
-  --radius: 0.1875rem; --button-radius: 3px;
-  --body-font: "Mona Sans", "Geist", ui-sans-serif, system-ui, sans-serif;
-  --heading-font: Oswald, "Geist", ui-sans-serif, system-ui, sans-serif;
-  --heading-weight: 300; --heading-tracking: -0.01em;
-  --label-font: var(--font-geist-mono); --label-case: uppercase;
-}
-.dark[data-page-theme="nous"] {
-  --theme-2: #7376ff; --theme-3: #aeb1ff;
-  --background: #19192f; --foreground: #fafaff;
-  --card: #20203b; --card-foreground: #fafaff; --popover: #20203b; --popover-foreground: #fafaff;
-  --primary: #fafaff; --primary-foreground: #0000f2;
-  --secondary: #272746; --secondary-foreground: #fafaff; --muted: #272746; --muted-foreground: #b4b4d6;
-  --accent: #2e2e52; --accent-foreground: #fafaff; --border: #34345a; --input: #46466f;
-}
-
-/* Android Developers (Android Bench): white page, Google grey ink, round cards, green pill buttons. */
-[data-page-theme="android"] {
-  --theme-1: #a8dab5; --theme-2: #34a853; --theme-3: #0d652d;
-  --background: #ffffff; --foreground: #202124;
-  --card: #ffffff; --card-foreground: #202124; --popover: #ffffff; --popover-foreground: #202124;
-  --primary: #188038; --primary-foreground: #ffffff;
-  --secondary: #f1f3f4; --secondary-foreground: #202124; --muted: #f8f9fa; --muted-foreground: #5f6368;
-  --accent: #e6f4ea; --accent-foreground: #0d652d; --border: #dadce0; --input: #bdc1c6;
-  --radius: 0.875rem; --button-radius: 999px; --heading-weight: 600; --heading-tracking: -0.012em;
-}
-.dark[data-page-theme="android"] {
-  --theme-2: #3fbb63; --theme-3: #a8dab5;
-  --background: #131314; --foreground: #e3e3e3;
-  --card: #1e1f20; --card-foreground: #e3e3e3; --popover: #1e1f20; --popover-foreground: #e3e3e3;
-  --primary: #81c995; --primary-foreground: #0a3818;
-  --secondary: #282a2c; --secondary-foreground: #e3e3e3; --muted: #232527; --muted-foreground: #9aa0a6;
-  --accent: #1c3a27; --accent-foreground: #c4eed0; --border: #3c4043; --input: #5f6368;
-}
-
-/* Hugging Face (Open ASR Leaderboard): white page, black ink, its cool greys, rounded buttons, the yellow and
-   amber of its mark, the amber deepened on white so links stay legible. The ink and the field rules are kept
-   neutral, as the accent is mixed with them: a grey with a blue cast would pull it towards pink. */
-[data-page-theme="huggingface"] {
-  --theme-1: #ffd21e; --theme-2: #e17100; --theme-3: #7b3306;
-  --background: #ffffff; --foreground: #000000;
-  --card: #ffffff; --card-foreground: #000000; --popover: #ffffff; --popover-foreground: #000000;
-  --primary: #101828; --primary-foreground: #ffffff;
-  --secondary: #f3f4f6; --secondary-foreground: #101828; --muted: #f3f4f6; --muted-foreground: #4a5565;
-  --accent: #e5e7eb; --accent-foreground: #101828; --border: #e5e7eb; --input: #d4d4d4;
-  --radius: 0.5rem; --button-radius: 0.5rem; --heading-weight: 600; --heading-tracking: -0.01em;
-}
-.dark[data-page-theme="huggingface"] {
-  --theme-2: #ff9d00; --theme-3: #fee685;
-  --background: #0b0f19; --foreground: #e6e6e6;
-  --card: #101828; --card-foreground: #e6e6e6; --popover: #101828; --popover-foreground: #e6e6e6;
-  --primary: #f3f4f6; --primary-foreground: #0b0f19;
-  --secondary: #1e2939; --secondary-foreground: #e6e6e6; --muted: #1e2939; --muted-foreground: #99a1af;
-  --accent: #364153; --accent-foreground: #e6e6e6; --border: #1e2939; --input: #4d4d4d;
-}
-
-/* Arena (LMArena): the cream paper and near-black line of its column mark, nothing else: a monochrome
-   page with serif headings. Its site refuses automated readers, so the dress is read from the mark. */
-[data-page-theme="lmarena"] {
-  --theme-1: #a8a8a0; --theme-2: #55554e; --theme-3: #202018;
-  --background: #f8f8f0; --foreground: #202018;
-  --card: #fcfcf7; --card-foreground: #202018; --popover: #fcfcf7; --popover-foreground: #202018;
-  --primary: #202018; --primary-foreground: #f8f8f0;
-  --secondary: #eeeee4; --secondary-foreground: #202018; --muted: #eeeee4; --muted-foreground: #66665e;
-  --accent: #e7e7dc; --accent-foreground: #202018; --border: #e0e0d4; --input: #cfcfc2;
-  --radius: 0.375rem; --button-radius: 0.375rem;
-  --heading-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
-  --heading-weight: 500; --heading-tracking: -0.01em;
-}
-.dark[data-page-theme="lmarena"] {
-  --theme-1: #77776f; --theme-2: #c9c9bf; --theme-3: #f8f8f0;
-  --background: #161613; --foreground: #f8f8f0;
-  --card: #1d1d19; --card-foreground: #f8f8f0; --popover: #1d1d19; --popover-foreground: #f8f8f0;
-  --primary: #f8f8f0; --primary-foreground: #161613;
-  --secondary: #262621; --secondary-foreground: #f8f8f0; --muted: #262621; --muted-foreground: #a8a8a0;
-  --accent: #2e2e28; --accent-foreground: #f8f8f0; --border: #31312b; --input: #44443c;
-}
-
-/* ARC Prize (ARC-AGI): off-black and off-white, magenta, square corners, mono labels in capitals. Its
-   site is dark only; by day the same inks are turned over, the magenta deepened to stay legible. */
-[data-page-theme="arcprize"] {
-  --theme-1: #ff5fae; --theme-2: #ab3470; --theme-3: #0e0c0c;
-  --background: #f1efed; --foreground: #0e0c0c;
-  --card: #f8f7f5; --card-foreground: #0e0c0c; --popover: #f8f7f5; --popover-foreground: #0e0c0c;
-  --primary: #0e0c0c; --primary-foreground: #e3e1df;
-  --secondary: #e3e1df; --secondary-foreground: #0e0c0c; --muted: #e3e1df; --muted-foreground: #615d5a;
-  --accent: #dad7d4; --accent-foreground: #0e0c0c; --border: #d2cfcc; --input: #bebab6;
-  --radius: 0rem; --button-radius: 0;
-  --heading-weight: 600; --heading-tracking: -0.015em;
-  --label-font: var(--font-geist-mono); --label-case: uppercase;
-}
-.dark[data-page-theme="arcprize"] {
-  --theme-2: #e53aa3; --theme-3: #ff5fae;
-  --background: #0e0c0c; --foreground: #e3e1df;
-  --card: #161313; --card-foreground: #e3e1df; --popover: #161313; --popover-foreground: #e3e1df;
-  --primary: #e3e1df; --primary-foreground: #0e0c0c;
-  --secondary: #1f1b1b; --secondary-foreground: #e3e1df; --muted: #1f1b1b; --muted-foreground: #a39f9c;
-  --accent: #292424; --accent-foreground: #e3e1df; --border: #2c2727; --input: #403939;
-}
-
-/* MathArena: white page, near-black ink, cool blue-grey rules, its deep blue on links and bars. */
-[data-page-theme="matharena"] {
-  --theme-1: #7fa8e6; --theme-2: #0a4aa7; --theme-3: #0f243e;
-  --background: #ffffff; --foreground: #171717;
-  --card: #ffffff; --card-foreground: #171717; --popover: #ffffff; --popover-foreground: #171717;
-  --primary: #0f243e; --primary-foreground: #ffffff;
-  --secondary: #f7f9fc; --secondary-foreground: #171717; --muted: #f7f9fc; --muted-foreground: #586273;
-  --accent: #e5e8ef; --accent-foreground: #0f243e; --border: #e5e8ef; --input: #d8deea;
-  --radius: 0.5rem; --button-radius: 0.375rem; --heading-weight: 700; --heading-tracking: -0.015em;
-}
-.dark[data-page-theme="matharena"] {
-  --theme-2: #5b93e6; --theme-3: #b5cdf3;
-  --background: #0b1220; --foreground: #f1f4f9;
-  --card: #0f1a2c; --card-foreground: #f1f4f9; --popover: #0f1a2c; --popover-foreground: #f1f4f9;
-  --primary: #f1f4f9; --primary-foreground: #0f243e;
-  --secondary: #16233a; --secondary-foreground: #f1f4f9; --muted: #16233a; --muted-foreground: #9aa8bd;
-  --accent: #1d2d49; --accent-foreground: #f1f4f9; --border: #1f2f4b; --input: #304466;
-}
-
-/* MTEB: the two blues of its mark on the white page and cool greys of the Hugging Face Space that hosts it. */
-[data-page-theme="mteb"] {
-  --theme-1: #38b0e8; --theme-2: #1778c2; --theme-3: #0d4775;
-  --background: #ffffff; --foreground: #0b1620;
-  --card: #ffffff; --card-foreground: #0b1620; --popover: #ffffff; --popover-foreground: #0b1620;
-  --primary: #101828; --primary-foreground: #ffffff;
-  --secondary: #f3f4f6; --secondary-foreground: #101828; --muted: #f3f4f6; --muted-foreground: #4a5565;
-  --accent: #e3f1fb; --accent-foreground: #0d4775; --border: #e5e7eb; --input: #d1d5db;
-  --radius: 0.625rem; --button-radius: 0.5rem; --heading-weight: 600; --heading-tracking: -0.01em;
-}
-.dark[data-page-theme="mteb"] {
-  --theme-2: #38b0e8; --theme-3: #a5dcf7;
-  --background: #0a1119; --foreground: #e6edf3;
-  --card: #0f1924; --card-foreground: #e6edf3; --popover: #0f1924; --popover-foreground: #e6edf3;
-  --primary: #f3f4f6; --primary-foreground: #0a1119;
-  --secondary: #172433; --secondary-foreground: #e6edf3; --muted: #172433; --muted-foreground: #98a6b5;
-  --accent: #14324a; --accent-foreground: #cfeafb; --border: #1b2a3a; --input: #344659;
-}
-
-/* What every theme derives from its three colours. */
-[data-page-theme]:not([data-page-theme="benchsift"]) {
-  --ramp-1: var(--theme-1);
-  --ramp-2: var(--theme-2);
-  --ramp-3: var(--theme-3);
-  --ramp-4: color-mix(in oklch, var(--theme-2) 72%, black);
-  --ramp-5: color-mix(in oklch, var(--theme-2) 50%, black);
-  --ring: color-mix(in oklch, var(--theme-2) 80%, var(--foreground));
-  --chart-1: color-mix(in oklch, var(--theme-2) 80%, var(--foreground));
-  --chart-1-soft: color-mix(in oklch, var(--theme-2) 14%, var(--card));
-  --chart-2: color-mix(in oklch, var(--theme-2) 55%, var(--foreground));
-  --scrollbar-thumb: color-mix(in oklch, var(--theme-2) 35%, var(--input));
-}
-/* Type and shapes of a dressed page. */
-[data-page-theme] { --font-geist-sans: var(--body-font, "Geist", ui-sans-serif, system-ui, -apple-system, sans-serif); }
-[data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) :is(h1, h2, h3) {
-  font-family: var(--heading-font, inherit);
-  font-weight: var(--heading-weight, 600);
-  letter-spacing: var(--heading-tracking, -0.01em);
-  font-stretch: var(--heading-stretch, normal);
-}
-[data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) [data-slot="button"] { border-radius: var(--button-radius, var(--radius-md)); }
-/* What holds such a button close takes its corners from it, one padding further out:
-   the language offer below 64rem, a pill round its button. Above, it is a card. */
-@media (max-width: 63.99rem) { [data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) [data-language-suggestion] { border-radius: calc(var(--button-radius, var(--radius-md)) + 0.375rem); } }
-[data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) th {
-  font-family: var(--label-font, inherit);
-  text-transform: var(--label-case, none);
-}
-/* The source's accent on the links of running text. */
-[data-page-theme]:not([data-page-theme="benchsift"], [data-page-theme="creator"]) main p a { color: var(--chart-1); }
-::selection { background: color-mix(in oklch, var(--ramp-2) 32%, transparent); }
-/* Score bars take the page's colour. */
-[data-page-theme]:not([data-page-theme="benchsift"]) .compare-bar { background-color: var(--chart-1); }
-
-/* The 3D scenes (components/diorama): a canvas in a box the page reserves.
-   The colours a scene is painted with are declared here as inks, so the theme,
-   the page's source and a creator's colour reach it like any other element;
-   the engine only reads them (inks.ts). */
-.diorama {
-  display: inline-block;
-  line-height: 0;
-  /* Its box is the page's business alone: the canvas in it, taller than the box, neither sizes it nor needs it positioned. */
-  contain: layout size;
-  /* The five tones of a scene's own hue, light to deep: mixed from one colour, or the blue ramp. */
-  --hue: var(--ramp-3);
-  --ink-h1: color-mix(in oklch, var(--hue) 34%, white);
-  --ink-h2: color-mix(in oklch, var(--hue) 66%, white);
-  --ink-h3: var(--hue);
-  --ink-h4: color-mix(in oklch, var(--hue) 74%, black);
-  --ink-h5: color-mix(in oklch, var(--hue) 50%, black);
-  /* The cat's fur follows the theme (`--cat-fur`, below). */
-  --ink-fur: var(--cat-fur);
-  --ink-eye: #fff3c4;
-  --ink-patch: #8d8fa3;
-  --ink-pink: #ff8fb0;
-  --ink-collar: var(--ramp-2);
-  --ink-bell: #ffd23f;
-  --ink-white: #ffffff;
-  --ink-paper: #f3f0e6;
-  --ink-ink: #1d1d30;
-  --ink-night: #1b1a2a;
-  --ink-metal1: #d3d5e4;
-  --ink-metal2: #a9acc4;
-  --ink-metal3: #7c7f9c;
-  --ink-yellow: #ffd23f;
-  --ink-gold: #f0a000;
-  --ink-red: #ff5a4d;
-  --ink-crimson: #c9241f;
-  --ink-green: #3ddc84;
-  --ink-forest: #1fa35a;
-  --ink-rose: #ff8fb0;
-  --ink-orange: #ff7a1f;
-  --ink-violet: #8b3dff;
-  --ink-sky: #8fd3ff;
-  --ink-wood1: #d9a066;
-  --ink-wood2: #a86f3c;
-}
-.diorama.hue-ramp { --ink-h1: var(--ramp-1); --ink-h2: var(--ramp-2); --ink-h3: var(--ramp-3); --ink-h4: var(--ramp-4); --ink-h5: var(--ramp-5); }
-/* The cat's fur: ink on the light page, chalk on the dark one. Its paw is drawn with it outside the scenes. */
-:root { --cat-fur: #3a3c5c; }
-.dark { --cat-fur: #f6f3ea; }
-.dark .diorama {
-  --ink-eye: #17172a;
-  --ink-collar: var(--ramp-3);
-}
-.diorama.hue-tint { --hue: var(--tint, var(--ramp-3)); }
-.diorama.hue-aa { --hue: #8b3dff; }
-.diorama.hue-datacurve { --hue: color-mix(in oklch, var(--foreground) 42%, var(--background)); }
-.diorama.hue-cognition { --hue: #2200ff; }
-.diorama.hue-epoch { --hue: #35cdb7; }
-.diorama.hue-cursor { --hue: #f54e00; }
-.diorama.hue-nous { --hue: #2626e8; }
-.diorama.hue-android { --hue: #34a853; }
-.diorama.hue-huggingface { --hue: #ff9d00; }
-.diorama.hue-lmarena { --hue: color-mix(in oklch, var(--foreground) 42%, var(--background)); }
-.diorama.hue-arcprize { --hue: #e53aa3; }
-.diorama.hue-matharena { --hue: #0a4aa7; }
-.diorama.hue-mteb { --hue: #2090e0; }
-.dark .diorama.hue-matharena { --hue: #5b93e6; }
-.dark .diorama.hue-aa { --hue: #9d6bff; }
-.dark .diorama.hue-cognition { --hue: #6a55ff; }
-.dark .diorama.hue-cursor { --hue: #ff6a24; }
-.dark .diorama.hue-nous { --hue: #5252ff; }
-.dark .diorama.hue-android { --hue: #3fbb63; }
-/* The scene of a page (page-cat.tsx): its box, larger on larger screens. */
-.page-cat { width: 11.5rem; height: 8.75rem; }
-.page-cat-hero { width: 11rem; height: 9.5rem; }
-@media (width >= 40rem) { .page-cat-hero { width: 19rem; height: 16rem; } }
-@media (width >= 64rem) { .page-cat { width: 15rem; height: 11.5rem; } }
-@media (width >= 80rem) {
-  .page-cat { width: 20rem; height: 15rem; }
-  .page-cat-hero { width: 29rem; height: 24rem; }
-  .page-cat-compact { width: 15rem; height: 11.5rem; }
-}
-/* The scene of an error page (error-scene.tsx), as wide as a phone allows. */
-.error-scene { display: block; width: 100%; max-width: 36rem; aspect-ratio: 2 / 1; }
-/* The footer's wordmark (wordmark.tsx): as wide as the content column. */
-.wordmark { display: block; width: 100%; aspect-ratio: 53 / 13; margin-top: 1.5rem; }
-/* The canvas comes and goes with the scene's place on screen (stage.ts), so the box itself takes the pointer. */
-.diorama canvas { position: absolute; inset: auto 0 0; width: 100%; pointer-events: none; animation: diorama-in 240ms both; }
-@keyframes diorama-in { from { opacity: 0; } }
-/* A canvas that takes over from another showing the same frame, as a scene falls asleep or wakes, is simply there. */
-.diorama canvas[data-swap] { animation: none; }
-.diorama[data-state="on"] { cursor: grab; touch-action: pan-y; }
-.diorama[data-grabbed] { cursor: grabbing; }
-/* Without WebGL there is no scene: its box gives its room back. */
-.diorama[data-state="off"] { display: none; }
-@media print { .diorama { display: none; } }
-
-/* Two hairlines frame the content column on wide screens, behind everything. */
-@media (width >= 84rem) {
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    max-width: 80rem;
-    margin-inline: auto;
-    border-inline: 1px solid var(--border);
-    pointer-events: none;
-  }
-}
-
-/* ── Level of detail ───────────────────────────────────────────────────────
-   Normal is the simple reading of the site, Advanced the complete one
-   (lib/view-mode.tsx writes the choice on <html>). What a mode leaves out
-   stays in the document, so search engines and a later switch find it. */
-:root:not([data-view-mode="advanced"]) .advanced-only,
-:root[data-view-mode="advanced"] .normal-only {
-  display: none !important;
-}
-
-/* A leaderboard in Normal mode keeps its first columns: the rank, who is
-   ranked and the headline score. `data-essential` says how many. */
-:root:not([data-view-mode="advanced"]) table[data-essential="3"] :is(th, td):nth-child(n + 4),
-:root:not([data-view-mode="advanced"]) table[data-essential="4"] :is(th, td):nth-child(n + 5) {
-  display: none;
-}
-
-/* ── Motion ────────────────────────────────────────────────────────────────
-   The page is put together the way its 3D scenes are (components/diorama):
-   what arrives is set down and settles, what is pressed gives and springs
-   back, what opens unfolds from what opened it. How a thing moves is written
-   here, once, and a thing is found by its markup: a new page, a new list or a
-   new control moves like the others without asking for it. lib/motion.ts only
-   decides when, and holds still what is off screen until it is seen. */
-
-/* The eases of the scenes (components/diorama/anim.ts) as CSS curves:
-   back.out(2.2), back.out(1.2), back.out(0.7) and bounce.out. */
-:root {
-  --ease-pop: cubic-bezier(.34, 1.56, .64, 1);
-  --ease-settle: cubic-bezier(.3, 1.25, .5, 1);
-  --ease-click: cubic-bezier(.25, 1.1, .5, 1);
-  --ease-bounce: cubic-bezier(.3, 1.3, .5, 1);
-  --ease-in: cubic-bezier(.4, 0, 1, 1);
-  /* A paw on its way from one thing to the next (lib/motion-detail.ts). */
-  --ease-reach: cubic-bezier(.45, 0, .2, 1);
-  /* A sheet let go: quick off the edge, long to come to rest, and never past it. */
-  --ease-sheet: cubic-bezier(.32, .72, 0, 1);
-}
-@supports (animation-timing-function: linear(0, 1)) {
-  :root {
-    --ease-pop: linear(0, 0.21 4.3%, 0.398 8.7%, 0.563 13.2%, 0.708 17.8%, 0.831 22.4%, 0.933 27.3%, 1.015 32.3%, 1.078 37.5%, 1.116 42%, 1.141 46.8%, 1.153 51.8%, 1.152 57.2%, 1.124 67%, 1.02 89.5%, 1.005 95%, 1);
-    --ease-settle: linear(0, 0.178 4.5%, 0.338 9%, 0.48 13.7%, 0.605 18.4%, 0.713 23.3%, 0.806 28.3%, 0.884 33.5%, 0.946 38.9%, 0.989 43.8%, 1.02 48.9%, 1.041 54.4%, 1.051 60.3%, 1.048 70.2%, 1.008 91%, 1);
-    --ease-click: linear(0, 0.0828 2.3%, 0.1611 4.6%, 0.2365 7%, 0.3074 9.3%, 0.374 11.7%, 0.4377 14.1%, 0.4983 16.5%, 0.5547 18.9%, 0.608 21.4%, 0.6571 23.9%, 0.7031 26.5%, 0.746 29.1%, 0.7856 31.8%, 0.8213 34.4%, 0.8539 37.1%, 0.8838 39.9%, 0.9083 42.5%, 0.9301 45.1%, 0.9659 50.6%, 0.992 56.4%, 1.0087 62.5%, 1.016 68%, 1.0174 74.3%, 1.0023 93.8%, 1);
-    --ease-bounce: linear(0, 0.016 4.5%, 0.062 9%, 0.14 13.6%, 0.249 18.1%, 0.39 22.7%, 0.562 27.3%, 0.765 31.8%, 0.999 36.4%, 0.889 41%, 0.812 45.5%, 0.766 50%, 0.75 54.5%, 0.765 59.1%, 0.812 63.6%, 0.889 68.1%, 1 72.8%, 0.953 77.3%, 0.938 81.8%, 0.953 86.4%, 1 90.9%, 0.984 95.5%, 1);
-  }
-}
-
-/* The turn of a thing among its siblings, counted from nothing: what arrives
-   in a row arrives one after the other. */
-@property --turn { syntax: "<number>"; inherits: false; initial-value: 0; }
-:nth-child(1) { --turn: 0; }
-:nth-child(2) { --turn: 1; }
-:nth-child(3) { --turn: 2; }
-:nth-child(4) { --turn: 3; }
-:nth-child(5) { --turn: 4; }
-:nth-child(6) { --turn: 5; }
-:nth-child(7) { --turn: 6; }
-:nth-child(8) { --turn: 7; }
-:nth-child(9) { --turn: 8; }
-:nth-child(10) { --turn: 9; }
-:nth-child(11) { --turn: 10; }
-:nth-child(n + 12) { --turn: 11; }
-
-/* ── Arriving ──
-   A page is a column of blocks: what stands directly in `main`, or in a plain
-   column directly in it (`flex-col`, a `space-y-*` stack of the steps named
-   below, or its only child). The steps are named one by one: a rule on a part
-   of a class name would restyle everything under any element whose classes
-   change. Each block is set down in its turn, and what stands in it reads
-   `--land-delay` to start with it. Three things are not set down
-   whole, because their parts arrive on their own:
-   - the block that carries the title: the title's letters drop in
-     (components/title-letters.tsx) and what follows the title comes after it;
-   - a set of rows or tiles: the first rows of a list or a table are dealt one
-     by one, the others are there once the last is dealt, and a tile
-     (`.fall-in`) lands and squashes;
-   - the page's subject, which travels there from the list that led to it
-     (lib/motion.ts), and the scene, which has its own story. */
-
-/* How a block, a row, a tile and a badge arrive on BenchSift's own pages. */
-:root {
-  --block-in: arrive-fade 220ms linear, arrive-drop 560ms var(--ease-settle);
-  --row-in: arrive-fade 200ms linear, arrive-deal 420ms var(--ease-settle);
-  --tile-in: arrive-fade 200ms linear, land-drop 640ms var(--ease-bounce), land-squash 640ms ease-in-out;
-  --badge-in: arrive-fade 160ms linear, arrive-pop 460ms var(--ease-pop);
-}
-/* On a themed page they arrive as its source's site moves (lib/page-theme.ts). */
-[data-page-motion="rise"] {
-  --block-in: enter-rise 560ms cubic-bezier(0, 0, .2, 1);
-  --row-in: enter-rise-near 420ms cubic-bezier(0, 0, .2, 1);
-  --tile-in: enter-rise 560ms cubic-bezier(0, 0, .2, 1);
-}
-[data-page-motion="slide"] {
-  --block-in: enter-slide 520ms cubic-bezier(.165, .84, .44, 1);
-  --row-in: enter-slide-near 400ms cubic-bezier(.165, .84, .44, 1);
-  --tile-in: enter-slide 520ms cubic-bezier(.165, .84, .44, 1);
-}
-[data-page-motion="pop"] {
-  --block-in: enter-swell 460ms ease-out;
-  --row-in: enter-swell 380ms ease-out;
-  --tile-in: enter-pop 460ms ease-out;
-}
-[data-page-motion="flicker"] {
-  --block-in: enter-flicker 500ms steps(1, end);
-  --row-in: enter-flicker 360ms steps(1, end);
-  --tile-in: enter-flicker 500ms steps(1, end);
-}
-@keyframes arrive-fade { from { opacity: 0; } }
-@keyframes arrive-drop { from { transform: translateY(-20px); } }
-@keyframes arrive-deal { from { transform: translateY(-9px); } }
-@keyframes arrive-pop { from { scale: .4; } }
-@keyframes arrive-wait { from { visibility: hidden; } }
-@keyframes land-drop { from { translate: 0 -34px; } }
-@keyframes land-squash {
-  0%, 34% { scale: 1 1; }
-  42% { scale: 1.012 .955; }
-  56% { scale: .996 1.012; }
-  70% { scale: 1 1; }
-  77% { scale: 1.004 .986; }
-  88%, 100% { scale: 1 1; }
-}
-@keyframes enter-rise { from { opacity: 0; transform: translateY(18px); } }
-@keyframes enter-rise-near { from { opacity: 0; transform: translateY(8px); } }
-@keyframes enter-slide { from { opacity: 0; transform: translateX(-24px); } }
-@keyframes enter-slide-near { from { opacity: 0; transform: translateX(-12px); } }
-@keyframes enter-swell { from { opacity: 0; transform: scale(.985); } }
-@keyframes enter-pop { 0% { opacity: 0; transform: scale(.86); } 70% { opacity: 1; transform: scale(1.03); } 100% { opacity: 1; transform: none; } }
-/* The paw that carries out a change of the level of detail (lib/motion-detail.ts moves it): the cat's own, in
-   its fur. It is placed by the tip of its toes, and its arm trails off towards the corner it reaches in from.
-   Its edge is the page's ground, so it stands out on whatever it passes over. */
-.paw { --paw-edge: #fbfaf7; --paw-line: color-mix(in oklch, var(--cat-fur) 64%, white); position: fixed; top: 0; left: 0; z-index: 70; width: 46px; height: 58px; margin: -3px 0 0 -23px; pointer-events: none; filter: drop-shadow(0 4px 7px rgb(0 0 0 / .3)); }
-.dark .paw { --paw-edge: #17171f; --paw-line: color-mix(in oklch, var(--cat-fur) 70%, black); }
-/* The marks its claws leave across the page, in the page's own ink: under the paw, over everything else. */
-.paw-marks { position: fixed; inset: 0; z-index: 69; pointer-events: none; color: var(--foreground); filter: drop-shadow(0 1px 0 color-mix(in oklch, var(--background) 70%, transparent)); }
-.paw-marks > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.paw > svg { display: block; width: 100%; height: 100%; rotate: -34deg; transform-origin: 50% 6%; }
-@keyframes enter-flicker { 0% { opacity: 0; } 20% { opacity: .9; } 35% { opacity: .25; } 55% { opacity: 1; } 70% { opacity: .6; } 100% { opacity: 1; } }
-
-@media (prefers-reduced-motion: no-preference) {
-  /* A column in `main` passes its own turn on to its blocks, */
-  #main-content > :is(div, article):is(.flex-col, .space-y-4, .space-y-6, .space-y-8, .space-y-10, .space-y-12, :only-child) { --column-delay: calc(var(--turn) * 70ms); }
-  /* What comes after the title block waits for the title, and what comes after a column for the column's
-     first blocks. Each rule says where a thing stands before what it comes after: begun with "after…", it
-     would be tried on every element of the page against every sibling before it, row by row down a list. */
-  :is(#main-content > *, :is(#main-content > * > *):is(:is(div, article):is(.flex-col, .space-y-4, .space-y-6, .space-y-8, .space-y-10, .space-y-12, :only-child) > *)):is(:is(h1, :has(h1:not([data-subject]))) ~ *) { --title-wait: 240ms; }
-  :is(#main-content > *):is(:is(div, article):is(.flex-col, .space-y-4, .space-y-6, .space-y-8, .space-y-10, .space-y-12, :only-child) ~ *) { --column-wait: 210ms; }
-
-  /* Blocks. A rule with no element or class of its own is tried on every element of the page, so each
-     starts with the test that sends most of them away at once: how far the thing stands from `main`. */
-  :is(#main-content > *):not(:is(div, article):is(.flex-col, .space-y-4, .space-y-6, .space-y-8, .space-y-10, .space-y-12, :only-child), .diorama, .fixed, .animate-pulse),
-  :is(#main-content > * > *):is(:is(div, article):is(.flex-col, .space-y-4, .space-y-6, .space-y-8, .space-y-10, .space-y-12, :only-child) > *):not(.diorama, .fixed, .animate-pulse) {
-    --block-delay: calc(var(--column-delay, 0ms) + var(--column-wait, 0ms) + var(--title-wait, 0ms) + var(--turn) * 70ms);
-    --land-delay: var(--block-delay);
-    /* An empty word in the blocks whose rows are dealt (see "Rows" below). */
-    --deals: ;
-    animation: var(--block-in);
-    animation-delay: var(--block-delay);
-    animation-fill-mode: backwards;
-
-    /* A set of rows or tiles stays where it is, its frame fading in under them, and what only holds the scene is left to it. */
-    &:is(ul, ol, dl, table),
-    &:has(> :is(ul, ol, dl, table):only-child, > .fall-in) { animation: arrive-fade 220ms linear var(--block-delay) backwards; }
-    &:has(> .diorama:only-child) { animation: none; }
-    /* A transform would carry off what is pinned to the screen inside it, and the subject is on its way from a list: these only fade in. */
-    &:has(.fixed, [data-subject]) { animation: arrive-fade 220ms linear var(--block-delay) backwards; }
-
-    /* The title block: its parts arrive, not the block, and its lists come with what holds them. */
-    &:is(h1, :has(h1:not([data-subject]))) {
-      --after-title: 150ms;
-      --deals: initial;
-      animation: none;
-    }
-  }
-
-  /* What stands in a block is found without looking for its block: by what it is, by what stands next to
-     it, and by what its block hands down (`--block-delay`, `--deals`). Looking for the block from each thing
-     is a climb per element, and hanging a thing on what its block holds (`&:has(…) *`) has the whole block
-     restyled at every element the page adds. None of these is a block itself. */
-  /* The badge before the title pops, */
-  #main-content :is(svg, img, :is(span, div):has(svg, img):not(:has(p, a, button, .diorama))):is(:has(~ h1:not([data-subject])), :has(~ * > h1:not([data-subject])), :has(~ * > * > h1:not([data-subject])), h1:not([data-subject]) > :has(~ .title-letters)):not(#main-content > *, :is(#main-content > * > *):is(:is(div, article):is(.flex-col, .space-y-4, .space-y-6, .space-y-8, .space-y-10, .space-y-12, :only-child) > *)) {
-    animation: var(--badge-in);
-    animation-delay: var(--block-delay);
-    animation-fill-mode: backwards;
-  }
-  /* and what follows the title, at any depth of its block, comes after it: the first twelve at each depth,
-     so that a long list is not searched for a title row after row. */
-  #main-content :is(h1:not([data-subject]), :has(h1:not([data-subject]))) ~ :nth-child(-n + 12):not(#main-content > *, :is(#main-content > * > *):is(:is(div, article):is(.flex-col, .space-y-4, .space-y-6, .space-y-8, .space-y-10, .space-y-12, :only-child) > *), .diorama, :has(.diorama, > .fall-in, .fixed), .fixed) {
-    --land-delay: calc(var(--block-delay) + var(--after-title) + var(--turn) * 50ms);
-    animation: var(--row-in);
-    animation-delay: var(--land-delay);
-    animation-fill-mode: backwards;
-  }
-
-  /* Rows: the first twelve of a list or a table are dealt. Where `--deals` is not a word (outside the
-     blocks, and in the title block), these declarations are void: no animation, and the delay of what
-     holds the row. */
-  #main-content tr:is(tbody > *):not(.fall-in, :is(li, tr, dl > div) *, :has(> .fall-in)),
-  #main-content li:is(:is(ol, ul) > *):not(.fall-in, :is(li, tr, dl > div) *, :has(> .fall-in)),
-  #main-content div:is(dl > *):not(.fall-in, :is(li, tr, dl > div) *, :has(> .fall-in)) {
-    --land-delay: var(--deals) calc(var(--block-delay) + 90ms + var(--turn) * 32ms);
-    animation: var(--deals) var(--row-in);
-    animation-delay: var(--land-delay);
-    animation-fill-mode: backwards;
-    /* The others are there once the last is dealt: seen at once, they would stand under a list still empty. */
-    &:nth-child(n + 13) { animation: var(--deals) arrive-wait 1ms step-end var(--land-delay) backwards; }
-  }
-
-  /* Tiles land wherever they stand, each in its turn. */
-  #main-content .fall-in {
-    --land-delay: calc(var(--block-delay, 0ms) + var(--after-title, 0ms) + 60ms + var(--turn) * 60ms);
-    transform-origin: 50% 100%;
-    animation: var(--tile-in);
-    animation-delay: var(--land-delay);
-    animation-fill-mode: backwards;
-  }
-  [data-page-motion="pop"] #main-content .fall-in { transform-origin: center; }
-
-  /* What a disclosure holds arrives when it is opened, at once: not unseen while the page arrives. */
-  #main-content details:not([open]) > :not(summary),
-  #main-content details:not([open]) > :not(summary) * { animation: none !important; }
-  #main-content details > :not(summary) { --block-delay: 0ms; --land-delay: 0ms; }
-}
-
-/* A title's letters drop in one after the other and squash as they land. */
-@keyframes letter-land {
-  0% { opacity: 0; translate: 0 -.7em; scale: .96 1.08; animation-timing-function: cubic-bezier(.55, 0, .9, .4); }
-  22% { opacity: 1; }
-  42% { translate: 0 0; scale: 1 1; animation-timing-function: cubic-bezier(.2, .8, .4, 1); }
-  55% { translate: 0 0; scale: 1.06 .86; animation-timing-function: cubic-bezier(.4, 0, .4, 1); }
-  76% { translate: 0 -.025em; scale: .98 1.04; animation-timing-function: ease-in-out; }
-  100% { opacity: 1; translate: 0 0; scale: 1 1; }
-}
-.title-word { display: inline-block; white-space: nowrap; }
-.title-letter { display: inline-block; transform-origin: 50% 88%; }
-
-/* A headline figure's digits roll into place like the wheels of a counter: one
-   full turn each, the first to stop on the left (components/odometer.tsx).
-   Each wheel carries the nine other digits above its own, shown only while it
-   turns. Without motion the figure is plain text. */
-@keyframes wheel-turn { from { translate: 0 900%; } }
-@keyframes wheel-strip { from { opacity: 1; } to { opacity: 0; } }
-/* A score's bar grows from nothing the first time it is seen. */
-@keyframes bar-grow { from { transform: scaleX(0); } }
-
-@media (prefers-reduced-motion: no-preference) {
-  .title-letter { animation: letter-land 560ms linear calc(var(--land-delay, 0ms) + var(--letter) * var(--letter-gap, 30ms)) backwards; }
-
-  /* The window the wheels are seen through: a little taller than the line, at no cost to the layout. */
-  .odometer-wheels { display: inline-block; overflow: clip; padding-block: .1em; margin-block: -.1em; font-variant-numeric: tabular-nums; }
-  .odometer-wheel {
-    display: inline-block;
-    position: relative;
-    animation: wheel-turn 850ms var(--ease-click) calc(var(--land-delay, 0ms) + var(--wheel) * 70ms) backwards;
-  }
-  .odometer-wheel::before {
-    content: var(--strip);
-    position: absolute;
-    inset: auto 0 100%;
-    white-space: pre;
-    text-align: center;
-    opacity: 0;
-    animation: wheel-strip 850ms step-end calc(var(--land-delay, 0ms) + var(--wheel) * 70ms) backwards;
-  }
-  .odometer-wheel[data-digit="0"] { --strip: "1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; }
-  .odometer-wheel[data-digit="1"] { --strip: "2\A 3\A 4\A 5\A 6\A 7\A 8\A 9\A 0"; }
-  .odometer-wheel[data-digit="2"] { --strip: "3\A 4\A 5\A 6\A 7\A 8\A 9\A 0\A 1"; }
-  .odometer-wheel[data-digit="3"] { --strip: "4\A 5\A 6\A 7\A 8\A 9\A 0\A 1\A 2"; }
-  .odometer-wheel[data-digit="4"] { --strip: "5\A 6\A 7\A 8\A 9\A 0\A 1\A 2\A 3"; }
-  .odometer-wheel[data-digit="5"] { --strip: "6\A 7\A 8\A 9\A 0\A 1\A 2\A 3\A 4"; }
-  .odometer-wheel[data-digit="6"] { --strip: "7\A 8\A 9\A 0\A 1\A 2\A 3\A 4\A 5"; }
-  .odometer-wheel[data-digit="7"] { --strip: "8\A 9\A 0\A 1\A 2\A 3\A 4\A 5\A 6"; }
-  .odometer-wheel[data-digit="8"] { --strip: "9\A 0\A 1\A 2\A 3\A 4\A 5\A 6\A 7"; }
-  .odometer-wheel[data-digit="9"] { --strip: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8"; }
-
-  .compare-bar { animation: bar-grow 700ms var(--ease-settle) calc(var(--land-delay, 0ms) + 120ms) backwards; }
-}
-
-/* Trade-off charts: lines draw from the cheapest end, then points and labels settle. */
-@keyframes tradeoff-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes tradeoff-point-in { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
-.tradeoff-series { transition: opacity var(--duration-fast) ease-out; }
-.tradeoff-series[data-dimmed] { opacity: 0.22; }
-.tradeoff-line { stroke-dasharray: 1; }
-.tradeoff-point, .tradeoff-dot { transform-box: fill-box; transform-origin: center; }
-.tradeoff-dot { transition: transform 320ms var(--ease-pop); }
-.tradeoff-dot.is-active { transform: scale(1.45); }
-.tradeoff-point:focus-visible .tradeoff-dot { stroke: var(--ring); stroke-width: 3px; }
-@media (prefers-reduced-motion: no-preference) {
-  .tradeoff-line { animation: tradeoff-draw 640ms var(--ease-out) calc(var(--land-delay, 0ms) + var(--series-delay, 0ms)) backwards; }
-  .tradeoff-point { animation: tradeoff-point-in 320ms var(--ease-pop) calc(var(--land-delay, 0ms) + var(--point-delay, 0ms)) backwards; }
-  .tradeoff-labels { animation: arrive-fade var(--duration-slow) ease-out calc(var(--land-delay, 0ms) + 420ms) backwards; }
-  .tradeoff-tooltip { animation: arrive-fade var(--duration-fast) ease-out; }
-}
-
-/* ── Pressing ──
-   What is pressed gives under the finger and springs back when it is let go:
-   a key shrinks, a row or a card sinks. One list of what changes over time
-   for every control, so none is left to snap. */
-:where(button, [role="button"], [role="tab"], [role="switch"], summary, [role="menuitem"], [role="menuitemcheckbox"], [role="option"], a[data-slot], a:where(.flex, .inline-flex, .grid, .block), .catalog-card) {
-  transition:
-    color var(--duration-fast) ease-out,
-    background-color var(--duration-fast) ease-out,
-    border-color var(--duration-fast) ease-out,
-    box-shadow var(--duration-base) ease-out,
-    opacity var(--duration-fast) ease-out,
-    transform var(--duration-base) var(--ease-out),
-    translate var(--give-time, 380ms) var(--give-ease, var(--ease-pop)),
-    scale var(--give-time, 380ms) var(--give-ease, var(--ease-pop));
-}
-@media (prefers-reduced-motion: no-preference) {
-  /* Going down is quick and straight; coming back is the spring above. */
-  :where(button, [role="button"], [role="tab"], summary, [role="menuitem"], [role="menuitemcheckbox"], [role="option"], a[data-slot], a:where(.flex, .inline-flex, .grid, .block), .catalog-card):where(:not(:disabled, [aria-disabled="true"])):active {
-    --give-time: 80ms;
-    --give-ease: var(--ease-out);
-    scale: .95;
-  }
-  /* What spans a row or a card sinks rather than shrinks. */
-  :where(summary, [role="menuitem"], [role="menuitemcheckbox"], [role="option"], a:where(.flex, .grid, .block), .catalog-card):where(:not(:disabled, [aria-disabled="true"])):active {
-    scale: .985;
-    translate: 0 1px;
-  }
-  /* A switch: its thumb flattens under the finger and overshoots its side. */
-  [data-slot="switch-thumb"] { transition: translate 320ms var(--ease-pop), scale var(--duration-fast) var(--ease-out); }
-  [data-slot="switch"]:active > [data-slot="switch-thumb"] { scale: 1.18 .9; }
-}
-
-/* ── Pointing ──
-   What is pointed at answers: an arrow leans the way it points, a cross
-   turns, the logo of a row or a card is picked up. The icons say which way
-   they point (components/icons.tsx, `data-points`). */
-[data-points], [data-shared="logo"] { transition: translate 360ms var(--ease-pop), rotate 360ms var(--ease-pop), scale 360ms var(--ease-pop); }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="right"] { translate: 3px 0; }
-  :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="left"] { translate: -3px 0; }
-  :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="down"] { translate: 0 2px; }
-  :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="out"] { translate: 1.5px -1.5px; }
-  :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="turn"] { rotate: 90deg; }
-  :where(a, button, summary, [role="menuitem"], li.group):hover [data-points="swap"] { rotate: 180deg; }
-  /* A logo lifts and never grows: grown, whatever frames it (a line that cuts, a round mark) would cut it. */
-  :where(a, tbody tr, li, article, .catalog-card):hover [data-shared="logo"] { translate: 0 -1px; }
-  :where(.truncate) [data-shared="logo"] { translate: none; }
-  .catalog-card:hover { border-color: color-mix(in oklch, var(--foreground) 30%, var(--border)); background-color: color-mix(in oklch, var(--card) 96%, var(--foreground)); box-shadow: 0 10px 26px -20px color-mix(in oklch, var(--foreground) 40%, transparent); translate: 0 -2px; }
-  .info-tip:hover > svg { scale: 1.18; }
-}
-.info-tip > svg { transition: scale 320ms var(--ease-pop); }
-/* BenchSift's mark is a sieve: pointed at, its rows shake once, each against its neighbours. */
-@keyframes sift { 0%, 100% { translate: 0 0; } 25% { translate: 1.5px 0; } 60% { translate: -1.2px 0; } 85% { translate: .5px 0; } }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  a:hover > .brand-mark > path { animation: sift 480ms ease-in-out; }
-  a:hover > .brand-mark > path:nth-child(even) { animation-direction: reverse; animation-delay: 40ms; }
-}
-.catalog-card:focus-within { border-color: var(--ring); }
-/* The glass of a search field tilts towards what is typed. */
-label:focus-within > [data-points="seek"] { rotate: -14deg; scale: 1.12; color: var(--foreground); }
-.site-footer a, .site-footer button { min-height: 36px; display: inline-flex; align-items: center; }
-.site-footer a:hover, .site-footer button:hover { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
-
-/* ── Opening ──
-   What opens unfolds from what opened it, and closes faster than it opened.
-   Radix keeps a closing thing in the page until its animation ends, and what
-   the site opens by itself is kept the same way (components/motion.tsx,
-   `Leaves`): a thing that came in with a movement never just vanishes. */
-@keyframes unfold { from { opacity: 0; scale: .9; } }
-@keyframes fold { to { opacity: 0; scale: .96; } }
-@keyframes unfold-item { from { opacity: 0; translate: 0 -6px; } }
-@keyframes sheet-up { from { transform: translateY(100%); } }
-@keyframes sheet-down { to { transform: translateY(100%); } }
-@keyframes sheet-across { from { transform: translateX(100%); } }
-@keyframes sheet-back { to { transform: translateX(100%); } }
-@keyframes veil-out { to { opacity: 0; } }
-@keyframes float-up { from { opacity: 0; transform: translateY(22px); scale: .96; } }
-@keyframes float-down { to { opacity: 0; transform: translateY(16px); scale: .97; } }
-@keyframes panel-reveal { from { opacity: 0; transform: translateY(-6px); } }
-/* What is on its way out takes no click meant for the page under it. */
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
 :is(.unfolds, .compare-selection-dock, [data-cookie-banner])[data-state="closed"] { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  /* Menus, pickers and hints: out of their trigger, with a small spring. */
-  :is([data-slot="dropdown-menu-content"], [data-slot="select-content"]:not([data-align-trigger="true"]), .unfolds)[data-state="open"],
-  .unfolds:not([data-state]) { animation: unfold 240ms var(--ease-settle); }
-  :is([data-slot="dropdown-menu-content"], [data-slot="select-content"]:not([data-align-trigger="true"]), .unfolds)[data-state="closed"] { animation: fold 110ms var(--ease-in) forwards; }
-  [data-slot="tooltip-content"]:is([data-state="delayed-open"], [data-state="instant-open"]) { animation: unfold 160ms var(--ease-out); }
-  [data-slot="tooltip-content"][data-state="closed"] { animation: fold 90ms var(--ease-in) forwards; }
-  /* The lines of a menu follow it from the top, each in its turn. Every line
-     has one, the last ones together: none stands there before those above it.
-     A group of lines comes as one, so a menu that deals its lines holds them
-     directly. */
-  [data-slot="dropdown-menu-content"][data-state="open"] > * {
-    animation: unfold-item 220ms var(--ease-settle) calc(24ms + var(--turn) * 14ms) backwards;
-  }
-
-  /* A sheet comes the whole way from the edge it is fixed to and goes back
-     into it: it is never seen through, and stops without overshooting. */
-  .catalog-sheet[data-state="open"] { animation: sheet-up 380ms var(--ease-sheet); }
-  .catalog-sheet[data-state="closed"] { animation: sheet-down 220ms var(--ease-in) forwards; }
-  .catalog-nav-sheet[data-state="open"] { animation: sheet-across 380ms var(--ease-sheet); }
-  .catalog-nav-sheet[data-state="closed"] { animation: sheet-back 220ms var(--ease-in) forwards; }
-  /* On a wider screen the bottom sheet is a card under the header, which unfolds like a menu. */
-  @media (min-width: 40rem) {
-    .catalog-sheet:not(.catalog-nav-sheet) { transform-origin: top right; }
-    .catalog-sheet:not(.catalog-nav-sheet)[data-state="open"] { animation: unfold 240ms var(--ease-settle); }
-    .catalog-sheet:not(.catalog-nav-sheet)[data-state="closed"] { animation: fold 110ms var(--ease-in) forwards; }
-  }
-  .catalog-sheet-overlay[data-state="open"] { animation: arrive-fade 260ms ease-out; }
-  .catalog-sheet-overlay[data-state="closed"] { animation: veil-out 200ms var(--ease-in) forwards; }
-
-  /* What floats over the page rises into its corner, and sinks back out of it: the selection dock, the consent card. */
-  .compare-selection-dock[data-state="open"] { animation: float-up 420ms var(--ease-settle); }
-  [data-cookie-banner][data-state="open"] { animation: float-up 520ms var(--ease-settle) 500ms backwards; }
-  :is(.compare-selection-dock, [data-cookie-banner])[data-state="closed"] { animation: float-down 170ms var(--ease-in) forwards; }
-
-  /* Switching detail sections, opening a disclosure, replacing compared results: only the new content comes in. */
-  .detail-panel, .compare-picker { animation: arrive-fade 180ms linear, panel-reveal 300ms var(--ease-settle); }
-  /* A disclosure's content comes in each time it is opened: the browser leaves what a closed one holds
-     unstyled, so only the box around it can tell one opening from the next. */
-  @supports selector(::details-content) {
-    details[open]::details-content { animation: arrive-fade 180ms linear, panel-reveal 300ms var(--ease-settle); }
-  }
-  @supports not selector(::details-content) {
-    .disclosure-content { animation: arrive-fade 180ms linear, panel-reveal 300ms var(--ease-settle); }
-  }
-  .compare-picker { transform-origin: top; }
-  .compare-metrics-enter, .model-grid-empty-refresh { animation: arrive-fade var(--duration-base) ease-out; }
-  .compare-column-fresh { animation: var(--tile-in); transform-origin: 50% 100%; }
+  :is([data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="tooltip-content"], [data-slot="popover-content"], .unfolds, .catalog-sheet, .catalog-sheet-overlay, [data-slot="palette"], [data-slot="palette-overlay"])[data-state="open"],
+  [data-slot="tooltip-content"]:is([data-state="delayed-open"], [data-state="instant-open"]) { animation: fade-in var(--duration-base) ease-out; }
+  :is([data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="tooltip-content"], [data-slot="popover-content"], .unfolds, .catalog-sheet, .catalog-sheet-overlay, [data-slot="palette"], [data-slot="palette-overlay"])[data-state="closed"] { animation: fade-out var(--duration-fast) ease-in forwards; }
 }
-.compare-column-leaving { opacity: 0.25; transition: opacity var(--duration-fast) ease-out; }
-/* What floats at the bottom of the page stands on the consent card while that
-   is shown (its height comes from components/analytics-consent.tsx) and comes
-   down when the card goes: the selection dock, and the offer of the visitor's
-   language where it is a pill above the bottom tabs. `--rest` is how far up
-   each already stands. */
-.compare-selection-dock, [data-language-suggestion] {
-  translate: 0 calc(-1 * max(0px, var(--analytics-banner-height, 0px) - var(--rest)));
-  /* It waits for the card to be out of its way. */
-  transition: translate 380ms var(--ease-settle) 120ms;
-}
+.segmented-indicator { transition: transform var(--duration-base) var(--ease-out), width var(--duration-base) var(--ease-out); }
+
+.tradeoff-series { transition: opacity var(--duration-fast) ease-out; }
+.tradeoff-series[data-dimmed] { opacity: 0.22; }
+.tradeoff-point:focus-visible .tradeoff-dot { stroke: var(--ring); stroke-width: 3px; }
+/* Le halo de la couleur de la carte efface les courbes qui passent sous un nom : assez large pour couvrir un trait de 2 px. */
+.tradeoff-label { paint-order: stroke; stroke: var(--card); stroke-width: 6px; stroke-linejoin: round; stroke-opacity: 1; }
+.compare-column-leaving { opacity: 0.25; }
+.mobile-tab { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.catalog-card:hover { border-color: color-mix(in oklch, var(--foreground) 22%, var(--border)); }
+.catalog-card:focus-within { border-color: var(--ring); }
+.site-footer a:hover, .site-footer button:hover { color: var(--foreground); }
+/* What floats at the bottom stands on the consent card while that is shown. */
+.compare-selection-dock, [data-language-suggestion] { translate: 0 calc(-1 * max(0px, var(--analytics-banner-height, 0px) - var(--rest))); }
 .compare-selection-dock { --rest: 1.5rem; }
-[data-language-suggestion] { --rest: calc(4.75rem + env(safe-area-inset-bottom)); }
+[data-language-suggestion] { --rest: calc(5.75rem + env(safe-area-inset-bottom)); }
 @media (min-width: 64rem) { [data-language-suggestion] { translate: none; } }
-/* A dialog comes out of the middle of the page with its veil. Where the
-   browser can keep a closing one on the page, both go the way they came. */
-dialog { transition: opacity 240ms var(--ease-out), scale 240ms var(--ease-settle); }
-dialog::backdrop { transition: opacity 240ms ease-out; }
-@supports (transition-behavior: allow-discrete) {
-  dialog, dialog::backdrop { opacity: 0; transition: opacity 120ms var(--ease-in), scale 120ms var(--ease-in), overlay 120ms allow-discrete, display 120ms allow-discrete; }
-  dialog { scale: .96; }
-  dialog[open] { opacity: 1; scale: 1; transition: opacity 240ms var(--ease-out), scale 240ms var(--ease-settle), overlay 240ms allow-discrete, display 240ms allow-discrete; }
-  dialog[open]::backdrop { opacity: 1; transition: opacity 240ms ease-out, overlay 240ms allow-discrete, display 240ms allow-discrete; }
-}
-@starting-style {
-  dialog[open] { opacity: 0; scale: .9; }
-  dialog[open]::backdrop { opacity: 0; }
-}
-
-/* ── Changing ──
-   A state that changes is shown changing: a chip appears, an arrow turns
-   over, the highlight of a choice slides to the new one. */
-@keyframes confirm-pop { from { scale: .5; opacity: .4; } }
-@keyframes icon-turn-in { from { opacity: 0; rotate: -90deg; scale: .5; } }
-@keyframes sort-icon-in { from { opacity: 0; transform: translateY(-3px); } }
-@keyframes language-label-in { from { opacity: 0; transform: translateY(60%); } }
-.language-label { display: inline-block; }
-.segmented-indicator { transition: transform 340ms var(--ease-click), width var(--duration-base) var(--ease-out); }
-.compare-bar { transition: transform var(--duration-slow) var(--ease-out); }
-.filter-chip { transition: opacity var(--duration-base) var(--ease-out), scale 320ms var(--ease-pop); }
-@starting-style { .filter-chip { opacity: 0; scale: .8; } }
-@media (prefers-reduced-motion: no-preference) {
-  .language-label { animation: language-label-in var(--duration-base) var(--ease-out); }
-  .selection-button[aria-pressed="true"] > svg, .tab-count { animation: confirm-pop 380ms var(--ease-pop); }
-  .sort-direction-icon { animation: sort-icon-in var(--duration-base) var(--ease-out); }
-  /* The theme's icon turns in when the theme is switched (components/theme-toggle.tsx). */
-  .theme-icon-in { animation: icon-turn-in 460ms var(--ease-pop); }
-}
-/* Bottom tabs: press feedback for touch. */
-.mobile-tab { -webkit-tap-highlight-color: transparent; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.mobile-tab > span:first-child { transition: background-color var(--duration-fast) var(--ease-out), scale 380ms var(--ease-pop); }
-.mobile-tab:active > span:first-child { background-color: var(--muted); scale: .9; transition-duration: var(--duration-fast), 80ms; }
-.mobile-tab:active { scale: 1; translate: none; }
-
-/* ── From page to page ──
-   One page gives way to the next: it fades out, quickly, and the next one
-   fades in after it, so the two are never read through each other. What stays
-   put (the header, the bottom tabs) is carried apart and does not flicker.
-   Between Normal and Advanced (lib/view-mode.tsx) it is the same page read
-   two ways: the readings cross over, and what they share holds still. What
-   the two pages share travels:
-   a model's logo and name go from its row to the head of its page, and back
-   (lib/motion.ts), and the highlight of the bottom tabs slides to the new tab.
-   A language swap loads the other language's page, which crossfades in as a
-   cross-document view transition. The theme switches at once. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-}
-::view-transition-old(root),
-::view-transition-new(root) { mix-blend-mode: normal; }
-html:active-view-transition-type(page)::view-transition-old(root) { animation: page-out 110ms var(--ease-in) both; }
-html:active-view-transition-type(page)::view-transition-new(root) { animation: page-in 260ms var(--ease-out) 90ms both; }
-@keyframes page-out { to { opacity: 0; } }
-@keyframes page-in { from { opacity: 0; } }
-/* The bars every page has stay where they are while the page changes under them. */
-[data-stays="header"] { view-transition-name: site-header; }
-[data-mobile-tabs] { view-transition-name: site-tabs; }
-/* They stay over what travels: a title that was scrolled under the header comes back from under it. */
-::view-transition-group(site-header),
-::view-transition-group(site-tabs) { animation-duration: 200ms; z-index: 1; }
-[data-subject="logo"] { view-transition-name: shared-logo; }
-[data-subject="title"] { view-transition-name: shared-title; }
-.tab-here { view-transition-name: tab-here; }
-/* The highlight passes under the icons on its way: it can only darken the bar
-   in the light theme, and only lighten it in the dark one. */
-::view-transition-group(tab-here) { mix-blend-mode: darken; }
-.dark::view-transition-group(tab-here) { mix-blend-mode: lighten; }
-::view-transition-group(shared-logo),
-::view-transition-group(shared-title),
-::view-transition-group(tab-here) { animation-duration: 420ms; animation-timing-function: var(--ease-click); }
-/* A name keeps its proportions on the way, whatever the two sizes it is set in,
-   and is soon the new one alone: two settings of it do not sit well on each other. */
-::view-transition-old(shared-title),
-::view-transition-new(shared-title) { height: 100%; width: auto; animation-duration: 140ms; }
-
-/* ── Without motion ──
-   Nothing arrives, nothing springs: every state is simply there. A delay
-   would still hold a thing back, so it goes too. */
+/* Sur téléphone et tablette, une seule carte flotte à la fois : la langue attend la réponse au consentement. */
+@media (max-width: 63.99rem) { body:has([data-cookie-banner][data-state="open"]) [data-language-suggestion] { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    scroll-behavior: auto !important;
-    animation-duration: .01ms !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-    transition-delay: 0s !important;
-  }
-  ::view-transition-old(root),
-  ::view-transition-new(root) { animation: none; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
 /* Subset to Latin and the 400-700 weights the interface uses (see public/licenses/NOTICE.txt);
    other characters fall back to the system font. */
 @font-face { font-family: Geist; src: url("/fonts/Geist.woff2") format("woff2"); font-style: normal; font-weight: 400 700; font-display: swap; }
 @font-face { font-family: "Geist Mono"; src: url("/fonts/GeistMono.woff2") format("woff2"); font-style: normal; font-weight: 400 700; font-display: swap; }
-/* The Hermes Index page is set in the faces of Nous Research's site (see public/licenses/NOTICE.txt);
-   a browser fetches them only on that page. */
-@font-face { font-family: "Oswald"; src: url("/fonts/oswald-300-latin.woff2") format("woff2"); font-style: normal; font-weight: 300; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Oswald"; src: url("/fonts/oswald-300-latin-ext.woff2") format("woff2"); font-style: normal; font-weight: 300; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Mona Sans"; src: url("/fonts/mona-sans-latin.woff2") format("woff2"); font-style: normal; font-weight: 400 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Mona Sans"; src: url("/fonts/mona-sans-latin-ext.woff2") format("woff2"); font-style: normal; font-weight: 400 600; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 .skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 100; padding: .75rem 1rem; background: var(--background); color: var(--foreground); border: 2px solid var(--ring); border-radius: .5rem; transform: translateY(-200%); }
 .skip-link:focus { transform: translateY(0); }
 /* Preserve the original brand colors. Only monochrome fallback assets invert. */
@@ -1230,7 +307,6 @@ html:active-view-transition-type(page)::view-transition-new(root) { animation: p
 .aa3d-heat { background-color: color-mix(in oklab, var(--chart-1) calc(var(--heat, 0) * 0.45%), var(--muted)); }
 .aa3d-heat-low { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in oklab, var(--foreground) 14%, transparent) 5px 6px); }
 html:has([data-cookie-banner]) { scroll-padding-bottom: var(--analytics-banner-height, 0px); }
-body:has([data-cookie-banner]) [data-scroll-to-top] { visibility: hidden; }
 @media (pointer: coarse) { footer a, footer button { min-height: 44px; display: inline-flex; align-items: center; } }
 @media (min-width: 1024px) { body:has([data-compare-dock]) .site-footer { padding-bottom: 84px; } }
 /* Keyboard focus never lands behind the selection dock. */
@@ -1245,7 +321,8 @@ body:has([data-cookie-banner]) [data-scroll-to-top] { visibility: hidden; }
   position: sticky;
   top: var(--site-header-height);
   z-index: 5;
-  background: color-mix(in oklch, var(--muted) 30%, var(--card));
+  /* En srgb : un gris sans teinte mélangé en oklch prend la teinte 0, un rouge. */
+  background: color-mix(in srgb, var(--muted) 30%, var(--card));
   box-shadow: inset 0 -1px 0 var(--border);
 }
 
@@ -1274,7 +351,37 @@ body:has([data-cookie-banner]) [data-scroll-to-top] { visibility: hidden; }
   background-size: 6px 6px;
 }
 
-/* The compare dock and the back-to-top button share the bottom-right corner. */
-@media (min-width: 1024px) {
-  body:has([data-compare-dock]) [data-scroll-to-top] { bottom: 6.25rem; }
+
+/* Les valeurs mesurées gardent des chiffres de même largeur pour s'aligner en colonne. */
+.figure { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* Une section de fiche dont le mode Normal masque toutes les cartes disparaît avec son titre. */
+
+/* Sur ordinateur, la navigation est une barre latérale fixe : la page se décale de sa largeur. */
+@media (min-width: 64rem) {
+  .app-shell:has(.app-sidebar) { padding-left: var(--sidebar-width); }
+  body:has(.app-sidebar) :is([data-cookie-banner], [data-language-suggestion]) { margin-left: var(--sidebar-width); }
+}
+:root { --sidebar-width: 15rem; }
+
+/* La surface commune : carte blanche, filet léger et ombre à peine visible ; en sombre, le filet seul. */
+@layer components {
+  .surface {
+    border-radius: var(--radius-xl);
+    border: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+    background: var(--card);
+    box-shadow: 0 1px 2px rgb(15 17 21 / 0.04), 0 2px 8px -2px rgb(15 17 21 / 0.05);
+  }
+  .dark .surface { box-shadow: none; }
+  /* Pastille d'icône des titres de carte : la seule touche de couleur hors des données. */
+  /* Les titres de carte shadcn reçoivent la même pastille d'icône, sans toucher chaque page. */
+  [data-slot="card-title"] > svg:first-child {
+    box-sizing: content-box; flex-shrink: 0; padding: 0.4375rem; border-radius: var(--radius-md);
+    background: var(--chart-1-soft); color: var(--chart-1);
+  }
+  .icon-chip {
+    display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+    width: 2rem; height: 2rem; border-radius: var(--radius-md);
+    background: var(--chart-1-soft); color: var(--chart-1);
+  }
 }

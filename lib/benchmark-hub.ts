@@ -9,7 +9,7 @@ import type { DisplayLang } from "@/lib/format";
 /** Groups of the hub, in display order; every benchmark page belongs to one. */
 export const BENCHMARK_HUB_GROUPS = [
   { key: "coding", hrefs: ["/agents/coding", "/benchmarks/harness-leaderboard", "/benchmarks/deepswe", "/benchmarks/frontiercode", "/benchmarks/cursorbench", "/benchmarks/android-bench"] },
-  { key: "reasoning", hrefs: ["/benchmarks/lmarena", "/benchmarks/arc-agi", "/benchmarks/frontiermath", "/benchmarks/matharena", "/benchmarks/hermes-index", "/benchmarks/decision-index"] },
+  { key: "reasoning", hrefs: ["/benchmarks/benchsift-score", "/benchmarks/lmarena", "/benchmarks/arc-agi", "/benchmarks/frontiermath", "/benchmarks/matharena", "/benchmarks/hermes-index", "/benchmarks/decision-index"] },
   { key: "safety", hrefs: ["/benchmarks/safety", "/benchmarks/cyber", "/benchmarks/openness"] },
   { key: "beyond", hrefs: ["/benchmarks/aa-3d", "/benchmarks/robotics", "/benchmarks/personality", "/benchmarks/open-asr", "/benchmarks/mteb"] },
 ] as const;
@@ -36,6 +36,7 @@ export const BENCHMARK_ADDED_ON: Record<BenchmarkHubHref, string> = {
   "/benchmarks/cyber": "2026-10-08",
   "/benchmarks/frontiercode": "2026-10-13",
   "/benchmarks/decision-index": "2026-10-13",
+  "/benchmarks/benchsift-score": "2026-12-21",
   "/benchmarks/aa-3d": "2026-10-14",
   "/benchmarks/robotics": "2026-10-20",
   "/benchmarks/personality": "2026-11-09",

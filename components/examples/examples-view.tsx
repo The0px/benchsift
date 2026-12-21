@@ -3,8 +3,6 @@ import { AudioLines, ImageIcon } from "@/components/icons";
 import { Link } from "@/components/link";
 import { ExamplesPanel } from "@/components/model-detail/model-examples";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { PageCat } from "@/components/diorama/page-cat";
-import { TitleLetters } from "@/components/title-letters";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { formatNumber } from "@/lib/format";
@@ -24,10 +22,9 @@ export function ExamplesView({ models }: { models: ReadonlyArray<ExampleModel> }
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-      <PageCat kind="examples" className="page-cat-compact shrink-0 self-end sm:order-last" />
       <header className="max-w-3xl min-w-0">
-        <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          <TitleLetters text={t.examples.title} />
+        <h1 className="text-balance text-3xl font-semibold leading-tight sm:text-4xl">
+          {t.examples.title}
         </h1>
         <p className="mt-4 text-base leading-7 text-muted-foreground">{t.examples.lead}</p>
         {models.length > 0 && !allShown && (

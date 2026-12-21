@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { parseCatalogSearch, type CatalogSearch } from "@/lib/catalog-search";
 import { fetchBenchmarkNews, fetchHomeCatalog } from "@/lib/server-fns";
@@ -9,11 +9,8 @@ import { SiteHeader } from "@/components/site-header";
 import { HomeHero } from "@/components/home-hero";
 import { HomeAbout } from "@/components/home-about";
 import { SiteFooter } from "@/components/site-footer";
-import { ScrollToTop } from "@/components/scroll-to-top";
 import { SITE_NAME, localizedUrl, seo, websiteJsonLd } from "@/lib/seo";
 import { translationsFor } from "@/lib/i18n";
-import { homeSummary } from "@/lib/benchmark-summaries";
-import { DataSummary } from "@/components/data-summary";
 import {
   agentDiscoveryLinkHeader,
   homepageMarkdown,
@@ -130,10 +127,6 @@ function HomePage() {
   const { data, preview } = useCompleteHomeCatalog(Route.useLoaderData());
   const { count, latestModels, models, cyberModels, carriedScores } = data;
   const loaded = Route.useLoaderData();
-  const summary = useMemo(
-    () => (loaded.summary ? homeSummary(loaded.summary, loaded.updatedAt ?? null) : null),
-    [loaded.summary, loaded.updatedAt],
-  );
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const updateSearch = useCallback(
@@ -151,13 +144,11 @@ function HomePage() {
           latestModels={latestModels}
           benchmarkNews={loaded.benchmarkNews}
         />
-        {summary && <DataSummary data={summary} className="mb-6 sm:mb-8" />}
         <ModelGrid models={models} cyberModels={cyberModels} carriedScores={carriedScores} preview={preview} search={search} onSearchChange={updateSearch} />
         <HomeAbout />
       </main>
 
       <SiteFooter />
-      <ScrollToTop />
     </div>
   );
 }

@@ -1,9 +1,8 @@
 import { useMemo, type ReactNode } from "react";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
-import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles } from "@/components/benchmark-page";
+import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { CatalogSelect } from "@/components/catalog-select";
-import { PageCat } from "@/components/diorama/page-cat";
 import { HarnessIcon } from "@/components/harness-icon";
 import { HarnessLink } from "@/components/harness-link";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -50,13 +49,12 @@ export function HarnessLeaderboardView({
   const rows = useMemo(() => selectHarnessRows(allRows, { query: search.q ?? "", sort }), [allRows, search.q, sort]);
 
   const source = { href: HARNESS_LEADERBOARD_SOURCE_URL, label: copy.viewOnSource };
-  const scene = <PageCat kind="harness" className="page-cat-compact" />;
 
   if (!view) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader scene={scene} centered logo="huggingFace" title={copy.title} description={copy.description} source={source} />
-        <p role="status" className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
+        <BenchmarkHeader centered logo="huggingFace" title={copy.title} description={copy.description} source={source} />
+        <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
   }
@@ -71,7 +69,7 @@ export function HarnessLeaderboardView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader scene={scene} centered logo="huggingFace" title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader centered logo="huggingFace" title={copy.title} description={copy.description} source={source} summary={summary} />
 
       <div className="relative">
         <StatTiles
@@ -100,7 +98,7 @@ export function HarnessLeaderboardView({
         />
       </div>
 
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-3">
+      <div className="flex w-full flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <CatalogSelect
             value={view.model}
@@ -137,18 +135,18 @@ export function HarnessLeaderboardView({
       </div>
 
       {rows.length === 0 ? (
-        <p role="status" className="rounded-xl border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
+        <p role="status" className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">{t.grid.noResults}</p>
       ) : (
         <>
           <ol className="grid grid-cols-1 gap-2 lg:hidden">
             {rows.map((row) => (
-              <li key={row.id} className="rounded-xl border bg-card p-4">
+              <li key={row.id} className="surface p-4">
                 <div className="flex items-start gap-3">
-                  <span className="w-7 shrink-0 pt-1 text-xs font-semibold tabular-nums text-muted-foreground">#{row.rank}</span>
+                  <RankBadge rank={row.rank} />
                   <HarnessIcon slug={row.id} size={28} />
                   <div className="min-w-0 flex-1">
                     <HarnessName row={row} />
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">{[row.vendor, row.version].filter(Boolean).join(" · ") || "—"}</p>
+                    {(row.vendor || row.version) && <p className="mt-0.5 truncate text-xs text-muted-foreground">{[row.vendor, row.version].filter(Boolean).join(" · ")}</p>}
                   </div>
                   <ScoreBar value={row.rate} label={formatPercent(row.rate, lang)} interval={row.ci && { low: row.ci[0], high: row.ci[1] }} className="w-20" />
                 </div>
@@ -165,12 +163,12 @@ export function HarnessLeaderboardView({
             ))}
           </ol>
 
-          <div className="mx-auto hidden w-full max-w-5xl lg:block">
-            <table data-essential="3" className="w-full text-sm">
+          <div className="hidden overflow-clip surface lg:block">
+            <table className="w-full text-sm">
               <caption className="sr-only">{version}</caption>
               <thead>
-                <tr className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
-                  <th scope="col" className="w-10 px-2 py-2 text-left font-medium">#</th>
+                <tr className="model-table-head text-xs text-muted-foreground">
+                  <th scope="col" className="w-14 py-2 pr-2 pl-5 text-left font-medium">#</th>
                   <th scope="col" className="px-2 py-2 text-left font-medium">{copy.headers.harness}</th>
                   <th scope="col" aria-sort={sort === "rank" ? "descending" : undefined} title={copy.rateHint} className="px-3 py-2 text-right font-medium">{copy.headers.rate}</th>
                   {data.benchmarks.map((benchmark) => (
@@ -184,14 +182,14 @@ export function HarnessLeaderboardView({
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id} className="border-t transition-colors duration-150 hover:bg-muted/50">
-                    <td className="px-2 py-2 text-xs tabular-nums text-muted-foreground">{row.rank}</td>
+                  <tr key={row.id} className="border-t border-border/60 transition-colors duration-150 hover:bg-muted/40">
+                    <td className="py-3 pr-2 pl-5"><RankBadge rank={row.rank} /></td>
                     <td className="px-2 py-2">
                       <span className="flex min-w-0 items-center gap-2.5">
                         <HarnessIcon slug={row.id} size={22} />
                         <span className="min-w-0">
                           <HarnessName row={row} />
-                          <span className="block truncate text-xs text-muted-foreground">{[row.vendor, row.version].filter(Boolean).join(" · ") || "—"}</span>
+                          {(row.vendor || row.version) && <span className="block truncate text-xs text-muted-foreground">{[row.vendor, row.version].filter(Boolean).join(" · ")}</span>}
                         </span>
                       </span>
                     </td>

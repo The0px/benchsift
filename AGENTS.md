@@ -43,6 +43,8 @@ disagree with this file, correct this file in the same change.
 | Benchmark pages | `lib/<benchmark>-data.ts` (parser, client-safe), `lib/<benchmark>.ts` (server-only fetch), `components/<benchmark>/`, `src/routes/benchmarks/` |
 | Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source, `lib/leaderboard-data.test.mjs` |
 | Models added from a leaderboard (MTEB, Open ASR) | `lib/leaderboard-models.ts` (entries, catalogue match, merge at refresh), `lib/leaderboard-models.test.mjs` |
+| Models known only from their creator's announcement (figures as published, by invitation) | `lib/announced-models.ts`, `components/model-detail/announced-figures.tsx`, `lib/announced-models.test.mjs` |
+| Prices a creator publishes for a model no source prices, and the derived 3:1 blend | `lib/creator-prices.ts`, `lib/creator-prices.test.mjs` |
 | Artificial Analysis page payloads | `lib/aa-flight.ts` |
 | Identity and exclusions | `lib/provider-map.ts`, `lib/openrouter-model-filter.ts`, `lib/model-identity.ts` |
 | Official examples (model page, `/examples` gallery, row badge) | `lib/model-examples.ts` (curated list pinned to commits, client-safe), `components/model-detail/model-examples.tsx`, `components/examples/`, `src/routes/examples.tsx` |
@@ -51,17 +53,14 @@ disagree with this file, correct this file in the same change.
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
 | Harness profiles | `lib/harness-profile.ts` (one address per harness, both sources, client-safe), `components/harness/`, `components/harness-link.tsx`, `src/routes/harnesses/` |
 | Kind of a model (text, image, speech…) | `lib/model-kind.ts` |
-| Normal and Advanced | `lib/view-mode.tsx` (cookie, `data-view-mode`), `components/view-mode-toggle.tsx`, `components/more-in-advanced.tsx`, `src/styles/globals.css` ("Level of detail") |
+| Home catalogue (ranking cards) | `components/model-grid.tsx`, `components/ranked-model-card.tsx`, `lib/catalog-search.ts` |
 | Benchmarks on the home page | `lib/benchmark-hub.ts` (`BENCHMARK_ADDED_ON`, `benchmarkNews`) |
 | Translations, locale, SEO | `lib/i18n.tsx` (types, loading), `lib/i18n-en.tsx` and `lib/i18n-fr.tsx` (one chunk per language), `lib/locale.ts`, `lib/seo.ts`, `lib/route-seo.ts` |
 | Shared UI | `components/ui/`, `components/benchmark-page.tsx`, `src/styles/globals.css` |
-| Page themes (colours, manner of arriving) | `lib/page-theme.ts`, `src/styles/globals.css` (`data-page-theme`, `data-page-motion`) |
-| Motion (arrivals, presses, what opens, rows that change rank, list-to-page travel, the paw that changes the level of detail) | `src/styles/globals.css` ("Motion": how things move), `lib/motion.ts` (when), `lib/motion-detail.ts` (the paw), `components/motion.tsx`, `components/title-letters.tsx` |
-| 3D scenes (pages, errors, footer wordmark) | `components/diorama/` (WebGL engine, cat, `scenes/` with one file per page), inks in `src/styles/globals.css` (`.diorama`) |
+| Sidebar, top bar, global search, mobile tabs, footer | `components/site-header.tsx`, `components/command-palette.tsx`, `components/mobile-tab-bar.tsx`, `components/site-footer.tsx`, `components/nav-links.ts` |
 | Benchmark logos | `components/benchmark-logo.tsx`, `public/logos/benchmarks/` (sources in `public/licenses/NOTICE.txt`) |
 
-[README.md](README.md) covers setup, [PRODUCT.md](PRODUCT.md) the product and
-visual direction, [DOKPLOY.md](DOKPLOY.md) and
+[README.md](README.md) covers setup, [DOKPLOY.md](DOKPLOY.md) and
 [docs/operations.md](docs/operations.md) deployment, caches, and every data
 source, [SECURITY.md](SECURITY.md) the security scope. Read the guide that
 matches the task. For shadcn components, follow
@@ -94,6 +93,16 @@ matches the task. For shadcn components, follow
     catalogue already has they supply no other field; a model only they list
     is added with what its row states (name, organisation, repository, row
     figures) and nothing more.
+  - The BenchSift score (`lib/benchsift-score.ts`, page
+    `/benchmarks/benchsift-score`) owns nothing: it ranks text models on the
+    home page's Overall tab by their weighted percentile in other sources'
+    rankings, and is always named as BenchSift's, never as a benchmark.
+  - A creator's own pricing page (`lib/creator-prices.ts`) fills token prices
+    no source gives, in dollars as published, never over a source's price.
+  - A creator's announcement (`lib/announced-models.ts`) may add a model no
+    source lists yet, with what it states and its figures as published. Those
+    figures stay in their own card, marked as the creator's, and are never an
+    evaluation key, a rank or a comparison.
 - Resolve duplicate models by field ownership: keep first-party identity and
   Artificial Analysis measurements, update OpenRouter-owned fields from the
   matching entry, fill remaining gaps, then remove the redundant row. Hiding it
@@ -167,14 +176,16 @@ the source does not publish.
   `/fr/models`); the browser language is suggested, never forced.
 - Shareable state lives in the URL: filters, selection, comparison, and the
   chosen benchmark view. Omit default values from the URL.
-- Normal and Advanced are one choice for the whole site, kept in a cookie
-  and read by the server (`lib/view-mode.tsx`). Normal is for a reader who
-  is not technical: a compact ranking with reasoning variants collapsed, the
-  first columns of a table (`data-essential`), the cards that answer "which
-  one". What only Advanced shows is marked `.advanced-only` and announced by
-  `<MoreInAdvanced>`; never branch a layout on the mode in a way the server
-  and the browser could disagree on. Filters, search, and provider selection
-  must not renumber global ranks.
+- The site has one level of detail: every page shows all it holds, and long
+  technical parts are folded in disclosures rather than hidden behind a mode.
+  The home page shows the catalogue as one ranking per kind of model (cards on
+  one measure, reasoning variants collapsed; search also finds unranked
+  models), and the model directory (`/models`) lists every model. The text
+  rankings end with a Special tab (`rank=special`): models whose access is
+  restricted (`modelAccessRestriction`, an invitation-only programme in
+  `ACCESS_PROGRAMS` of `lib/model-availability.ts` with its source), listed
+  newest first, never ranked. Filters,
+  search, and provider selection must not renumber global ranks.
 - Models of different kinds (`lib/model-kind.ts`) share no measure: they are
   listed apart and the comparison holds one kind at a time.
 - A row of a leaderboard leads to a page of BenchSift (a model, a harness) or
@@ -184,97 +195,73 @@ the source does not publish.
 - Use `components/link.tsx` for internal links unless the Router API needs its
   own.
 - Reuse the semantic tokens of `src/styles/globals.css`, `components/ui/`, and
-  `cn()`. Follow [PRODUCT.md](PRODUCT.md) for the warm-neutral visual language,
-  mobile usability, keyboard access, visible focus, and reduced motion.
+  `cn()`. See "Interface" below.
 - Shared behavior has one home: do not copy logic, markup, or styles from one
   page to another. No inline scripts or inline event handlers unless
   technically required.
 
-## Motion
+## Interface
 
-How a thing moves is written once, in the "Motion" section of
-`src/styles/globals.css`, and a thing is found by its markup: a new page, list
-or control moves like the others without asking for it.
+BenchSift should read like a reference tool: plain, dense where it matters,
+quick on any machine. The data carries the colour; the interface does not.
 
-- Never give a component a movement of its own (an entrance class, an inline
-  delay, an animation package). Change the rule in the stylesheet, or mark the
-  page up so the rule finds it.
-- What the stylesheet looks for: the blocks standing directly in
-  `#main-content` or in its one column (`flex-col`, one of the `space-y-*`
-  steps the stylesheet names, or an only child); rows (`tbody > tr`, `ol > li`,
-  `ul > li`, `dl > div`); tiles (`.fall-in`); controls, by element and role;
-  icons that say where they point (`data-points`, set in
-  `components/icons.tsx`); what opens (Radix `data-slot` and `data-state`, or
-  `.unfolds`).
-- What opens goes out the way it came in. Radix keeps its own on the page
-  until their way out has played; what the site opens by itself (a suggestion,
-  a dock, a banner, the list under a field) is wrapped in `<Leaves>`
-  (`components/motion.tsx`), which gives it the same `data-state` and the same
-  reprieve. Shown with `{open && …}`, a thing is gone at once. The lines of a
-  menu stand directly in it: they are dealt as its children.
-- A page's `<h1>` is set with `<TitleLetters>`, or is the subject that travels
-  from a list (`data-subject="title"`).
-- An arrival moves `transform`, `translate`, `scale`, and `opacity`, fills
-  `backwards`, and leaves nothing on its element once over. Only the first
-  rows of a list are dealt: a long list costs no more than a short one.
-- A rule there is tried on every element of the page, so it starts with its
-  cheapest test and never:
-  - hangs what stands in a block on what the block holds (`&:has(…) thing`):
-    the whole block is then restyled at every element the page adds;
-  - begins with what a thing comes after (`… ~ *`): it is then tried against
-    every earlier sibling, row after row down a list;
-  - reads a part of a class name (`[class*=…]`): everything under an element
-    is then restyled whenever its classes change.
-
-  What a block has to tell what stands in it goes down as a custom property
-  (`--block-delay`, `--deals`).
-- `lib/motion.ts` decides when, never how: it reads the page's own CSS
-  animations, holds those out of sight until they are seen, and deals a list
-  once. Under `prefers-reduced-motion: reduce` nothing moves and nothing
-  waits.
-- A change of the level of detail is carried out by the cat's paw
-  (`lib/motion-detail.ts`): it comes out of the control, pushing its marker
-  across, breaks the page with one swipe of its claws, which leave their
-  marks, and sets the other reading down piece by piece. The pieces are the
-  blocks in sight, read from the page before and after the change, never
-  guessed. The control shows the choice at once (`choice`), the page follows.
-- A page themed after a source arrives in that source's manner (`PAGE_MOTION`
-  in `lib/page-theme.ts`, `[data-page-motion]` in the stylesheet).
-- `lib/motion.test.mjs` keeps this true: every title, no entrance of a
-  component's own, a `@keyframes` for every name played, the three selector
-  forms above, a way out for what the site opens, reduced motion.
-
-## 3D scenes
-
-A scene is a toy the visitor can spin and watch frame by frame: it has to hold
-together from every side.
-
-- What acts on something meets it: a paw comes down on the key it presses, a
-  robot's hand is on its button, a claw holds the crown by its band. Derive
-  the place of one from the reach of the other (`pawReach`, `cat.stance`,
-  `cat.touches`, `grasp`) instead of typing coordinates that happen to fit.
-- Nothing passes through anything, on its way there either: move the waypoint,
-  go round, or jump the obstacle. The cat's own moves (`paw`, `hop`, `walk`,
-  its poses) keep its paws on the ground and out of what it reaches for; fix a
-  shared move there, not in one scene.
-- A story ends where the scene rests, and nothing it moves leaves the picture.
-- What a scene costs is the browser showing its frames, far more than drawing
-  them: a page with one triangle pays as much per frame, through WebGL or
-  WebGPU alike. `stage.ts` alone decides how often a scene is drawn (`LIVELY`,
-  `CALM`) and wakes the page only for those frames. A scene never runs
-  a loop of its own, and what it moves is a function of the time it is given,
-  so a story plays the same at any rate.
-- A scene is lit in one place, `renderer.ts`, and sets no light of its own:
-  one sun, whose shadow is sharp at the foot of what throws it and softens
-  with distance, and a sky that dims the ground around whatever stands on a
-  tile. That fine picture, with as many pixels as the screen shows, asks the
-  graphics card for about twice the plain one. `stage.ts` alone decides who
-  gets it: not a machine with few cores or little memory (`modest`), nor a
-  scene whose first frames keep the card too long (`DEAR`).
-- `components/diorama/stories.test.mjs` plays every scene registered in
-  `scenes/index.ts` and checks these rules on the triangles it draws: the
-  cat's front paws and the robots' hands are covered for every scene. A
-  hand-over made by anything else (a claw, a hook) gets a focused test there.
+- One neutral look on every page: a grey ground (`--background`), white cards
+  (near-black in dark), one ink and one blue (`--chart-1`, `--ring`, `--link`)
+  for score bars, focus and links. A card is a `.surface` (rounded, a light
+  border and a faint shadow); a card title carries its icon in an `.icon-chip`.
+  Measured values use the `.figure` class (tabular digits, same sans face); no
+  monospace and no uppercase labels in the interface. No per-page or
+  per-creator theme: a source or a creator appears through its logo only.
+- Icons come from `components/icons.tsx` only: Phosphor (duotone for objects,
+  regular for gestures), and the site's own drawn icons for navigation, tabs and
+  rankings, on the same 24 grid, stroke and tone.
+- Figures that compare are drawn: `components/metric-bars.tsx` (bars sorted
+  best first, shared by the model page and the comparator) and
+  `components/model-detail/distribution-strip.tsx` (where a model sits in the
+  catalogue, from `distributions` in `lib/model-insights.ts`).
+- No decorative motion: no entrance animation, no 3D scene, no animated title
+  or counter. Colours fade on hover, menus and sheets fade in and out
+  (`[data-state]`, the "Motion" section of `src/styles/globals.css`), the
+  marker of a segmented control slides, and a drawn icon
+  (`components/animated-icons.tsx`, re-exported by `components/icons.tsx`)
+  acts out its subject once when what carries it is hovered, focused or pressed
+  (`src/styles/icon-motion.css`: one duration, one spring, parts staggered; a
+  part that passes behind another is masked, never seen through its tone). A
+  gesture gets its answer: the compare button draws its check, the compare
+  count bounces (only on the selection's `lastChange`, never on load), the
+  language code flips letter by letter. Under `prefers-reduced-motion: reduce`
+  nothing moves.
+- BenchSift is laid out like an application. On a desktop (`lg` and up) a
+  fixed sidebar (`.app-sidebar`, `--sidebar-width`) holds the brand, Ranking,
+  Compare (with the selection count), Examples, every benchmark, the data
+  sources and About; the top bar holds the global search, the language and the
+  theme. Phones and tablets keep the top bar and use the
+  floating bottom tab bar instead of the sidebar. A new page is listed in
+  `components/nav-links.ts`, never as a new header link.
+- The global search (`components/command-palette.tsx`) opens with ⌘K / Ctrl+K
+  or the search field; it loads the catalogue's search options
+  (`fetchSearchIndex`) on first opening and lists models, benchmarks and pages.
+- A model page carries a sticky section menu (`components/model-detail/section-nav.tsx`)
+  under the top bar; a section that is not rendered loses its link.
+- A page opens with its title, one line on what it is for, then its main
+  content (the ranking, the leaderboard, the comparison). Benchmark pages all
+  use `BenchmarkHeader` and `StatTiles` from `components/benchmark-page.tsx`,
+  with the source linked once from the header.
+- Controls are pills (`rounded-full`): buttons, fields, selects and the
+  segmented control. A leaderboard row shows its rank in `RankBadge`
+  (`components/benchmark-page.tsx`) and its table sits in a `.surface`. The
+  home ranking opens with the top ten drawn by `components/top-chart.tsx`, then
+  one card per model (`components/ranked-model-card.tsx`). A benchmark page opens with one
+  header card (`BenchmarkHeader`) and a joined strip of figures (`StatTiles`);
+  the comparator opens with one card per model (`comparison-lineup.tsx`).
+- Controls are 36 px high with a mouse and 44 px on touch screens
+  (`SearchField`, `size="control"`, `SegmentedControl`). The choice that decides
+  what a whole page lists is a row of tabs (`SegmentedControl variant="tabs"`).
+- What the site opens by itself (a suggestion, a dock, the consent card) is
+  wrapped in `<Leaves>` (`components/motion.tsx`) so it carries `data-state`.
+- Check every UI change at 390 px, tablet and desktop, in both themes and both
+  languages, with the keyboard: no horizontal scroll, visible focus, WCAG AA
+  contrast.
 
 ## Verification
 
@@ -288,8 +275,6 @@ failures.
 | Parsing, matching, filtering, ranking, cache, normalization | The above, plus focused `lib/*.test.mjs` coverage of the changed rule |
 | Routes or server behavior | The above, plus a smoke test of the affected HTTP/SSR path on the production build (`bun run build`, `bun run start`) |
 | Responsive UI | Both themes and both languages at 390 px, tablet, and desktop widths; keyboard navigation, `scrollWidth`, and the bounds of critical elements |
-| 3D scenes | `bun run test` (it plays every scene), plus the changed story watched frame by frame at the moments things touch; when how often a scene is drawn changes, the page's CPU as for Motion, and how evenly its frames follow one another; when how a scene is lit or drawn changes, every scene in both themes on the fine picture and on the plain one, and what a frame costs the graphics card |
-| Motion | `bun run test`, the changed movement watched frame by frame in both themes and under reduced motion, and on the production build, in a real browser window: the page's memory and CPU, and what adding one element to the heaviest page costs in style |
 | Dependencies or lockfile | `bun install --frozen-lockfile` with the Bun version used by Docker |
 
 - A data-backed view is verified against a real cache or live source data. An
