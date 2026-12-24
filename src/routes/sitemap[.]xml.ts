@@ -125,6 +125,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           live("/benchmarks/matharena"),
           live("/benchmarks/terminal-bench"),
           live("/benchmarks/progress-index"),
+          live("/benchmarks/vals-ai"),
           live("/benchmarks/aa-arenas"),
           live("/benchmarks/dais"),
           ...creatorPaths(models).map((path) => catalogue(path, 0.7)),

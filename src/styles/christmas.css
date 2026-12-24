@@ -1,0 +1,92 @@
+/* ── Thème de Noël ──
+   Posé par `data-season="christmas"` sur <html>, du 1er au 30 décembre
+   (lib/season.ts). Il change les jetons, donc toutes les
+   pages, et quatre ornements : la guirlande, les boules du podium, le sucre
+   d'orge du premier et la neige que tamise le logo. Le rouge et l'or restent
+   sur les ornements : ailleurs, le rouge dit une erreur. */
+/* `html` devant l'attribut : la règle l'emporte ainsi sur `:root` et `.dark`, quel que soit l'ordre des feuilles. */
+html[data-season="christmas"] {
+  --sky: linear-gradient(#cfe3ec, #e8f1f2 45%, #fdf1df 72%, var(--background));
+  --background: #f1f5f2;
+  --foreground: #0e1712;
+  --card-foreground: #0e1712;
+  --popover-foreground: #0e1712;
+  --primary: #12402a;
+  --secondary: #e6eee9;
+  --secondary-foreground: #0e1712;
+  --muted: #e6eee9;
+  /* 6,2:1 sur blanc, 5,3:1 sur --muted. */
+  --muted-foreground: #4f6056;
+  --accent: #e6eee9;
+  --accent-foreground: #0e1712;
+  --border: #dbe5de;
+  --input: #c9d6cd;
+  --ring: #1c7a4b;
+  --link: #14643c;
+  /* 5,4:1 sur blanc. */
+  --chart-1: #1c7a4b;
+  --chart-1-soft: #d5eadc;
+  --brand: #1c7a4b;
+  --scrollbar-thumb: #a9bbb0;
+  --scrollbar-thumb-hover: #7b9184;
+  --bulb-1: #b3202c;
+  --bulb-2: #e0a526;
+  --bulb-3: #1c7a4b;
+  --bulb-4: #8fc3d9;
+  --wire: #35503f;
+}
+html[data-season="christmas"].dark {
+  --sky: linear-gradient(#071521, #0b2430 38%, #143c3d 70%, var(--background));
+  --background: #08110c;
+  --foreground: #ebf2ed;
+  --card: #0f1a14;
+  --card-foreground: #ebf2ed;
+  --popover: #121f18;
+  --popover-foreground: #ebf2ed;
+  --primary: #dff0e5;
+  --primary-foreground: #08110c;
+  --secondary: #18271f;
+  --secondary-foreground: #ebf2ed;
+  --muted: #18271f;
+  --muted-foreground: #9bb0a4;
+  --accent: #1c2d24;
+  --accent-foreground: #ebf2ed;
+  --border: #21332a;
+  --input: #2e4438;
+  --ring: #56bd87;
+  --link: #7fd6a7;
+  --chart-1: #56bd87;
+  --chart-1-soft: #163a28;
+  --brand: #56bd87;
+  --brand-foreground: #08110c;
+  --scrollbar-thumb: #3f5a4b;
+  --scrollbar-thumb-hover: #5f7e6d;
+  --bulb-1: #e0525c;
+  --bulb-2: #f2c14e;
+  --bulb-3: #56bd87;
+  --bulb-4: #a9dbee;
+  --wire: #5f7e6d;
+}
+
+/* Encres : 8:1 sur l'or, 6,9:1 sur le rouge, 5,4:1 sur le vert. */
+[data-season="christmas"] { --ball-ink: #fff; }
+[data-season="christmas"] [data-podium="1"] { --ball: #e0a526; --ball-ink: #1d1503; }
+[data-season="christmas"] [data-podium="2"] { --ball: #b3202c; }
+[data-season="christmas"] [data-podium="3"] { --ball: #1c7a4b; }
+
+/* Le premier du graphique devient un sucre d'orge. */
+[data-season="christmas"] [data-leader] {
+  background: repeating-linear-gradient(-45deg, #b3202c 0 9px, #fff 9px 18px);
+  box-shadow: inset 0 0 0 1.5px #b3202c;
+}
+[data-season="christmas"].dark [data-leader] {
+  background: repeating-linear-gradient(-45deg, #d23c48 0 9px, #f4ece9 9px 18px);
+  box-shadow: inset 0 0 0 1.5px #d23c48;
+}
+
+/* Le logo est un tamis : quand on le pointe, il en tombe quelques flocons, une fois. */
+.brand-flake { opacity: 0; }
+@keyframes sift { 0% { opacity: 0; transform: translateY(-3px); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(11px); } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-season="christmas"] :is(a, button):is(:hover, :focus-visible) .brand-flake { animation: sift 1.1s ease-in both; animation-delay: calc(var(--flake) * 110ms); }
+}

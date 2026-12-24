@@ -27,6 +27,7 @@ import { getProgressIndexData } from "./progress-index";
 import { reportProgress } from "./refresh-progress";
 import { readAndSettle, watchLoads } from "./revalidate-cache";
 import { getTerminalBenchData } from "./terminal-bench";
+import { getValsAiData } from "./vals-ai";
 
 /** Sources read at the same time: enough for a slow one to hold up nobody, too few to hit the pages of one site in a burst. */
 const WARMUP_CONCURRENCY = 3;
@@ -36,7 +37,7 @@ const SOURCES: ReadonlyArray<() => Promise<unknown>> = [
   getLmArenaData, getArcAgiData, getFrontierMathData, getMathArenaData, getDeepSweData, getCursorBenchData,
   getAndroidBenchData, getHermesIndexData, getFrontierCodeData, getMtebData, getOpenAsrData, getHarnessLeaderboardData,
   getAa3dData, getDecisionIndexData, getAaSafetyData, getOpennessData, getRoboticsData, getPersonalityData, getCodingAgents,
-  getTerminalBenchData, getProgressIndexData, getAaArenasData, getDaisData,
+  getTerminalBenchData, getProgressIndexData, getAaArenasData, getDaisData, getValsAiData,
 ];
 
 let running: Promise<void> | null = null;

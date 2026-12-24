@@ -1,6 +1,7 @@
 import type { LLMModel } from "./model-types";
 import { resolveModelSlug } from "./model-identity";
-import { collapsedFamilyModel, getModelReasoningFamily, type ReasoningEffort } from "./model-reasoning";
+import { catalogSlug } from "./catalog-slug";
+import { collapsedFamilyModel, describeReasoningVariant, getModelReasoningFamily, type ReasoningEffort } from "./model-reasoning";
 
 /*
  * Joins a third-party benchmark run, named by model and reasoning effort, to
@@ -29,6 +30,49 @@ export interface CatalogRunInfo {
   family?: true;
 }
 
+/** Names a source writes in another order or without its creator, by the slug they read as. */
+const SOURCE_SPELLINGS: Readonly<Record<string, string>> = {
+  "ergo": "amazon-ergo",
+  "ergo-1-0": "amazon-ergo",
+  "amazon-ergo-1-0": "amazon-ergo",
+  "gemini-flash-3-8": "gemini-3-8-flash",
+  "inkling-small-2": "inkling-2-small",
+  "muse-ember-1-0": "muse-ember",
+  "muse-glimmer-1-5-30b": "muse-glimmer-1-5",
+};
+
+/* Built once per catalogue array, like the slug index of `resolveModelSlug`. */
+const nameIndexes = new WeakMap<readonly LLMModel[], Map<string, { familyKey: string; model: LLMModel } | null>>();
+
+/** Each family's name, as a slug, to one of its models; null when two families share the name. */
+function nameIndex(models: readonly LLMModel[]) {
+  let index = nameIndexes.get(models);
+  if (!index) {
+    index = new Map();
+    for (const model of models) {
+      const { familyKey, familyName } = describeReasoningVariant(model);
+      const name = catalogSlug(familyName.replace(/\+/g, " plus"));
+      const known = index.get(name);
+      if (known === undefined) index.set(name, { familyKey, model });
+      else if (known && known.familyKey !== familyKey) index.set(name, null);
+    }
+    nameIndexes.set(models, index);
+  }
+  return index;
+}
+
+/**
+ * The catalogue model a slug names. A slug the catalogue does not have may
+ * still be a name it shows: Artificial Analysis keeps a model's address when a
+ * dated version takes it over ("DeepSeek V4.1 Flash 1214" at
+ * `deepseek-v4-1-flash`), and sources write that date in full.
+ */
+function findCatalogModel(models: LLMModel[], bySlug: ReadonlyMap<string, LLMModel>, candidate: string): LLMModel | null {
+  const slug = Object.hasOwn(SOURCE_SPELLINGS, candidate) ? SOURCE_SPELLINGS[candidate] : candidate;
+  const model = bySlug.get(resolveModelSlug(models, candidate)) ?? bySlug.get(resolveModelSlug(models, slug));
+  return model ?? nameIndex(models).get(slug.replace(/-20\d{2}-?(\d{2})-?(\d{2})$/, "-$1$2"))?.model ?? null;
+}
+
 /**
  * The first candidate slug found in the catalogue decides the model. The
  * effort opens the matching reasoning configuration; otherwise the run lands
@@ -43,7 +87,7 @@ export function matchCatalogRun(
   run: { candidates: readonly string[]; effort: ReasoningEffort | null },
 ): CatalogRunMatch | null {
   for (const candidate of run.candidates) {
-    const base = bySlug.get(resolveModelSlug(models, candidate));
+    const base = findCatalogModel(models, bySlug, candidate);
     if (!base) continue;
     const variants = getModelReasoningFamily(models, base.slug)?.variants ?? [];
     if (variants.length <= 1) return { model: base, exact: true };
@@ -87,7 +131,7 @@ export function matchCatalogFamily(
   loose?: () => ReadonlyMap<string, LLMModel | null>,
 ): CatalogRunInfo | null {
   for (const candidate of candidates) {
-    const base = bySlug.get(resolveModelSlug(models, candidate)) ?? loose?.().get(looseSlug(candidate));
+    const base = findCatalogModel(models, bySlug, candidate) ?? loose?.().get(looseSlug(candidate));
     if (!base) continue;
     const family = getModelReasoningFamily(models, base.slug);
     if (!family || family.variants.length <= 1) return catalogRunInfo(base);

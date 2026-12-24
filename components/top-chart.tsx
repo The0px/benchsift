@@ -38,6 +38,7 @@ export function TopChart({ title, note, entries, format, label }: { title: strin
               <Link
                 href={`/models/${entry.slug}`}
                 title={entry.name}
+                data-leader={index === 0 || undefined}
                 aria-label={`${index + 1}. ${entry.name} · ${entry.display ?? format(entry.value)}`}
                 className={cn(
                   "w-full max-w-14 rounded-t-lg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

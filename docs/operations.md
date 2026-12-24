@@ -124,10 +124,15 @@ GPT-Ada); `figuresOnly` entries lend figures to a model a source lists and
 never add it. Prices published in another currency are left out.
 
 The BenchSift score (`lib/benchsift-score.ts`) is computed, not fetched: for
-each text model, its percentile among the models each source measured
-(Artificial Analysis Intelligence Index ×2, Arena text, FrontierMath Tiers 1–3,
-ARC-AGI-2, Epoch's GPQA Diamond ×1), averaged with a neutral 50 weighted as one
-source. It ranks the home page's Overall tab. Figures from a creator's
+each text model, its place in several sources (Artificial Analysis
+Intelligence Index ×2, Arena text, FrontierMath Tiers 1–3, ARC-AGI-2, Vals
+Index v2, Epoch's GPQA Diamond ×1), brought onto one scale and averaged with a
+neutral 50 weighted as one source. The scale is the percentile in the
+Intelligence Index, which measures by far the most models. Another source gives
+only an order: its k-th model takes the k-th best percentile among the models it
+measured. Without this, a source that tests recent models only, as Vals AI does,
+would lower every model it lists but the first few. A source sharing fewer than
+ten models with the index keeps its own percentiles. The score ranks the home page's Overall tab. Figures from a creator's
 announcement never enter it.
 
 Artificial Analysis's V2 language models endpoint names some evaluations
@@ -165,7 +170,8 @@ are read from each evaluation's own page instead (`AA_EVALUATION_PAGES` in
 evaluation's `score`, and Omniscience's `accuracy`. HealthBench's page scores
 `healthbench_professional`; CritPt v2's hard subset and HealthBench's consumer
 score have no page, so only the API supplies them. Also read there:
-AA-CalendarBench (`calendarbench_aa`, its pass^5 score), ATLAS-Finance-AA
+AA-CalendarBench (`calendarbench_aa`, its pass^5 score), AA-InboxBench
+(`inboxbench_aa`, its pass^3 score over 15 scenarios), ATLAS-Finance-AA
 (`atlas_finance_aa`, its pass rate) and TinkerBench-AA (`tinkerbench_aa`, its
 Pareto Lift Score, published out of 100 and stored 0–1). A field AA renamed is
 read under its current name first, then the earlier one. The Progress Index is
@@ -422,18 +428,18 @@ join. Task counts come from the column hints. A row needs a name and a score in
 The page is cached for 6 h and writes no catalogue field.
 
 LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, the AA Progress Index, the
-AA arenas and DAIS-2 share one ranked-table page
+AA arenas, DAIS-2 and Vals AI share one ranked-table page
 (`lib/leaderboard-data.ts`, `components/leaderboard/`): each has only its own
 parser and fetch. They are cached for 6 h and tie a row to a catalogue model
 for its name, logo and link. A board with more than 100 rows shows the first
 100 until the visitor asks for the rest.
 
-LMArena and ARC-AGI also write scores to the catalogue during a refresh
+LMArena, ARC-AGI and Vals AI also write scores to the catalogue during a refresh
 (`mergeLeaderboardScores`), as optional sources: on an outage the catalogue
 keeps the previous scores. LMArena writes the rating of its text,
 text-to-image and text-to-video arenas (`lmarena_text`,
 `lmarena_text_to_image`, `lmarena_text_to_video`) and ARC Prize the ARC-AGI-2
-score (`arc_agi_2`, 0–1). A model several rows name keeps the row that ran its
+score (`arc_agi_2`, 0–1); Vals AI writes its index (`vals_index_v2`, 0–1). A model several rows name keeps the row that ran its
 own reasoning configuration, then the best score. These keys are shown on the
 model pages and in the comparison; the home page ranks by none of them, as
 each has its own benchmark page. MathArena writes nothing: FrontierMath
@@ -484,6 +490,12 @@ or price. The model page shows the scores under "Specialised leaderboards".
   maximum tokens. Left out: per-task scores and the other benchmarks. A row
   links to the catalogue model its refresh entry belongs to
   (`matchMtebModels`).
+- **Names across sources**: a row joins the catalogue by slug, then by the name
+  the catalogue shows (`lib/benchmark-run-catalog.ts`). Artificial Analysis keeps
+  a model's address when a dated version takes it over ("DeepSeek V4.1 Flash
+  1214" at `deepseek-v4-1-flash`), and sources write that date as `1214` or
+  `20261214`. A name two families share joins neither. `SOURCE_SPELLINGS` holds
+  the few names sources write in another order.
 - **ARC-AGI** reads `https://arcprize.org/media/data/evaluations.json` and
   `models.json` (no licence stated; figures only, with attribution). Boards
   are the semi-private sets `v2_Semi_Private`, `v3_Semi_Private` and
@@ -491,7 +503,9 @@ or price. The model page shows the scores under "Specialised leaderboards".
   in [0, 1] and `display: true`; it keeps the cost per task. The source
   publishes no rank: rows are ordered by score and ties share theirs. Left
   out: public and private sets, entries with `rankingEligible: false` (Kaggle
-  competition results scored on another set) and human panels.
+  competition results scored on another set) and human panels. Since December
+  2026 most ARC-AGI-3 systems are named "X - Provider Adapter (Max)": the row
+  links to X (`matchArcAgiModels`) and its score never enters the catalogue.
 - **MathArena** reads the table of `https://matharena.ai/models` (HTML, about
   500 KB; no licence stated). A row needs a name, the site's rank and an
   expected performance; it keeps the 95 % margin as an interval and the
@@ -512,6 +526,20 @@ or price. The model page shows the scores under "Specialised leaderboards".
   `/evaluations/artificial-analysis-progress-index` (v1). A row needs a slug, a
   name and an index; rows join the catalogue by slug or alias. The source gives
   no rank. The index is not written to the catalogue.
+- **Vals AI** reads four public pages of `https://www.vals.ai/benchmarks/`:
+  `vals_index` (v2.3 in December 2026), `finance_index`, `legal_index` and
+  `science_index` (HTML, 180 to 800 KB; no licence stated, all rights reserved:
+  figures only, with attribution). The table gives the rank and the name, the
+  Astro properties of the chart the score, its standard error, the cost and the
+  time per task, and the JSON file the page names (same site only) the component
+  scores and the reasoning efforts. That file missing, the ranking stands without
+  them. A row needs a rank, a name and a score; a cost of zero is one the source
+  does not have. The effort is shown only when every component ran at the same
+  one. A row joins the catalogue by the slug of its page, then by name
+  (`matchValsAiModels`); the prefix of that slug may be a host, never read as a
+  creator. The refresh writes the Vals Index to `vals_index_v2`, for v2 only: a
+  v3 needs its own key. Left out: practice areas of law, the RSI, web search,
+  router and inference provider indexes, and the single benchmarks.
 - **DAIS-2** (David AI) reads the RSC payload of
   `https://research.withdavid.ai/blog/dais` (about 4 MB; no licence stated,
   figures only, with attribution). Three boards, over the public and private
@@ -726,7 +754,7 @@ a failed background load keeps the old value and is retried after 30 seconds.
 after each scheduled refresh, so visitors seldom wait on a source. The build puts
 the server plugins and the pages in two bundles, so the cache keeps its state on
 `globalThis`: what the start-up reads is what the pages find. The catalogue
-refresh reads FrontierMath, LMArena, ARC-AGI, MTEB and Open ASR through the same
+refresh reads FrontierMath, LMArena, ARC-AGI, Vals AI, MTEB and Open ASR through the same
 caches, so it may merge scores up to one refresh cycle older than the source.
 
 Comparison renders cached measurements immediately and loads supplementary

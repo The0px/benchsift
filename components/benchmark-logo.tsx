@@ -21,6 +21,7 @@ export const BENCHMARK_LOGOS = {
   mathArena: { src: "/logos/benchmarks/matharena.webp", owner: "MathArena" },
   terminalBench: { src: "/logos/benchmarks/terminal-bench.png", owner: "Terminal-Bench" },
   davidAi: { src: "/logos/benchmarks/david-ai.png", owner: "David AI", monochrome: true },
+  valsAi: { src: "/logos/benchmarks/vals-ai.svg", owner: "Vals AI" },
   mteb: { src: "/logos/benchmarks/mteb.webp", owner: "MTEB" },
 } as const;
 

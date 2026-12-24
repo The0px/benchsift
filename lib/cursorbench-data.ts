@@ -25,6 +25,12 @@ export type CursorBenchEffort = (typeof EFFORT_SUFFIXES)[number][1];
 /** Cursor drops the brand of Anthropic's families ("Opus 5.5"); the catalogue keeps it. */
 const CLAUDE_FAMILIES = /^(?:fable|opus|sonnet|haiku)\b/i;
 
+/** Gemini 4's sizes, which Cursor also writes without their generation ("Gemini Neon High"). */
+const GEMINI_4_SIZES = /^gemini (?=(?:neon|carbon|hydrogen|argon)\b)/i;
+
+/** A run with reasoning turned off, a setting the catalogue lists under no effort. */
+const NO_REASONING = / none$/i;
+
 export interface CursorBenchRow {
   /** Cursor's row name, unique within the table, e.g. "Gemini 4 Neon Extra High". */
   id: string;
@@ -77,10 +83,15 @@ export function splitCursorBenchName(name: string): { model: string; effort: Cur
   return { model: name, effort: null };
 }
 
-/** Catalogue slugs a row may correspond to, most specific first. */
-export function cursorBenchSlugCandidates(row: Pick<CursorBenchRow, "model">): string[] {
-  const base = catalogSlug(row.model);
+/** Catalogue slugs of the model a row names, most specific first. */
+export function cursorBenchFamilyCandidates(row: Pick<CursorBenchRow, "model">): string[] {
+  const base = catalogSlug(row.model.replace(NO_REASONING, "").replace(GEMINI_4_SIZES, "Gemini 4 "));
   return CLAUDE_FAMILIES.test(row.model) ? [`claude-${base}`, base] : [base];
+}
+
+/** Catalogue slugs the configuration a row ran may have: none when it ran without reasoning. */
+export function cursorBenchSlugCandidates(row: Pick<CursorBenchRow, "model">): string[] {
+  return NO_REASONING.test(row.model) ? [] : cursorBenchFamilyCandidates(row);
 }
 
 /**

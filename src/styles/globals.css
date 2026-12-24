@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./icon-motion.css";
+@import "./season.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -279,7 +280,7 @@ input[type="search"]::-ms-clear {
 .tradeoff-label { paint-order: stroke; stroke: var(--card); stroke-width: 6px; stroke-linejoin: round; stroke-opacity: 1; }
 .compare-column-leaving { opacity: 0.25; }
 .mobile-tab { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.catalog-card:hover { border-color: color-mix(in oklch, var(--foreground) 22%, var(--border)); }
+.catalog-card:hover { border-color: color-mix(in srgb, var(--foreground) 22%, var(--border)); }
 .catalog-card:focus-within { border-color: var(--ring); }
 .site-footer a:hover, .site-footer button:hover { color: var(--foreground); }
 /* What floats at the bottom stands on the consent card while that is shown. */

@@ -1,0 +1,79 @@
+/* ── Thèmes de fin d'année ──
+   Posés par `data-season` sur <html> (lib/season.ts, components/season.tsx) :
+   ce que Noël et le Nouvel An partagent. Leurs couleurs et leurs ornements
+   sont dans christmas.css et newyear.css. */
+@import "./christmas.css";
+@import "./newyear.css";
+
+/* La guirlande pend dans la marge haute de la page : elle ne pousse rien et n'attrape aucun clic. */
+.garland { position: relative; z-index: 1; height: 0; pointer-events: none; }
+.garland > div { position: absolute; inset: 0 0 auto; display: flex; height: 24px; overflow: hidden; }
+.garland svg { flex: none; }
+/* Sur téléphone, le titre commence plus haut : la guirlande pend moins bas. */
+@media (max-width: 639px) { .garland svg { width: 113px; height: 17px; } }
+.garland path { fill: none; stroke: var(--wire); stroke-width: 1.2; }
+.garland rect { fill: var(--wire); }
+[data-bulb="1"] { --bulb: var(--bulb-1); }
+[data-bulb="2"] { --bulb: var(--bulb-2); }
+[data-bulb="3"] { --bulb: var(--bulb-3); }
+[data-bulb="4"] { --bulb: var(--bulb-4); }
+[data-bulb] { fill: var(--bulb); }
+.dark [data-bulb] { stroke: var(--bulb); stroke-width: 3; stroke-opacity: .16; }
+
+.season-toggle[data-lit] { color: var(--link); }
+.season-menu { position: fixed; inset: auto; margin: 0; min-width: 12rem; padding: .25rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--popover); color: var(--popover-foreground); box-shadow: 0 8px 24px -8px rgb(15 17 21 / .25); }
+.season-menu button { display: flex; width: 100%; min-height: 2.25rem; align-items: center; gap: .625rem; padding: 0 .625rem; border-radius: .5rem; font-size: .875rem; cursor: pointer; }
+.season-menu button:hover { background: var(--muted); }
+.season-menu button:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+@media (pointer: coarse) { .season-menu button { min-height: 2.75rem; } }
+
+/* Le décor passe devant la page et ses barres, sous les fenêtres, et ne prend aucun clic. */
+.season-air { position: fixed; inset: 0; z-index: 32; width: 100vw; height: 100vh; pointer-events: none; }
+/* Pas de flou derrière la barre du haut : le navigateur le recalculerait à chaque image du décor. */
+[data-season] header.sticky { background: color-mix(in srgb, var(--background) 90%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Le panorama, derrière la page : le fond de <body> est peint par la racine, plus bas encore. */
+.season-backdrop { position: absolute; top: 0; right: 0; left: 0; z-index: -1; height: 30rem; overflow: hidden; background: var(--sky); opacity: 0; pointer-events: none; }
+.season-backdrop[data-ready] { opacity: 1; transition: opacity 700ms ease-out; }
+.season-backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.season-backdrop [data-layer="veil"] { height: 74%; }
+@media (min-width: 64rem) { .season-backdrop { left: var(--sidebar-width); } }
+@media (max-width: 39.999rem) { .season-backdrop { height: 25rem; } }
+/* `clip` : la neige d'un bouton sorti de l'écran n'élargit pas la page. */
+.season-ground { position: absolute; top: 0; left: 0; z-index: 4; width: 100%; height: 0; overflow-x: clip; pointer-events: none; }
+.season-ground canvas { position: absolute; top: 0; left: 0; max-width: none; }
+
+.season-menu p { margin: .25rem; padding: .5rem .5rem .25rem; max-width: 15rem; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: .75rem; line-height: 1.4; }
+
+.campfire { position: relative; display: block; width: 100%; height: 6.5rem; cursor: pointer; touch-action: manipulation; }
+/* Le sapin est plus haut que le seau à champagne. */
+[data-season="christmas"] .campfire { height: 8.75rem; }
+.campfire canvas { display: block; width: 100%; height: 100%; }
+.champagne-note { position: absolute; left: calc(50% + 2px); bottom: 1rem; display: grid; text-align: left; line-height: 1.15; }
+.champagne-note strong { font-size: 1.625rem; font-weight: 600; letter-spacing: -.03em; }
+.champagne-note span { font-size: .75rem; color: var(--muted-foreground); }
+.campfire:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+
+/* Le podium : trois boules de Noël, ou trois médailles au Nouvel An, avec leur attache. */
+[data-season] [data-podium] {
+  position: relative;
+  background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / .5), transparent 34%) var(--ball);
+  color: var(--ball-ink);
+}
+[data-season] [data-podium]::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 7px;
+  height: 4px;
+  translate: -50% 0;
+  border-radius: 1.5px 1.5px 0 0;
+  background: var(--wire);
+}
+
+@keyframes light-up { from { fill: var(--muted); } }
+@media (prefers-reduced-motion: no-preference) {
+  .garland[data-just-lit] [data-bulb] { animation: light-up 260ms ease-out backwards; }
+}
+@media print { .garland, .season-air, .season-backdrop, .season-ground, .campfire { display: none; } }

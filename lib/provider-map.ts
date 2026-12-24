@@ -298,6 +298,7 @@ export function getModelLogoKey(modelSlug: string, creatorSlug: string): string 
  */
 const CREATOR_DISPLAY_NAME: Record<string, string> = {
   xai: "SpaceXSI",
+  openai: "OpenAI",
   ai21: "AI21 Labs", arcee: "Arcee AI", meta: "Meta", mistral: "Mistral", bytedance: "ByteDance",
   nousresearch: "Nous Research", "swiss-ai-initiative": "Swiss AI Initiative", "thinking-machines": "Thinking Machines",
 

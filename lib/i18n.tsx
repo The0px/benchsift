@@ -15,10 +15,10 @@ export interface AnalysisPlacement { label: string; rank: number; total: number 
 
 export type SeoPageKey =
   | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
-  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
+  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
 
 /** Benchmark pages with a "what to take away" sentence. */
-export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais";
+export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi";
 
 /** What a page built on the shared ranked-table view says of its own source. */
 export interface LeaderboardCopy {
@@ -306,6 +306,8 @@ export interface Translations {
     mathArena: string;
     terminalBench: string;
     progressIndex: string;
+    season: { label: string; christmas: string; newyear: string; none: string; campfire: string; champagne: string; wish: string; countdown: (days: number, hours: number, minutes: number) => string; christmasHint: string; newyearHint: string };
+    valsAi: string;
     aaArenas: string;
     dais: string;
     models: string;
@@ -1061,6 +1063,7 @@ export interface Translations {
   progressIndex: LeaderboardCopy;
   aaArenas: LeaderboardCopy;
   dais: LeaderboardCopy;
+  valsAi: LeaderboardCopy;
   openAsr: {
     title: string;
     description: string;
@@ -1404,7 +1407,7 @@ export interface Translations {
     model: string;
     score: string;
     places: string;
-    percentileOf: (source: string, percentile: string, count: string) => string;
+    percentileOf: (source: string, place: string, count: string, percentile: string) => string;
     showMore: (count: number) => string;
     empty: string;
   };
@@ -1479,6 +1482,7 @@ export interface Translations {
     frontiermath_tiers_1_3: string;
     frontiermath_tier_4: string;
     arc_agi_2: string;
+    vals_index_v2: string;
     lmarena_text: string;
     lmarena_text_to_image: string;
     lmarena_text_to_video: string;
@@ -1502,6 +1506,7 @@ export interface Translations {
     harvey_lab_aa: string;
     harvey_lab_aa_v1_1: string;
     calendarbench_aa: string;
+    inboxbench_aa: string;
     atlas_finance_aa: string;
     tinkerbench_aa: string;
     mlcr_aa: string;

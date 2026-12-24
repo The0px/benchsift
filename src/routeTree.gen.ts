@@ -51,6 +51,7 @@ import { Route as BenchmarksProgressIndexRouteImport } from './routes/benchmarks
 import { Route as BenchmarksRoboticsRouteImport } from './routes/benchmarks/robotics'
 import { Route as BenchmarksSafetyRouteImport } from './routes/benchmarks/safety'
 import { Route as BenchmarksTerminalBenchRouteImport } from './routes/benchmarks/terminal-bench'
+import { Route as BenchmarksValsAiRouteImport } from './routes/benchmarks/vals-ai'
 import { Route as ComparePairRouteImport } from './routes/compare_.$pair'
 import { Route as CreatorsSlugRouteImport } from './routes/creators/$slug'
 import { Route as DocsApiRouteImport } from './routes/docs/api'
@@ -280,6 +281,11 @@ const BenchmarksTerminalBenchRoute = BenchmarksTerminalBenchRouteImport.update({
   path: '/benchmarks/terminal-bench',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BenchmarksValsAiRoute = BenchmarksValsAiRouteImport.update({
+  id: '/benchmarks/vals-ai',
+  path: '/benchmarks/vals-ai',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ComparePairRoute = ComparePairRouteImport.update({
   id: '/compare_/$pair',
   path: '/compare/$pair',
@@ -398,6 +404,7 @@ export interface FileRoutesByFullPath {
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
   '/benchmarks/terminal-bench': typeof BenchmarksTerminalBenchRoute
+  '/benchmarks/vals-ai': typeof BenchmarksValsAiRoute
   '/compare/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
@@ -456,6 +463,7 @@ export interface FileRoutesByTo {
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
   '/benchmarks/terminal-bench': typeof BenchmarksTerminalBenchRoute
+  '/benchmarks/vals-ai': typeof BenchmarksValsAiRoute
   '/compare/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
@@ -515,6 +523,7 @@ export interface FileRoutesById {
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
   '/benchmarks/safety': typeof BenchmarksSafetyRoute
   '/benchmarks/terminal-bench': typeof BenchmarksTerminalBenchRoute
+  '/benchmarks/vals-ai': typeof BenchmarksValsAiRoute
   '/compare_/$pair': typeof ComparePairRoute
   '/creators/$slug': typeof CreatorsSlugRoute
   '/docs/api': typeof DocsApiRoute
@@ -575,6 +584,7 @@ export interface FileRouteTypes {
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
     | '/benchmarks/terminal-bench'
+    | '/benchmarks/vals-ai'
     | '/compare/$pair'
     | '/creators/$slug'
     | '/docs/api'
@@ -633,6 +643,7 @@ export interface FileRouteTypes {
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
     | '/benchmarks/terminal-bench'
+    | '/benchmarks/vals-ai'
     | '/compare/$pair'
     | '/creators/$slug'
     | '/docs/api'
@@ -691,6 +702,7 @@ export interface FileRouteTypes {
     | '/benchmarks/robotics'
     | '/benchmarks/safety'
     | '/benchmarks/terminal-bench'
+    | '/benchmarks/vals-ai'
     | '/compare_/$pair'
     | '/creators/$slug'
     | '/docs/api'
@@ -750,6 +762,7 @@ export interface RootRouteChildren {
   BenchmarksRoboticsRoute: typeof BenchmarksRoboticsRoute
   BenchmarksSafetyRoute: typeof BenchmarksSafetyRoute
   BenchmarksTerminalBenchRoute: typeof BenchmarksTerminalBenchRoute
+  BenchmarksValsAiRoute: typeof BenchmarksValsAiRoute
   ComparePairRoute: typeof ComparePairRoute
   CreatorsSlugRoute: typeof CreatorsSlugRoute
   DocsApiRoute: typeof DocsApiRoute
@@ -1063,6 +1076,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BenchmarksTerminalBenchRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/benchmarks/vals-ai': {
+      id: '/benchmarks/vals-ai'
+      path: '/benchmarks/vals-ai'
+      fullPath: '/benchmarks/vals-ai'
+      preLoaderRoute: typeof BenchmarksValsAiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/compare_/$pair': {
       id: '/compare_/$pair'
       path: '/compare/$pair'
@@ -1206,6 +1226,7 @@ const rootRouteChildren: RootRouteChildren = {
   BenchmarksRoboticsRoute: BenchmarksRoboticsRoute,
   BenchmarksSafetyRoute: BenchmarksSafetyRoute,
   BenchmarksTerminalBenchRoute: BenchmarksTerminalBenchRoute,
+  BenchmarksValsAiRoute: BenchmarksValsAiRoute,
   ComparePairRoute: ComparePairRoute,
   CreatorsSlugRoute: CreatorsSlugRoute,
   DocsApiRoute: DocsApiRoute,

@@ -16,6 +16,7 @@ const SOURCE_DISPLAY: Record<BenchSiftScoreSource, { name: string; short: string
   lmarena_text: { name: "Arena Text", short: "Arena", logo: "lmArena" },
   frontiermath_tiers_1_3: { name: "FrontierMath Tiers 1–3", short: "FM", logo: "epochAi" },
   arc_agi_2: { name: "ARC-AGI-2", short: "ARC", logo: "arcPrize" },
+  vals_index_v2: { name: "Vals Index", short: "Vals", logo: "valsAi" },
   epoch_gpqa_diamond: { name: "GPQA Diamond (Epoch AI)", short: "GPQA", logo: "epochAi" },
 };
 
@@ -107,7 +108,7 @@ export function BenchSiftScoreView({ data }: { data: BenchSiftScoreData }) {
                           const display = SOURCE_DISPLAY[part.key];
                           const percentile = formatNumber(part.percentile, lang, 0);
                           return (
-                            <li key={part.key} title={copy.percentileOf(display.name, percentile, formatNumber(part.measured, lang, 0))} className="figure inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs">
+                            <li key={part.key} title={copy.percentileOf(display.name, formatNumber(part.place, lang, 0), formatNumber(part.measured, lang, 0), percentile)} className="figure inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs">
                               <span className="text-muted-foreground">{display.short}</span>
                               <span className="font-medium">{percentile}</span>
                             </li>

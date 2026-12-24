@@ -149,6 +149,7 @@ export function RankedModelCard({
             "figure inline-flex h-7 min-w-7 items-center justify-center rounded-full px-2 text-xs font-semibold",
             rank != null && rank <= 3 ? "bg-chart-1-soft text-[color:var(--link)]" : "bg-muted text-muted-foreground",
           )}
+          data-podium={rank != null && rank <= 3 ? rank : undefined}
           aria-label={rank == null ? t.stealth.unranked : t.grid.ranking.rank(rank)}
         >
           {rank == null ? "—" : `#${rank}`}

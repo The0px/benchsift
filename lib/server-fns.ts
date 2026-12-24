@@ -34,7 +34,7 @@ import { getOpenAsrData, type OpenAsrData } from "@/lib/open-asr";
 import { getHarnessLeaderboardData, type HarnessLeaderboardData } from "@/lib/harness-leaderboard";
 import { harnessProfile, harnessSlug, type HarnessProfile } from "@/lib/harness-profile";
 import type { LeaderboardData } from "@/lib/leaderboard-data";
-import { matchLeaderboardNames, matchLeaderboardSlugs, matchTerminalBenchModels, matchTranscriptionNames } from "@/lib/leaderboard-catalog";
+import { matchArcAgiModels, matchLeaderboardNames, matchLeaderboardSlugs, matchTerminalBenchModels, matchTranscriptionNames, matchValsAiModels } from "@/lib/leaderboard-catalog";
 import { matchAAArenaModels } from "@/lib/aa-media";
 import { getAaArenasData } from "@/lib/aa-arenas";
 import { AA_ARENAS_SPEC } from "@/lib/aa-arenas-data";
@@ -42,6 +42,9 @@ import { getDaisData } from "@/lib/dais";
 import { DAIS_SPEC } from "@/lib/dais-data";
 import { getProgressIndexData } from "@/lib/progress-index";
 import { PROGRESS_INDEX_SPEC } from "@/lib/progress-index-data";
+import { SEASON_COOKIE, readSeason, type SeasonState } from "@/lib/season";
+import { getValsAiData } from "@/lib/vals-ai";
+import { VALS_AI_SPEC } from "@/lib/vals-ai-data";
 import { getTerminalBenchData } from "@/lib/terminal-bench";
 import { TERMINAL_BENCH_SPEC } from "@/lib/terminal-bench-data";
 import { matchMtebModels, matchOpenAsrModels } from "@/lib/leaderboard-models";
@@ -455,7 +458,7 @@ export const fetchArcAgiData = createServerFn({ method: "GET" }).handler(
   async (): Promise<CatalogLeaderboard> => {
     setResponseCache();
     const [data, models] = await Promise.all([getArcAgiData(), getLLMModels()]);
-    return { ...data, catalog: matchLeaderboardNames(models, data) };
+    return { ...data, catalog: matchArcAgiModels(models, data) };
   },
 );
 
@@ -483,6 +486,15 @@ export const fetchProgressIndexData = createServerFn({ method: "GET" }).handler(
     setResponseCache();
     const [data, models] = await Promise.all([getProgressIndexData(), getLLMModels()]);
     return { ...data, catalog: matchLeaderboardSlugs(models, data) };
+  },
+);
+
+/** Vals AI's indexes of professional work, matched to the catalogue by slug, name and reasoning effort. */
+export const fetchValsAiData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getValsAiData(), getLLMModels()]);
+    return { ...data, catalog: matchValsAiModels(models, data) };
   },
 );
 
@@ -743,6 +755,7 @@ type HubSnapshots = [
   LeaderboardData,
   LeaderboardData,
   LeaderboardData,
+  LeaderboardData,
 ];
 
 const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedAt: string | null; entries: BenchmarkHubEntry[] }>();
@@ -770,7 +783,7 @@ function benchSiftHubEntry(models: LLMModel[], refreshedAt: string | null): Benc
 function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: string | null): BenchmarkHubEntry[] {
   const known = hubEntries.get(models);
   if (known && known.refreshedAt === refreshedAt && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.entries;
-  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena, terminalBench, progressIndex, aaArenas, dais] = snapshots;
+  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena, terminalBench, progressIndex, aaArenas, dais, valsAi] = snapshots;
   const entries: BenchmarkHubEntry[] = [
     benchmarkHubEntry("/agents/coding", codingAgentsSummary(agents)),
     benchmarkHubEntry("/benchmarks/harness-leaderboard", harnessLeaderboardSummary(harness)),
@@ -792,12 +805,13 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     benchmarkHubEntry("/benchmarks/open-asr", openAsrSummary({ ...openAsr, catalog: matchOpenAsrModels(models, openAsr.tables) })),
     benchmarkHubEntry("/benchmarks/lmarena", leaderboardSummary("LMArena", "lmArena", { ...lmArena, catalog: matchLeaderboardNames(models, lmArena) }, LMARENA_SPEC)),
     benchmarkHubEntry("/benchmarks/mteb", leaderboardSummary("MTEB", "mteb", { ...mteb, catalog: matchMtebModels(models, mteb) }, MTEB_SPEC)),
-    benchmarkHubEntry("/benchmarks/arc-agi", leaderboardSummary("ARC-AGI", "arcAgi", { ...arcAgi, catalog: matchLeaderboardNames(models, arcAgi) }, ARC_AGI_SPEC)),
+    benchmarkHubEntry("/benchmarks/arc-agi", leaderboardSummary("ARC-AGI", "arcAgi", { ...arcAgi, catalog: matchArcAgiModels(models, arcAgi) }, ARC_AGI_SPEC)),
     benchmarkHubEntry("/benchmarks/matharena", leaderboardSummary("MathArena", "mathArena", { ...mathArena, catalog: matchLeaderboardNames(models, mathArena) }, MATHARENA_SPEC)),
     benchmarkHubEntry("/benchmarks/terminal-bench", leaderboardSummary("Terminal-Bench", "terminalBench", { ...terminalBench, catalog: matchTerminalBenchModels(models, terminalBench) }, TERMINAL_BENCH_SPEC)),
     benchmarkHubEntry("/benchmarks/progress-index", leaderboardSummary("AA Progress Index", "progressIndex", { ...progressIndex, catalog: matchLeaderboardSlugs(models, progressIndex) }, PROGRESS_INDEX_SPEC)),
     benchmarkHubEntry("/benchmarks/aa-arenas", leaderboardSummary("AA Arenas", "aaArenas", { ...aaArenas, catalog: matchAAArenaModels(models, aaArenas) }, AA_ARENAS_SPEC)),
     benchmarkHubEntry("/benchmarks/dais", leaderboardSummary("DAIS-2", "dais", { ...dais, catalog: matchTranscriptionNames(models, dais) }, DAIS_SPEC)),
+    benchmarkHubEntry("/benchmarks/vals-ai", leaderboardSummary("Vals AI", "valsAi", { ...valsAi, catalog: matchValsAiModels(models, valsAi) }, VALS_AI_SPEC)),
   ];
   hubEntries.set(models, { snapshots, refreshedAt, entries });
   return entries;
@@ -855,6 +869,7 @@ async function loadBenchmarkHub(): Promise<BenchmarkHubEntry[]> {
         getProgressIndexData(),
         getAaArenasData(),
         getDaisData(),
+        getValsAiData(),
       ]),
     ]);
     return benchmarkHub(models, snapshots as HubSnapshots, refreshedAt);
@@ -865,9 +880,10 @@ export interface Preferences {
   savedLang: Lang | null;
   theme: string;
   analyticsConsent: AnalyticsConsent;
+  season: SeasonState;
 }
 
-/** Reads the language/theme preferences from the request cookies. */
+/** Reads the language, theme and season preferences from the request cookies. */
 export const fetchPreferences = createServerFn({ method: "GET" }).handler(
   async (): Promise<Preferences> => {
     setResponseCache();
@@ -881,6 +897,6 @@ export const fetchPreferences = createServerFn({ method: "GET" }).handler(
     const theme = ["dark", "light", "system"].includes(storedTheme ?? "")
       ? storedTheme!
       : "system";
-    return { savedLang, theme, analyticsConsent: readAnalyticsConsent(cookie) };
+    return { savedLang, theme, analyticsConsent: readAnalyticsConsent(cookie), season: readSeason(new Date(), read(SEASON_COOKIE)) };
   },
 );

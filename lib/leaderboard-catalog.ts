@@ -3,7 +3,9 @@ import type { ReasoningEffort } from "./model-reasoning";
 import { comparableName, resolveModelSlug } from "./model-identity";
 import { modelKind } from "./model-kind";
 import { catalogRunInfo, matchCatalogRun, matchCatalogRuns, type CatalogRunInfo } from "./benchmark-run-catalog";
-import type { LeaderboardData } from "./leaderboard-data";
+import { catalogSlug } from "./catalog-slug";
+import type { BoardRow, LeaderboardData } from "./leaderboard-data";
+import { VALS_AI_EVALUATION_KEYS, hasStoredValsIndex } from "./vals-ai-data";
 
 const EFFORTS: ReadonlySet<string> = new Set<ReasoningEffort>(["minimal", "low", "medium", "high", "xhigh", "max"]);
 
@@ -18,7 +20,7 @@ export function runFromName(name: string): { candidates: string[]; effort: Reaso
   const bracket = /\s*\(([^()]+)\)\s*$/.exec(name);
   const tag = bracket?.[1].trim().toLowerCase() ?? null;
   const effort = tag !== null && EFFORTS.has(tag) ? (tag as ReasoningEffort) : null;
-  const slug = (bracket ? name.slice(0, bracket.index) : name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const slug = (bracket ? name.slice(0, bracket.index) : name).toLowerCase().replace(/\+/g, "-plus").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   const family = slug ? [slug] : [];
   return { candidates: tag !== null && !effort ? [] : family, effort, family };
 }
@@ -32,6 +34,18 @@ export function matchLeaderboardNames(models: LLMModel[], data: LeaderboardData)
 }
 
 /**
+ * Ties ARC Prize's systems to the catalogue. ARC-AGI-3 runs most models
+ * through their provider's adapter and says so in the name: the row leads to
+ * the model and keeps the source's words. Its score stays out of the
+ * catalogue, since `mergeLeaderboardScores` reads the name as published.
+ */
+export function matchArcAgiModels(models: LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
+  return matchCatalogRuns(models, data.boards.flatMap((board) => board.rows), (row) => ({
+    id: row.id, name: row.name, ...runFromName(row.name.replace(/\s+-\s+Provider Adapter\b/i, "")),
+  }));
+}
+
+/**
  * Ties Terminal-Bench rows to the catalogue. The source drops "Claude" from
  * Anthropic's names, and a row without a stated effort names only a family.
  */
@@ -40,6 +54,27 @@ export function matchTerminalBenchModels(models: LLMModel[], data: LeaderboardDa
     const run = runFromName(row.organisation === "Anthropic" && !/^claude\b/i.test(row.name) ? `Claude ${row.name}` : row.name);
     return { id: row.id, name: row.name, ...run, candidates: run.effort ? run.candidates : [] };
   });
+}
+
+/**
+ * A Vals AI row read as a catalogue run: by the slug of its page
+ * ("meta_muse-wonder"), which holds the version a display name may leave out,
+ * then by that name. The part before the first underscore may be a host.
+ */
+export function runFromValsAi(row: BoardRow): ReturnType<typeof runFromName> {
+  const named = runFromName(row.name);
+  const slug = catalogSlug(row.id.slice(row.id.indexOf("_") + 1));
+  return { effort: named.effort, candidates: [slug, ...named.candidates], family: [slug, ...named.family] };
+}
+
+/** Ties the rows of Vals AI's indexes to the catalogue. */
+export function matchValsAiModels(models: LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
+  return matchCatalogRuns(models, data.boards.flatMap((board) => board.rows), (row) => ({ id: row.id, name: row.name, ...runFromValsAi(row) }));
+}
+
+/** Writes the scores of Vals AI's own index to the catalogue. */
+export function mergeValsAiScores(models: LLMModel[], data: LeaderboardData) {
+  return mergeLeaderboardScores(models, data, hasStoredValsIndex(data) ? VALS_AI_EVALUATION_KEYS : {}, runFromValsAi);
 }
 
 /** What Artificial Analysis measured for a transcription model: its row stands for the model when two sources list it. */
@@ -83,12 +118,14 @@ export function matchLeaderboardSlugs(models: LLMModel[], data: LeaderboardData)
  * Writes the scores of the boards named in `keys` to the catalogue models
  * their rows name, under the evaluation key given for each board. A model
  * several rows land on keeps the row that ran its own configuration, then the
- * best score: a family listed once shows its best published run.
+ * best score: a family listed once shows its best published run. `runOf` reads
+ * a row whose name alone does not say which model ran.
  */
 export function mergeLeaderboardScores(
   models: LLMModel[],
   data: LeaderboardData,
   keys: Readonly<Record<string, string>>,
+  runOf: (row: BoardRow) => { candidates: readonly string[]; effort: ReasoningEffort | null } = (row) => runFromName(row.name),
 ): { models: LLMModel[]; matched: number } {
   const bySlug = new Map(models.map((model) => [model.slug, model]));
   const scores = new Map<LLMModel, Record<string, { score: number; exact: boolean }>>();
@@ -96,7 +133,7 @@ export function mergeLeaderboardScores(
     const key = Object.hasOwn(keys, board.id) ? keys[board.id] : null;
     if (!key) continue;
     for (const row of board.rows) {
-      const match = matchCatalogRun(models, bySlug, runFromName(row.name));
+      const match = matchCatalogRun(models, bySlug, runOf(row));
       if (!match) continue;
       const entry = scores.get(match.model) ?? {};
       const previous = entry[key];
