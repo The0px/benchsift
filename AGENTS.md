@@ -62,12 +62,14 @@ Before editing files for a substantial task:
 | Area | Location |
 | --- | --- |
 | Home catalogue (ranking cards) | `components/model-grid.tsx`, `components/ranked-model-card.tsx`, `lib/catalog-search.ts` |
+| Benchmark categories (hub, sidebar, mobile menu, search, related links) | `lib/benchmark-hub.ts` (`BENCHMARK_HUB_GROUPS`), `components/nav-links.ts` (`BENCHMARK_LINK_GROUPS`) |
 | Benchmarks on the home page | `lib/benchmark-hub.ts` (`BENCHMARK_ADDED_ON`, `benchmarkNews`) |
 | Benchmark pages | `lib/<benchmark>-data.ts`, `lib/<benchmark>.ts`, `components/<benchmark>/`, `src/routes/benchmarks/` (see "Benchmark pages") |
 | Computer use on the home page (Cua Driver Bench, cua-speedrun) | `lib/computer-use-ranking.ts` (scores per model family, joined when the page is built, never an evaluation key) |
 | Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, AA Progress Index, AA arenas, DAIS-2, Vals AI, OSWorld 2.0, cua-speedrun) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source |
 | Analysis that opens a model page | `lib/model-analysis.ts`, `components/model-detail/model-analysis.tsx` |
 | Official examples (model page, `/examples` gallery, row badge) | `lib/model-examples.ts` (curated list pinned to commits, client-safe), `components/model-detail/model-examples.tsx`, `components/examples/`, `src/routes/examples.tsx` |
+| Example tasks of the computer-use benchmarks | `lib/computer-use-examples.ts` (curated list pinned to commits, client-safe), `components/computer-use-examples.tsx` |
 | Compare button of a listed model | `components/compare-toggle.tsx` |
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
 | Harness profiles | `lib/harness-profile.ts` (one address per harness, both sources, client-safe), `components/harness/`, `components/harness-link.tsx`, `src/routes/harnesses/` |

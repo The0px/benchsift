@@ -34,5 +34,5 @@ function Page() {
     (next: LeaderboardSearch) => void navigate({ search: next, replace: true, resetScroll: false }),
     [navigate],
   );
-  return <LeaderboardPage page="cuaSpeedrun" path="/benchmarks/cua-speedrun" name="cua-speedrun" data={data} spec={CUA_SPEEDRUN_SPEC} logo="cuaSpeedrun" sourceUrl={CUA_SPEEDRUN_SOURCE_URL} search={search} onSearchChange={updateSearch} />;
+  return <LeaderboardPage page="cuaSpeedrun" examples="cuaSpeedrun" path="/benchmarks/cua-speedrun" name="cua-speedrun" data={data} spec={CUA_SPEEDRUN_SPEC} logo="cuaSpeedrun" sourceUrl={CUA_SPEEDRUN_SOURCE_URL} search={search} onSearchChange={updateSearch} />;
 }

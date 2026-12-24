@@ -3,6 +3,7 @@ import type { CuaCondition, CuaTaskFamily } from "@/lib/cua-driver-bench-data";
 import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react";
 
 import { switchLocaleHref } from "./locale";
+import type { ComputerUseBenchmark } from "@/lib/computer-use-examples";
 import type { BenchmarkHubGroup } from "./benchmark-hub";
 import type { OpenAsrView } from "./open-asr-data";
 import type { AccessProgram } from "./model-availability";
@@ -342,6 +343,23 @@ export interface Translations {
     audio: string;
     images: (count: number) => string;
     method: string;
+  };
+  computerUseExamples: {
+    title: string;
+    /** Lien de l'en-tête vers la section. */
+    jump: string;
+    leads: Record<ComputerUseBenchmark, string>;
+    seeOsworld: string;
+    passed: string;
+    failed: string;
+    score: (value: string) => string;
+    steps: (count: number) => string;
+    step: (step: number) => string;
+    watch: (megabytes: string) => string;
+    showSteps: (megabytes: string) => string;
+    galleryTitle: string;
+    galleryLead: string;
+    gallery: Record<ComputerUseBenchmark, string>;
   };
   about: {
     title: string;

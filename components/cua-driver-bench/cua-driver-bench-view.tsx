@@ -10,6 +10,7 @@ import {
   StatTiles,
   type CatalogueRowModel,
 } from "@/components/benchmark-page";
+import { ComputerUseExamples, ComputerUseExamplesJump } from "@/components/computer-use-examples";
 import { CatalogSelect } from "@/components/catalog-select";
 import { SearchField } from "@/components/search-field";
 import { SegmentedControl } from "@/components/segmented-control";
@@ -104,7 +105,9 @@ export function CuaDriverBenchView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader logo="cua" title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo="cua" title={copy.title} description={copy.description} source={source} summary={summary}>
+        <ComputerUseExamplesJump />
+      </BenchmarkHeader>
 
       <SegmentedControl
         variant="tabs"
@@ -250,6 +253,8 @@ export function CuaDriverBenchView({
           </div>
         </>
       )}
+
+      <ComputerUseExamples benchmark="cuaDriverBench" />
 
       <TaskTable system={system} tasks={data.tasks} />
 

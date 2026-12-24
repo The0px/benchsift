@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ComputerUseExampleLinks } from "@/components/computer-use-examples";
 import { AudioLines, ImageIcon } from "@/components/icons";
 import { Link } from "@/components/link";
 import { ExamplesPanel } from "@/components/model-detail/model-examples";
@@ -75,6 +76,7 @@ export function ExamplesView({ models }: { models: ReadonlyArray<ExampleModel> }
         </ul>
       )}
       <p className="max-w-3xl text-sm leading-6 text-muted-foreground">{t.examples.method}</p>
+      <ComputerUseExampleLinks />
     </div>
   );
 }

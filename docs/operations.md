@@ -671,6 +671,17 @@ system where every model ran all ten tasks (`CUA_HOME_SETUP`); cua-speedrun coun
 Fast I/O excluded. OSWorld's official board stays off the home page: its three
 releases do not compare and each holds few models.
 
+The three pages show example tasks (`lib/computer-use-examples.ts`), described in
+BenchSift's own words: the prompts are not copied. Like the official examples,
+files are linked at a pinned commit, never copied, and load only when the visitor
+asks. Cua Driver Bench: four macOS trials of earakely-scale's dataset
+(`web.mp4`, Apache-2.0), two of them the same background task, passed and failed.
+OSWorld 2.0: three tasks of the official showcase, from the repository of its
+website (`assets/showcase`, CC BY-SA 4.0 according to its README), run on the
+June 2026 release. cua-speedrun publishes no recording: eight of its 50 OSWorld
+tasks (Apache-2.0) are described, and the page links to OSWorld 2.0's. Before
+changing a file, look at it, then update its commit, size and result.
+
 Computer-use benchmarks looked at in December 2026 and not kept: OSWorld-Verified
 (first version of the tasks, no model after August 2026), Cua-Bench (25 KiCad
 tasks, ten models of an earlier generation) and the aggregators that mix

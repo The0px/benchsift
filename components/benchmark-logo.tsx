@@ -23,7 +23,7 @@ export const BENCHMARK_LOGOS = {
   davidAi: { src: "/logos/benchmarks/david-ai.png", owner: "David AI", monochrome: true },
   cua: { src: "/logos/benchmarks/cua.svg", owner: "Cua AI", monochrome: true },
   cuaSpeedrun: { src: "/logos/benchmarks/cua-speedrun.svg", owner: "cua-speedrun" },
-  osworld: { src: "/logos/benchmarks/osworld.png", owner: "XLANG Lab" },
+  osworld: { src: "/logos/benchmarks/osworld.png", owner: "XLANG Lab", monochrome: true },
   valsAi: { src: "/logos/benchmarks/vals-ai.svg", owner: "Vals AI" },
   mteb: { src: "/logos/benchmarks/mteb.webp", owner: "MTEB" },
 } as const;

@@ -21,6 +21,7 @@ Catalogue data comes from [Artificial Analysis](https://artificialanalysis.ai), 
 - **Detailed model pages** — context window, output speed, pricing, text benchmarks and media benchmarks when Artificial Analysis exposes them (arena Elo, AA-WER for transcription, Big Bench Audio, Full Duplex Bench and τ-Voice for voice conversation)
 - **Creator and harness profiles** — a page per model creator and per agent harness, gathering what the sources say about each
 - **Official examples** — sample images and audio published by model creators in their Hugging Face repositories
+- **Computer-use examples** — recorded trials and screenshots published by the benchmarks' authors, loaded on request
 - **Search & filter** — find models by name or provider instantly
 - **A plain, fast interface** — one neutral look on every page, light and dark, no decorative animation outside the holidays; a sidebar and a global search (⌘K) on desktop, a floating bottom tab bar on phones and tablets
 - **Holiday themes** — Christmas from December 1 to 30 and New Year from December 31 to January 6, on by default and switched off from the top bar
@@ -33,10 +34,13 @@ Catalogue data comes from [Artificial Analysis](https://artificialanalysis.ai), 
 
 The [benchmark hub](https://benchsift.nxtaigen.com/benchmarks) groups the pages by what they measure:
 
-- **Coding and agents** — Artificial Analysis Coding Agent Index, Terminal-Bench, Harness Leaderboard, DeepSWE, FrontierCode, CursorBench, Android Bench
-- **Reasoning and general ability** — BenchSift score, LMArena, Vals AI, ARC-AGI, FrontierMath, MathArena, Hermes Index, Decision Index, AA Progress Index, Cua Driver Bench, OSWorld 2.0, cua-speedrun
+- **General** — BenchSift score, LMArena, Vals AI, AA Progress Index
+- **Coding and agents** — Artificial Analysis Coding Agent Index, Terminal-Bench, Harness Leaderboard, DeepSWE, FrontierCode, CursorBench, Android Bench, Hermes Index
+- **Computer use** — Cua Driver Bench, OSWorld 2.0, cua-speedrun
+- **Reasoning and maths** — ARC-AGI, FrontierMath, MathArena, Decision Index
 - **Safety and openness** — Safety Index, Cyber Index, Openness Index
-- **Beyond text** — AA-3D, AA Music & Video Arenas, AA-Robotics, AA-PersonalityBench, Open ASR Leaderboard, DAIS-2, MTEB
+- **Audio, video and 3D** — AA Music & Video Arenas, AA-3D, Open ASR Leaderboard, DAIS-2
+- **Other measures** — AA-Robotics, AA-PersonalityBench, MTEB
 
 ## Getting started
 
