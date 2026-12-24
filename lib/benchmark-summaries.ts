@@ -37,6 +37,8 @@ export interface BenchmarkSummary {
   summary: RankingSummary;
   /** When the data was published or retrieved, ISO 8601; null when unknown. */
   updatedAt: string | null;
+  /** When BenchSift read the data; given only where `updatedAt` may be the source's own date. */
+  retrievedAt?: string | null;
   /** When the source itself says its leaderboard last changed; absent when it gives no date. */
   sourceDate?: string | null;
   /** Whether entries are models (the catalogue) or configurations (runs). */
@@ -308,6 +310,7 @@ export function deepSweSummary(data: DeepSweData & { catalog: Record<string, Dee
       };
     })),
     updatedAt: leaderboard?.generated_at ?? leaderboard?.latest_job?.finished_at ?? null,
+    retrievedAt: data.fetched_at ?? null,
     sourceDate: leaderboard?.generated_at ?? leaderboard?.latest_job?.finished_at ?? null,
     unit: "results",
     costUnit: "perTask",
@@ -347,6 +350,7 @@ export function harnessLeaderboardSummary(data: HarnessLeaderboardData): Benchma
       time: row.seconds_per_trial,
     }))),
     updatedAt: data.generated_at ?? data.fetched_at ?? null,
+    retrievedAt: data.fetched_at ?? null,
     sourceDate: data.generated_at,
     unit: "results",
     costUnit: "perTask",
@@ -373,6 +377,7 @@ export function leaderboardSummary(
       cost: row.cost_usd,
     })), { better: spec.sourceOrder ? "listed" : "higher" }),
     updatedAt: board?.updated_at ?? data.fetched_at ?? null,
+    retrievedAt: data.fetched_at ?? null,
     sourceDate: board?.updated_at ?? null,
     unit: "results",
     costUnit: spec.costUnit ?? "perTask",

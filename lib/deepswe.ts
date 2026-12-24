@@ -49,6 +49,7 @@ const getDeepSweDataCached = cached(
     return {
       leaderboards: [current, normalizeLeaderboard(DEEPSWE_VERSIONS[1], v1)],
       comparison: normalizeComparison(delta),
+      fetched_at: new Date().toISOString(),
     };
   },
   ["deepswe-versioned-data"],

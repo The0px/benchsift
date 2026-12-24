@@ -298,7 +298,12 @@ export function getModelLogoKey(modelSlug: string, creatorSlug: string): string 
  */
 const CREATOR_DISPLAY_NAME: Record<string, string> = {
   xai: "SpaceXSI",
+  // Vals AI files Grok under its product name.
+  grok: "SpaceXSI",
   openai: "OpenAI",
+  // Sources often write these names in lower case.
+  alibaba: "Alibaba", amazon: "Amazon", anthropic: "Anthropic", deepseek: "DeepSeek", google: "Google", inception: "Inception",
+  minimax: "MiniMax", reflection: "Reflection", stepfun: "StepFun", tencent: "Tencent", xiaomi: "Xiaomi",
   ai21: "AI21 Labs", arcee: "Arcee AI", meta: "Meta", mistral: "Mistral", bytedance: "ByteDance",
   nousresearch: "Nous Research", "swiss-ai-initiative": "Swiss AI Initiative", "thinking-machines": "Thinking Machines",
 
