@@ -5,23 +5,38 @@
 
 [![The BenchSift home page: the AI model ranking with score, price, speed and context](./benchsift.png)](https://benchsift.nxtaigen.com)
 
-**BenchSift brings Artificial Analysis, OpenRouter, Models.dev and Hugging Face data together in one open-source comparator, in English and French, with a coding-agent ranking that shows each agent's cost and time per task next to its score.**
+**BenchSift brings Artificial Analysis, OpenRouter, Models.dev and Hugging Face data together with 29 benchmark pages in one open-source comparator, in English and French, with a coding-agent ranking that shows each agent's cost and time per task next to its score.**
 
 BenchSift helps you compare AI models using text and media benchmarks, speed, pricing, and context windows. Open it at [benchsift.nxtaigen.com](https://benchsift.nxtaigen.com) ([version française](https://benchsift.nxtaigen.com/fr)).
 
-Data comes from [Artificial Analysis](https://artificialanalysis.ai), [OpenRouter](https://openrouter.ai), and [Hugging Face](https://huggingface.co). Refresh frequency depends on the deployment schedule; see [DOKPLOY.md](DOKPLOY.md#schedule-job).
+Catalogue data comes from [Artificial Analysis](https://artificialanalysis.ai), [OpenRouter](https://openrouter.ai), [Models.dev](https://models.dev), and [Hugging Face](https://huggingface.co). Each benchmark page names and links its own source; [docs/operations.md](docs/operations.md#sources) documents them all. Refresh frequency depends on the deployment schedule; see [DOKPLOY.md](DOKPLOY.md#schedule-job).
 
 ## Features
 
 - **Model catalogue** — browse text, image, voice, video and utility models with key stats at a glance
-- **A ranking per kind of model** — text, image, video and speech (text to speech, transcription, voice conversation), each on the measure Artificial Analysis publishes for it
-- **Side-by-side comparison** — pick up to several models and compare them on every metric
-- **Detailed model pages** — context window, output speed, pricing, text benchmarks (MMLU, HumanEval, MATH…) and media benchmarks when Artificial Analysis exposes them (arena Elo, AA-WER for transcription, Big Bench Audio, Full Duplex Bench and τ-Voice for voice conversation)
+- **A ranking per kind of model** — text, computer use, image, video and speech (text to speech, transcription, voice conversation), each on its own measures
+- **BenchSift score** — the overall text ranking combines where each model stands at Artificial Analysis, Arena, Epoch AI, ARC Prize and Vals AI; its method has [its own page](https://benchsift.nxtaigen.com/benchmarks/benchsift-score)
+- **Benchmark pages** — one hub for every leaderboard BenchSift follows, with its source and method (see [Benchmarks](#benchmarks))
+- **Side-by-side comparison** — compare up to four models of the same kind on every metric
+- **Detailed model pages** — context window, output speed, pricing, text benchmarks and media benchmarks when Artificial Analysis exposes them (arena Elo, AA-WER for transcription, Big Bench Audio, Full Duplex Bench and τ-Voice for voice conversation)
+- **Creator and harness profiles** — a page per model creator and per agent harness, gathering what the sources say about each
+- **Official examples** — sample images and audio published by model creators in their Hugging Face repositories
 - **Search & filter** — find models by name or provider instantly
-- **A plain, fast interface** — one neutral look on every page, light and dark, no decorative animation; a sidebar and a global search (⌘K) on desktop, a floating bottom tab bar on phones and tablets
+- **A plain, fast interface** — one neutral look on every page, light and dark, no decorative animation outside the holidays; a sidebar and a global search (⌘K) on desktop, a floating bottom tab bar on phones and tablets
+- **Holiday themes** — Christmas from December 1 to 30 and New Year from December 31 to January 6, on by default and switched off from the top bar
 - **French & English** — every page has its own address in each language (`/models`, `/fr/models`); the browser language is only suggested, never forced
 - **No account required** — language, theme and comparison preferences stay in the browser
 - **Indexable comparisons** — static pages such as `/compare/<model-a>-vs-<model-b>` for the week's most used models, with a summary written from the data
+- **Readable by agents** — [`llms.txt`](https://benchsift.nxtaigen.com/llms.txt), `llms-full.txt` and an [API reference](https://benchsift.nxtaigen.com/docs/api)
+
+## Benchmarks
+
+The [benchmark hub](https://benchsift.nxtaigen.com/benchmarks) groups the pages by what they measure:
+
+- **Coding and agents** — Artificial Analysis Coding Agent Index, Terminal-Bench, Harness Leaderboard, DeepSWE, FrontierCode, CursorBench, Android Bench
+- **Reasoning and general ability** — BenchSift score, LMArena, Vals AI, ARC-AGI, FrontierMath, MathArena, Hermes Index, Decision Index, AA Progress Index, Cua Driver Bench, OSWorld 2.0, cua-speedrun
+- **Safety and openness** — Safety Index, Cyber Index, Openness Index
+- **Beyond text** — AA-3D, AA Music & Video Arenas, AA-Robotics, AA-PersonalityBench, Open ASR Leaderboard, DAIS-2, MTEB
 
 ## Getting started
 
@@ -45,7 +60,10 @@ OPENROUTER_API_KEY=your_openrouter_key_here
 OpenRouter is used for model metadata, weekly usage rankings and benchmark enrichment.
 `OPENROUTER_API_KEY` is optional, but enables authenticated `/api/v1/models` requests
 instead of relying on the unauthenticated public path.
-Hugging Face is used only for official model repository metadata and links.
+Models.dev needs no key: it fills missing specifications and adds models.
+Hugging Face provides official model repository metadata and links, and the source
+of some benchmark pages; `HUGGINGFACE_API_KEY` is optional.
+[.env.example](.env.example) lists every variable, including the optional Redis cache.
 The Artificial Analysis integration uses the supported V2 endpoints, paginates the
 complete language-model catalogue, and automatically uses the richer Pro or
 Commercial response when the configured key grants access.
@@ -61,21 +79,31 @@ src/
     compare.tsx           # Side-by-side comparison
     compare_.$pair.tsx    # Static pair pages, /compare/<a>-vs-<b>
     agents/coding.tsx     # Coding-agents leaderboard
+    benchmarks/           # Benchmark hub and one route per benchmark
     models/$slug.tsx      # Model detail page
+    creators/$slug.tsx    # Creator profile
+    harnesses/$slug.tsx   # Agent harness profile
+    examples.tsx          # Official examples gallery
     api/cron/refresh.ts   # Authenticated cache-refresh endpoint
     api/cron/status.ts    # Authenticated cache summary
-    health.ts            # Public liveness and catalogue state
+    health.ts             # Public liveness and catalogue state
     robots[.]txt.ts       # robots.txt
     llms[.]txt.ts         # llms.txt, the site summary for language models
     llms-full[.]txt.ts    # llms-full.txt, indexed models with their key figures
     sitemap[.]xml.ts      # sitemap.xml
-  styles/globals.css      # Tailwind v4 entry
+  styles/                 # Tailwind v4 entry (globals.css), icon motion, holiday themes
 components/               # UI components (shadcn/ui based)
+  leaderboard/            # Shared view of the ranked-table benchmark pages
 lib/
   api.ts                  # Catalogue ingestion and enrichment — server only
   server-fns.ts           # TanStack Start server functions (route loaders)
   revalidate-cache.ts     # Revalidating in-memory cache
   cron-cache.ts           # Persisted models cache for Bun/Dokploy
+  redis-cache.ts          # Optional shared catalogue cache
+  <benchmark>-data.ts     # Parser and ranking of a benchmark (client-safe)
+  <benchmark>.ts          # Its fetch and cache — server only
+  benchmark-hub.ts        # Groups and news of the benchmark hub
+  benchsift-score.ts      # Overall ranking of text models
   home-catalog.ts         # Lightweight homepage payload
   model-reasoning.ts      # Reasoning families and their collapse in the ranking
   provider-map.ts         # Canonical creators/providers
@@ -88,6 +116,9 @@ lib/
   data-summary.ts         # Data-generated summaries (leader, value, fastest)
   compare-pairs.ts        # Popular comparison pairs
   compare-store.tsx       # Client-side comparison state
+  season.ts               # Holiday theme dates and choice
+server/plugins/           # Nitro plugins: logging, benchmark warm-up
+scripts/refresh-cache.mjs # Catalogue refresh run by the scheduled job
 ```
 
 ## Built with
@@ -103,7 +134,14 @@ lib/
 ## Validation and contribution
 
 [AGENTS.md](AGENTS.md) defines repository contracts, the interface rules and
-the checks by change type.
+the checks by change type. The main ones are:
+
+```bash
+bun run test
+bun run typecheck
+bun run build
+```
+
 Use [SECURITY.md](SECURITY.md) to report vulnerabilities privately.
 
 ## Deploying
@@ -116,5 +154,5 @@ bun run start
 ```
 
 `start` runs `bun .output/server/index.mjs`. The included Dockerfile packages
-this service for Dokploy. See [DOKPLOY.md](DOKPLOY.md) for environment variables,
+this service for Dokploy, and `docker-compose.yml` runs it with its own Redis. See [DOKPLOY.md](DOKPLOY.md) for environment variables,
 persistent storage, scheduling, and deployment verification.
