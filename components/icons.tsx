@@ -20,7 +20,6 @@ import {
   Coins as PhCoins,
   Cpu as PhCpu,
   CurrencyDollar as PhCurrencyDollar,
-  Desktop as PhDesktop,
   Eye as PhEye,
   Gauge as PhGauge,
   Heart as PhHeart,
@@ -47,7 +46,7 @@ export type RuneIconProps = SVGProps<SVGSVGElement> & { size?: number | string; 
 export type RuneIcon = ComponentType<RuneIconProps>;
 
 // Les icônes qui jouent leur sujet au survol sont dessinées pour le site.
-export { ChatIcon as MessageSquarePlus, ClapperIcon as Video, CodeIcon, CoffeeIcon as Coffee, InfoIcon as Info, MoonIcon as Moon, PictureIcon as ImageIcon, PodiumIcon as Ranking, ScalesIcon as GitCompareArrows, SearchIcon as Search, ShieldIcon as Shield, SlidersIcon as SlidersHorizontal, SparkleIcon as Sparkle, SunIcon as Sun, TableIcon, TextIcon as Type, TilesIcon as Boxes, TilesIcon as PanelsTopLeft, TranscriptIcon as Captions, WaveIcon as AudioLines, CurveIcon, GaugeIcon, PriceTagIcon, PlayIcon as PlayCircle, RouteIcon as RoutePath, GalleryIcon, MicIcon as Mic, GlobeIcon, KeyIcon, DownloadIcon as Download, PlusDrawn, CheckDrawn, TrophyIcon as Trophy, ExternalIcon as ExternalLink, FirIcon, FireworkIcon } from "@/components/animated-icons";
+export { ChatIcon as MessageSquarePlus, ClapperIcon as Video, CodeIcon, CoffeeIcon as Coffee, ComputerIcon as Desktop, InfoIcon as Info, MoonIcon as Moon, PictureIcon as ImageIcon, PodiumIcon as Ranking, ScalesIcon as GitCompareArrows, SearchIcon as Search, ShieldIcon as Shield, SlidersIcon as SlidersHorizontal, SparkleIcon as Sparkle, SunIcon as Sun, TableIcon, TextIcon as Type, TilesIcon as Boxes, TilesIcon as PanelsTopLeft, TranscriptIcon as Captions, WaveIcon as AudioLines, CurveIcon, GaugeIcon, PriceTagIcon, PlayIcon as PlayCircle, RouteIcon as RoutePath, GalleryIcon, MicIcon as Mic, GlobeIcon, KeyIcon, DownloadIcon as Download, PlusDrawn, CheckDrawn, TrophyIcon as Trophy, ExternalIcon as ExternalLink, FirIcon, FireworkIcon } from "@/components/animated-icons";
 
 function icon(Source: PhosphorIcon, weight: IconWeight): RuneIcon {
   const Wrapped = forwardRef<SVGSVGElement, RuneIconProps>(function SiteIcon({ size = 24, weight: chosen, ...props }, ref) {
@@ -71,7 +70,6 @@ export const BarChart3 = icon(PhChartBar, "duotone");
 export const Blocks = icon(PhPuzzlePiece, "duotone");
 export const BookOpen = icon(PhBookOpenText, "duotone");
 export const Brain = icon(PhBrain, "duotone");
-export const Desktop = icon(PhDesktop, "duotone");
 export const Check = icon(PhCheck, "regular");
 export const CheckIcon = icon(PhCheck, "regular");
 export const ChevronDown = icon(PhCaretDown, "regular");

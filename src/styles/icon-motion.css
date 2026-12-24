@@ -13,6 +13,7 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
 
 /* Ce qui n'apparaît qu'en jouant. */
 [data-anim="clapper"] [data-a="hit"],
+[data-anim="computer"] [data-a="click"],
 [data-anim="mic"] [data-a="w1"],
 [data-anim="mic"] [data-a="w2"],
 [data-anim="transcript"] [data-a="caret"] { opacity: 0; }
@@ -95,6 +96,10 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
     /* Sécurité : le bouclier encaisse, la coche se trace. */
     &[data-anim="shield"] [data-a="shield"] { animation: ia-brace 520ms var(--ia-spring) both; }
     &[data-anim="shield"] [data-a="check"] { animation: ia-draw 360ms var(--ia-out) 240ms both; }
+
+    /* Computer use : le pointeur parcourt l'écran, revient et clique. */
+    &[data-anim="computer"] [data-a="pointer"] { transform-box: view-box; transform-origin: 9.5px 7.8px; animation: ia-point var(--ia-dur) ease-in-out both; }
+    &[data-anim="computer"] [data-a="click"] { animation: ia-ripple 420ms var(--ia-out) 480ms both; }
 
     /* Retouche : chaque curseur glisse. */
     &[data-anim="sliders"] [data-a="k1"] { animation: ia-slide-a var(--ia-dur) var(--ia-spring) both; }
@@ -186,6 +191,7 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
 @keyframes ia-needle { 0% { transform: rotate(-120deg); } 70% { transform: rotate(14deg); } 100% { transform: none; } }
 @keyframes ia-swing { 0%, 100% { transform: none; } 20% { transform: rotate(16deg); } 45% { transform: rotate(-11deg); } 68% { transform: rotate(5deg); } 85% { transform: rotate(-2deg); } }
 @keyframes ia-brace { 0% { transform: scale(1); } 35% { transform: scale(.86); } 100% { transform: scale(1); } }
+@keyframes ia-point { 0%, 52% { transform: none; } 16% { transform: translate(-3.2px, .8px); } 34% { transform: translate(3px, 1px); } 64% { transform: scale(.72); } 82%, 100% { transform: none; } }
 @keyframes ia-slide-a { 0%, 100% { transform: none; } 40% { transform: translateX(5px); } }
 @keyframes ia-slide-b { 0%, 100% { transform: none; } 40% { transform: translateX(-6px); } }
 @keyframes ia-start { 0% { transform: scale(.6); opacity: .3; } 50% { transform: translateX(1.5px) scale(1.1); opacity: 1; } 100% { transform: none; } }
