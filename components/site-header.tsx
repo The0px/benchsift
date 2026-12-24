@@ -6,7 +6,7 @@ import { ChevronRight, Coffee, GlobeIcon, ExternalLink, GitCompareArrows, Galler
 import { SearchTrigger, openCommandPalette } from "@/components/command-palette";
 import { useCompare } from "@/lib/compare-store";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
-import { BENCHMARK_LINKS, DATA_SOURCE_LINKS, isBenchmarkPath } from "@/components/nav-links";
+import { BENCHMARK_LINK_GROUPS, DATA_SOURCE_LINKS, isBenchmarkPath } from "@/components/nav-links";
 import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
@@ -52,9 +52,11 @@ function Sidebar({ pathname }: { pathname: string }) {
   const onBenchmark = isBenchmarkPath(pathname) && pathname !== "/benchmarks";
   const compareSearch = selected.length ? `?models=${selected.join(",")}` : "";
   const nav = useRef<HTMLElement>(null);
-  // La liste des benchmarks dépasse la hauteur de l'écran : la page ouverte est ramenée en vue.
+  // La liste des benchmarks dépasse la hauteur de l'écran : la page ouverte est ramenée en vue, avec sa catégorie.
   useEffect(() => {
-    nav.current?.querySelector<HTMLElement>('[data-active="true"]')?.scrollIntoView({ block: "nearest" });
+    const active = nav.current?.querySelector<HTMLElement>('[data-active="true"]');
+    active?.closest('[role="group"]')?.scrollIntoView({ block: "nearest" });
+    active?.scrollIntoView({ block: "nearest" });
   }, [pathname]);
   return (
     <aside className="app-sidebar fixed inset-y-0 left-0 z-30 hidden w-[var(--sidebar-width)] flex-col border-r bg-background lg:flex">
@@ -85,12 +87,17 @@ function Sidebar({ pathname }: { pathname: string }) {
             <summary className={cn(SIDE_ITEM, "cursor-pointer list-none [&::-webkit-details-marker]:hidden")}>
               <ChevronRight className="size-4 transition-transform group-open:rotate-90" />{t.nav.otherBenchmarks}
             </summary>
-            <div className="mt-0.5 ml-[1.1rem] flex flex-col gap-0.5 border-l pl-2">
-              {BENCHMARK_LINKS.map(({ href, logo, label }) => (
-                <Link key={href} href={href} data-active={pathname.startsWith(href)} aria-current={pathname.startsWith(href) ? "page" : undefined} className={cn(SIDE_ITEM, "min-h-8 text-[13px]")}>
-                  <BenchmarkLogo logo={logo} />
-                  <span className="truncate">{label(t)}</span>
-                </Link>
+            <div className="mt-0.5 ml-[1.1rem] flex flex-col gap-3 border-l pt-1 pl-2">
+              {BENCHMARK_LINK_GROUPS.map(({ key, links }) => (
+                <div key={key} role="group" aria-label={t.benchmarkHub.groups[key].title} className="flex flex-col gap-0.5">
+                  <p className="px-2.5 pb-0.5 text-xs font-semibold text-foreground">{t.benchmarkHub.groups[key].title}</p>
+                  {links.map(({ href, logo, label }) => (
+                    <Link key={href} href={href} data-active={pathname.startsWith(href)} aria-current={pathname.startsWith(href) ? "page" : undefined} className={cn(SIDE_ITEM, "min-h-8 text-[13px]")}>
+                      <BenchmarkLogo logo={logo} />
+                      <span className="truncate">{label(t)}</span>
+                    </Link>
+                  ))}
+                </div>
               ))}
             </div>
           </details>

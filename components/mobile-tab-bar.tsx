@@ -4,7 +4,7 @@ import { Link } from "@/components/link";
 import { BarChart3, Coffee, ExternalLink, GitCompareArrows, GalleryIcon, Info, Menu, MessageSquarePlus, PanelsTopLeft, Ranking, Trophy } from "@/components/icons";
 import { MobileSheet } from "@/components/mobile-sheet";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
-import { BENCHMARK_LINKS, DATA_SOURCE_LINKS, isBenchmarkPath } from "@/components/nav-links";
+import { BENCHMARK_LINK_GROUPS, DATA_SOURCE_LINKS, isBenchmarkPath } from "@/components/nav-links";
 import { useCompare } from "@/lib/compare-store";
 import { useI18n } from "@/lib/i18n";
 
@@ -124,11 +124,16 @@ export function MobileTabBar() {
             <PanelsTopLeft aria-hidden="true" className="size-5 shrink-0" />
             {t.nav.allBenchmarks}
           </SheetLink>
-          {BENCHMARK_LINKS.map(({ href, logo, label }) => (
-            <SheetLink key={href} href={href} active={pathname === href} onNavigate={close}>
-              <BenchmarkLogo logo={logo} size={20} />
-              {label(t)}
-            </SheetLink>
+          {BENCHMARK_LINK_GROUPS.map(({ key, links }) => (
+            <div key={key} role="group" aria-label={t.benchmarkHub.groups[key].title} className="grid gap-1 pt-2">
+              <p className="px-3 pt-2 pb-1 text-xs font-semibold">{t.benchmarkHub.groups[key].title}</p>
+              {links.map(({ href, logo, label }) => (
+                <SheetLink key={href} href={href} active={pathname === href} onNavigate={close}>
+                  <BenchmarkLogo logo={logo} size={20} />
+                  {label(t)}
+                </SheetLink>
+              ))}
+            </div>
           ))}
         </nav>
       </MobileSheet>

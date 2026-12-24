@@ -34,5 +34,5 @@ function Page() {
     (next: LeaderboardSearch) => void navigate({ search: next, replace: true, resetScroll: false }),
     [navigate],
   );
-  return <LeaderboardPage page="osworld" path="/benchmarks/osworld" name="OSWorld 2.0" data={data} spec={OSWORLD_SPEC} logo="osworld" sourceUrl={OSWORLD_SOURCE_URL} search={search} onSearchChange={updateSearch} />;
+  return <LeaderboardPage page="osworld" examples="osworld" path="/benchmarks/osworld" name="OSWorld 2.0" data={data} spec={OSWORLD_SPEC} logo="osworld" sourceUrl={OSWORLD_SOURCE_URL} search={search} onSearchChange={updateSearch} />;
 }

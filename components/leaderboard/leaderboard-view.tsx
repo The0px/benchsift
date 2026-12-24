@@ -1,4 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { ComputerUseExamples, ComputerUseExamplesJump } from "@/components/computer-use-examples";
+import type { ComputerUseBenchmark } from "@/lib/computer-use-examples";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, type StatTile, RankBadge } from "@/components/benchmark-page";
@@ -37,6 +39,7 @@ export function LeaderboardView({
   logo,
   sourceUrl,
   summary,
+  examples,
   search,
   onSearchChange,
 }: {
@@ -46,6 +49,7 @@ export function LeaderboardView({
   logo: BenchmarkLogoKey;
   sourceUrl: string;
   summary?: ReactNode;
+  examples?: ComputerUseBenchmark;
   search: LeaderboardSearch;
   onSearchChange: (search: LeaderboardSearch) => void;
 }) {
@@ -118,7 +122,9 @@ export function LeaderboardView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader logo={logo} title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo={logo} title={copy.title} description={copy.description} source={source} summary={summary}>
+        {examples && <ComputerUseExamplesJump />}
+      </BenchmarkHeader>
 
       <StatTiles tiles={tiles} />
 
@@ -215,6 +221,8 @@ export function LeaderboardView({
           )}
         </>
       )}
+
+      {examples && <ComputerUseExamples benchmark={examples} />}
 
       <BenchmarkDisclosure title={t.benchmarkUi.methodology}>
         <p>{copy.methodDescription}</p>

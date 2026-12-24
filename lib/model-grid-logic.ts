@@ -192,6 +192,14 @@ export const RANKING_BENCHMARK_PAGES = {
   computer_use_osworld2: "/benchmarks/cua-speedrun?board=osworld2",
 } as const satisfies Partial<Record<NormalRankingKey, string>>;
 
+/** Où voir des tâches de chaque classement de computer use. */
+export const COMPUTER_USE_EXAMPLE_PAGES: Record<ComputerUseRanking, string> = {
+  computer_use: "/benchmarks/cua-driver-bench#examples",
+  computer_use_osworld: "/benchmarks/cua-speedrun#examples",
+  // Ses 52 tâches viennent d'OSWorld 2.0, qui en publie les captures.
+  computer_use_osworld2: "/benchmarks/osworld#examples",
+};
+
 export function hasBenchmarkPage(ranking: NormalRankingKey): ranking is keyof typeof RANKING_BENCHMARK_PAGES {
   return Object.hasOwn(RANKING_BENCHMARK_PAGES, ranking);
 }

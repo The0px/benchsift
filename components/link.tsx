@@ -12,10 +12,13 @@ interface LinkProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"
  * only swap the import. TanStack's `Link` is typed against known routes;
  * the `as never` cast lets us pass already-resolved path strings
  * (e.g. `/models/<slug>`), which the router resolves fine at runtime.
+ * The router takes the anchor apart from the path: left in `to`, it would be
+ * read as part of the address.
  */
 export function Link({ href, children, ...rest }: LinkProps) {
+  const [to, hash] = href.split("#", 2);
   return (
-    <TanStackLink to={href as never} {...rest}>
+    <TanStackLink to={to as never} {...(hash ? { hash } : {})} {...rest}>
       {children}
     </TanStackLink>
   );

@@ -21,6 +21,7 @@ import {
   hasBenchmarkPage,
   isComputerUseRanking,
   isMediaRanking,
+  COMPUTER_USE_EXAMPLE_PAGES,
   RANKING_BENCHMARK_PAGES,
   normalRankingValue,
   rankingKind,
@@ -308,6 +309,14 @@ export function ModelGrid({
               >
                 {state.ranking === "intelligence" ? t.benchsiftScore.methodLink : t.grid.ranking.sourceLink}
               </Link>
+              {isComputerUseRanking(state.ranking) && (
+                <>
+                  {" · "}
+                  <Link href={COMPUTER_USE_EXAMPLE_PAGES[state.ranking]} className="font-medium text-foreground underline underline-offset-4">
+                    {t.computerUseExamples.jump}
+                  </Link>
+                </>
+              )}
             </p>
           )}
           {isMediaRanking(state.ranking) && (

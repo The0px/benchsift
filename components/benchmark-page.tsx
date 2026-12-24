@@ -3,7 +3,7 @@ import { BenchmarkLogo, type BenchmarkLogoKey } from "@/components/benchmark-log
 import { ChevronDown, ExternalLink } from "@/components/icons";
 import { InfoTip } from "@/components/info-tip";
 import { LinkPills } from "@/components/link-pills";
-import { BENCHMARK_LINKS } from "@/components/nav-links";
+import { BENCHMARK_LINK_GROUPS } from "@/components/nav-links";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { Link } from "@/components/link";
@@ -165,17 +165,19 @@ export function BenchmarkDisclosure({ title, children }: { title: string; childr
 /** Links from a benchmark page to the other benchmarks, the catalogue and the comparator. */
 export function RelatedBenchmarks({ current }: { current: string }) {
   const { t } = useI18n();
+  // La catégorie de la page ouverte passe devant : ce sont les benchmarks les plus proches.
+  const isCurrent = (group: (typeof BENCHMARK_LINK_GROUPS)[number]) => group.links.some((link) => link.href === current);
+  const groups = [...BENCHMARK_LINK_GROUPS.filter(isCurrent), ...BENCHMARK_LINK_GROUPS.filter((group) => !isCurrent(group))];
   return (
-    <>
     <LinkPills
       id="related-benchmarks"
       title={t.nav.otherBenchmarks}
-      links={[
-        ...BENCHMARK_LINKS.filter((link) => link.href !== current).map((link) => ({ href: link.href, label: link.label(t) })),
-        { href: "/compare", label: t.seoContent.relatedPages.compare, secondary: true },
-      ]}
+      groups={groups.map(({ key, links }) => ({
+        title: t.benchmarkHub.groups[key].title,
+        links: links.filter((link) => link.href !== current).map((link) => ({ href: link.href, label: link.label(t) })),
+      }))}
+      links={[{ href: "/compare", label: t.seoContent.relatedPages.compare, secondary: true }]}
     />
-    </>
   );
 }
 

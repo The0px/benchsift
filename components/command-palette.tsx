@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { BarChart3, GitCompareArrows, ImageIcon, Info, PanelsTopLeft, Search, Ranking, Trophy } from "@/components/icons";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { BENCHMARK_LINKS } from "@/components/nav-links";
+import { BENCHMARK_LINK_GROUPS } from "@/components/nav-links";
 import { matchesSearch } from "@/lib/model-grid-logic";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { fetchSearchIndex } from "@/lib/server-fns";
@@ -98,12 +98,18 @@ export function CommandPalette() {
       icon: <page.icon className="size-4 text-muted-foreground" />,
     }));
     const benchmarks: Item[] = q
-      ? BENCHMARK_LINKS.filter((link) => normalize(link.label(t)).includes(q)).map((link) => ({
-          key: `bench:${link.href}`,
-          href: link.href,
-          label: link.label(t),
-          icon: <BenchmarkLogo logo={link.logo} />,
-        }))
+      ? BENCHMARK_LINK_GROUPS.flatMap(({ key, links }) => {
+          const category = t.benchmarkHub.groups[key].title;
+          return links
+            .filter((link) => normalize(link.label(t)).includes(q) || normalize(category).includes(q))
+            .map((link) => ({
+              key: `bench:${link.href}`,
+              href: link.href,
+              label: link.label(t),
+              detail: category,
+              icon: <BenchmarkLogo logo={link.logo} />,
+            }));
+        })
       : [];
     const found: Item[] = q && models
       ? models

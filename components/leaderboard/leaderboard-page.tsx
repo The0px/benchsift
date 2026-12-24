@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import { leaderboardSummary } from "@/lib/benchmark-summaries";
+import type { ComputerUseBenchmark } from "@/lib/computer-use-examples";
 import { useI18n, type TakeawayKey } from "@/lib/i18n";
 import type { LeaderboardData, LeaderboardSearch, LeaderboardSpec } from "@/lib/leaderboard-data";
 
@@ -22,6 +23,7 @@ export function LeaderboardPage({
   spec,
   logo,
   sourceUrl,
+  examples,
   search,
   onSearchChange,
 }: {
@@ -33,6 +35,8 @@ export function LeaderboardPage({
   spec: LeaderboardSpec;
   logo: BenchmarkLogoKey;
   sourceUrl: string;
+  /** Le benchmark dont des tâches sont montrées sous le classement. */
+  examples?: ComputerUseBenchmark;
   search: LeaderboardSearch;
   onSearchChange: (search: LeaderboardSearch) => void;
 }) {
@@ -49,6 +53,7 @@ export function LeaderboardPage({
           logo={logo}
           sourceUrl={sourceUrl}
           summary={<DataSummary data={summary} />}
+          examples={examples}
           search={search}
           onSearchChange={onSearchChange}
         />
