@@ -264,7 +264,7 @@ export function CreatorProfileView({
           />
         </div>
         {groups.map(({ kind, models }) => {
-          // Only a text model has an Intelligence Index, a blended price and a token speed.
+          // Only a text model has a BenchSift score, a blended price and a token speed.
           const text = kind === "text";
           const columns = text ? "md:grid-cols-[2rem_minmax(0,1fr)_6rem_7rem_5.5rem_6rem]" : "md:grid-cols-[2rem_minmax(0,1fr)_6rem_12rem]";
           return (
@@ -277,7 +277,7 @@ export function CreatorProfileView({
           <span />
           <span>{t.creator.headers.model}</span>
           <span>{t.creator.headers.released}</span>
-          <span className="text-right">{text ? t.creator.headers.intelligence : t.creator.headers.measure}</span>
+          <span className="text-right">{text ? t.creator.headers.score : t.creator.headers.measure}</span>
           {text && <span className="text-right">{t.creator.headers.price}</span>}
           {text && <span className="text-right">{t.creator.headers.speed}</span>}
         </div>
@@ -313,10 +313,10 @@ export function CreatorProfileView({
                 </span>
                 {text ? (
                   <span className="flex flex-col items-end text-right">
-                    <span className="text-sm font-semibold tabular-nums">{formatNumber(model.intelligence, lang)}</span>
-                    {model.intelligenceRank && (
+                    <span className="text-sm font-semibold tabular-nums">{formatNumber(model.score, lang)}</span>
+                    {model.scoreRank && (
                       <span className="text-[11px] tabular-nums text-muted-foreground" title={t.detail.rankHint}>
-                        {t.creator.globalRank(model.intelligenceRank.rank, model.intelligenceRank.total)}
+                        {t.creator.globalRank(model.scoreRank.rank, model.scoreRank.total)}
                       </span>
                     )}
                   </span>

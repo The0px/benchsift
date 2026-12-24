@@ -31,6 +31,7 @@ const AA_INDEX_KEYS = new Set<string>([
   "math_index",
   "agentic_index",
   "cyber_index",
+  "aa_progress_index",
   ...AA_CAPABILITY_INDEX_KEYS,
 ]);
 
@@ -45,7 +46,7 @@ export const AA_INDEX_V5_FRACTION_KEYS = [
 
 /** 0–1 benchmarks Artificial Analysis publishes outside the index itself, versions that left it included. */
 export const AA_INDEX_PAGE_FRACTION_KEYS = [
-  "critpt_v2_hard", "critpt_v2", "automationbench_aa", "gdp_pdf", "vials_aa", "harvey_lab_aa_v1_1", "harvey_lab_aa", "mlcr_aa", "healthbench", "healthbench_professional", "analyst_agent_aa",
+  "critpt_v2_hard", "critpt_v2", "automationbench_aa", "gdp_pdf", "vials_aa_v2", "vials_aa", "harvey_lab_aa_v1_1", "harvey_lab_aa", "mlcr_aa", "healthbench", "healthbench_professional", "analyst_agent_aa",
   "enterprise_ops_gym_aa", "mka_aa", "calendarbench_aa", "inboxbench_aa", "atlas_finance_aa", "tinkerbench_aa",
 ] as const;
 
@@ -63,7 +64,7 @@ export const ARC_FRACTION_KEYS = ["arc_agi_2"] as const;
 export const VALS_FRACTION_KEYS = ["vals_index_v2"] as const;
 
 /** Arena (LMArena) ratings from blind votes, written by the catalogue refresh; each reads within its own arena only. */
-export const LMARENA_RATING_KEYS = ["lmarena_text", "lmarena_text_to_image", "lmarena_text_to_video"] as const;
+export const LMARENA_RATING_KEYS = ["lmarena_text", "lmarena_webdev", "lmarena_text_to_image", "lmarena_text_to_video"] as const;
 
 /** Elo-rated benchmarks; every other text benchmark is a 0–1 fraction. */
 export const ELO_BENCHMARK_KEYS = ["gdpval", "aa_briefcase", "code2video_aa", ...LMARENA_RATING_KEYS] as const;

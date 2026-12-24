@@ -8,10 +8,11 @@ import { textMetricValue } from "@/lib/model-metrics";
 import { ModelMarker, seriesColor } from "./compared-model";
 
 /** Les mesures principales des modèles comparés, en barres de leur couleur de série. */
-export function ComparisonOverview({ models }: { models: LLMModel[] }) {
+export function ComparisonOverview({ models, benchsift }: { models: LLMModel[]; benchsift: Record<string, number> }) {
   const { t, lang } = useI18n();
   if (models.length < 2) return null;
   const measures: Array<{ key: string; title: string; better: "higher" | "lower"; value: (model: LLMModel) => number | null | undefined; format: (value: number) => string }> = [
+    { key: "benchsift", title: t.nav.benchsiftScore, better: "higher", value: (model) => benchsift[model.slug], format: (value) => formatNumber(value, lang) },
     { key: "intelligence", title: t.card.intelligence, better: "higher", value: (model) => textMetricValue(model, "artificial_analysis_intelligence_index"), format: (value) => formatNumber(value, lang) },
     { key: "speed", title: t.detail.outputSpeed, better: "higher", value: (model) => model.median_output_tokens_per_second, format: (value) => formatSpeed(value, lang) },
     { key: "price", title: t.insight.pricePer1m, better: "lower", value: (model) => model.pricing.price_1m_blended_3_to_1, format: (value) => formatMoney(value, lang) },

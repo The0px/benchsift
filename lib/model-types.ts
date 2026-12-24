@@ -41,6 +41,9 @@ export interface Evaluations {
   vals_index_v2?: number | null;
   // Arena (LMArena) ratings from blind votes
   lmarena_text?: number | null;
+  lmarena_webdev?: number | null;
+  // AA Progress Index: current and retired AA evaluations on one scale, for models since 2022
+  aa_progress_index?: number | null;
   lmarena_text_to_image?: number | null;
   lmarena_text_to_video?: number | null;
   // MTEB's mean over the tasks of a benchmark, 0-1

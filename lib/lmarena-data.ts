@@ -36,6 +36,7 @@ export const LMARENA_BOARDS = [
 /** The arenas whose rating the catalogue stores, by board id, for the model pages and the home rankings. */
 export const LMARENA_EVALUATION_KEYS = {
   text: "lmarena_text",
+  webdev: "lmarena_webdev",
   text_to_image: "lmarena_text_to_image",
   text_to_video: "lmarena_text_to_video",
 } as const;

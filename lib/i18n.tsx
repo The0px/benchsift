@@ -1,3 +1,5 @@
+import type { ComputerUseRanking } from "@/lib/model-grid-logic";
+import type { CuaCondition, CuaTaskFamily } from "@/lib/cua-driver-bench-data";
 import { createContext, useContext, useState, useCallback, useMemo, type ReactNode } from "react";
 
 import { switchLocaleHref } from "./locale";
@@ -15,10 +17,10 @@ export interface AnalysisPlacement { label: string; rank: number; total: number 
 
 export type SeoPageKey =
   | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
-  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
+  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "cuaDriverBench" | "osworld" | "cuaSpeedrun" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
 
 /** Benchmark pages with a "what to take away" sentence. */
-export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi";
+export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "cuaDriverBench" | "osworld" | "cuaSpeedrun";
 
 /** What a page built on the shared ranked-table view says of its own source. */
 export interface LeaderboardCopy {
@@ -308,6 +310,9 @@ export interface Translations {
     progressIndex: string;
     season: { label: string; christmas: string; newyear: string; none: string; campfire: string; champagne: string; wish: string; countdown: (days: number, hours: number, minutes: number) => string; christmasHint: string; newyearHint: string };
     valsAi: string;
+    cuaDriverBench: string;
+    osworld: string;
+    cuaSpeedrun: string;
     aaArenas: string;
     dais: string;
     models: string;
@@ -386,6 +391,10 @@ export interface Translations {
       speed: string;
       price: string;
       cyber: string;
+      computer_use: string;
+      /** Le choix de la mesure dans la catégorie « Computer use », et le nom de chacune. */
+      computerUseLabel: string;
+      computerUse: Record<ComputerUseRanking, string>;
       special: string;
       /** Ce que liste l'onglet des modèles à part, et pourquoi ils ne sont pas classés. */
       specialNote: string;
@@ -412,7 +421,7 @@ export interface Translations {
       openAsrLink: string;
       rank: (position: number) => string;
       /** Which benchmark a ranking follows when it is not an Artificial Analysis index. */
-      sources: Record<"intelligence" | "coding" | "math", string>;
+      sources: Record<"intelligence" | "coding" | "math" | ComputerUseRanking, string>;
       sourceLink: string;
       /** The ranking's source did not answer the latest refresh: its scores date from `date`. */
       scoresAsOf: (date: string) => string;
@@ -580,7 +589,7 @@ export interface Translations {
     modelsHint: string;
     sortLabel: string;
     sort: { score: string; recent: string };
-    headers: { model: string; released: string; intelligence: string; price: string; speed: string; measure: string };
+    headers: { model: string; released: string; score: string; price: string; speed: string; measure: string };
     configurations: (count: number) => string;
     globalRank: (rank: number, total: number) => string;
     methodTitle: string;
@@ -1043,6 +1052,39 @@ export interface Translations {
     headers: { harness: string; rate: string; cost: string; tokens: string; time: string; reliability: string };
     method: { rate: string; ties: string; cost: string; reliability: string; versions: string; scope: string };
   };
+  cuaDriverBench: {
+    title: string;
+    description: string;
+    viewOnSource: string;
+    empty: string;
+    system: string;
+    search: string;
+    driver: string;
+    driverDetail: string;
+    allDrivers: string;
+    sortBy: string;
+    configurations: string;
+    /** Nom et définition des deux situations testées. */
+    conditions: Record<CuaCondition, { name: string; detail: string }>;
+    /** Ce que la source dit d'un système et qu'il faut savoir avant de lire ses scores. */
+    systemNotes: Record<string, string>;
+    stats: { configurations: string; configurationsHint: string; tied: (name: string, others: number) => string; cheapest: string };
+    headers: { model: string; disturbed: string; cost: string; time: string };
+    disturbedHint: string;
+    costHint: string;
+    timeHint: string;
+    passed: (passed: number, trials: number) => string;
+    notMeasured: string;
+    tasksTitle: string;
+    tasksDescription: (system: string) => string;
+    task: string;
+    families: Record<CuaTaskFamily, string>;
+    /** Ce que demande chaque tâche, en clair ; une tâche absente garde le titre de la source. */
+    tasks: Record<string, string>;
+    methodDescription: string;
+    method: { pass: string; rank: string; cost: string; tasks: string; screenshots: string; noise: string; versions: string };
+    sourceNote: (trials: string) => string;
+  };
   /** Words the ranked-table benchmark pages share. */
   leaderboard: {
     board: string;
@@ -1064,6 +1106,8 @@ export interface Translations {
   aaArenas: LeaderboardCopy;
   dais: LeaderboardCopy;
   valsAi: LeaderboardCopy;
+  osworld: LeaderboardCopy;
+  cuaSpeedrun: LeaderboardCopy;
   openAsr: {
     title: string;
     description: string;
@@ -1410,6 +1454,10 @@ export interface Translations {
     percentileOf: (source: string, place: string, count: string, percentile: string) => string;
     showMore: (count: number) => string;
     empty: string;
+    /** Sur la fiche d'un modèle : son score, son rang et ses niveaux. */
+    standingTitle: string;
+    standingHint: string;
+    fullRanking: string;
   };
   decisionIndex: {
     title: string;
@@ -1484,6 +1532,7 @@ export interface Translations {
     arc_agi_2: string;
     vals_index_v2: string;
     lmarena_text: string;
+    lmarena_webdev: string;
     lmarena_text_to_image: string;
     lmarena_text_to_video: string;
     epoch_gpqa_diamond: string;
@@ -1497,6 +1546,7 @@ export interface Translations {
     epoch_spireclimb: string;
     critpt_v2_hard: string;
     vials_aa: string;
+    vials_aa_v2: string;
     frontiercode_v1_1: string;
     automationbench_aa: string;
     automationbench_aa_v1_5: string;

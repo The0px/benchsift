@@ -12,6 +12,7 @@ import {
 } from "./model-metrics";
 import { indexedModelSlugs } from "./model-indexing";
 import { MODEL_KINDS, modelKind, type CatalogueModelKind } from "./model-kind";
+import { benchSiftStanding } from "./benchsift-score";
 import { collapsedFamilyModel, reasoningFamilies, type ModelReasoningFamily } from "./model-reasoning";
 import { getCanonicalCreatorSlug, getCreatorDisplayName, getCreatorProfileSlug } from "./provider-map";
 
@@ -51,9 +52,10 @@ export interface CreatorModelEntry {
    * place of an Intelligence Index: an arena Elo, or a 0–1 share.
    */
   measure: { label: { fr: string; en: string }; value: number; unit: "elo" | "share" } | null;
-  intelligence: number | null;
-  /** Global rank on the Intelligence Index, among every measured catalogue model. */
-  intelligenceRank: MetricRank | null;
+  /** Score BenchSift, le classement général du site ; null quand aucune source n'a mesuré le modèle. */
+  score: number | null;
+  /** Global rank on that score, one entry per model. */
+  scoreRank: MetricRank | null;
   price: number | null;
   speed: number | null;
   openWeights: boolean;
@@ -235,6 +237,7 @@ export function creatorModelsByKind(models: readonly CreatorModelEntry[]): Array
 function entryOf(family: ModelReasoningFamily, catalogue: LLMModel[]): CreatorModelEntry {
   const model = collapsedFamilyModel(family);
   const variants = family.variants.map((variant) => variant.model);
+  const standing = benchSiftStanding(catalogue, model.slug);
   const days = variants.map(releaseDay).filter((day): day is string => day != null).sort();
   return {
     slug: model.slug,
@@ -245,8 +248,8 @@ function entryOf(family: ModelReasoningFamily, catalogue: LLMModel[]): CreatorMo
     category: getPrimaryCategory(model),
     kind: modelKind(model),
     measure: mediaMeasure(model),
-    intelligence: textMetricValue(model, "artificial_analysis_intelligence_index"),
-    intelligenceRank: metricRank(catalogue, model, "artificial_analysis_intelligence_index"),
+    score: standing?.score ?? null,
+    scoreRank: standing ? { rank: standing.rank, total: standing.total } : null,
     price: finite(model.pricing.price_1m_blended_3_to_1),
     speed: finite(model.median_output_tokens_per_second),
     openWeights: variants.some(isOpenWeightsModel),
@@ -255,19 +258,19 @@ function entryOf(family: ModelReasoningFamily, catalogue: LLMModel[]): CreatorMo
   };
 }
 
-/** Score order: best Intelligence Index first, unmeasured models after, newest first among equals. */
+/** Score order: best BenchSift score first, unmeasured models after, newest first among equals. */
 export function sortCreatorModels(models: readonly CreatorModelEntry[], sort: CreatorModelSort): CreatorModelEntry[] {
   const byRecent = (a: CreatorModelEntry, b: CreatorModelEntry) =>
     (b.releaseDate ?? "").localeCompare(a.releaseDate ?? "") || a.name.localeCompare(b.name);
   return [...models].sort(sort === "recent"
     ? byRecent
     : (a, b) => {
-        if (a.intelligence == null || b.intelligence == null) {
-          if (a.intelligence != null) return -1;
-          if (b.intelligence != null) return 1;
+        if (a.score == null || b.score == null) {
+          if (a.score != null) return -1;
+          if (b.score != null) return 1;
           return byRecent(a, b);
         }
-        return b.intelligence - a.intelligence || byRecent(a, b);
+        return b.score - a.score || byRecent(a, b);
       });
 }
 

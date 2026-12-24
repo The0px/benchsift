@@ -16,6 +16,7 @@ import type { FrontierMathModelInfo } from "@/lib/frontiermath-catalog";
 import type { FrontierMathData } from "@/lib/frontiermath-data";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import type { CursorBenchData } from "@/lib/cursorbench-data";
+import { rankCuaConfigurations, selectCuaSystem, type CuaDriverBenchData } from "@/lib/cua-driver-bench-data";
 import type { OpenAsrData } from "@/lib/open-asr-data";
 import { HARNESS_ALL, selectHarnessView, type HarnessLeaderboardData } from "@/lib/harness-leaderboard-data";
 import type { HermesIndexData } from "@/lib/hermes-index-data";
@@ -355,6 +356,28 @@ export function harnessLeaderboardSummary(data: HarnessLeaderboardData): Benchma
     unit: "results",
     costUnit: "perTask",
     formatScore: (value, lang) => formatPercent(value, lang),
+    formatSpeed: secondsPerTask,
+  };
+}
+
+/** Résumé de la vue par défaut : le premier système, l'agent ayant l'ordinateur pour lui. */
+export function cuaDriverBenchSummary(data: CuaDriverBenchData & { catalog: Record<string, CatalogRunInfo> }): BenchmarkSummary {
+  const system = selectCuaSystem(data, undefined);
+  return {
+    benchmark: "Cua Driver Bench",
+    page: "cuaDriverBench",
+    summary: summarizeRanking((system ? rankCuaConfigurations(system, "foreground") : []).map((row) => ({
+      name: `${row.model} (${row.driver})`,
+      href: modelHref(data.catalog[row.model]?.slug),
+      score: row.foreground?.rate ?? null,
+      cost: row.cost_per_trial_usd,
+      time: row.seconds_per_trial,
+    }))),
+    updatedAt: data.fetched_at ?? null,
+    unit: "results",
+    costUnit: "perTask",
+    formatScore: (value, lang) => formatPercent(value, lang, 0),
+    scoreLabel: system?.name,
     formatSpeed: secondsPerTask,
   };
 }

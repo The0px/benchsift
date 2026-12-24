@@ -10,6 +10,9 @@ import { barWithinBoard, finite, rankByScore, record, text, uniqueRows, type Boa
 
 export const PROGRESS_INDEX_SOURCE_URL = "https://artificialanalysis.ai/evaluations/artificial-analysis-progress-index";
 
+/** The catalogue key of the index, by board id. Written for the BenchSift score. */
+export const PROGRESS_INDEX_EVALUATION_KEYS = { v1: "aa_progress_index" } as const;
+
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,119}$/;
 
 /** Reads the models. A row needs a slug, a name and an index; the source gives no rank, so rows are ordered by index. */

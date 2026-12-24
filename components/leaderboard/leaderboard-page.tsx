@@ -11,7 +11,7 @@ import { useI18n, type TakeawayKey } from "@/lib/i18n";
 import type { LeaderboardData, LeaderboardSearch, LeaderboardSpec } from "@/lib/leaderboard-data";
 
 /** The pages built on the shared ranked-table view, by the key of their texts. */
-export type LeaderboardPageKey = Extract<TakeawayKey, "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi">;
+export type LeaderboardPageKey = Extract<TakeawayKey, "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "osworld" | "cuaSpeedrun">;
 
 /** The whole page of a ranked-table leaderboard: its route only names the source. */
 export function LeaderboardPage({

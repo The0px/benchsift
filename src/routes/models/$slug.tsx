@@ -126,7 +126,7 @@ export const Route = createFileRoute("/models/$slug")({
 });
 
 function ModelPage() {
-  const { model, familyName, variants, familyPoints, ranks, distributions, similar, cyberCounterparts, analysis, capabilitiesPromise, decisionIndexPromise, benchmarkResultsPromise } = Route.useLoaderData();
+  const { model, familyName, variants, familyPoints, ranks, distributions, similar, cyberCounterparts, analysis, benchsift, capabilitiesPromise, decisionIndexPromise, benchmarkResultsPromise } = Route.useLoaderData();
 
   return (
     <div className="flex flex-col flex-1 pb-24 sm:pb-0">
@@ -138,6 +138,7 @@ function ModelPage() {
           variants={variants}
           insights={{ familyPoints, ranks, distributions, similar, cyberCounterparts }}
           analysis={analysis}
+          benchsift={benchsift}
           capabilitiesPromise={capabilitiesPromise}
           decisionIndexPromise={decisionIndexPromise}
           benchmarkResultsPromise={benchmarkResultsPromise}

@@ -14,14 +14,17 @@ import { isSourcedRanking, type SourcedRanking } from "@/lib/catalogue-sources";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import {
+  COMPUTER_USE_RANKINGS,
   KIND_RANKINGS,
   hasNormalRankingValue,
   type NormalRankingKey,
   hasBenchmarkPage,
+  isComputerUseRanking,
   isMediaRanking,
   RANKING_BENCHMARK_PAGES,
   normalRankingValue,
   rankingKind,
+  rankingTab,
   matchesSearch,
   matchesWeightAccess,
   sortHomeModels,
@@ -220,7 +223,7 @@ export function ModelGrid({
         {/* A kind measured one way has nothing to choose between. */}
         {KIND_RANKINGS[kind].length > 1 && (
           <SegmentedControl
-            value={state.ranking}
+            value={rankingTab(state.ranking)}
             onChange={(value) => update("ranking", value)}
             label={t.grid.ranking.label}
             className="order-2 w-full overflow-x-auto [scrollbar-width:none] sm:order-none sm:w-auto"
@@ -252,6 +255,16 @@ export function ModelGrid({
           </Button>
         </div>
       </div>
+
+      {isComputerUseRanking(state.ranking) && (
+        <SegmentedControl
+          value={state.ranking}
+          onChange={(value) => update("ranking", value)}
+          label={t.grid.ranking.computerUseLabel}
+          className="w-full min-w-0 overflow-x-auto [scrollbar-width:none] sm:w-auto sm:self-start"
+          options={COMPUTER_USE_RANKINGS.map((ranking) => ({ value: ranking, label: t.grid.ranking.computerUse[ranking] }))}
+        />
+      )}
 
       <CatalogFilters
         open={filtersOpen}

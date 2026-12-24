@@ -15,6 +15,7 @@ import {
 import { ModelExamplesCard } from "@/components/model-detail/model-examples";
 import { AnnouncementCards } from "@/components/model-detail/announced-figures";
 import { ModelAnalysisText } from "@/components/model-detail/model-analysis";
+import { BenchSiftStanding } from "@/components/model-detail/benchsift-standing";
 import { ModelHero } from "@/components/model-detail/model-hero";
 import { ReasoningLevelsCard, reasoningVariantLabel } from "@/components/model-detail/reasoning-levels";
 import { SimilarModelsCard } from "@/components/model-detail/similar-models";
@@ -30,6 +31,7 @@ import { hasAnyBenchmarkData } from "@/lib/model-metrics";
 import { announcedModel } from "@/lib/announced-models";
 import type { ModelDecisionIndex } from "@/lib/decision-index-catalog";
 import type { ModelBenchmarkResult } from "@/lib/model-benchmark-results";
+import type { BenchSiftScore } from "@/lib/benchsift-score";
 import type { ModelAnalysis } from "@/lib/model-analysis";
 import type { ModelInsights } from "@/lib/model-insights";
 import type { ModelReasoningVariantOption } from "@/lib/model-reasoning";
@@ -53,6 +55,7 @@ export function ModelDetailClient({
   variants,
   insights,
   analysis = null,
+  benchsift = null,
   capabilitiesPromise,
   decisionIndexPromise,
   benchmarkResultsPromise,
@@ -63,6 +66,8 @@ export function ModelDetailClient({
   insights: ModelInsights;
   /** The opening analysis; null when the model has too little to place it. */
   analysis?: ModelAnalysis | null;
+  /** Null when no combined source measured the model. */
+  benchsift?: BenchSiftScore | null;
   capabilitiesPromise?: Promise<Caps>;
   decisionIndexPromise?: Promise<ModelDecisionIndex | null>;
   benchmarkResultsPromise?: Promise<ModelBenchmarkResult[]>;
@@ -92,6 +97,8 @@ export function ModelDetailClient({
       />
 
       <SectionNav label={t.mobile.overview} sections={sections} />
+
+      <BenchSiftStanding standing={benchsift} />
 
       <ModelAnalysisText name={familyName} analysis={analysis} />
 

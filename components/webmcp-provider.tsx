@@ -99,13 +99,13 @@ export function WebMcpProvider() {
       {
         name: "open_benchsift_page",
         description:
-          "Navigate to a primary BenchSift page for model discovery, comparison, the benchmark hub, coding benchmarks, FrontierMath, CursorBench, the Hermes Index, Android Bench, AA-3D, the Decision Index, the BenchSift score, the Cyber Index, the Safety Index, the Openness Index, AA-Robotics, AA-PersonalityBench, the Open ASR Leaderboard, the Harness Leaderboard, Terminal-Bench, the AA Progress Index, the AA music and video editing arenas, DAIS-2 (speech recognition), or the Vals AI indexes.",
+          "Navigate to a primary BenchSift page for model discovery, comparison, the benchmark hub, coding benchmarks, FrontierMath, CursorBench, the Hermes Index, Android Bench, AA-3D, the Decision Index, the BenchSift score, the Cyber Index, the Safety Index, the Openness Index, AA-Robotics, AA-PersonalityBench, the Open ASR Leaderboard, the Harness Leaderboard, Terminal-Bench, the AA Progress Index, the AA music and video editing arenas, DAIS-2 (speech recognition), the Vals AI indexes, Cua Driver Bench, OSWorld 2.0, or cua-speedrun (computer use).",
         inputSchema: {
           type: "object",
           properties: {
             page: {
               type: "string",
-              enum: ["home", "compare", "benchmarks", "coding_agents", "deepswe", "frontiercode", "frontiermath", "cursorbench", "hermes_index", "android_bench", "aa_3d", "decision_index", "benchsift_score", "cyber", "safety", "openness", "robotics", "personality", "open_asr", "harness_leaderboard", "lmarena", "mteb", "arc_agi", "matharena", "terminal_bench", "progress_index", "aa_arenas", "dais", "vals_ai"],
+              enum: ["home", "compare", "benchmarks", "coding_agents", "deepswe", "frontiercode", "frontiermath", "cursorbench", "hermes_index", "android_bench", "aa_3d", "decision_index", "benchsift_score", "cyber", "safety", "openness", "robotics", "personality", "open_asr", "harness_leaderboard", "lmarena", "mteb", "arc_agi", "matharena", "terminal_bench", "progress_index", "aa_arenas", "dais", "vals_ai", "cua_driver_bench", "osworld", "cua_speedrun"],
             },
           },
           required: ["page"],
@@ -142,6 +142,9 @@ export function WebMcpProvider() {
             aa_arenas: "/benchmarks/aa-arenas",
             dais: "/benchmarks/dais",
             vals_ai: "/benchmarks/vals-ai",
+            cua_driver_bench: "/benchmarks/cua-driver-bench",
+            osworld: "/benchmarks/osworld",
+            cua_speedrun: "/benchmarks/cua-speedrun",
           };
           const path = paths[typeof page === "string" ? page : ""] ?? "/";
           window.location.assign(path);
