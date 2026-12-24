@@ -103,6 +103,15 @@ export function extractRowsFromRSC(payload: string): AAAgentRow[] | null {
   }
 }
 
+/**
+ * The name AA's page shows for each component, by dataset id: a dataset id
+ * outlives a minor version (`terminal-bench-v4` holds Terminal-Bench 4.1).
+ */
+function publishedBenchmarkNames(payload: string): Map<string, string> {
+  const entry = /\["\$","li","([\w.-]+)",\{"children":\[\["\$","span",null,\{"className":"[^"]*","children":"([^"\\]{1,60})"\}\]/g;
+  return new Map([...payload.matchAll(entry)].map(([, id, name]) => [id, name]));
+}
+
 /** Slug-ify the harness name to match HARNESS keys / icons. */
 function harnessSlug(agentName: string): string {
   return agentName
@@ -144,6 +153,7 @@ const RELEASE_SLUG = /^[a-z0-9][a-z0-9._-]{0,119}$/;
 export function parseCodingAgents(payload: string): CodingAgent[] {
   const rows = extractRowsFromRSC(payload);
   if (!Array.isArray(rows)) return [];
+  const names = publishedBenchmarkNames(payload);
   return rows.flatMap((row, i): CodingAgent[] => {
     if (!row || typeof row !== "object" || row.isUnavailable) return [];
     const agentName = row.agentName ?? row.display?.agent;
@@ -168,9 +178,10 @@ export function parseCodingAgents(payload: string): CodingAgent[] {
         {
           id: component.datasetIndexName,
           label:
-            typeof component.evaluationDatasetSlug === "string"
+            names.get(component.datasetIndexName) ??
+            (typeof component.evaluationDatasetSlug === "string"
               ? component.evaluationDatasetSlug
-              : component.datasetIndexName,
+              : component.datasetIndexName),
           value: score(component.mean?.reward),
         },
       ];

@@ -78,9 +78,8 @@ import {
   type ModelBenchmarkResult,
   MODEL_BENCHMARK_PAGES,
 } from "@/lib/model-benchmark-results";
-import { benchSiftScoreData, type BenchSiftScoreData } from "@/lib/benchsift-score";
+import { benchSiftScoreData, benchSiftStanding, type BenchSiftScore, type BenchSiftScoreData } from "@/lib/benchsift-score";
 import { formatNumber } from "@/lib/format";
-import { collapseReasoningVariants } from "@/lib/model-reasoning";
 import { benchmarkHubEntry, benchmarkNews, type BenchmarkHubEntry, type BenchmarkNews } from "@/lib/benchmark-hub";
 import {
   aa3dSummary,
@@ -230,7 +229,7 @@ export const fetchHomeCatalog = createServerFn({ method: "GET" })
 /** A model and its matching reasoning variants (no scraped capabilities). */
 export const fetchModelDetail = createServerFn({ method: "GET" })
   .validator((slug: string) => slug)
-  .handler(async ({ data }): Promise<(ModelDetailData & ModelInsights & { analysis: ModelAnalysis | null; indexed: boolean }) | null> => {
+  .handler(async ({ data }): Promise<(ModelDetailData & ModelInsights & { analysis: ModelAnalysis | null; benchsift: BenchSiftScore | null; indexed: boolean }) | null> => {
     if (!isSafeSlug(data)) return null;
     const models = await getLLMModels();
     const slug = resolveModelSlug(models, data);
@@ -242,6 +241,7 @@ export const fetchModelDetail = createServerFn({ method: "GET" })
       ...detail,
       ...insights,
       analysis: modelAnalysis(models, detail.model, insights.ranks),
+      benchsift: benchSiftStanding(models, detail.model.slug),
       indexed: isIndexedModel(models, detail.model.slug),
     };
   });
@@ -317,6 +317,8 @@ export const fetchCompareData = createServerFn({ method: "GET" })
       /** Requested models left out because their kind differs from the first one's. */
       dropped: number;
       families: Record<string, ComparisonFamily>;
+      /** Score BenchSift des modèles comparés, par slug ; absent quand aucune source ne les a mesurés. */
+      benchsift: Record<string, number>;
       /** Popular pairs linked from the empty comparator; empty once models are chosen. */
       popularPairs: ComparePair[];
     }> => {
@@ -340,7 +342,11 @@ export const fetchCompareData = createServerFn({ method: "GET" })
           families[model.slug] = { familyKey: family.familyKey, familyName: family.familyName, points: familyPoints(family) };
         }
       }
-      return { allModels, selected, kind, dropped: known.length - selected.length, families, popularPairs: slugs.length === 0 ? featuredComparePairs(models) : [] };
+      const benchsift = Object.fromEntries(selected.flatMap((model) => {
+        const standing = benchSiftStanding(models, model.slug);
+        return standing ? [[model.slug, standing.score]] : [];
+      }));
+      return { benchsift, allModels, selected, kind, dropped: known.length - selected.length, families, popularPairs: slugs.length === 0 ? featuredComparePairs(models) : [] };
     },
   );
 
@@ -551,7 +557,7 @@ export const fetchBenchSiftScoreData = createServerFn({ method: "GET" }).handler
   async (): Promise<BenchSiftScoreData> => {
     setResponseCache();
     const models = await getLLMModels();
-    return benchSiftScoreData(models, collapseReasoningVariants(models));
+    return benchSiftScoreData(models);
   },
 );
 
@@ -822,7 +828,7 @@ const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedA
 
 /** Le score BenchSift n'a pas de source externe : son entrée vient du catalogue lui-même. */
 function benchSiftHubEntry(models: LLMModel[], refreshedAt: string | null): BenchmarkHubEntry {
-  const { rows } = benchSiftScoreData(models, collapseReasoningVariants(models));
+  const { rows } = benchSiftScoreData(models);
   const leader = rows[0];
   return {
     href: "/benchmarks/benchsift-score",

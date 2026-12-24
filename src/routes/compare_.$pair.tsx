@@ -142,7 +142,7 @@ function PairIntro({ a, b }: { a: LLMModel; b: LLMModel }) {
 
 function ComparePairPage() {
   const { t } = useI18n();
-  const { selected, allModels, families, pair, related, benchmarkResults } = Route.useLoaderData();
+  const { selected, allModels, families, benchsift, pair, related, benchmarkResults } = Route.useLoaderData();
   const [a, b] = orderedModels(selected, pair);
 
   return (
@@ -157,6 +157,7 @@ function ComparePairPage() {
           models={selected}
           allModels={allModels}
           families={families}
+          benchsift={benchsift}
           benchmarkResults={benchmarkResults}
           heading={a && b ? { title: t.comparePair.heading(a.name, b.name), intro: <PairIntro a={a} b={b} /> } : undefined}
         />

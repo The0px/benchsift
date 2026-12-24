@@ -589,7 +589,7 @@ export interface Translations {
     modelsHint: string;
     sortLabel: string;
     sort: { score: string; recent: string };
-    headers: { model: string; released: string; intelligence: string; price: string; speed: string; measure: string };
+    headers: { model: string; released: string; score: string; price: string; speed: string; measure: string };
     configurations: (count: number) => string;
     globalRank: (rank: number, total: number) => string;
     methodTitle: string;
@@ -1454,6 +1454,10 @@ export interface Translations {
     percentileOf: (source: string, place: string, count: string, percentile: string) => string;
     showMore: (count: number) => string;
     empty: string;
+    /** Sur la fiche d'un modèle : son score, son rang et ses niveaux. */
+    standingTitle: string;
+    standingHint: string;
+    fullRanking: string;
   };
   decisionIndex: {
     title: string;
@@ -1528,6 +1532,7 @@ export interface Translations {
     arc_agi_2: string;
     vals_index_v2: string;
     lmarena_text: string;
+    lmarena_webdev: string;
     lmarena_text_to_image: string;
     lmarena_text_to_video: string;
     epoch_gpqa_diamond: string;
@@ -1541,6 +1546,7 @@ export interface Translations {
     epoch_spireclimb: string;
     critpt_v2_hard: string;
     vials_aa: string;
+    vials_aa_v2: string;
     frontiercode_v1_1: string;
     automationbench_aa: string;
     automationbench_aa_v1_5: string;

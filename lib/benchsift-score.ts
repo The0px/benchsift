@@ -1,24 +1,32 @@
+import type { LLMModel } from "./model-types";
+import { collapsedFamilyModel, reasoningFamilies } from "./model-reasoning";
+
 /*
  * Le score BenchSift : la place d'un modèle de texte dans plusieurs classements
  * indépendants, ramenée à une échelle commune. Ce n'est pas un benchmark : il
  * ne mesure rien lui-même, il résume des mesures publiées par d'autres.
  *
- * L'Intelligence Index, qui mesure de loin le plus de modèles, donne l'échelle :
- * le centile parmi tous ceux qu'il a mesurés (100 = premier, 0 = dernier). Une
- * autre source n'apporte qu'un ordre, lu au niveau des modèles qu'elle a
- * choisis : son k-ième modèle reçoit le k-ième meilleur centile d'entre eux.
+ * Chaque source n'apporte qu'un ordre, lu au niveau des modèles qu'elle a
+ * choisis : son k-ième modèle reçoit le k-ième meilleur niveau d'entre eux.
  * Finir au milieu d'une liste de modèles récents ne vaut donc pas 50.
  *
- * Le score est la moyenne pondérée de ces centiles, tirée vers 50 par un poids
- * fixe : un modèle vu par une seule source ne passe pas devant un modèle
- * confirmé par plusieurs.
+ * Aucune source ne mesure tous les modèles : le niveau d'un modèle est son
+ * centile dans le score lui-même. L'un dépend de l'autre, le calcul est donc
+ * repris jusqu'à ce qu'ils ne bougent plus.
+ *
+ * Le score est la moyenne pondérée de ces niveaux, tirée vers 50 par un poids
+ * fixe : un modèle que peu de sources ont vu est retenu, sans plus.
  */
 
 /** Les classements combinés : chacun appartient à sa source, plus haut = meilleur. */
 export const BENCHSIFT_SCORE_SOURCES = [
   // L'Intelligence Index agrège déjà une dizaine d'évaluations : il compte double.
   { key: "artificial_analysis_intelligence_index", weight: 2, source: "Artificial Analysis", href: "https://artificialanalysis.ai/" },
-  { key: "lmarena_text", weight: 1, source: "Arena (LMArena)", href: "/benchmarks/lmarena" },
+  // Tous les modèles depuis 2022, dont ceux que l'Intelligence Index ne couvre plus.
+  { key: "aa_progress_index", weight: 1, source: "Artificial Analysis", href: "/benchmarks/progress-index" },
+  // Deux classements d'un même organisme se partagent son poids.
+  { key: "lmarena_text", weight: 0.5, source: "Arena (LMArena)", href: "/benchmarks/lmarena" },
+  { key: "lmarena_webdev", weight: 0.5, source: "Arena (LMArena)", href: "/benchmarks/lmarena?board=webdev" },
   { key: "frontiermath_tiers_1_3", weight: 1, source: "Epoch AI", href: "/benchmarks/frontiermath" },
   { key: "arc_agi_2", weight: 1, source: "ARC Prize Foundation", href: "/benchmarks/arc-agi" },
   { key: "vals_index_v2", weight: 1, source: "Vals AI", href: "/benchmarks/vals-ai" },
@@ -28,20 +36,19 @@ export const BENCHSIFT_SCORE_SOURCES = [
 export type BenchSiftScoreSource = (typeof BENCHSIFT_SCORE_SOURCES)[number]["key"];
 
 /** Poids du point neutre (50) ajouté à chaque modèle. */
-export const BENCHSIFT_PRIOR_WEIGHT = 1;
+export const BENCHSIFT_PRIOR_WEIGHT = 0.5;
 const NEUTRAL = 50;
 
-/** La source dont l'échelle sert aux autres. */
-const SCALE_SOURCE: BenchSiftScoreSource = "artificial_analysis_intelligence_index";
-/** En dessous, trop peu de modèles communs pour situer une liste : la source garde son propre centile. */
-const MIN_SHARED_MODELS = 10;
+/** Plafond de reprises du calcul ; il s'arrête avant, dès que rien ne bouge de plus de TOLERANCE. */
+const MAX_ROUNDS = 200;
+const TOLERANCE = 0.001;
 
 export interface BenchSiftScorePart {
   key: BenchSiftScoreSource;
   value: number;
   /** Rang du modèle dans la source ; les ex æquo partagent le leur. */
   place: number;
-  /** Ce rang sur l'échelle commune, de 0 à 100. */
+  /** Ce rang au niveau des modèles que la source a mesurés, de 0 à 100. */
   percentile: number;
   /** Nombre de modèles mesurés par la source. */
   measured: number;
@@ -49,6 +56,9 @@ export interface BenchSiftScorePart {
 
 export interface BenchSiftScore {
   score: number;
+  /** Rang parmi tous les modèles classés ; les ex æquo partagent le leur. */
+  rank: number;
+  total: number;
   parts: BenchSiftScorePart[];
 }
 
@@ -60,12 +70,9 @@ function finite(value: unknown): value is number {
 
 type SourceRank = Omit<BenchSiftScorePart, "key">;
 
-/** Centiles d'une source ; les ex æquo partagent la moyenne de leurs places. */
-function percentiles(models: readonly Scored[], key: BenchSiftScoreSource): Map<string, SourceRank> {
-  const measured = models.flatMap((model) => {
-    const value = model.evaluations?.[key];
-    return finite(value) ? [{ slug: model.slug, value }] : [];
-  }).sort((a, b) => b.value - a.value);
+/** Place et centile de chaque valeur, la plus haute d'abord ; les ex æquo partagent la moyenne de leurs places. */
+function percentiles(values: ReadonlyMap<string, number>): Map<string, SourceRank> {
+  const measured = [...values].map(([slug, value]) => ({ slug, value })).sort((a, b) => b.value - a.value);
   const result = new Map<string, SourceRank>();
   const n = measured.length;
   let start = 0;
@@ -82,45 +89,119 @@ function percentiles(models: readonly Scored[], key: BenchSiftScoreSource): Map<
   return result;
 }
 
-/** Ramène les centiles d'une source au niveau, sur l'échelle commune, des modèles qu'elle a mesurés. */
-function onCommonScale(ranks: Map<string, SourceRank>, scale: ReadonlyMap<string, SourceRank>): Map<string, SourceRank> {
-  const levels = [...ranks.keys()].flatMap((slug) => scale.get(slug)?.percentile ?? []).sort((a, b) => a - b);
-  if (levels.length < MIN_SHARED_MODELS) return ranks;
+/** Ramène les centiles d'une source au niveau des modèles qu'elle a mesurés. */
+function atLevelOfMeasured(ranks: ReadonlyMap<string, SourceRank>, levels: ReadonlyMap<string, number>): Map<string, SourceRank> {
+  const sorted = [...ranks.keys()].map((slug) => levels.get(slug) ?? NEUTRAL).sort((a, b) => a - b);
   return new Map([...ranks].map(([slug, rank]) => {
-    const position = (rank.percentile / 100) * (levels.length - 1);
-    const low = levels[Math.floor(position)];
-    const high = levels[Math.ceil(position)];
+    const position = (rank.percentile / 100) * (sorted.length - 1);
+    const low = sorted[Math.floor(position)];
+    const high = sorted[Math.ceil(position)];
     return [slug, { ...rank, percentile: low + (high - low) * (position % 1) }];
   }));
 }
 
-const cache = new WeakMap<readonly Scored[], Map<string, BenchSiftScore>>();
-
 /** Le score de chaque modèle mesuré par au moins une source, par slug. */
 export function benchSiftScores(models: readonly Scored[]): Map<string, BenchSiftScore> {
-  const cached = cache.get(models);
-  if (cached) return cached;
-  const scale = percentiles(models, SCALE_SOURCE);
-  const bySource = BENCHSIFT_SCORE_SOURCES.map((source) => ({
+  const sources = BENCHSIFT_SCORE_SOURCES.map((source) => ({
     source,
-    ranks: source.key === SCALE_SOURCE ? scale : onCommonScale(percentiles(models, source.key), scale),
+    ranks: percentiles(new Map(models.flatMap((model) => {
+      const value = model.evaluations?.[source.key];
+      return finite(value) ? [[model.slug, value] as const] : [];
+    }))),
   }));
-  const scores = new Map<string, BenchSiftScore>();
-  for (const model of models) {
-    const parts: BenchSiftScorePart[] = [];
+  const slugs = models.map(({ slug }) => slug).filter((slug) => sources.some(({ ranks }) => ranks.has(slug)));
+
+  const averages = (ranked: typeof sources) => new Map(slugs.map((slug) => {
     let total = BENCHSIFT_PRIOR_WEIGHT * NEUTRAL;
     let weight = BENCHSIFT_PRIOR_WEIGHT;
-    for (const { source, ranks } of bySource) {
-      const rank = ranks.get(model.slug);
+    for (const { source, ranks } of ranked) {
+      const rank = ranks.get(slug);
       if (!rank) continue;
-      parts.push({ key: source.key, ...rank });
       total += source.weight * rank.percentile;
       weight += source.weight;
     }
-    if (parts.length) scores.set(model.slug, { score: Math.round((total / weight) * 10) / 10, parts });
+    return [slug, total / weight];
+  }));
+
+  let levelled = sources;
+  let levels = averages(sources);
+  for (let round = 0; round < MAX_ROUNDS; round += 1) {
+    levelled = sources.map(({ source, ranks }) => ({ source, ranks: atLevelOfMeasured(ranks, levels) }));
+    const next = percentiles(averages(levelled));
+    let moved = 0;
+    levels = new Map(slugs.map((slug) => {
+      const before = levels.get(slug)!;
+      // Un demi-pas : deux modèles voisins ne s'échangent pas leur place sans fin.
+      const after = (before + next.get(slug)!.percentile) / 2;
+      moved = Math.max(moved, Math.abs(after - before));
+      return [slug, after];
+    }));
+    if (moved < TOLERANCE) break;
   }
-  cache.set(models, scores);
-  return scores;
+
+  // Deux décimales, une seule affichée : des voisins gardent le même ordre partout sur le site.
+  const rounded = new Map([...averages(levelled)].map(([slug, score]) => [slug, Math.round(score * 100) / 100]));
+  const ranks = percentiles(rounded);
+  return new Map([...rounded].map(([slug, score]) => [slug, {
+    score,
+    rank: ranks.get(slug)!.place,
+    total: rounded.size,
+    parts: levelled.flatMap(({ source, ranks }) => {
+      const rank = ranks.get(slug);
+      return rank ? [{ key: source.key, ...rank }] : [];
+    }),
+  }]));
+}
+
+/**
+ * Une entrée par famille, avec sa meilleure mesure dans chaque source. Les
+ * sources ne testent pas toutes le même effort de raisonnement : lues par
+ * configuration, leurs mesures d'un même modèle se perdraient sur des
+ * variantes que le classement n'affiche pas.
+ */
+function familyMeasurements(models: LLMModel[]): Array<{ model: LLMModel; variants: string[]; scored: Scored }> {
+  return reasoningFamilies(models).map((family) => {
+    const model = collapsedFamilyModel(family);
+    const evaluations = Object.fromEntries(BENCHSIFT_SCORE_SOURCES.map(({ key }) => {
+      const values = family.variants.map((variant) => variant.model.evaluations?.[key]).filter(finite);
+      return [key, values.length ? Math.max(...values) : null];
+    }));
+    return { model, variants: family.variants.map((variant) => variant.model.slug), scored: { slug: model.slug, evaluations } };
+  });
+}
+
+interface ScoredFamilies {
+  models: LLMModel[];
+  scores: Map<string, BenchSiftScore>;
+  /** Slug affiché de la famille, pour chacune de ses variantes. */
+  listedAs: Map<string, string>;
+}
+
+const cache = new WeakMap<LLMModel[], ScoredFamilies>();
+
+function scoredFamilies(models: LLMModel[]): ScoredFamilies {
+  let entry = cache.get(models);
+  if (!entry) {
+    const families = familyMeasurements(models);
+    entry = {
+      models: families.map(({ model }) => model),
+      scores: benchSiftScores(families.map(({ scored }) => scored)),
+      listedAs: new Map(families.flatMap(({ model, variants }) => variants.map((slug) => [slug, model.slug] as const))),
+    };
+    cache.set(models, entry);
+  }
+  return entry;
+}
+
+/** Le score de chaque famille du catalogue, sous le slug que les listes repliées affichent. */
+export function benchSiftFamilyScores(models: LLMModel[]): Map<string, BenchSiftScore> {
+  return scoredFamilies(models).scores;
+}
+
+/** Le score de la famille d'un modèle, quel que soit le niveau de raisonnement demandé. */
+export function benchSiftStanding(models: LLMModel[], slug: string): BenchSiftScore | null {
+  const { scores, listedAs } = scoredFamilies(models);
+  return scores.get(listedAs.get(slug) ?? slug) ?? null;
 }
 
 export interface BenchSiftScoreRow {
@@ -139,12 +220,10 @@ export interface BenchSiftScoreData {
   measured: Record<BenchSiftScoreSource, number>;
 }
 
-type RowModel = Scored & { name: string; model_creator: { name: string; slug: string }; provider_icon_url?: string | null };
-
-/** Le classement de la page du score : une ligne par modèle affiché, meilleur d'abord. */
-export function benchSiftScoreData(scored: readonly Scored[], shown: readonly RowModel[]): BenchSiftScoreData {
-  const scores = benchSiftScores(scored);
-  const rows = shown.flatMap((model) => {
+/** Le classement de la page du score : une ligne par famille, meilleur d'abord. */
+export function benchSiftScoreData(catalog: LLMModel[]): BenchSiftScoreData {
+  const { models, scores } = scoredFamilies(catalog);
+  const rows = models.flatMap((model) => {
     const score = scores.get(model.slug);
     return score ? [{
       slug: model.slug,
@@ -158,7 +237,7 @@ export function benchSiftScoreData(scored: readonly Scored[], shown: readonly Ro
   }).sort((a, b) => b.score - a.score || b.parts.length - a.parts.length || a.name.localeCompare(b.name));
   const measured = Object.fromEntries(BENCHSIFT_SCORE_SOURCES.map(({ key }) => [
     key,
-    scored.filter((model) => finite(model.evaluations?.[key])).length,
+    rows.filter((row) => row.parts.some((part) => part.key === key)).length,
   ])) as Record<BenchSiftScoreSource, number>;
   return { rows, measured };
 }

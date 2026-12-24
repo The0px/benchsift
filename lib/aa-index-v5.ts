@@ -29,7 +29,8 @@ export const AA_INDEX_V5_FIELDS = {
   mmmu_pro: ["mmmuPro"],
   critpt: ["critpt"],
   frontiercode_v1_1: ["frontiercode", "frontierCode"],
-  vials_aa: ["vials", "vialsScore"],
+  // v2 (22 December 2026) scores 211 tasks, v1 the 161 public ones.
+  vials_aa_v2: ["vials"],
   apex_agents: ["apexAgents"],
   itbench_aa: ["itBenchSre", "itbenchSre"],
   gdpval: ["gdpval"],
@@ -143,7 +144,7 @@ export const AA_EVALUATION_PAGES: Partial<Record<AAIndexV5Key, { page: string; f
   mmmu_pro: { page: "mmmu-pro", field: "score" },
   critpt: { page: "critpt", field: "score" },
   frontiercode_v1_1: { page: "frontiercode", field: "score" },
-  vials_aa: { page: "vials-aa", field: "score" },
+  vials_aa_v2: { page: "vials-aa", field: "score" },
   apex_agents: { page: "apex-agents-aa", field: "score" },
   itbench_aa: { page: "itbench-aa", field: "score" },
   gdpval: { page: "gdpval-aa", field: "score" },
@@ -192,7 +193,7 @@ export function parseAAEvaluationPage(key: AAIndexV5Key, payload: string): AAInd
  * they were still filled for a while after AA changed it. A refresh drops them
  * rather than carry them over under a version's label.
  */
-const AMBIGUOUS_VERSION_KEYS: ReadonlySet<string> = new Set(["automationbench_aa", "gdp_pdf", "harvey_lab_aa"]);
+const AMBIGUOUS_VERSION_KEYS: ReadonlySet<string> = new Set(["automationbench_aa", "gdp_pdf", "harvey_lab_aa", "vials_aa"]);
 
 export function withoutAmbiguousVersions(evaluations: Evaluations): Evaluations {
   return Object.fromEntries(Object.entries(evaluations).filter(([key]) => !AMBIGUOUS_VERSION_KEYS.has(key))) as Evaluations;

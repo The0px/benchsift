@@ -114,6 +114,29 @@ export function matchLeaderboardSlugs(models: LLMModel[], data: LeaderboardData)
   }));
 }
 
+/** Writes the scores of boards whose row ids are Artificial Analysis slugs: the slug alone says which configuration ran. */
+export function mergeSlugScores(models: LLMModel[], data: LeaderboardData, keys: Readonly<Record<string, string>>): { models: LLMModel[]; matched: number } {
+  const slugs = new Set(models.map((model) => model.slug));
+  const scores = new Map<string, Record<string, number>>();
+  for (const board of data.boards) {
+    const key = Object.hasOwn(keys, board.id) ? keys[board.id] : null;
+    if (!key) continue;
+    for (const row of board.rows) {
+      const slug = slugs.has(row.id) ? row.id : resolveModelSlug(models, row.id);
+      const entry = scores.get(slug) ?? {};
+      // Un ancien nom ne remplace pas la mesure publiée sous le slug lui-même.
+      if (slug === row.id || !(key in entry)) scores.set(slug, { ...entry, [key]: row.score });
+    }
+  }
+  return {
+    matched: [...scores.keys()].filter((slug) => slugs.has(slug)).length,
+    models: models.map((model) => {
+      const entry = scores.get(model.slug);
+      return entry ? { ...model, evaluations: { ...model.evaluations, ...entry } } : model;
+    }),
+  };
+}
+
 /**
  * Writes the scores of the boards named in `keys` to the catalogue models
  * their rows name, under the evaluation key given for each board. A model

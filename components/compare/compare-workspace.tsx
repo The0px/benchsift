@@ -32,6 +32,7 @@ export function CompareWorkspace({
   models: baseModels,
   allModels,
   families,
+  benchsift,
   benchmarkResults,
   heading,
   dropped = 0,
@@ -42,6 +43,8 @@ export function CompareWorkspace({
   /** Requested models left out because their kind differs from the first one's. */
   dropped?: number;
   families: Record<string, ComparisonFamily>;
+  /** Score BenchSift par slug. */
+  benchsift: Record<string, number>;
   /** Standalone benchmark results by model slug, streamed after the page. */
   benchmarkResults: Promise<Record<string, ModelBenchmarkResult[]>>;
   /** Title and introduction of a static pair page, in place of the generic ones. */
@@ -234,7 +237,7 @@ export function CompareWorkspace({
             max={MAX_COMPARED_MODELS}
           />
 
-          <ComparisonOverview models={models} />
+          <ComparisonOverview models={models} benchsift={benchsift} />
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2">
             <div className="w-full sm:hidden!">

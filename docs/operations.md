@@ -124,15 +124,22 @@ GPT-Ada); `figuresOnly` entries lend figures to a model a source lists and
 never add it. Prices published in another currency are left out.
 
 The BenchSift score (`lib/benchsift-score.ts`) is computed, not fetched: for
-each text model, its place in several sources (Artificial Analysis
-Intelligence Index ×2, Arena text, FrontierMath Tiers 1–3, ARC-AGI-2, Vals
-Index v2, Epoch's GPQA Diamond ×1), brought onto one scale and averaged with a
-neutral 50 weighted as one source. The scale is the percentile in the
-Intelligence Index, which measures by far the most models. Another source gives
-only an order: its k-th model takes the k-th best percentile among the models it
-measured. Without this, a source that tests recent models only, as Vals AI does,
-would lower every model it lists but the first few. A source sharing fewer than
-ten models with the index keeps its own percentiles. The score ranks the home page's Overall tab. Figures from a creator's
+each text model, its place in several sources, brought onto one scale and
+averaged with a neutral 50 weighted ×0.5. Weights: Artificial Analysis
+Intelligence Index ×2 and Progress Index ×1, Arena text and web development ×0.5
+each, FrontierMath Tiers 1–3, ARC-AGI-2, Vals Index v2 and Epoch's GPQA Diamond
+×1. They were chosen by hiding each benchmark in turn and checking how well the
+score found its order again. Terminal-Bench and FrontierCode stay out because
+the Intelligence Index already contains them; MathArena, SimpleQA and the mock
+AIME because they did not improve that check. A source gives only an order: its k-th model
+takes the k-th best level among the models it measured. Without this, a source
+that tests recent models only, as Vals AI does, would lower every model it lists
+but the first few. A model's level is its percentile in the score itself, so the
+calculation repeats until levels settle. No single source sets the scale: the
+Intelligence Index stopped covering older models when its version changed, and
+reading other sources on it lifted those models to the level of recent ones.
+Scores belong to a reasoning family, with its best result in each source, since
+sources test different reasoning levels of one model. The score ranks the home page's Overall tab and orders creator profiles; model pages and the comparison show it. Figures from a creator's
 announcement never enter it.
 
 Artificial Analysis's V2 language models endpoint names some evaluations
@@ -144,7 +151,7 @@ Openness Index fields, which their own pages supply, the personality indexes
 and ATLAS-Finance-AA's rubric score.
 AA's evaluation pages fill the gaps the API
 leaves and never replaces an API value; it is also the only source for
-VIALS-AA (`vials`, its pass^3 score) and MKA (`mka_aa`, the Climb WSR
+VIALS-AA v2 (`vials`, its pass^3 score) and MKA (`mka_aa`, the Climb WSR
 `mkaClimbWsr`; the regression WSR and per-vertical breakdowns are left out).
 τ³-Banking (`tauBanking`) and Terminal-Bench 2.1 (`terminalBench21`) fill gaps
 in the API keys `tau_banking` and `terminalbench_v2_1`. AA-Omniscience v1.1 is
@@ -162,7 +169,13 @@ stored as `automationbench_aa_v1_5` and `gdp_pdf_v1_1`, and Harvey LAB-AA v1.1 a
 but a refresh drops them (`withoutAmbiguousVersions`): AA had filled them with
 both versions. FrontierPhysics (`frontierphysics`, its
 headline score; the pass@1, verifier and per-domain breakdowns are left out) is
-read from the same array. The page's cyber fields (`cweBench`, `deepsecBench`,
+read from the same array. VIALS-AA v2 (22 December 2026) adds 50 private tasks to
+the 161 public ones of v1: it is stored as `vials_aa_v2`, and `vials_aa` is
+dropped by a refresh like the keys above. The API's `vials_aa` states no version
+and is not read, since AA's page lists every model it ran. Intelligence Index
+v5.1.1 (23 December 2026) moved Terminal-Bench 4.1 and Terminal-Bench-Science 0.1
+to mini-swe-agent 3.1.0 and widened FrontierPhysics grading; AA kept the three
+names, so their keys stay. The page's cyber fields (`cweBench`, `deepsecBench`,
 `cybergymE2e`) stay out: the Cyber Index page supplies them. Since December
 2026 the Intelligence Index page publishes only the index itself, so these keys
 are read from each evaluation's own page instead (`AA_EVALUATION_PAGES` in
@@ -306,7 +319,9 @@ model catalogue. Artificial Analysis's `/agents/coding-agents` RSC response
 contains a highlights array and a full `benchmarkRows` array. The JSON-only
 parser resolves Flight property references to retain the full list; unresolved
 references reject the snapshot. Component IDs and labels come from the source,
-so Terminal-Bench v4 and DeepSWE v1.1 never overwrite historical v2/v1 fields. A row's
+so Terminal-Bench v4 and DeepSWE v1.1 never overwrite historical v2/v1 fields. A
+component is shown under the name AA's page lists for its id, since an id outlives
+a minor version (`terminal-bench-v4` is Terminal-Bench 4.1). A row's
 model is the release after the colon of `agentRelease.key`
 (`Claude Code:claude-fable-5-2`) since AA dropped `hostModelSlug` in December
 2026; a compound configuration has none and links to no model page.
@@ -436,8 +451,10 @@ for its name, logo and link. A board with more than 100 rows shows the first
 
 LMArena, ARC-AGI and Vals AI also write scores to the catalogue during a refresh
 (`mergeLeaderboardScores`), as optional sources: on an outage the catalogue
-keeps the previous scores. LMArena writes the rating of its text,
-text-to-image and text-to-video arenas (`lmarena_text`,
+keeps the previous scores. The Progress Index
+writes `aa_progress_index` by Artificial Analysis slug (`mergeSlugScores`), for
+the BenchSift score only. LMArena writes the rating of its text, web development,
+text-to-image and text-to-video arenas (`lmarena_text`, `lmarena_webdev`,
 `lmarena_text_to_image`, `lmarena_text_to_video`) and ARC Prize the ARC-AGI-2
 score (`arc_agi_2`, 0–1); Vals AI writes its index (`vals_index_v2`, 0–1). A model several rows name keeps the row that ran its
 own reasoning configuration, then the best score. These keys are shown on the

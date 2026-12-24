@@ -86,6 +86,13 @@ const CURRENT_VERSIONS: Readonly<Record<string, string>> = {
   gdp_pdf: "gdp_pdf_v1_1",
 };
 
+/**
+ * Fields the API sends without saying which version they hold, while AA's own
+ * page publishes the current version for every model it ran: the page is read
+ * instead (`AA_EVALUATION_PAGES`).
+ */
+const READ_FROM_PAGE: ReadonlySet<string> = new Set(["vials_aa"]);
+
 /** Fields that are no benchmark score of the model, or that another source of the catalogue already gives with its detail. */
 const LEFT_OUT_EVALUATIONS =
   /^(?:artificial_analysis_(?:cyber|openness)_index|cwe_bench_aa|deepsecbench_aa|cybergym_e2e_aa)(?:_refusal_rate)?$|^aa_personalitybench_|^atlas_finance_aa_rubric_score$/;
@@ -192,7 +199,7 @@ function normaliseEvaluations(raw: unknown): Evaluations {
 
   for (const [rawKey, rawValue] of Object.entries(raw)) {
     if (rawValue !== null && optionalFiniteNumber(rawValue) === undefined) continue;
-    if (LEFT_OUT_EVALUATIONS.test(rawKey)) continue;
+    if (LEFT_OUT_EVALUATIONS.test(rawKey) || READ_FROM_PAGE.has(rawKey)) continue;
     const key = EVALUATION_ALIASES[rawKey] ?? CURRENT_VERSIONS[rawKey] ?? rawKey;
     evaluations[key] = rawValue === null ? null : finiteNumber(rawValue);
   }

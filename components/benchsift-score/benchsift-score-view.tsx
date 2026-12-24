@@ -1,24 +1,15 @@
 import { useState } from "react";
 import { BenchmarkHeader, RankBadge, StatTiles } from "@/components/benchmark-page";
-import { BenchmarkLogo, type BenchmarkLogoKey } from "@/components/benchmark-logo";
+import { BenchmarkLogo } from "@/components/benchmark-logo";
+import { SOURCE_DISPLAY, SourceLevels } from "@/components/benchsift-score/source-levels";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
-import { BENCHSIFT_SCORE_SOURCES, type BenchSiftScoreData, type BenchSiftScoreSource } from "@/lib/benchsift-score";
+import { BENCHSIFT_SCORE_SOURCES, type BenchSiftScoreData } from "@/lib/benchsift-score";
 import { formatNumber } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { getModelLogoKey } from "@/lib/provider-map";
 
 const PAGE_SIZE = 50;
-
-/** Nom court et logo de chaque classement combiné, dans l'ordre de BENCHSIFT_SCORE_SOURCES. */
-const SOURCE_DISPLAY: Record<BenchSiftScoreSource, { name: string; short: string; logo: BenchmarkLogoKey }> = {
-  artificial_analysis_intelligence_index: { name: "Artificial Analysis Intelligence Index", short: "AA", logo: "artificialAnalysis" },
-  lmarena_text: { name: "Arena Text", short: "Arena", logo: "lmArena" },
-  frontiermath_tiers_1_3: { name: "FrontierMath Tiers 1–3", short: "FM", logo: "epochAi" },
-  arc_agi_2: { name: "ARC-AGI-2", short: "ARC", logo: "arcPrize" },
-  vals_index_v2: { name: "Vals Index", short: "Vals", logo: "valsAi" },
-  epoch_gpqa_diamond: { name: "GPQA Diamond (Epoch AI)", short: "GPQA", logo: "epochAi" },
-};
 
 export function BenchSiftScoreView({ data }: { data: BenchSiftScoreData }) {
   const { t, lang } = useI18n();
@@ -103,18 +94,7 @@ export function BenchSiftScoreView({ data }: { data: BenchSiftScoreData }) {
                       </span>
                     </td>
                     <td className="hidden py-3 pr-3 md:table-cell">
-                      <ul className="flex flex-wrap gap-1.5">
-                        {row.parts.map((part) => {
-                          const display = SOURCE_DISPLAY[part.key];
-                          const percentile = formatNumber(part.percentile, lang, 0);
-                          return (
-                            <li key={part.key} title={copy.percentileOf(display.name, formatNumber(part.place, lang, 0), formatNumber(part.measured, lang, 0), percentile)} className="figure inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs">
-                              <span className="text-muted-foreground">{display.short}</span>
-                              <span className="font-medium">{percentile}</span>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                      <SourceLevels parts={row.parts} />
                     </td>
                     <td className="py-3 pr-4 sm:pr-6">
                       <span className="flex flex-col items-end gap-1">
