@@ -80,6 +80,8 @@ export interface DeepSweComparison {
 export interface DeepSweData {
   leaderboards: DeepSweLeaderboard[];
   comparison: DeepSweComparison | null;
+  /** When the artifacts were read, ISO 8601. */
+  fetched_at?: string;
 }
 
 type RawDeepSweLeaderboard = Partial<Omit<DeepSweLeaderboard, "rows">> & {

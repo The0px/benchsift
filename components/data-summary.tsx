@@ -25,6 +25,7 @@ export function DataSummary({ data, className }: { data: BenchmarkSummary; class
       : <span className="font-medium text-foreground">{pick.name}</span>;
   const cost = (pick: SummaryPick) => `${formatMoney(pick.cost, lang)} ${copy[data.costUnit]}`;
   const speed = summary.fastest ? data.formatSpeed(summary.fastest, lang) : null;
+  const retrievedAt = data.retrievedAt === undefined ? data.updatedAt : data.retrievedAt;
   const timed = summary.fastest?.time != null;
 
   const sentences: ReactNode[] = [
@@ -54,7 +55,7 @@ export function DataSummary({ data, className }: { data: BenchmarkSummary; class
       </button>
       <p className={cn("mt-1 text-xs", !expanded && "max-sm:hidden")}>
         {summary.pool < summary.count && (summary.value || summary.fastest) ? `${copy.pool(formatNumber(summary.pool, lang, 0))} ` : ""}
-        {data.updatedAt ? copy.updated(formatDate(data.updatedAt, lang)) : null}
+        {retrievedAt ? copy.updated(formatDate(retrievedAt, lang)) : null}
       </p>
     </section>
   );
