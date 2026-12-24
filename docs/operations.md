@@ -1,6 +1,6 @@
 # Deployment and verification
 
-The runtime stays Bun 1.4.5, TanStack Start, Vite and Nitro (`node-server`). React
+The runtime stays Bun 1.5.0, TanStack Start, Vite and Nitro (`node-server`). React
 and Radix provide the interface; Tailwind and its small utility packages provide
 styling. LobeHub, Lucide, router devtools and the shadcn CLI dependency were removed.
 The checked-in shadcn components remain usable without its CLI in production.
@@ -878,7 +878,7 @@ and never in the token price fields.
 
 - Configure HTTPS at the proxy; verify the response headers on the public domain.
 - Run `bun run test`, `bun run typecheck`, `bun run build`, and
-  `bun install --frozen-lockfile` with Bun 1.4.5.
+  `bun install --frozen-lockfile` with Bun 1.5.0.
 - Verify `/health`, `/privacy`, `/legal`, `/accessibility`, model details and
   comparisons from the production build, using real data.
 - Check both languages and themes, mobile/tablet/desktop, keyboard and reduced
