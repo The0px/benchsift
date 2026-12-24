@@ -33,6 +33,7 @@ const DESCRIPTIONS: Record<BenchmarkHubHref, (t: Translations) => string> = {
   "/benchmarks/progress-index": (t) => t.progressIndex.description,
   "/benchmarks/aa-arenas": (t) => t.aaArenas.description,
   "/benchmarks/dais": (t) => t.dais.description,
+  "/benchmarks/vals-ai": (t) => t.valsAi.description,
 };
 
 export function BenchmarkHubView({ entries }: { entries: BenchmarkHubEntry[] }) {

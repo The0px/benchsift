@@ -57,6 +57,14 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
     &[data-anim="mic"] [data-a="w1"] { animation: ia-ripple 620ms var(--ia-out) 2 both; }
     &[data-anim="mic"] [data-a="w2"] { animation: ia-ripple 620ms var(--ia-out) 140ms 2 both; }
 
+    /* Feu d'artifice : la fusée monte, puis éclate. */
+    &[data-anim="firework"] [data-a="trail"] { transform-origin: bottom; animation: ia-grow-up 300ms var(--ia-out) both; }
+    &[data-anim="firework"] [data-a="rays"] { animation: ia-pop 520ms var(--ia-spring) 240ms both; }
+
+    /* Sapin : il se balance sur son tronc, l'étoile scintille. */
+    &[data-anim="fir"] [data-a="tree"] { transform-origin: bottom; animation: ia-rock var(--ia-dur) ease-in-out both; }
+    &[data-anim="fir"] [data-a="star"] { animation: ia-twinkle var(--ia-dur) ease-in-out both; }
+
     /* Trophée : la coupe se soulève en oscillant, l'éclat scintille. */
     &[data-anim="trophy"] [data-a="cup"] { animation: ia-lift var(--ia-dur) var(--ia-out) both; }
     &[data-anim="trophy"] [data-a="shine"] { animation: ia-twinkle 620ms ease-out 260ms both; }

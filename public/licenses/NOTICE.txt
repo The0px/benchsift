@@ -105,6 +105,8 @@ application's MIT licence:
   and unchanged (David AI)
 - terminal-bench.png: https://www.tbench.ai/fav.png, retrieved 2026-12-21 and
   unchanged (Terminal-Bench)
+- vals-ai.svg: https://www.vals.ai/favicon-dark.svg, retrieved 2026-12-24 and
+  unchanged (Vals AI)
 CursorBench uses the Cursor logo from the Artificial Analysis set above
 (/logos/artificial-analysis/cursor_small.svg).
 The Open ASR Leaderboard uses the Hugging Face logo from the Models.dev set

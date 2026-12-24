@@ -11,10 +11,11 @@ import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SeasonCorner, Garland, SeasonMenu } from "@/components/season";
 import { useI18n, type Lang } from "@/lib/i18n";
 
 const SIDE_ITEM =
-  "flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-[0_1px_2px_rgb(15_17_21/0.06)] dark:data-[active=true]:bg-[color-mix(in_oklch,var(--foreground)_14%,var(--card))] [&>svg]:size-[18px]";
+  "flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-[0_1px_2px_rgb(15_17_21/0.06)] dark:data-[active=true]:bg-[color-mix(in_srgb,var(--foreground)_14%,var(--card))] [&>svg]:size-[18px]";
 const SIDE_HEADING = "px-2.5 pt-6 pb-1.5 text-xs font-medium text-muted-foreground";
 
 /** A real link to this page in the other language, so crawlers follow it too. */
@@ -103,6 +104,7 @@ function Sidebar({ pathname }: { pathname: string }) {
           ))}
         </div>
       </nav>
+      <SeasonCorner className="hidden shrink-0 [@media(min-height:40rem)]:block" />
       <div className="flex shrink-0 flex-col gap-0.5 border-t p-3">
         <Link href="/about" data-active={pathname === "/about"} className={SIDE_ITEM}><Info className="size-4" />{t.nav.about}</Link>
         <a href="https://github.com/The0px/benchsift/issues" target="_blank" rel="noopener noreferrer" className={SIDE_ITEM}><MessageSquarePlus className="size-4" />{t.nav.feedback}</a>
@@ -132,10 +134,12 @@ export function SiteHeader(_props: { backHref?: string; modelCount?: number }) {
               <Search className="size-4" />
             </Button>
             <LangToggle />
+            <SeasonMenu />
             <ThemeToggle />
           </div>
         </div>
       </header>
+      <Garland />
     </>
   );
 }

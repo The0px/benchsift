@@ -59,6 +59,7 @@ export function MobileTabBar() {
   return (
     <>
       <nav
+        data-ledge=""
         aria-label={t.mobile.navigation}
         className="fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-md rounded-2xl border bg-card/90 shadow-[0_8px_30px_-8px_rgb(0_0_0/0.25)] backdrop-blur-md lg:hidden dark:shadow-[0_8px_30px_-8px_rgb(0_0_0/0.7)]"
       >

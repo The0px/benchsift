@@ -83,7 +83,7 @@ export function SegmentedControl<T extends string>({
       {indicator && !tabs && (
         <span
           aria-hidden="true"
-          className="segmented-indicator absolute top-0 left-0 rounded-full bg-card shadow-[0_1px_3px_rgb(15_17_21/0.12)] dark:bg-[color-mix(in_oklch,var(--foreground)_18%,var(--card))] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]"
+          className="segmented-indicator absolute top-0 left-0 rounded-full bg-card shadow-[0_1px_3px_rgb(15_17_21/0.12)] dark:bg-[color-mix(in_srgb,var(--foreground)_18%,var(--card))] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]"
           style={{ transform: `translate(${indicator.left}px, ${indicator.top}px)`, width: indicator.width, height: indicator.height }}
         />
       )}
@@ -109,7 +109,7 @@ export function SegmentedControl<T extends string>({
               stackOnMobile && !tabs && "max-sm:min-h-13 max-sm:px-1 max-sm:py-1.5 max-sm:text-xs",
               !tabs && (active ? "text-foreground" : "text-muted-foreground hover:text-foreground"),
               // Sans indicateur mesuré (premier rendu), l'option active se lit déjà comme choisie.
-              active && !indicator && !tabs && "bg-card shadow-[0_1px_3px_rgb(15_17_21/0.12)] dark:bg-[color-mix(in_oklch,var(--foreground)_18%,var(--card))] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]",
+              active && !indicator && !tabs && "bg-card shadow-[0_1px_3px_rgb(15_17_21/0.12)] dark:bg-[color-mix(in_srgb,var(--foreground)_18%,var(--card))] dark:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.08)]",
             )}
           >
             <span className={cn("flex items-center justify-center gap-1.5", stackOnMobile && !tabs && "max-sm:flex-col max-sm:gap-1")}>

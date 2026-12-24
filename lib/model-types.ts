@@ -38,6 +38,7 @@ export interface Evaluations {
   // Epoch AI's other own evaluations, 0-1
   // ARC Prize's own run on the ARC-AGI-2 semi-private set, 0-1
   arc_agi_2?: number | null;
+  vals_index_v2?: number | null;
   // Arena (LMArena) ratings from blind votes
   lmarena_text?: number | null;
   lmarena_text_to_image?: number | null;

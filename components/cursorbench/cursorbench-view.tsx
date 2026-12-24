@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import {
   CURSORBENCH_SOURCE_URL,
-  cursorBenchSlugCandidates,
+  cursorBenchFamilyCandidates,
   parseCursorBenchSearch,
   selectCursorBenchRows,
   type CursorBenchAxis,
@@ -76,7 +76,7 @@ export function CursorBenchView({
 
   const creatorOf = (row: CursorBenchRow) => {
     const info = creators.get(row.model);
-    return info?.creatorSlug ?? resolveCreatorFromModelSlug(info?.slug ?? cursorBenchSlugCandidates(row)[0], "");
+    return info?.creatorSlug ?? resolveCreatorFromModelSlug(info?.slug ?? cursorBenchFamilyCandidates(row)[0], "");
   };
   // One colour per model, shared by its line in the chart and its dot in the table.
   const colors = useMemo(() => {
@@ -288,7 +288,7 @@ function formatCount(value: number | null, lang: "en" | "fr"): string {
 }
 
 function RowIcon({ row, creator }: { row: CursorBenchRow; creator: CatalogRunInfo | undefined }) {
-  const slug = creator?.slug ?? cursorBenchSlugCandidates(row)[0];
+  const slug = creator?.slug ?? cursorBenchFamilyCandidates(row)[0];
   return (
     <ModelProviderIcon
       provider={getModelLogoKey(slug, creator?.creatorSlug ?? resolveCreatorFromModelSlug(slug, ""))}

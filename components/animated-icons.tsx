@@ -361,3 +361,19 @@ export const ExternalIcon = drawn("external", <>
     <path d="m19.5 4.5-8 8" />
   </g>
 </>);
+
+/** Nouvel An : la fusée éclate, ses traînées partent du centre. */
+export const FireworkIcon = drawn("firework", <>
+  <circle cx="12" cy="9.5" r="6" fill="currentColor" stroke="none" opacity=".12" />
+  <path data-a="rays" d="M12 6.5V3M14.6 7.4l2.4-2.4M15 10.5h3.5M14.6 12.4l2.2 2.2M9.4 12.4l-2.2 2.2M9 10.5H5.5M9.4 7.4 7 5" />
+  <path data-a="trail" d="M12 21v-7.5" />
+</>);
+
+/** Noël : le sapin se balance, son étoile scintille. */
+export const FirIcon = drawn("fir", <>
+  <g data-a="tree">
+    <path d="M12 5.5 7.5 11H10l-4.5 6.5h13L14 11h2.5z" {...TONE} />
+    <path d="M12 5.5 7.5 11H10l-4.5 6.5h13L14 11h2.5zM12 17.5V21" />
+  </g>
+  <path data-a="star" d="M12 1.5v3M10.5 3h3" />
+</>);

@@ -45,6 +45,7 @@ export const AA_INDEX_V5_FIELDS = {
   mka_aa: ["mkaClimbWsr"],
   frontierphysics: ["frontierphysics"],
   calendarbench_aa: ["calendarbench"],
+  inboxbench_aa: ["inboxbench"],
   atlas_finance_aa: ["atlasFinance"],
   tinkerbench_aa: ["tinkerbench"],
   // The API publishes these two for more models; the page fills its gaps.
@@ -157,6 +158,7 @@ export const AA_EVALUATION_PAGES: Partial<Record<AAIndexV5Key, { page: string; f
   mka_aa: { page: "mka", field: "score" },
   frontierphysics: { page: "frontierphysics", field: "score" },
   calendarbench_aa: { page: "aa-calendarbench", field: "score" },
+  inboxbench_aa: { page: "aa-inboxbench", field: "score" },
   atlas_finance_aa: { page: "atlas-finance-aa", field: "score" },
   tinkerbench_aa: { page: "tinkerbench-aa", field: "score", outOf: 100 },
   tau_banking: { page: "tau3-banking", field: "score" },

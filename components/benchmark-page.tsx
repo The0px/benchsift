@@ -101,6 +101,7 @@ export function RankBadge({ rank }: { rank: number | null | undefined }) {
   return (
     <span
       aria-label={rank == null ? undefined : `#${rank}`}
+      data-podium={rank != null && rank <= 3 ? rank : undefined}
       className={cn(
         "figure inline-flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
         rank != null && rank <= 3 ? "bg-chart-1-soft text-[color:var(--link)]" : "text-muted-foreground",

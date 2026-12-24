@@ -1,0 +1,80 @@
+/* ── Thème du Nouvel An ──
+   Du 31 décembre au 6 janvier : bleu de minuit pour les jetons, or réservé aux
+   ornements (guirlande, médailles, champagne du premier). Les feux d'artifice
+   sont dessinés par lib/season-fireworks.ts. */
+html[data-season="newyear"] {
+  --sky: linear-gradient(#dbe3fa, #ebe8f8 40%, #ffeadb 74%, var(--background));
+  --background: #f2f4fa;
+  --foreground: #0d1226;
+  --card-foreground: #0d1226;
+  --popover-foreground: #0d1226;
+  --primary: #1b2550;
+  --secondary: #e6eaf5;
+  --secondary-foreground: #0d1226;
+  --muted: #e6eaf5;
+  --muted-foreground: #525b78;
+  --accent: #e6eaf5;
+  --accent-foreground: #0d1226;
+  --border: #d9deec;
+  --input: #c6cde0;
+  --ring: #3a4fb0;
+  --link: #2b3f9e;
+  --chart-1: #3a4fb0;
+  --chart-1-soft: #dce2f8;
+  --brand: #3a4fb0;
+  --scrollbar-thumb: #a8b0c9;
+  --scrollbar-thumb-hover: #7a84a3;
+  --bulb-1: #d9a21b;
+  --bulb-2: #8d99bd;
+  --bulb-3: #3a4fb0;
+  --bulb-4: #ecc765;
+  --wire: #5b6485;
+  --ball-ink: #1b1503;
+}
+html[data-season="newyear"].dark {
+  --sky: linear-gradient(#050818, #0f1340 42%, #33235c 72%, var(--background));
+  --background: #070a17;
+  --foreground: #eef0fa;
+  --card: #0e1326;
+  --card-foreground: #eef0fa;
+  --popover: #121830;
+  --popover-foreground: #eef0fa;
+  --primary: #e6eafb;
+  --primary-foreground: #070a17;
+  --secondary: #182040;
+  --secondary-foreground: #eef0fa;
+  --muted: #182040;
+  --muted-foreground: #a2abc9;
+  --accent: #1c2549;
+  --accent-foreground: #eef0fa;
+  --border: #202a4e;
+  --input: #2f3b66;
+  --ring: #93a6ff;
+  --link: #afbdff;
+  --chart-1: #93a6ff;
+  --chart-1-soft: #212c5c;
+  --brand: #93a6ff;
+  --brand-foreground: #070a17;
+  --scrollbar-thumb: #3f4a75;
+  --scrollbar-thumb-hover: #626e9c;
+  --bulb-1: #f5c451;
+  --bulb-2: #dfe5f7;
+  --bulb-3: #93a6ff;
+  --bulb-4: #ffe3a0;
+  --wire: #626e9c;
+}
+
+/* Or, argent, bronze : l'encre sombre dépasse 6:1 sur chacune. */
+[data-season="newyear"] [data-podium="1"] { --ball: #e3ac2f; }
+[data-season="newyear"] [data-podium="2"] { --ball: #c3cadb; }
+[data-season="newyear"] [data-podium="3"] { --ball: #d9985f; }
+
+/* La barre du premier est une flûte de champagne : mousse en haut, bulles figées. */
+[data-season="newyear"] [data-leader] {
+  background:
+    linear-gradient(#fff8e4 0 7px, transparent 7px),
+    radial-gradient(circle, rgb(255 255 255 / .85) 0 1.5px, transparent 2px) 3px 5px / 17px 23px,
+    radial-gradient(circle, rgb(255 255 255 / .65) 0 1px, transparent 1.5px) 10px 14px / 13px 17px,
+    linear-gradient(#f3cf6b, #d99e22);
+  box-shadow: inset 0 0 0 1.5px #c08a17;
+}

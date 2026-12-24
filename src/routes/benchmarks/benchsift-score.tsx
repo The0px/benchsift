@@ -17,7 +17,7 @@ export const Route = createFileRoute("/benchmarks/benchsift-score")({
       summary: null,
       creator: { name: "BenchSift", url: SITE_URL },
       sourceUrl: `${SITE_URL}/benchmarks/benchsift-score`,
-      measured: ["BenchSift score (0–100)", "Percentile per source"],
+      measured: ["BenchSift score (0–100)", "Level per source"],
     }),
   loader: async () => fetchBenchSiftScoreData(),
   component: Page,

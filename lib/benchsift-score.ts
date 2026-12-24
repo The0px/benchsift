@@ -3,10 +3,15 @@
  * indépendants, ramenée à une échelle commune. Ce n'est pas un benchmark : il
  * ne mesure rien lui-même, il résume des mesures publiées par d'autres.
  *
- * Pour chaque source, un modèle mesuré reçoit son centile parmi les modèles que
- * cette source a mesurés (100 = premier, 0 = dernier). Le score est la moyenne
- * pondérée de ces centiles, tirée vers 50 par un poids fixe : un modèle vu par
- * une seule source ne passe pas devant un modèle confirmé par plusieurs.
+ * L'Intelligence Index, qui mesure de loin le plus de modèles, donne l'échelle :
+ * le centile parmi tous ceux qu'il a mesurés (100 = premier, 0 = dernier). Une
+ * autre source n'apporte qu'un ordre, lu au niveau des modèles qu'elle a
+ * choisis : son k-ième modèle reçoit le k-ième meilleur centile d'entre eux.
+ * Finir au milieu d'une liste de modèles récents ne vaut donc pas 50.
+ *
+ * Le score est la moyenne pondérée de ces centiles, tirée vers 50 par un poids
+ * fixe : un modèle vu par une seule source ne passe pas devant un modèle
+ * confirmé par plusieurs.
  */
 
 /** Les classements combinés : chacun appartient à sa source, plus haut = meilleur. */
@@ -16,6 +21,7 @@ export const BENCHSIFT_SCORE_SOURCES = [
   { key: "lmarena_text", weight: 1, source: "Arena (LMArena)", href: "/benchmarks/lmarena" },
   { key: "frontiermath_tiers_1_3", weight: 1, source: "Epoch AI", href: "/benchmarks/frontiermath" },
   { key: "arc_agi_2", weight: 1, source: "ARC Prize Foundation", href: "/benchmarks/arc-agi" },
+  { key: "vals_index_v2", weight: 1, source: "Vals AI", href: "/benchmarks/vals-ai" },
   { key: "epoch_gpqa_diamond", weight: 1, source: "Epoch AI", href: "/benchmarks/frontiermath" },
 ] as const;
 
@@ -25,10 +31,17 @@ export type BenchSiftScoreSource = (typeof BENCHSIFT_SCORE_SOURCES)[number]["key
 export const BENCHSIFT_PRIOR_WEIGHT = 1;
 const NEUTRAL = 50;
 
+/** La source dont l'échelle sert aux autres. */
+const SCALE_SOURCE: BenchSiftScoreSource = "artificial_analysis_intelligence_index";
+/** En dessous, trop peu de modèles communs pour situer une liste : la source garde son propre centile. */
+const MIN_SHARED_MODELS = 10;
+
 export interface BenchSiftScorePart {
   key: BenchSiftScoreSource;
   value: number;
-  /** Centile du modèle parmi ceux que la source a mesurés, de 0 à 100. */
+  /** Rang du modèle dans la source ; les ex æquo partagent le leur. */
+  place: number;
+  /** Ce rang sur l'échelle commune, de 0 à 100. */
   percentile: number;
   /** Nombre de modèles mesurés par la source. */
   measured: number;
@@ -45,13 +58,15 @@ function finite(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
+type SourceRank = Omit<BenchSiftScorePart, "key">;
+
 /** Centiles d'une source ; les ex æquo partagent la moyenne de leurs places. */
-function percentiles(models: readonly Scored[], key: BenchSiftScoreSource): Map<string, { value: number; percentile: number; measured: number }> {
+function percentiles(models: readonly Scored[], key: BenchSiftScoreSource): Map<string, SourceRank> {
   const measured = models.flatMap((model) => {
     const value = model.evaluations?.[key];
     return finite(value) ? [{ slug: model.slug, value }] : [];
   }).sort((a, b) => b.value - a.value);
-  const result = new Map<string, { value: number; percentile: number; measured: number }>();
+  const result = new Map<string, SourceRank>();
   const n = measured.length;
   let start = 0;
   while (start < n) {
@@ -60,11 +75,23 @@ function percentiles(models: readonly Scored[], key: BenchSiftScoreSource): Map<
     const place = (start + end) / 2;
     const percentile = n === 1 ? 100 : (100 * (n - 1 - place)) / (n - 1);
     for (let index = start; index <= end; index += 1) {
-      result.set(measured[index].slug, { value: measured[index].value, percentile, measured: n });
+      result.set(measured[index].slug, { value: measured[index].value, place: start + 1, percentile, measured: n });
     }
     start = end + 1;
   }
   return result;
+}
+
+/** Ramène les centiles d'une source au niveau, sur l'échelle commune, des modèles qu'elle a mesurés. */
+function onCommonScale(ranks: Map<string, SourceRank>, scale: ReadonlyMap<string, SourceRank>): Map<string, SourceRank> {
+  const levels = [...ranks.keys()].flatMap((slug) => scale.get(slug)?.percentile ?? []).sort((a, b) => a - b);
+  if (levels.length < MIN_SHARED_MODELS) return ranks;
+  return new Map([...ranks].map(([slug, rank]) => {
+    const position = (rank.percentile / 100) * (levels.length - 1);
+    const low = levels[Math.floor(position)];
+    const high = levels[Math.ceil(position)];
+    return [slug, { ...rank, percentile: low + (high - low) * (position % 1) }];
+  }));
 }
 
 const cache = new WeakMap<readonly Scored[], Map<string, BenchSiftScore>>();
@@ -73,7 +100,11 @@ const cache = new WeakMap<readonly Scored[], Map<string, BenchSiftScore>>();
 export function benchSiftScores(models: readonly Scored[]): Map<string, BenchSiftScore> {
   const cached = cache.get(models);
   if (cached) return cached;
-  const bySource = BENCHSIFT_SCORE_SOURCES.map((source) => ({ source, ranks: percentiles(models, source.key) }));
+  const scale = percentiles(models, SCALE_SOURCE);
+  const bySource = BENCHSIFT_SCORE_SOURCES.map((source) => ({
+    source,
+    ranks: source.key === SCALE_SOURCE ? scale : onCommonScale(percentiles(models, source.key), scale),
+  }));
   const scores = new Map<string, BenchSiftScore>();
   for (const model of models) {
     const parts: BenchSiftScorePart[] = [];

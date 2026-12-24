@@ -46,7 +46,7 @@ export const AA_INDEX_V5_FRACTION_KEYS = [
 /** 0–1 benchmarks Artificial Analysis publishes outside the index itself, versions that left it included. */
 export const AA_INDEX_PAGE_FRACTION_KEYS = [
   "critpt_v2_hard", "critpt_v2", "automationbench_aa", "gdp_pdf", "vials_aa", "harvey_lab_aa_v1_1", "harvey_lab_aa", "mlcr_aa", "healthbench", "healthbench_professional", "analyst_agent_aa",
-  "enterprise_ops_gym_aa", "mka_aa", "calendarbench_aa", "atlas_finance_aa", "tinkerbench_aa",
+  "enterprise_ops_gym_aa", "mka_aa", "calendarbench_aa", "inboxbench_aa", "atlas_finance_aa", "tinkerbench_aa",
 ] as const;
 
 /** Epoch AI's own runs (FrontierMath v2, then its other evaluations), 0–1 fractions written by the catalogue refresh. */
@@ -59,6 +59,9 @@ export const EPOCH_FRACTION_KEYS = [
 /** ARC Prize's own runs on its semi-private set, a 0–1 fraction written by the catalogue refresh. */
 export const ARC_FRACTION_KEYS = ["arc_agi_2"] as const;
 
+/** The Vals Index of Vals AI, a 0–1 fraction written by the catalogue refresh. */
+export const VALS_FRACTION_KEYS = ["vals_index_v2"] as const;
+
 /** Arena (LMArena) ratings from blind votes, written by the catalogue refresh; each reads within its own arena only. */
 export const LMARENA_RATING_KEYS = ["lmarena_text", "lmarena_text_to_image", "lmarena_text_to_video"] as const;
 
@@ -69,6 +72,7 @@ export const TEXT_BENCHMARK_KEYS = new Set([
   ...AA_INDEX_V5_FRACTION_KEYS,
   ...EPOCH_FRACTION_KEYS,
   ...ARC_FRACTION_KEYS,
+  ...VALS_FRACTION_KEYS,
   ...LMARENA_RATING_KEYS,
   ...AA_INDEX_PAGE_FRACTION_KEYS,
   "aa_briefcase",
@@ -257,6 +261,7 @@ export const FRACTION_BENCHMARK_KEYS = [
   ...AA_INDEX_V5_FRACTION_KEYS,
   ...EPOCH_FRACTION_KEYS,
   ...ARC_FRACTION_KEYS,
+  ...VALS_FRACTION_KEYS,
   "mmlu_pro", "gpqa", "hle", "livecodebench", "scicode", "math_500", "aime", "aime_25",
   "ifbench", "lcr", "terminalbench_hard", "terminalbench_v2_1", "terminalbench_v4_0", "tau2", "tau_banking",
   "humaneval", "omniscience", "multilingual_aa", "mmmu_pro", "critpt", "gdpval_normalized",

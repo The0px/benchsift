@@ -41,7 +41,7 @@ disagree with this file, correct this file in the same change.
 | Catalogue ingestion and merge | `lib/api.ts`, `lib/aa-v2.ts`, `lib/openrouter.ts`, `lib/models-dev.ts`, `lib/huggingface.ts` |
 | Caches | `lib/revalidate-cache.ts`, `lib/cron-cache.ts`, `lib/redis-cache.ts`, `lib/html-cache.ts` |
 | Benchmark pages | `lib/<benchmark>-data.ts` (parser, client-safe), `lib/<benchmark>.ts` (server-only fetch), `components/<benchmark>/`, `src/routes/benchmarks/` |
-| Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, AA Progress Index, AA arenas, DAIS-2) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source, `lib/leaderboard-data.test.mjs` |
+| Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, AA Progress Index, AA arenas, DAIS-2, Vals AI) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source, `lib/leaderboard-data.test.mjs` |
 | Models added from a leaderboard (MTEB, Open ASR, decision models of the Decision Index; music and video editing models of the AA arenas in `lib/aa-media.ts`) | `lib/leaderboard-models.ts` (entries, catalogue match, merge at refresh), `lib/leaderboard-models.test.mjs` |
 | Models known only from their creator's announcement (figures as published, by invitation) | `lib/announced-models.ts`, `components/model-detail/announced-figures.tsx`, `lib/announced-models.test.mjs` |
 | Prices a creator publishes for a model no source prices, and the derived 3:1 blend | `lib/creator-prices.ts`, `lib/creator-prices.test.mjs` |
@@ -52,6 +52,7 @@ disagree with this file, correct this file in the same change.
 | Indexed model pages (catalogue, sitemap, robots tag, creator profiles) and the analysis that opens a model page | `lib/model-indexing.ts` (`MODEL_INDEX_LIMIT`), `lib/model-analysis.ts`, `components/model-detail/model-analysis.tsx` |
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
 | Harness profiles | `lib/harness-profile.ts` (one address per harness, both sources, client-safe), `components/harness/`, `components/harness-link.tsx`, `src/routes/harnesses/` |
+| Holiday themes: Christmas (December 1 to 30), New Year (December 31 to January 6) | `lib/season.ts` (dates, cookie), `components/season.tsx` (menu, garland, scene, campfire), `lib/season-snow.ts`, `lib/season-snow-pile.ts`, `lib/season-backdrop.ts` (panorama behind the top of every page: its layers), `lib/season-winter.ts` and `lib/season-city.ts` (what they paint), `lib/season-santa.ts`, `lib/season-tree.ts`, `lib/season-campfire.ts`, `lib/season-fireworks.ts` (the show), `lib/season-shells.ts` (its engine), `lib/season-champagne.ts`, `lib/season-ledges.ts` (which cards and buttons carry snow and light), `lib/season-stage.ts` (their shared frame loop), `src/styles/season.css`, `christmas.css`, `newyear.css` |
 | Kind of a model (text, image, speech…) | `lib/model-kind.ts` |
 | Home catalogue (ranking cards) | `components/model-grid.tsx`, `components/ranked-model-card.tsx`, `lib/catalog-search.ts` |
 | Benchmarks on the home page | `lib/benchmark-hub.ts` (`BENCHMARK_ADDED_ON`, `benchmarkNews`) |
@@ -87,6 +88,8 @@ matches the task. For shadcn components, follow
   - Arena (LMArena) owns the `lmarena_*` ratings and the ARC Prize Foundation
     owns `arc_agi_2` (`LMARENA_EVALUATION_KEYS`, `ARC_AGI_EVALUATION_KEYS`);
     they supply no other field.
+  - Vals AI owns `vals_index_v2` (`VALS_AI_EVALUATION_KEYS`, version 2 of its
+    index only); it supplies no other field.
   - MTEB owns the `mteb_*` means and the Open ASR Leaderboard the
     `open_asr_*_wer` error rates (`MTEB_EVALUATION_KEYS`,
     `OPEN_ASR_EVALUATION_KEYS` in `lib/leaderboard-models.ts`). To a model the
@@ -100,8 +103,9 @@ matches the task. For shadcn components, follow
     the Progress Index write nothing to the catalogue.
   - The BenchSift score (`lib/benchsift-score.ts`, page
     `/benchmarks/benchsift-score`) owns nothing: it ranks text models on the
-    home page's Overall tab by their weighted percentile in other sources'
-    rankings, and is always named as BenchSift's, never as a benchmark.
+    home page's Overall tab by their weighted place in other sources' rankings,
+    read on the scale of the Intelligence Index so that a source testing only
+    recent models lowers none of them, and is always named as BenchSift's, never as a benchmark.
   - A creator's own pricing page (`lib/creator-prices.ts`) fills token prices
     no source gives, in dollars as published, never over a source's price.
   - A creator's announcement (`lib/announced-models.ts`) may add a model no
@@ -217,6 +221,31 @@ quick on any machine. The data carries the colour; the interface does not.
   Measured values use the `.figure` class (tabular digits, same sans face); no
   monospace and no uppercase labels in the interface. No per-page or
   per-creator theme: a source or a creator appears through its logo only.
+- One exception to that look and to "No decorative motion", asked for by the
+  owner: the holiday themes. The theme of the day is on by default; the menu in
+  the top bar picks the other one or none. It is `data-season` on `<html>`, set
+  by the server; a stylesheet per theme changes the tokens, the garland, the
+  podium and the leader's bar. Christmas adds snow that settles on the cards and
+  the buttons, that the pointer brushes away, and a campfire (sidebar, or footer
+  below `lg`) that a click stirs, next to a tree whose lights a click sets running;
+  Santa's sleigh flies behind the page every minute or so (or when the tree is
+  clicked) and leaves a gift under the tree.
+  New Year adds fireworks that light the edges of the cards and buttons around
+  them: salvos rising behind the roofs of the panorama, a bouquet that writes the
+  year once per session, one more where an empty part of the page is clicked; and
+  in the fire's place, a champagne bottle with the countdown to midnight.
+  - Both open every page on a panorama that scrolls away with it: a polar night
+    with its aurora, or a city whose clock tells the visitor's time (their
+    morning in the light theme). Page text sits straight on it: keep 4.5:1 under
+    the text, which is on the left, and everywhere below 1000 px.
+  - The scenes load in season only, never take a click meant for the page, and
+    are still under `prefers-reduced-motion: reduce`.
+  - Every frame shown has a price: go through `runFrames`, whose one clock draws
+    every scene in the same frame (60 a second while a gesture plays, 30
+    otherwise, 20 after 5 s without a gesture, none in a hidden tab or after
+    30 s), and put no `backdrop-filter` over a moving scene. Measure the CPU of any change to them.
+  - Red and gold stay on ornaments. No text names the accent colour, which
+    changes with the theme.
 - Icons come from `components/icons.tsx` only: Phosphor (duotone for objects,
   regular for gestures), and the site's own drawn icons for navigation, tabs and
   rankings, on the same 24 grid, stroke and tone.
