@@ -7,6 +7,7 @@ import {
   CodeIcon,
   KeyIcon,
   CurveIcon,
+  Desktop,
   GaugeIcon,
   PlayCircle,
   PriceTagIcon,
@@ -23,12 +24,12 @@ import {
   Video,
   type RuneIcon,
 } from "@/components/icons";
-import type { CategoryFilter, ModelKind, NormalRankingKey, SortKey } from "@/lib/model-grid-logic";
+import type { CategoryFilter, ModelKind, RankingTab, SortKey } from "@/lib/model-grid-logic";
 
 /** Each kind's rankings are listed in `KIND_RANKINGS`; this gives every ranking its label and icon. */
 export const NORMAL_RANKING_OPTIONS: ReadonlyArray<{
-  value: NormalRankingKey;
-  label: "general" | "price" | Exclude<NormalRankingKey, "intelligence" | "price_asc">;
+  value: RankingTab;
+  label: "general" | "price" | Exclude<RankingTab, "intelligence" | "price_asc">;
   icon: RuneIcon;
 }> = [
   { value: "intelligence", label: "general", icon: Sparkle },
@@ -37,6 +38,7 @@ export const NORMAL_RANKING_OPTIONS: ReadonlyArray<{
   { value: "speed", label: "speed", icon: GaugeIcon },
   { value: "price_asc", label: "price", icon: PriceTagIcon },
   { value: "cyber", label: "cyber", icon: Shield },
+  { value: "computer_use", label: "computer_use", icon: Desktop },
   { value: "special", label: "special", icon: KeyIcon },
   { value: "image", label: "image", icon: ImageIcon },
   { value: "image_editing", label: "image_editing", icon: SlidersHorizontal },

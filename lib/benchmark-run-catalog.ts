@@ -37,8 +37,12 @@ const SOURCE_SPELLINGS: Readonly<Record<string, string>> = {
   "amazon-ergo-1-0": "amazon-ergo",
   "gemini-flash-3-8": "gemini-3-8-flash",
   "inkling-small-2": "inkling-2-small",
+  "kimi-2-6": "kimi-k2-6",
   "muse-ember-1-0": "muse-ember",
   "muse-glimmer-1-5-30b": "muse-glimmer-1-5",
+  "muse-wonder-1-0": "muse-wonder",
+  "musespark-1-2": "muse-spark-1-2",
+  "musespark-1-3": "muse-spark-1-3",
 };
 
 /* Built once per catalogue array, like the slug index of `resolveModelSlug`. */

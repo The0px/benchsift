@@ -41,7 +41,8 @@ disagree with this file, correct this file in the same change.
 | Catalogue ingestion and merge | `lib/api.ts`, `lib/aa-v2.ts`, `lib/openrouter.ts`, `lib/models-dev.ts`, `lib/huggingface.ts` |
 | Caches | `lib/revalidate-cache.ts`, `lib/cron-cache.ts`, `lib/redis-cache.ts`, `lib/html-cache.ts` |
 | Benchmark pages | `lib/<benchmark>-data.ts` (parser, client-safe), `lib/<benchmark>.ts` (server-only fetch), `components/<benchmark>/`, `src/routes/benchmarks/` |
-| Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, AA Progress Index, AA arenas, DAIS-2, Vals AI) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source, `lib/leaderboard-data.test.mjs` |
+| Computer use on the home page (Cua Driver Bench, cua-speedrun) | `lib/computer-use-ranking.ts` (scores per model family, joined when the page is built, never an evaluation key) |
+| Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, AA Progress Index, AA arenas, DAIS-2, Vals AI, OSWorld 2.0, cua-speedrun) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source, `lib/leaderboard-data.test.mjs` |
 | Models added from a leaderboard (MTEB, Open ASR, decision models of the Decision Index; music and video editing models of the AA arenas in `lib/aa-media.ts`) | `lib/leaderboard-models.ts` (entries, catalogue match, merge at refresh), `lib/leaderboard-models.test.mjs` |
 | Models known only from their creator's announcement (figures as published, by invitation) | `lib/announced-models.ts`, `components/model-detail/announced-figures.tsx`, `lib/announced-models.test.mjs` |
 | Prices a creator publishes for a model no source prices, and the derived 3:1 blend | `lib/creator-prices.ts`, `lib/creator-prices.test.mjs` |

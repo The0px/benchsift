@@ -32,6 +32,8 @@ import { Route as BenchmarksAaArenasRouteImport } from './routes/benchmarks/aa-a
 import { Route as BenchmarksAndroidBenchRouteImport } from './routes/benchmarks/android-bench'
 import { Route as BenchmarksArcAgiRouteImport } from './routes/benchmarks/arc-agi'
 import { Route as BenchmarksBenchsiftScoreRouteImport } from './routes/benchmarks/benchsift-score'
+import { Route as BenchmarksCuaDriverBenchRouteImport } from './routes/benchmarks/cua-driver-bench'
+import { Route as BenchmarksCuaSpeedrunRouteImport } from './routes/benchmarks/cua-speedrun'
 import { Route as BenchmarksCursorbenchRouteImport } from './routes/benchmarks/cursorbench'
 import { Route as BenchmarksCyberRouteImport } from './routes/benchmarks/cyber'
 import { Route as BenchmarksDaisRouteImport } from './routes/benchmarks/dais'
@@ -46,6 +48,7 @@ import { Route as BenchmarksMatharenaRouteImport } from './routes/benchmarks/mat
 import { Route as BenchmarksMtebRouteImport } from './routes/benchmarks/mteb'
 import { Route as BenchmarksOpenAsrRouteImport } from './routes/benchmarks/open-asr'
 import { Route as BenchmarksOpennessRouteImport } from './routes/benchmarks/openness'
+import { Route as BenchmarksOsworldRouteImport } from './routes/benchmarks/osworld'
 import { Route as BenchmarksPersonalityRouteImport } from './routes/benchmarks/personality'
 import { Route as BenchmarksProgressIndexRouteImport } from './routes/benchmarks/progress-index'
 import { Route as BenchmarksRoboticsRouteImport } from './routes/benchmarks/robotics'
@@ -185,6 +188,17 @@ const BenchmarksBenchsiftScoreRoute =
     path: '/benchmarks/benchsift-score',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BenchmarksCuaDriverBenchRoute =
+  BenchmarksCuaDriverBenchRouteImport.update({
+    id: '/benchmarks/cua-driver-bench',
+    path: '/benchmarks/cua-driver-bench',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const BenchmarksCuaSpeedrunRoute = BenchmarksCuaSpeedrunRouteImport.update({
+  id: '/benchmarks/cua-speedrun',
+  path: '/benchmarks/cua-speedrun',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BenchmarksCursorbenchRoute = BenchmarksCursorbenchRouteImport.update({
   id: '/benchmarks/cursorbench',
   path: '/benchmarks/cursorbench',
@@ -254,6 +268,11 @@ const BenchmarksOpenAsrRoute = BenchmarksOpenAsrRouteImport.update({
 const BenchmarksOpennessRoute = BenchmarksOpennessRouteImport.update({
   id: '/benchmarks/openness',
   path: '/benchmarks/openness',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BenchmarksOsworldRoute = BenchmarksOsworldRouteImport.update({
+  id: '/benchmarks/osworld',
+  path: '/benchmarks/osworld',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BenchmarksPersonalityRoute = BenchmarksPersonalityRouteImport.update({
@@ -385,6 +404,8 @@ export interface FileRoutesByFullPath {
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
+  '/benchmarks/cua-driver-bench': typeof BenchmarksCuaDriverBenchRoute
+  '/benchmarks/cua-speedrun': typeof BenchmarksCuaSpeedrunRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/dais': typeof BenchmarksDaisRoute
@@ -399,6 +420,7 @@ export interface FileRoutesByFullPath {
   '/benchmarks/mteb': typeof BenchmarksMtebRoute
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
+  '/benchmarks/osworld': typeof BenchmarksOsworldRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
   '/benchmarks/progress-index': typeof BenchmarksProgressIndexRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
@@ -444,6 +466,8 @@ export interface FileRoutesByTo {
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
+  '/benchmarks/cua-driver-bench': typeof BenchmarksCuaDriverBenchRoute
+  '/benchmarks/cua-speedrun': typeof BenchmarksCuaSpeedrunRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/dais': typeof BenchmarksDaisRoute
@@ -458,6 +482,7 @@ export interface FileRoutesByTo {
   '/benchmarks/mteb': typeof BenchmarksMtebRoute
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
+  '/benchmarks/osworld': typeof BenchmarksOsworldRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
   '/benchmarks/progress-index': typeof BenchmarksProgressIndexRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
@@ -504,6 +529,8 @@ export interface FileRoutesById {
   '/benchmarks/android-bench': typeof BenchmarksAndroidBenchRoute
   '/benchmarks/arc-agi': typeof BenchmarksArcAgiRoute
   '/benchmarks/benchsift-score': typeof BenchmarksBenchsiftScoreRoute
+  '/benchmarks/cua-driver-bench': typeof BenchmarksCuaDriverBenchRoute
+  '/benchmarks/cua-speedrun': typeof BenchmarksCuaSpeedrunRoute
   '/benchmarks/cursorbench': typeof BenchmarksCursorbenchRoute
   '/benchmarks/cyber': typeof BenchmarksCyberRoute
   '/benchmarks/dais': typeof BenchmarksDaisRoute
@@ -518,6 +545,7 @@ export interface FileRoutesById {
   '/benchmarks/mteb': typeof BenchmarksMtebRoute
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
+  '/benchmarks/osworld': typeof BenchmarksOsworldRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
   '/benchmarks/progress-index': typeof BenchmarksProgressIndexRoute
   '/benchmarks/robotics': typeof BenchmarksRoboticsRoute
@@ -565,6 +593,8 @@ export interface FileRouteTypes {
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
     | '/benchmarks/benchsift-score'
+    | '/benchmarks/cua-driver-bench'
+    | '/benchmarks/cua-speedrun'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/dais'
@@ -579,6 +609,7 @@ export interface FileRouteTypes {
     | '/benchmarks/mteb'
     | '/benchmarks/open-asr'
     | '/benchmarks/openness'
+    | '/benchmarks/osworld'
     | '/benchmarks/personality'
     | '/benchmarks/progress-index'
     | '/benchmarks/robotics'
@@ -624,6 +655,8 @@ export interface FileRouteTypes {
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
     | '/benchmarks/benchsift-score'
+    | '/benchmarks/cua-driver-bench'
+    | '/benchmarks/cua-speedrun'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/dais'
@@ -638,6 +671,7 @@ export interface FileRouteTypes {
     | '/benchmarks/mteb'
     | '/benchmarks/open-asr'
     | '/benchmarks/openness'
+    | '/benchmarks/osworld'
     | '/benchmarks/personality'
     | '/benchmarks/progress-index'
     | '/benchmarks/robotics'
@@ -683,6 +717,8 @@ export interface FileRouteTypes {
     | '/benchmarks/android-bench'
     | '/benchmarks/arc-agi'
     | '/benchmarks/benchsift-score'
+    | '/benchmarks/cua-driver-bench'
+    | '/benchmarks/cua-speedrun'
     | '/benchmarks/cursorbench'
     | '/benchmarks/cyber'
     | '/benchmarks/dais'
@@ -697,6 +733,7 @@ export interface FileRouteTypes {
     | '/benchmarks/mteb'
     | '/benchmarks/open-asr'
     | '/benchmarks/openness'
+    | '/benchmarks/osworld'
     | '/benchmarks/personality'
     | '/benchmarks/progress-index'
     | '/benchmarks/robotics'
@@ -743,6 +780,8 @@ export interface RootRouteChildren {
   BenchmarksAndroidBenchRoute: typeof BenchmarksAndroidBenchRoute
   BenchmarksArcAgiRoute: typeof BenchmarksArcAgiRoute
   BenchmarksBenchsiftScoreRoute: typeof BenchmarksBenchsiftScoreRoute
+  BenchmarksCuaDriverBenchRoute: typeof BenchmarksCuaDriverBenchRoute
+  BenchmarksCuaSpeedrunRoute: typeof BenchmarksCuaSpeedrunRoute
   BenchmarksCursorbenchRoute: typeof BenchmarksCursorbenchRoute
   BenchmarksCyberRoute: typeof BenchmarksCyberRoute
   BenchmarksDaisRoute: typeof BenchmarksDaisRoute
@@ -757,6 +796,7 @@ export interface RootRouteChildren {
   BenchmarksMtebRoute: typeof BenchmarksMtebRoute
   BenchmarksOpenAsrRoute: typeof BenchmarksOpenAsrRoute
   BenchmarksOpennessRoute: typeof BenchmarksOpennessRoute
+  BenchmarksOsworldRoute: typeof BenchmarksOsworldRoute
   BenchmarksPersonalityRoute: typeof BenchmarksPersonalityRoute
   BenchmarksProgressIndexRoute: typeof BenchmarksProgressIndexRoute
   BenchmarksRoboticsRoute: typeof BenchmarksRoboticsRoute
@@ -943,6 +983,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BenchmarksBenchsiftScoreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/benchmarks/cua-driver-bench': {
+      id: '/benchmarks/cua-driver-bench'
+      path: '/benchmarks/cua-driver-bench'
+      fullPath: '/benchmarks/cua-driver-bench'
+      preLoaderRoute: typeof BenchmarksCuaDriverBenchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/cua-speedrun': {
+      id: '/benchmarks/cua-speedrun'
+      path: '/benchmarks/cua-speedrun'
+      fullPath: '/benchmarks/cua-speedrun'
+      preLoaderRoute: typeof BenchmarksCuaSpeedrunRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/benchmarks/cursorbench': {
       id: '/benchmarks/cursorbench'
       path: '/benchmarks/cursorbench'
@@ -1039,6 +1093,13 @@ declare module '@tanstack/react-router' {
       path: '/benchmarks/openness'
       fullPath: '/benchmarks/openness'
       preLoaderRoute: typeof BenchmarksOpennessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/benchmarks/osworld': {
+      id: '/benchmarks/osworld'
+      path: '/benchmarks/osworld'
+      fullPath: '/benchmarks/osworld'
+      preLoaderRoute: typeof BenchmarksOsworldRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/benchmarks/personality': {
@@ -1207,6 +1268,8 @@ const rootRouteChildren: RootRouteChildren = {
   BenchmarksAndroidBenchRoute: BenchmarksAndroidBenchRoute,
   BenchmarksArcAgiRoute: BenchmarksArcAgiRoute,
   BenchmarksBenchsiftScoreRoute: BenchmarksBenchsiftScoreRoute,
+  BenchmarksCuaDriverBenchRoute: BenchmarksCuaDriverBenchRoute,
+  BenchmarksCuaSpeedrunRoute: BenchmarksCuaSpeedrunRoute,
   BenchmarksCursorbenchRoute: BenchmarksCursorbenchRoute,
   BenchmarksCyberRoute: BenchmarksCyberRoute,
   BenchmarksDaisRoute: BenchmarksDaisRoute,
@@ -1221,6 +1284,7 @@ const rootRouteChildren: RootRouteChildren = {
   BenchmarksMtebRoute: BenchmarksMtebRoute,
   BenchmarksOpenAsrRoute: BenchmarksOpenAsrRoute,
   BenchmarksOpennessRoute: BenchmarksOpennessRoute,
+  BenchmarksOsworldRoute: BenchmarksOsworldRoute,
   BenchmarksPersonalityRoute: BenchmarksPersonalityRoute,
   BenchmarksProgressIndexRoute: BenchmarksProgressIndexRoute,
   BenchmarksRoboticsRoute: BenchmarksRoboticsRoute,

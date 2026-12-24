@@ -31,9 +31,17 @@ import { matchFrontierMathModels, type FrontierMathModelInfo } from "@/lib/front
 import { getCursorBenchData, type CursorBenchData } from "@/lib/cursorbench";
 import { matchCursorBenchModels } from "@/lib/cursorbench-catalog";
 import { getOpenAsrData, type OpenAsrData } from "@/lib/open-asr";
+import { getCuaDriverBenchData, type CuaDriverBenchData } from "@/lib/cua-driver-bench";
+import { getCuaSpeedrunData } from "@/lib/cua-speedrun";
+import { CUA_SPEEDRUN_SPEC } from "@/lib/cua-speedrun-data";
+import { getOsworldData } from "@/lib/osworld";
+import { OSWORLD_SPEC } from "@/lib/osworld-data";
+import { computerUseScores, matchCuaSpeedrunModels } from "@/lib/computer-use-ranking";
+import { matchCuaDriverBenchModels } from "@/lib/cua-driver-bench-catalog";
 import { getHarnessLeaderboardData, type HarnessLeaderboardData } from "@/lib/harness-leaderboard";
 import { harnessProfile, harnessSlug, type HarnessProfile } from "@/lib/harness-profile";
-import type { LeaderboardData } from "@/lib/leaderboard-data";
+import { EMPTY_LEADERBOARD, type LeaderboardData } from "@/lib/leaderboard-data";
+import { EMPTY_CUA_DRIVER_BENCH } from "@/lib/cua-driver-bench-data";
 import { matchArcAgiModels, matchLeaderboardNames, matchLeaderboardSlugs, matchTerminalBenchModels, matchTranscriptionNames, matchValsAiModels } from "@/lib/leaderboard-catalog";
 import { matchAAArenaModels } from "@/lib/aa-media";
 import { getAaArenasData } from "@/lib/aa-arenas";
@@ -89,6 +97,7 @@ import {
   hermesIndexSummary,
   openAsrSummary,
   harnessLeaderboardSummary,
+  cuaDriverBenchSummary,
   leaderboardSummary,
   roboticsSummary,
 } from "@/lib/benchmark-summaries";
@@ -158,7 +167,24 @@ export const fetchModels = createServerFn({ method: "GET" }).handler(
   },
 );
 
-const homeSnapshots = new WeakMap<LLMModel[], { full: HomeCatalogData; preview: HomeCatalogData }>();
+type ComputerUseSources = Parameters<typeof computerUseScores>[1];
+const homeSnapshots = new WeakMap<LLMModel[], { computerUse: ComputerUseSources; full: HomeCatalogData; preview: HomeCatalogData }>();
+const COMPUTER_USE_WAIT_MS = 3_000;
+
+/** Passé ce délai, l'accueil s'affiche sans les scores de la source plutôt que de l'attendre. */
+function withinHomeWait<T>(work: Promise<T>, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<T>((resolve) => { timer = setTimeout(() => resolve(fallback), COMPUTER_USE_WAIT_MS); });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+
+async function computerUseSources(): Promise<ComputerUseSources> {
+  const [cuaDriverBench, cuaSpeedrun] = await Promise.all([
+    withinHomeWait(getCuaDriverBenchData(), EMPTY_CUA_DRIVER_BENCH),
+    withinHomeWait(getCuaSpeedrunData(), EMPTY_LEADERBOARD),
+  ]);
+  return { cuaDriverBench, cuaSpeedrun };
+}
 
 /** Project pagination on the server rather than sending the entire catalogue. */
 export const fetchCatalogPage = createServerFn({ method: "GET" })
@@ -178,9 +204,13 @@ export const fetchHomeCatalog = createServerFn({ method: "GET" })
     setResponseCache();
     const models = await getLLMModels();
     let data = homeSnapshots.get(models);
-    if (!data) {
+    // L'aperçu ne montre que le classement général : il n'attend pas ces sources.
+    const computerUse = preview
+      ? data?.computerUse ?? { cuaDriverBench: EMPTY_CUA_DRIVER_BENCH, cuaSpeedrun: EMPTY_LEADERBOARD }
+      : await computerUseSources();
+    if (!data || data.computerUse.cuaDriverBench !== computerUse.cuaDriverBench || data.computerUse.cuaSpeedrun !== computerUse.cuaSpeedrun) {
       const updatedAt = await catalogueRefreshedAt();
-      const built = buildHomeCatalogData(models);
+      const built = buildHomeCatalogData(models, computerUseScores(models, computerUse));
       // The summary reads the whole default ranking, so a preview carries it too.
       const summary = summarizeRanking(built.models.map((model) => ({
         name: model.name,
@@ -191,7 +221,7 @@ export const fetchHomeCatalog = createServerFn({ method: "GET" })
       })));
       const carriedScores = carriedRankingDates(await catalogueStats());
       const full = { ...built, summary, updatedAt, carriedScores };
-      data = { full, preview: { ...homeCatalogPreview(full), summary, updatedAt, carriedScores } };
+      data = { computerUse, full, preview: { ...homeCatalogPreview(full), summary, updatedAt, carriedScores } };
       homeSnapshots.set(models, data);
     }
     return preview ? data.preview : data.full;
@@ -552,6 +582,33 @@ export const fetchAndroidBenchData = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/** Cua Driver Bench relancé sur AgentEnv ; le catalogue est rangé par nom de modèle. */
+export const fetchCuaDriverBenchData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CuaDriverBenchData & { catalog: Record<string, CatalogRunInfo> }> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getCuaDriverBenchData(), getLLMModels()]);
+    return { ...data, catalog: matchCuaDriverBenchModels(models, data) };
+  },
+);
+
+/** Le tableau officiel d'OSWorld 2.0, un classement par version des tâches. */
+export const fetchOsworldData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<LeaderboardData & { catalog: Record<string, CatalogRunInfo> }> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getOsworldData(), getLLMModels()]);
+    return { ...data, catalog: matchLeaderboardNames(models, data) };
+  },
+);
+
+/** Les essais de cua-speedrun, un classement par jeu de tâches. */
+export const fetchCuaSpeedrunData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<LeaderboardData & { catalog: Record<string, CatalogRunInfo> }> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getCuaSpeedrunData(), getLLMModels()]);
+    return { ...data, catalog: matchCuaSpeedrunModels(models, data) };
+  },
+);
+
 /** Artificial Analysis Safety Index; rows join the catalogue by AA slug, as FrontierCode's do. */
 export const fetchAaSafetyData = createServerFn({ method: "GET" }).handler(
   async (): Promise<AaSafetyData & { catalog: Record<string, FrontierCodeModelInfo> }> => {
@@ -756,6 +813,9 @@ type HubSnapshots = [
   LeaderboardData,
   LeaderboardData,
   LeaderboardData,
+  CuaDriverBenchData,
+  LeaderboardData,
+  LeaderboardData,
 ];
 
 const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedAt: string | null; entries: BenchmarkHubEntry[] }>();
@@ -783,7 +843,7 @@ function benchSiftHubEntry(models: LLMModel[], refreshedAt: string | null): Benc
 function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: string | null): BenchmarkHubEntry[] {
   const known = hubEntries.get(models);
   if (known && known.refreshedAt === refreshedAt && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.entries;
-  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena, terminalBench, progressIndex, aaArenas, dais, valsAi] = snapshots;
+  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena, terminalBench, progressIndex, aaArenas, dais, valsAi, cuaDriverBench, osworld, cuaSpeedrun] = snapshots;
   const entries: BenchmarkHubEntry[] = [
     benchmarkHubEntry("/agents/coding", codingAgentsSummary(agents)),
     benchmarkHubEntry("/benchmarks/harness-leaderboard", harnessLeaderboardSummary(harness)),
@@ -812,6 +872,9 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     benchmarkHubEntry("/benchmarks/aa-arenas", leaderboardSummary("AA Arenas", "aaArenas", { ...aaArenas, catalog: matchAAArenaModels(models, aaArenas) }, AA_ARENAS_SPEC)),
     benchmarkHubEntry("/benchmarks/dais", leaderboardSummary("DAIS-2", "dais", { ...dais, catalog: matchTranscriptionNames(models, dais) }, DAIS_SPEC)),
     benchmarkHubEntry("/benchmarks/vals-ai", leaderboardSummary("Vals AI", "valsAi", { ...valsAi, catalog: matchValsAiModels(models, valsAi) }, VALS_AI_SPEC)),
+    benchmarkHubEntry("/benchmarks/cua-driver-bench", cuaDriverBenchSummary({ ...cuaDriverBench, catalog: matchCuaDriverBenchModels(models, cuaDriverBench) })),
+    benchmarkHubEntry("/benchmarks/osworld", leaderboardSummary("OSWorld 2.0", "osworld", { ...osworld, catalog: matchLeaderboardNames(models, osworld) }, OSWORLD_SPEC)),
+    benchmarkHubEntry("/benchmarks/cua-speedrun", leaderboardSummary("cua-speedrun", "cuaSpeedrun", { ...cuaSpeedrun, catalog: matchCuaSpeedrunModels(models, cuaSpeedrun) }, CUA_SPEEDRUN_SPEC)),
   ];
   hubEntries.set(models, { snapshots, refreshedAt, entries });
   return entries;
@@ -870,6 +933,9 @@ async function loadBenchmarkHub(): Promise<BenchmarkHubEntry[]> {
         getAaArenasData(),
         getDaisData(),
         getValsAiData(),
+        getCuaDriverBenchData(),
+        getOsworldData(),
+        getCuaSpeedrunData(),
       ]),
     ]);
     return benchmarkHub(models, snapshots as HubSnapshots, refreshedAt);

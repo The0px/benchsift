@@ -9,7 +9,7 @@ import type { DisplayLang } from "@/lib/format";
 /** Groups of the hub, in display order; every benchmark page belongs to one. */
 export const BENCHMARK_HUB_GROUPS = [
   { key: "coding", hrefs: ["/agents/coding", "/benchmarks/terminal-bench", "/benchmarks/harness-leaderboard", "/benchmarks/deepswe", "/benchmarks/frontiercode", "/benchmarks/cursorbench", "/benchmarks/android-bench"] },
-  { key: "reasoning", hrefs: ["/benchmarks/benchsift-score", "/benchmarks/lmarena", "/benchmarks/vals-ai", "/benchmarks/arc-agi", "/benchmarks/frontiermath", "/benchmarks/matharena", "/benchmarks/hermes-index", "/benchmarks/decision-index", "/benchmarks/progress-index"] },
+  { key: "reasoning", hrefs: ["/benchmarks/benchsift-score", "/benchmarks/lmarena", "/benchmarks/vals-ai", "/benchmarks/arc-agi", "/benchmarks/frontiermath", "/benchmarks/matharena", "/benchmarks/hermes-index", "/benchmarks/decision-index", "/benchmarks/progress-index", "/benchmarks/cua-driver-bench", "/benchmarks/osworld", "/benchmarks/cua-speedrun"] },
   { key: "safety", hrefs: ["/benchmarks/safety", "/benchmarks/cyber", "/benchmarks/openness"] },
   { key: "beyond", hrefs: ["/benchmarks/aa-3d", "/benchmarks/aa-arenas", "/benchmarks/robotics", "/benchmarks/personality", "/benchmarks/open-asr", "/benchmarks/dais", "/benchmarks/mteb"] },
 ] as const;
@@ -53,6 +53,9 @@ export const BENCHMARK_ADDED_ON: Record<BenchmarkHubHref, string> = {
   "/benchmarks/terminal-bench": "2026-12-21",
   "/benchmarks/progress-index": "2026-12-21",
   "/benchmarks/vals-ai": "2026-12-24",
+  "/benchmarks/cua-driver-bench": "2026-12-24",
+  "/benchmarks/osworld": "2026-12-24",
+  "/benchmarks/cua-speedrun": "2026-12-24",
   "/benchmarks/aa-arenas": "2026-12-21",
   "/benchmarks/dais": "2026-12-21",
   "/benchmarks/open-asr": "2026-12-08",

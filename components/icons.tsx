@@ -20,6 +20,7 @@ import {
   Coins as PhCoins,
   Cpu as PhCpu,
   CurrencyDollar as PhCurrencyDollar,
+  Desktop as PhDesktop,
   Eye as PhEye,
   Gauge as PhGauge,
   Heart as PhHeart,
@@ -70,6 +71,7 @@ export const BarChart3 = icon(PhChartBar, "duotone");
 export const Blocks = icon(PhPuzzlePiece, "duotone");
 export const BookOpen = icon(PhBookOpenText, "duotone");
 export const Brain = icon(PhBrain, "duotone");
+export const Desktop = icon(PhDesktop, "duotone");
 export const Check = icon(PhCheck, "regular");
 export const CheckIcon = icon(PhCheck, "regular");
 export const ChevronDown = icon(PhCaretDown, "regular");

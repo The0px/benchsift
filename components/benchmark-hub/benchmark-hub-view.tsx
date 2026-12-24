@@ -34,6 +34,9 @@ const DESCRIPTIONS: Record<BenchmarkHubHref, (t: Translations) => string> = {
   "/benchmarks/aa-arenas": (t) => t.aaArenas.description,
   "/benchmarks/dais": (t) => t.dais.description,
   "/benchmarks/vals-ai": (t) => t.valsAi.description,
+  "/benchmarks/cua-driver-bench": (t) => t.cuaDriverBench.description,
+  "/benchmarks/osworld": (t) => t.osworld.description,
+  "/benchmarks/cua-speedrun": (t) => t.cuaSpeedrun.description,
 };
 
 export function BenchmarkHubView({ entries }: { entries: BenchmarkHubEntry[] }) {

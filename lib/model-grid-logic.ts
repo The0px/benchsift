@@ -30,6 +30,14 @@ export type SortKey =
 
 export type SortDirection = "asc" | "desc";
 
+/** Les mesures de la catégorie « Computer use » ; la première est celle qui s'ouvre avec l'onglet. */
+export const COMPUTER_USE_RANKINGS = ["computer_use", "computer_use_osworld", "computer_use_osworld2"] as const;
+export type ComputerUseRanking = (typeof COMPUTER_USE_RANKINGS)[number];
+
+export function isComputerUseRanking(ranking: string): ranking is ComputerUseRanking {
+  return (COMPUTER_USE_RANKINGS as readonly string[]).includes(ranking);
+}
+
 export type NormalRankingKey =
   | "intelligence"
   | "coding"
@@ -37,6 +45,7 @@ export type NormalRankingKey =
   | "speed"
   | "price_asc"
   | "cyber"
+  | ComputerUseRanking
   | "special"
   | "image"
   | "image_editing"
@@ -55,9 +64,11 @@ export type NormalRankingKey =
  */
 export type ModelKind = "text" | "image" | "video" | "tts" | "stt" | "voice";
 
+export type RankingTab = Exclude<NormalRankingKey, ComputerUseRanking> | "computer_use";
+
 /** The kinds in display order, each with its rankings; the first is the kind's default. */
-export const KIND_RANKINGS: Record<ModelKind, readonly NormalRankingKey[]> = {
-  text: ["intelligence", "coding", "math", "speed", "price_asc", "cyber", "special"],
+export const KIND_RANKINGS: Record<ModelKind, readonly RankingTab[]> = {
+  text: ["intelligence", "coding", "math", "speed", "price_asc", "cyber", "computer_use", "special"],
   image: ["image", "image_editing"],
   video: ["video", "image_to_video"],
   tts: ["tts"],
@@ -65,9 +76,14 @@ export const KIND_RANKINGS: Record<ModelKind, readonly NormalRankingKey[]> = {
   voice: ["voice", "voice_dynamics", "voice_agent"],
 };
 
+/** L'onglet qui porte un classement : les mesures du computer use partagent le leur. */
+export function rankingTab(ranking: NormalRankingKey): RankingTab {
+  return isComputerUseRanking(ranking) ? "computer_use" : ranking;
+}
+
 export function rankingKind(ranking: NormalRankingKey): ModelKind {
   const kinds = Object.keys(KIND_RANKINGS) as ModelKind[];
-  return kinds.find((kind) => KIND_RANKINGS[kind].includes(ranking)) ?? "text";
+  return kinds.find((kind) => KIND_RANKINGS[kind].includes(rankingTab(ranking))) ?? "text";
 }
 
 /** Rankings where the lowest value leads: a price, an error rate. */
@@ -171,6 +187,9 @@ export const RANKING_BENCHMARK_PAGES = {
   intelligence: "/benchmarks/benchsift-score",
   coding: "/benchmarks/frontiercode",
   math: "/benchmarks/frontiermath",
+  computer_use: "/benchmarks/cua-driver-bench?os=linux&driver=cua-driver",
+  computer_use_osworld: "/benchmarks/cua-speedrun",
+  computer_use_osworld2: "/benchmarks/cua-speedrun?board=osworld2",
 } as const satisfies Partial<Record<NormalRankingKey, string>>;
 
 export function hasBenchmarkPage(ranking: NormalRankingKey): ranking is keyof typeof RANKING_BENCHMARK_PAGES {
@@ -194,6 +213,9 @@ const NORMAL_RANKING_VALUES: Record<
   speed: (model) => model.median_output_tokens_per_second ?? null,
   price_asc: (model) => model.pricing.price_1m_blended_3_to_1 ?? null,
   cyber: (model) => homeMetric(model, "cyber_index"),
+  computer_use: (model) => model.computer_use?.computer_use ?? null,
+  computer_use_osworld: (model) => model.computer_use?.computer_use_osworld ?? null,
+  computer_use_osworld2: (model) => model.computer_use?.computer_use_osworld2 ?? null,
   // Les modèles à part (accès restreint) ne sont pas classés : ils sont listés,
   // les plus récents d'abord, sans rang.
   special: (model) => (model.access_restriction ? (model.release_date ? Date.parse(model.release_date) : 0) : null),

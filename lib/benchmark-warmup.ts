@@ -9,6 +9,9 @@ import { getRoboticsData } from "./aa-robotics";
 import { getAaSafetyData } from "./aa-safety";
 import { getAndroidBenchData } from "./android-bench";
 import { getArcAgiData } from "./arc-agi";
+import { getCuaDriverBenchData } from "./cua-driver-bench";
+import { getCuaSpeedrunData } from "./cua-speedrun";
+import { getOsworldData } from "./osworld";
 import { getCursorBenchData } from "./cursorbench";
 import { getDecisionIndexData } from "./decision-index";
 import { getDeepSweData } from "./deepswe";
@@ -37,7 +40,7 @@ const SOURCES: ReadonlyArray<() => Promise<unknown>> = [
   getLmArenaData, getArcAgiData, getFrontierMathData, getMathArenaData, getDeepSweData, getCursorBenchData,
   getAndroidBenchData, getHermesIndexData, getFrontierCodeData, getMtebData, getOpenAsrData, getHarnessLeaderboardData,
   getAa3dData, getDecisionIndexData, getAaSafetyData, getOpennessData, getRoboticsData, getPersonalityData, getCodingAgents,
-  getTerminalBenchData, getProgressIndexData, getAaArenasData, getDaisData, getValsAiData,
+  getTerminalBenchData, getProgressIndexData, getAaArenasData, getDaisData, getValsAiData, getCuaDriverBenchData, getOsworldData, getCuaSpeedrunData,
 ];
 
 let running: Promise<void> | null = null;

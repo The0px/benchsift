@@ -603,6 +603,62 @@ has had no submission since October 2026, and its headline figure is a best
 run. ShellBench, OpenClaw's own benchmark, publishes its model × harness matrix
 as images only.
 
+Cua Driver Bench reads `results/board.parquet` (about 110 KB, Apache-2.0) of
+earakely-scale's `CuaDriverBench-AgentEnv` dataset on Hugging Face, the file
+behind the Space of the same name; `hyparquet` decodes it on the server. The
+tasks and the grading are Cua AI's (trycua), but the runs are earakely-scale's on
+the AgentEnv framework: the page says that they are not Cua's official results.
+The file holds one row per trial the source's board counts, each driver at the
+newest version tested. BenchSift groups them by operating system, model and
+driver, and computes per situation (`foreground`, `background`) the pass rate as
+the source does (mean of the tasks' rates, `passed` meaning task done, GUI only
+and, in the background, user undisturbed), the share of background trials with
+`user_undisturbed` false, the mean cost and the median time of a trial. Ranks
+stay within one system: Omarchy runs seven of the ten tasks. A row needs an
+operating system, a model, a driver, a known task family, a situation and a
+grade. The descriptions of the tasks are BenchSift's own (`cuaDriverBench.tasks`
+in the language files); an unknown task keeps the source's title. Left out: the
+partial task score, the tool calls, earlier driver versions, the replays (the
+header links to the Space) and Cua's own rerun, which the source keeps apart. The
+file gives no date, so the page is never shown as updated. It is cached for 6 h
+and writes no catalogue field, nor does it enter the BenchSift score.
+
+OSWorld 2.0 reads `static/data/leaderboard/official-results.json` of
+`https://osworld-v2.xlang.ai` (XLANG Lab, dated by its `updatedAt`). The tasks
+were revised twice, so each release (`v2.1`, `v2026.08.08`, `v2026.06.24`; a row
+without one belongs to `defaultResultReleaseVersion`) is a board of its own,
+ranked by binary accuracy with the partial score beside it. Kept: the models that
+drive the screen themselves (`modelType` `e2e`), on the full set, at the source's
+default budget of 500 steps. A result the source marks `official: false` says
+that its creator reported it. The estimated cost covers the whole run and is
+divided by `datasetSize`, as the source does. Left out: runs at 150 and 300 steps,
+the offline subset, and agent systems, some of them self-reported.
+
+cua-speedrun (Carnegie Mellon University, `https://cuaspeedrun.com`) embeds its
+rows as JSON (`data-results-data`) in one page per task set. Two are read:
+`results.html` (50 OSWorld tasks) and `dataset-osworld2-k52.html` (52 OSWorld 2.0
+tasks). CUA-World and MyPCBench hold a single model, which ranks nothing. Rows
+flagged `ablation`, `provisional` or `reference` are left out. `performance` is a
+mean score with partial credit on a subset: it does not compare with the official
+OSWorld leaderboards. The source dates nothing, so the page is never shown as
+updated. Both sources are cached for 6 h.
+
+The home page's Computer use tab (`rank=computer_use`, `computer_use_osworld`,
+`computer_use_osworld2`) joins Cua Driver Bench and cua-speedrun to the catalogue
+when the page is built (`lib/computer-use-ranking.ts`): it needs no refresh,
+writes no evaluation key and does not enter the BenchSift score. The scores
+belong to a model's family, since the sources often ran another reasoning effort
+than the one the home page lists. Cua Driver Bench counts for one setup, the
+`cua-driver` on Linux with the desktop to itself: Cua's own driver, on the only
+system where every model ran all ten tasks (`CUA_HOME_SETUP`); cua-speedrun counts for the family's best run,
+Fast I/O excluded. OSWorld's official board stays off the home page: its three
+releases do not compare and each holds few models.
+
+Computer-use benchmarks looked at in December 2026 and not kept: OSWorld-Verified
+(first version of the tasks, no model after August 2026), Cua-Bench (25 KiCad
+tasks, ten models of an earlier generation) and the aggregators that mix
+self-reported results.
+
 The Open ASR Leaderboard reads the Gradio configuration of Hugging Face's
 `hf-audio/open_asr_leaderboard` Space
 (`https://hf-audio-open-asr-leaderboard.hf.space/config`); the result datasets

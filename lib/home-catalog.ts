@@ -9,6 +9,7 @@ import { modelReleaseTime } from "@/lib/model-release";
 import { collapseReasoningVariants } from "@/lib/model-reasoning";
 import { hasNormalRankingValue, sortHomeModels } from "@/lib/model-grid-logic";
 import type { SourcedRanking } from "@/lib/catalogue-sources";
+import type { ComputerUseScores } from "@/lib/computer-use-ranking";
 
 /** Artificial Analysis measurements of image, video and speech models that a home ranking follows. */
 const HOME_MEDIA_EVALUATION_KEYS = [
@@ -63,6 +64,8 @@ export interface HomeCatalogModel {
   provider_icon_url?: string;
   /** Score BenchSift (lib/benchsift-score.ts), quand au moins une source a mesuré le modèle. */
   benchsift_score?: number;
+  /** Meilleur résultat du modèle par benchmark de computer use (lib/computer-use-ranking.ts). */
+  computer_use?: ComputerUseScores;
 }
 
 export interface LatestModelSummary {
@@ -114,7 +117,7 @@ function latestModelSummaries(models: LLMModel[], limit = 3): LatestModelSummary
     }));
 }
 
-export function buildHomeCatalogData(models: LLMModel[]): HomeCatalogData {
+export function buildHomeCatalogData(models: LLMModel[], computerUse?: ReadonlyMap<string, ComputerUseScores>): HomeCatalogData {
   const catalogModels = collapseReasoningVariants(models);
   // Le score se calcule sur chaque configuration ; la famille repliée garde celui de sa variante affichée.
   const scores = benchSiftScores(models);
@@ -133,6 +136,8 @@ export function buildHomeCatalogData(models: LLMModel[]): HomeCatalogData {
     const row = compactModel(model, creator);
     const score = scores.get(model.slug);
     if (score) row.benchsift_score = score.score;
+    const computer = computerUse?.get(model.slug);
+    if (computer) row.computer_use = computer;
     return row;
   };
 

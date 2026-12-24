@@ -14,7 +14,7 @@ export interface CatalogSearch {
 }
 
 const RANKS = [
-  "coding", "math", "speed", "price_asc", "cyber", "special",
+  "coding", "math", "speed", "price_asc", "cyber", "computer_use", "computer_use_osworld", "computer_use_osworld2", "special",
   "image", "image_editing", "video", "image_to_video",
   "tts", "stt", "voice", "voice_dynamics", "voice_agent",
 ] as const;
