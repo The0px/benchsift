@@ -166,6 +166,15 @@ export const ShieldIcon = drawn("shield", <>
   <path data-a="check" pathLength={1} d="m9 12 2.2 2.2L15.2 10" />
 </>);
 
+/** Computer use : le pointeur parcourt l'écran, revient sur sa cible et clique. */
+export const ComputerIcon = drawn("computer", <>
+  <rect x="3" y="4" width="18" height="12.5" rx="2.5" {...TONE} />
+  <rect x="3" y="4" width="18" height="12.5" rx="2.5" />
+  <path d="M12 16.5v3.5M8.5 20h7" />
+  <circle data-a="click" cx="9.5" cy="7.8" r="2.6" strokeWidth={1.2} />
+  <path data-a="pointer" d="m9.5 7.8 6.2 2.3-2.7 1.2-1.2 2.7Z" fill="currentColor" strokeWidth={1} />
+</>);
+
 /** Retouche : les curseurs glissent chacun à leur tour. */
 export const SlidersIcon = drawn("sliders", <>
   <path d="M4 7h16M4 12h16M4 17h16" strokeOpacity={0.45} />
