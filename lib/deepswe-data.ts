@@ -85,14 +85,14 @@ export interface DeepSweData {
 }
 
 type RawDeepSweLeaderboard = Partial<Omit<DeepSweLeaderboard, "rows">> & {
-  rows?: Array<Partial<DeepSweRow>>;
+  rows?: unknown;
 };
 
 type RawDeepSweComparison = Partial<
   Omit<DeepSweComparison, "configs" | "pooled">
 > & {
   pooled?: { v1?: unknown; current?: unknown };
-  configs?: Array<Partial<DeepSweDeltaConfig>>;
+  configs?: Array<Partial<DeepSweDeltaConfig> | null>;
 };
 
 function num(value: unknown): number | null {

@@ -4,12 +4,21 @@ The runtime stays Bun 1.5.0, TanStack Start, Vite and Nitro (`node-server`). Rea
 and Radix provide the interface; Tailwind and its small utility packages provide
 styling. LobeHub, Lucide, router devtools and the shadcn CLI dependency were removed.
 The checked-in shadcn components remain usable without its CLI in production.
-Interface icons come from the official `@phosphor-icons/react` package, exposed
-through `components/icons.tsx` only: objects are drawn in duotone, gestures
-(chevrons, checks, arrows) in the regular weight. Artificial Analysis,
-Models.dev and selected Lobe brand SVGs and Geist fonts are local static files.
-See `public/licenses/` for licences and provenance. To add an icon, add one line
-to `components/icons.tsx`; never import Phosphor elsewhere.
+The interface imports icons only from [components/icons.tsx](../components/icons.tsx).
+To add a Phosphor icon, choose its weight in [scripts/icon-paths.ts](../scripts/icon-paths.ts),
+run `bun run icons` and export it from the shared component. Objects use duotone
+and gestures use regular. The script reads the official React package and
+writes only the selected paths. The type check verifies the generated file.
+Artificial Analysis, Models.dev and selected Lobe brand SVGs and Geist fonts
+are local static files. See `public/licenses/` for licences and provenance.
+
+The client build keeps React and the router together, separate from the
+static route tree. Creator logos and common catalogue controls are shared
+across the views that use them. Route views and optional tools can load on
+demand. During the build Nitro prepares Brotli and gzip versions of
+compressible public assets. The server chooses a representation based on
+the request's `Accept-Encoding` header.
+Keep the original files alongside their compressed versions.
 
 ## Runtime image
 
@@ -462,7 +471,7 @@ model pages and in the comparison; the home page ranks by none of them, as
 each has its own benchmark page. MathArena writes nothing: FrontierMath
 already ranks mathematics.
 
-MTEB and the Open ASR Leaderboard rank models the other sources seldom list,
+MTEB, the Open ASR and the Open TTS Leaderboard rank models the other sources seldom list,
 so a refresh also turns their rows into catalogue models
 (`mergeLeaderboardModels` in `lib/leaderboard-models.ts`), again as optional
 sources. A row that names a model already in the catalogue (the same Hugging
@@ -475,7 +484,10 @@ boards (`mteb_multilingual`, `mteb_english`, `mteb_retrieval_english`, 0–1) an
 the model as an embedding model; Open ASR writes the average error rate of
 its three tables (`open_asr_english_wer`, `open_asr_multilingual_wer`,
 `open_asr_longform_wer`, 0–1, lower is better) and marks it as a
-transcription model. Open ASR rows carrying a note, ensembles and rows the
+transcription model. Open TTS writes the English error rate with the model's own
+voice (`open_tts_english_wer`, 0–1, lower is better) and the parameters, and
+marks the model as a speech model; a model without an English result is added
+without a score, a name with a bracket adds none. Open ASR rows carrying a note, ensembles and rows the
 source leaves unranked add no model and write no score. These models are
 added after the Hugging Face enrichment, so that they are first compared with
 what OpenRouter and Models.dev added: they carry no licence, download count
@@ -715,6 +727,26 @@ to the catalogue model of its "org/name" id (`matchOpenAsrModels`), so a row
 with a note links to its base model when that model is in the catalogue.
 Column names published in English only are
 translated in `lib/open-asr-fr.ts`. The configuration is cached for 6 h.
+
+The Open TTS Leaderboard reads the public Gradio API of Hugging Face's
+`hf-audio/open_tts_leaderboard` Space
+(`https://hf-audio-open-tts-leaderboard.hf.space`): the dataset behind it is
+private and `/config` carries empty tables. `/config` gives the languages, the
+test sets and the day of the last version; `_refresh_leaderboard` is then called
+four times (every language, then English alone, with the model's own voice and
+with a cloned one; about 5 MB in all, mostly audio links that are dropped) and
+`_refresh_streaming` once per hardware (A100, H200, CPU). A call is a POST that
+returns an id, then an event stream read once; Python's bare `NaN` is read as
+null. Each language is a board per kind of voice, ranked by its error rate
+(WER, or CER where the source counts characters), over the test sets the source
+ticks by default. Equal published rates share a rank: the source orders them on
+decimals it does not publish. Voice similarity, RTFx and UTMOS are averages over
+the languages ticked, so the English boards take those of English alone and the
+others name theirs as covering all languages. A footnote that names a CPU marks
+the row, as its speed does not compare with the others'. Delays are ranked by
+their 95th percentile. Left out: audio samples, votes, KOMOS (Korean), the
+licence and checkpoint size, earlier versions. French language names are in
+`lib/open-tts-fr.ts`. Cached for 6 h.
 
 The Safety Index reads the `initialModels` prop of Artificial Analysis's
 `/evaluations/artificial-analysis-safety-index` RSC response: `safetyIndex`

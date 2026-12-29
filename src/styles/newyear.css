@@ -2,6 +2,11 @@
    Du 31 décembre au 6 janvier : bleu de minuit pour les jetons, or réservé aux
    ornements (guirlande, médailles, champagne du premier). Les feux d'artifice
    sont dessinés par lib/season-fireworks.ts. */
+/* Les chiffres du bouquet restent derrière le texte, l’oiseau et la platine,
+   puis le tout passe sous la barre fixe (20) au défilement. */
+html[data-season="newyear"]:has(.panorama-intro) .season-air { z-index: 17; }
+html[data-season="newyear"] .panorama-intro { position: relative; z-index: 18; }
+
 html[data-season="newyear"] {
   --sky: linear-gradient(#dbe3fa, #ebe8f8 40%, #ffeadb 74%, var(--background));
   --background: #f2f4fa;

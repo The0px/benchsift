@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Dialog } from "radix-ui";
 import { useNavigate } from "@tanstack/react-router";
-import { BarChart3, GitCompareArrows, ImageIcon, Info, PanelsTopLeft, Search, Ranking, Trophy } from "@/components/icons";
+import { GitCompareArrows, ImageIcon, Info, PanelsTopLeft, Search, Ranking, Trophy } from "@/components/icons";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
-import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { BENCHMARK_LINK_GROUPS } from "@/components/nav-links";
 import { matchesSearch } from "@/lib/model-grid-logic";
 import { getModelLogoKey } from "@/lib/provider-map";
@@ -13,6 +12,13 @@ import { useI18n, type Translations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const MODEL_LIMIT = 8;
+
+// Keep the input and shortcut ready. Pages without model cards need the logo
+// catalogue only when results are visible. A missing icon never blocks search.
+const ResultLogo = lazy(() => import("@/components/model-provider-icon").then(
+  ({ ModelProviderIcon }) => ({ default: ModelProviderIcon }),
+  () => ({ default: () => <Search className="size-4" /> }),
+));
 
 let opened = false;
 const listeners = new Set<() => void>();
@@ -122,7 +128,11 @@ export function CommandPalette() {
               href: `/models/${model.slug}`,
               label: model.name,
               detail: model.model_creator.name,
-              icon: <ModelProviderIcon provider={getModelLogoKey(model.slug, model.model_creator.slug)} iconUrl={model.provider_icon_url} size={18} />,
+              icon: (
+                <Suspense fallback={null}>
+                  <ResultLogo provider={getModelLogoKey(model.slug, model.model_creator.slug)} iconUrl={model.provider_icon_url} size={18} />
+                </Suspense>
+              ),
             };
           })
       : [];

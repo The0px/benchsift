@@ -39,6 +39,16 @@
 .season-backdrop [data-layer="veil"] { height: 74%; }
 @media (min-width: 64rem) { .season-backdrop { left: var(--sidebar-width); } }
 @media (max-width: 39.999rem) { .season-backdrop { height: 25rem; } }
+/* Le texte des pages de la mascotte passe devant les fenêtres et les éclats. */
+[data-season] .panorama-intro :is(h1, p, figcaption, nav > span) {
+  text-shadow: 0 0 .14em var(--background), 0 0 .3em var(--background);
+}
+@supports (paint-order: stroke fill) {
+  [data-season] .panorama-intro :is(h1, p, figcaption, nav > span) {
+    paint-order: stroke fill;
+    -webkit-text-stroke: .16em var(--background);
+  }
+}
 /* `clip` : la neige d'un bouton sorti de l'écran n'élargit pas la page. */
 .season-ground { position: absolute; top: 0; left: 0; z-index: 4; width: 100%; height: 0; overflow-x: clip; pointer-events: none; }
 .season-ground canvas { position: absolute; top: 0; left: 0; max-width: none; }

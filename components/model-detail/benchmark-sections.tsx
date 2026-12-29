@@ -28,7 +28,6 @@ import type { ModelInsights } from "@/lib/model-insights";
 import { benchmarkLabel, capabilityLabel } from "@/lib/model-analysis";
 import { BenchmarkRow, DetailCard, RankNote, StatRow, TwoColumnRows } from "./detail-primitives";
 
-type Translations = ReturnType<typeof useI18n>["t"];
 type Ranks = ModelInsights["ranks"];
 
 const INDEX_ROWS = [

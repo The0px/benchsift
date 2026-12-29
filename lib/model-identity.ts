@@ -77,10 +77,12 @@ interface SlugIndex {
   lower: Map<string, string | null>;
 }
 
-/* Built once per catalogue array: benchmark pages resolve a slug for every row they publish. */
-const slugIndexes = new WeakMap<readonly LLMModel[], SlugIndex>();
+type SlugSource = readonly Pick<LLMModel, "slug" | "alias_slugs">[];
 
-function slugIndex(models: readonly LLMModel[]): SlugIndex {
+/* Built once per catalogue array: benchmark pages resolve a slug for every row they publish. */
+const slugIndexes = new WeakMap<SlugSource, SlugIndex>();
+
+function slugIndex(models: SlugSource): SlugIndex {
   let index = slugIndexes.get(models);
   if (!index) {
     index = { slugs: new Set(), aliases: new Map(), lower: new Map() };
@@ -95,7 +97,7 @@ function slugIndex(models: readonly LLMModel[]): SlugIndex {
   return index;
 }
 
-export function resolveModelSlug(models: LLMModel[], slug: string): string {
+export function resolveModelSlug(models: SlugSource, slug: string): string {
   const index = slugIndex(models);
   if (index.slugs.has(slug)) return slug;
   const alias = index.aliases.get(slug);

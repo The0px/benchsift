@@ -1,6 +1,7 @@
 import type { LLMModel } from "./model-types";
 import type { LeaderboardData } from "./leaderboard-data";
 import type { OpenAsrData, OpenAsrView } from "./open-asr-data";
+import { OPEN_TTS_MAIN_BOARD } from "./open-tts-data";
 import type { DecisionIndexRow } from "./decision-index-data";
 import { matchDecisionIndexModels } from "./decision-index-catalog";
 import { catalogRunInfo, type CatalogRunInfo } from "./benchmark-run-catalog";
@@ -10,7 +11,8 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
 /*
  * Models the catalogue knows only through a leaderboard that ranks a kind of
  * model its other sources barely list: embedding models on MTEB, speech
- * recognition on the Open ASR Leaderboard, decision models on the Artificial
+ * recognition on the Open ASR Leaderboard, speech synthesis on the Open TTS
+ * Leaderboard, decision models on the Artificial
  * Analysis Decision Index. A row becomes a catalogue model
  * with what its source states and nothing else: a name, the organisation its
  * id starts with, its repository, the figures of its row. On a model the
@@ -32,9 +34,12 @@ export const OPEN_ASR_EVALUATION_KEYS: Record<OpenAsrView, string> = {
   longform: "open_asr_longform_wer",
 };
 
+/** Open TTS's error rate in English with the model's own voice, a 0–1 fraction: lower is better. */
+export const OPEN_TTS_EVALUATION_KEY = "open_tts_english_wer";
+
 /** A leaderboard row read as a model. */
 export interface LeaderboardEntry {
-  source: "mteb" | "open-asr" | "decision-index";
+  source: "mteb" | "open-asr" | "open-tts" | "decision-index";
   /** The model as the source names it, "organisation/name": unique within the source. */
   ref: string;
   name: string;
@@ -128,6 +133,39 @@ export function openAsrEntries(data: OpenAsrData): LeaderboardEntry[] {
       // A percentage with two decimals: dividing leaves a binary tail that is not the source's.
       entry.scores[key] = Math.round(row.average * 1e4) / 1e6;
       entries.set(row.model, entry);
+    }
+  }
+  return [...entries.values()];
+}
+
+/**
+ * The models of the Open TTS boards, whatever the language they speak. A name
+ * with a bracket is one voice, checkpoint or engine of a model, not the model
+ * itself. The boards of delays name no model the others lack but engines.
+ */
+export function openTtsEntries(data: LeaderboardData): LeaderboardEntry[] {
+  const entries = new Map<string, LeaderboardEntry>();
+  for (const board of data.boards) {
+    if (board.group === "streaming") continue;
+    for (const row of board.rows) {
+      const ref = REF.exec(row.id);
+      if (!ref) continue;
+      const entry = entries.get(row.id) ?? {
+        source: "open-tts" as const,
+        ref: row.id,
+        name: ref[2],
+        organisation: ref[1],
+        repository: repositoryOf(row.id, row.url),
+        scores: {},
+        facts: {
+          input_modality_text: true,
+          openrouter_input_modalities: ["text"],
+          openrouter_output_modalities: ["speech"],
+          ...(row.values.parameters != null ? { total_parameters_b: row.values.parameters } : {}),
+        },
+      };
+      if (board.id === OPEN_TTS_MAIN_BOARD) entry.scores[OPEN_TTS_EVALUATION_KEY] = row.score;
+      entries.set(row.id, entry);
     }
   }
   return [...entries.values()];
@@ -324,6 +362,11 @@ export function matchLeaderboardEntries<Row extends { id: string; url: string | 
 /** The MTEB page's rows, tied to the catalogue. */
 export function matchMtebModels(models: readonly LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
   return matchLeaderboardEntries(models, "mteb", data.boards.flatMap((board) => board.rows));
+}
+
+/** The Open TTS page's rows, tied to the catalogue by the repository each names, whatever its bracket. */
+export function matchOpenTtsModels(models: readonly LLMModel[], data: LeaderboardData): Record<string, CatalogRunInfo> {
+  return matchLeaderboardEntries(models, "open-tts", data.boards.flatMap((board) => board.rows), (row) => row.id.replace(/ \([^()]*\)$/, ""));
 }
 
 /** The Open ASR page's rows, tied to the catalogue by the model each names, whatever its note. */

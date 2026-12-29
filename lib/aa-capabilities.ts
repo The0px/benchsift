@@ -1,5 +1,6 @@
 import * as cheerio from "cheerio/slim";
 import { aaIndexV5Scores } from "./aa-index-v5";
+import type { Evaluations } from "./model-types";
 
 export interface AAHtmlDocument {
   structuredSources: string[];
@@ -214,7 +215,7 @@ function extractPricing(input: AAHtmlInput) {
   };
 }
 
-function extractEvaluations(input: AAHtmlInput) {
+function extractEvaluations(input: AAHtmlInput): Evaluations {
   return {
     artificial_analysis_intelligence_index: extractJsonNumber(
       input,

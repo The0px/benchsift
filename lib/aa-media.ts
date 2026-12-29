@@ -19,7 +19,7 @@ type AAMediaKind =
   | "speech_to_speech"
   | AaArenaId;
 
-type AAFetcher = <T>(freeEndpoint: string, proEndpoint: string) => Promise<T>;
+type AAFetcher = (freeEndpoint: string, proEndpoint: string) => Promise<AAMediaRow[]>;
 
 interface AAMediaCreator {
   id?: string;
@@ -495,7 +495,7 @@ export function matchAAArenaModels(models: readonly LLMModel[], data: Leaderboar
 export async function fetchAAMediaModels(fetcher: AAFetcher): Promise<LLMModel[]> {
   const responses = await Promise.allSettled(
     MEDIA_ENDPOINTS.map(async ({ freeEndpoint, proEndpoint, kind }) => {
-      const rows = await fetcher<AAMediaRow[]>(freeEndpoint, proEndpoint);
+      const rows = await fetcher(freeEndpoint, proEndpoint);
       return rows
         .map((row) => mediaModelFromRow(row, kind))
         .filter((model): model is LLMModel => model !== null);

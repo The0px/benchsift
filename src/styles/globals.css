@@ -122,7 +122,6 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --duration-fast: 120ms;
   --duration-base: 180ms;
-  --duration-slow: 300ms;
   --site-header-height: calc(3.5rem + 1px);
   --brand: #2563eb;
   --brand-foreground: #ffffff;
@@ -251,12 +250,6 @@ input[type="search"]::-ms-clear {
   display: none;
 }
 
-.model-grid-item {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 460px;
-}
-
-
 /* ── Motion ──
    Only what helps: colours fade on hover, what opens fades in, the choice of a
    segmented control slides. Nothing arrives, nothing waits. */
@@ -267,9 +260,9 @@ input[type="search"]::-ms-clear {
 @keyframes fade-out { to { opacity: 0; } }
 :is(.unfolds, .compare-selection-dock, [data-cookie-banner])[data-state="closed"] { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
-  :is([data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="tooltip-content"], [data-slot="popover-content"], .unfolds, .catalog-sheet, .catalog-sheet-overlay, [data-slot="palette"], [data-slot="palette-overlay"])[data-state="open"],
+  :is([data-slot="select-content"], [data-slot="tooltip-content"], [data-slot="popover-content"], .unfolds, .catalog-sheet, .catalog-sheet-overlay, [data-slot="palette"], [data-slot="palette-overlay"])[data-state="open"],
   [data-slot="tooltip-content"]:is([data-state="delayed-open"], [data-state="instant-open"]) { animation: fade-in var(--duration-base) ease-out; }
-  :is([data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="tooltip-content"], [data-slot="popover-content"], .unfolds, .catalog-sheet, .catalog-sheet-overlay, [data-slot="palette"], [data-slot="palette-overlay"])[data-state="closed"] { animation: fade-out var(--duration-fast) ease-in forwards; }
+  :is([data-slot="select-content"], [data-slot="tooltip-content"], [data-slot="popover-content"], .unfolds, .catalog-sheet, .catalog-sheet-overlay, [data-slot="palette"], [data-slot="palette-overlay"])[data-state="closed"] { animation: fade-out var(--duration-fast) ease-in forwards; }
 }
 .segmented-indicator { transition: transform var(--duration-base) var(--ease-out), width var(--duration-base) var(--ease-out); }
 
@@ -280,14 +273,27 @@ input[type="search"]::-ms-clear {
 .tradeoff-label { paint-order: stroke; stroke: var(--card); stroke-width: 6px; stroke-linejoin: round; stroke-opacity: 1; }
 .compare-column-leaving { opacity: 0.25; }
 .mobile-tab { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-.catalog-card:hover { border-color: color-mix(in srgb, var(--foreground) 22%, var(--border)); }
-.catalog-card:focus-within { border-color: var(--ring); }
 .site-footer a:hover, .site-footer button:hover { color: var(--foreground); }
 /* What floats at the bottom stands on the consent card while that is shown. */
 .compare-selection-dock, [data-language-suggestion] { translate: 0 calc(-1 * max(0px, var(--analytics-banner-height, 0px) - var(--rest))); }
 .compare-selection-dock { --rest: 1.5rem; }
 [data-language-suggestion] { --rest: calc(5.75rem + env(safe-area-inset-bottom)); }
 @media (min-width: 64rem) { [data-language-suggestion] { translate: none; } }
+/* À propos réserve la ligne du logo à la proposition de langue. La pastille
+   défile avec lui et laisse les deux faces du tourne-disque accessibles. */
+@media (max-width: 63.99rem) {
+  body:has(.panorama-intro figure) [data-language-suggestion] {
+    position: absolute;
+    inset: calc(var(--site-header-height) + 1.75rem + 1.375rem) 1rem auto auto;
+    z-index: 19;
+    translate: 0 -50%;
+  }
+}
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  body:has(.panorama-intro figure) [data-language-suggestion] {
+    inset: calc(var(--site-header-height) + 3.5rem + 1.375rem) auto auto 5.5rem;
+  }
+}
 /* Sur téléphone et tablette, une seule carte flotte à la fois : la langue attend la réponse au consentement. */
 @media (max-width: 63.99rem) { body:has([data-cookie-banner][data-state="open"]) [data-language-suggestion] { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) {
@@ -314,7 +320,6 @@ html:has([data-cookie-banner]) { scroll-padding-bottom: var(--analytics-banner-h
 @media (min-width: 1024px) { html:has([data-compare-dock]):not(:has([data-cookie-banner])) { scroll-padding-bottom: 6rem; } }
 @media (max-width: 639px) {
   .site-footer a, .site-footer button { min-height: 44px; }
-  .latest-models-strip { scrollbar-width: thin; }
 }
 
 /* Catalogue sorting and filters */
@@ -356,14 +361,87 @@ html:has([data-cookie-banner]) { scroll-padding-bottom: var(--analytics-banner-h
 /* Les valeurs mesurées gardent des chiffres de même largeur pour s'aligner en colonne. */
 .figure { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 
-/* Une section de fiche dont le mode Normal masque toutes les cartes disparaît avec son titre. */
-
 /* Sur ordinateur, la navigation est une barre latérale fixe : la page se décale de sa largeur. */
 @media (min-width: 64rem) {
   .app-shell:has(.app-sidebar) { padding-left: var(--sidebar-width); }
   body:has(.app-sidebar) :is([data-cookie-banner], [data-language-suggestion]) { margin-left: var(--sidebar-width); }
 }
 :root { --sidebar-width: 15rem; }
+
+/* La platine occupe l'espace libre au-dessus des liens de pied. Les
+   commandes restent accessibles quand la liste des benchmarks défile. */
+.sidebar-turntable {
+  container: player / size;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  flex: 1 0 clamp(3.75rem, 100dvh - 37.5rem, 13.75rem);
+  padding: 0 .75rem .5rem;
+}
+.sidebar-turntable figure {
+  --record-width: min(100%, (100cqh - 2.75rem) * 4 / 3);
+}
+[data-season] .sidebar-turntable { flex-basis: 7.5rem; }
+.sidebar-turntable [data-record-art],
+.sidebar-turntable [data-record-dial],
+.sidebar-turntable [data-record-play]::before {
+  width: var(--record-width);
+}
+.sidebar-turntable [data-record-art] { margin-bottom: .25rem; }
+.sidebar-turntable [role="slider"] { min-height: 1.5rem; }
+@media (pointer: coarse) {
+  .sidebar-turntable { min-height: 5rem; }
+  .sidebar-turntable figure { --record-width: min(100%, (100cqh - 4.5rem) * 4 / 3); }
+  .sidebar-turntable [data-record-buttons] { justify-content: space-between; padding-top: 1.5rem; }
+  .sidebar-turntable [data-record-play] { flex: none; width: 2.75rem; justify-content: center; }
+  .sidebar-turntable [data-record-title] {
+    position: absolute;
+    inset-inline: .5rem;
+    bottom: 3rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  .sidebar-turntable [role="slider"] { min-height: 2.75rem; }
+}
+/* Un seul oiseau. Quand la colonne est trop courte pour la platine
+   illustrée, le portrait du titre prend le relais. */
+@media (width >= 64rem) and (height >= 33rem) {
+  .sidebar-turntable { min-height: 7.5rem; }
+  .app-shell:has(.sidebar-turntable) :is([data-kingfisher="flight"], [data-kingfisher="watching"]) { display: none; }
+}
+@media (width >= 64rem) and (height >= 33rem) and (pointer: coarse) {
+  .sidebar-turntable { min-height: 9.5rem; }
+}
+@media (height < 33rem) {
+  .sidebar-turntable [data-record-art],
+  .sidebar-turntable [data-record-dial],
+  .sidebar-turntable [data-record-play]::before { display: none; }
+}
+body:has(.catalog-sheet [data-record-art]) .app-shell :is([data-kingfisher], [data-kingfisher] canvas) {
+  visibility: hidden;
+}
+@media (height < 19rem) {
+  .app-sidebar { overflow-y: auto; }
+  .app-sidebar > nav { min-height: 8rem; }
+}
+/* Les deux décors prennent respectivement 104 et 140 px au-dessus du
+   disque. On resserre d'abord les espaces avant de faire défiler les liens. */
+@media (height <= 56rem) {
+  .app-sidebar nav { padding-bottom: var(--nav-foot, .75rem); }
+  .app-sidebar nav > p { padding-block: var(--nav-heading, .75rem .375rem); }
+  .app-sidebar nav > div { gap: var(--nav-gap, .125rem); }
+  [data-season] .app-sidebar { --nav-heading: .5rem .125rem; --nav-gap: 0; --nav-foot: .25rem; }
+}
+@media (height <= 46rem) {
+  .app-sidebar { --nav-heading: .5rem .125rem; --nav-gap: 0; --nav-foot: .25rem; }
+  .app-sidebar > a { height: 3rem; }
+}
+@media (height < 42.125rem) and (pointer: fine) {
+  .app-sidebar nav :is(a, summary) { min-height: 2rem; }
+}
+@media (height <= 54rem) and (pointer: fine) {
+  [data-season] .app-sidebar nav :is(a, summary) { min-height: 2rem; }
+}
 
 /* La surface commune : carte blanche, filet léger et ombre à peine visible ; en sombre, le filet seul. */
 @layer components {

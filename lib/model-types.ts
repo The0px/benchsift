@@ -55,6 +55,8 @@ export interface Evaluations {
   open_asr_english_wer?: number | null;
   open_asr_multilingual_wer?: number | null;
   open_asr_longform_wer?: number | null;
+  // Open TTS Leaderboard's error rate of the transcribed English speech, 0-1: lower is better
+  open_tts_english_wer?: number | null;
   epoch_gpqa_diamond?: number | null;
   epoch_otis_mock_aime?: number | null;
   epoch_simpleqa_verified?: number | null;

@@ -1,6 +1,7 @@
 import { ThemeProvider } from "next-themes";
 import { LanguageProvider } from "@/lib/i18n";
 import { CompareProvider } from "@/lib/compare-store";
+import { TurntableProvider } from "@/components/mascot-player";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AnalyticsConsentProvider } from "@/components/analytics-consent";
 import type { AnalyticsConsent } from "@/lib/analytics-consent";
@@ -21,9 +22,11 @@ export function Providers({ children, initialLang, initialTheme, initialAnalytic
       disableTransitionOnChange
     >
       <LanguageProvider initialLang={initialLang}>
-          <CompareProvider>
+        <CompareProvider>
+          <TurntableProvider>
             <TooltipProvider><AnalyticsConsentProvider initialConsent={initialAnalyticsConsent}>{children}</AnalyticsConsentProvider></TooltipProvider>
-          </CompareProvider>
+          </TurntableProvider>
+        </CompareProvider>
       </LanguageProvider>
     </ThemeProvider>
   );

@@ -17,7 +17,6 @@ import {
   COMPUTER_USE_RANKINGS,
   KIND_RANKINGS,
   hasNormalRankingValue,
-  type NormalRankingKey,
   hasBenchmarkPage,
   isComputerUseRanking,
   isMediaRanking,
@@ -31,13 +30,11 @@ import {
   sortHomeModels,
 } from "@/lib/model-grid-logic";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "@/lib/provider-map";
-import { cn } from "@/lib/utils";
 import { CatalogFilters } from "./catalog/catalog-filters";
 import { ActiveFilters } from "./catalog/active-filters";
 import { MODEL_KIND_OPTIONS, NORMAL_RANKING_OPTIONS } from "./catalog/catalog-options";
 import { SourceLink } from "@/components/source-link";
 import { useCatalogState } from "./catalog/use-catalog-state";
-
 
 /** Rows rendered first (the size of the server preview), then added per "show more". */
 const INITIAL_ROWS = HOME_PREVIEW_SIZE;
@@ -323,9 +320,9 @@ export function ModelGrid({
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               <span>{t.grid.ranking.mediaSources[state.ranking]}</span>
               <SourceLink href={MEDIA_SOURCE_PAGES[state.ranking]} label={t.grid.ranking.mediaSourceLink} />
-              {state.ranking === "stt" && (
-                <Link href="/benchmarks/open-asr" className="rounded-sm font-medium text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                  {t.grid.ranking.openAsrLink}
+              {(state.ranking === "stt" || state.ranking === "tts") && (
+                <Link href={state.ranking === "stt" ? "/benchmarks/open-asr" : "/benchmarks/open-tts"} className="rounded-sm font-medium text-foreground underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {state.ranking === "stt" ? t.grid.ranking.openAsrLink : t.grid.ranking.openTtsLink}
                 </Link>
               )}
             </p>

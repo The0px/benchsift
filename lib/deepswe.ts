@@ -13,7 +13,7 @@ import {
   normalizeComparison,
   type DeepSweData,
 } from "./deepswe-data";
-export type { DeepSweData, DeepSweRow, DeepSweVersion } from "./deepswe-data";
+export type { DeepSweData } from "./deepswe-data";
 
 async function fetchArtifact<T>(path: string): Promise<T | null> {
   try {

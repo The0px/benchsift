@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { ANDROID_BENCH_SOURCE_URL, EMPTY_ANDROID_BENCH, parseAndroidBench, type AndroidBenchData } from "./android-bench-data";
-export type { AndroidBenchData, AndroidBenchRow } from "./android-bench-data";
+export type { AndroidBenchData } from "./android-bench-data";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 21_600; // 6h

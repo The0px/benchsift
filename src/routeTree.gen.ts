@@ -47,6 +47,7 @@ import { Route as BenchmarksLmarenaRouteImport } from './routes/benchmarks/lmare
 import { Route as BenchmarksMatharenaRouteImport } from './routes/benchmarks/matharena'
 import { Route as BenchmarksMtebRouteImport } from './routes/benchmarks/mteb'
 import { Route as BenchmarksOpenAsrRouteImport } from './routes/benchmarks/open-asr'
+import { Route as BenchmarksOpenTtsRouteImport } from './routes/benchmarks/open-tts'
 import { Route as BenchmarksOpennessRouteImport } from './routes/benchmarks/openness'
 import { Route as BenchmarksOsworldRouteImport } from './routes/benchmarks/osworld'
 import { Route as BenchmarksPersonalityRouteImport } from './routes/benchmarks/personality'
@@ -265,6 +266,11 @@ const BenchmarksOpenAsrRoute = BenchmarksOpenAsrRouteImport.update({
   path: '/benchmarks/open-asr',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BenchmarksOpenTtsRoute = BenchmarksOpenTtsRouteImport.update({
+  id: '/benchmarks/open-tts',
+  path: '/benchmarks/open-tts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BenchmarksOpennessRoute = BenchmarksOpennessRouteImport.update({
   id: '/benchmarks/openness',
   path: '/benchmarks/openness',
@@ -419,6 +425,7 @@ export interface FileRoutesByFullPath {
   '/benchmarks/matharena': typeof BenchmarksMatharenaRoute
   '/benchmarks/mteb': typeof BenchmarksMtebRoute
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
+  '/benchmarks/open-tts': typeof BenchmarksOpenTtsRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
   '/benchmarks/osworld': typeof BenchmarksOsworldRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
@@ -481,6 +488,7 @@ export interface FileRoutesByTo {
   '/benchmarks/matharena': typeof BenchmarksMatharenaRoute
   '/benchmarks/mteb': typeof BenchmarksMtebRoute
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
+  '/benchmarks/open-tts': typeof BenchmarksOpenTtsRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
   '/benchmarks/osworld': typeof BenchmarksOsworldRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
@@ -544,6 +552,7 @@ export interface FileRoutesById {
   '/benchmarks/matharena': typeof BenchmarksMatharenaRoute
   '/benchmarks/mteb': typeof BenchmarksMtebRoute
   '/benchmarks/open-asr': typeof BenchmarksOpenAsrRoute
+  '/benchmarks/open-tts': typeof BenchmarksOpenTtsRoute
   '/benchmarks/openness': typeof BenchmarksOpennessRoute
   '/benchmarks/osworld': typeof BenchmarksOsworldRoute
   '/benchmarks/personality': typeof BenchmarksPersonalityRoute
@@ -608,6 +617,7 @@ export interface FileRouteTypes {
     | '/benchmarks/matharena'
     | '/benchmarks/mteb'
     | '/benchmarks/open-asr'
+    | '/benchmarks/open-tts'
     | '/benchmarks/openness'
     | '/benchmarks/osworld'
     | '/benchmarks/personality'
@@ -670,6 +680,7 @@ export interface FileRouteTypes {
     | '/benchmarks/matharena'
     | '/benchmarks/mteb'
     | '/benchmarks/open-asr'
+    | '/benchmarks/open-tts'
     | '/benchmarks/openness'
     | '/benchmarks/osworld'
     | '/benchmarks/personality'
@@ -732,6 +743,7 @@ export interface FileRouteTypes {
     | '/benchmarks/matharena'
     | '/benchmarks/mteb'
     | '/benchmarks/open-asr'
+    | '/benchmarks/open-tts'
     | '/benchmarks/openness'
     | '/benchmarks/osworld'
     | '/benchmarks/personality'
@@ -795,6 +807,7 @@ export interface RootRouteChildren {
   BenchmarksMatharenaRoute: typeof BenchmarksMatharenaRoute
   BenchmarksMtebRoute: typeof BenchmarksMtebRoute
   BenchmarksOpenAsrRoute: typeof BenchmarksOpenAsrRoute
+  BenchmarksOpenTtsRoute: typeof BenchmarksOpenTtsRoute
   BenchmarksOpennessRoute: typeof BenchmarksOpennessRoute
   BenchmarksOsworldRoute: typeof BenchmarksOsworldRoute
   BenchmarksPersonalityRoute: typeof BenchmarksPersonalityRoute
@@ -1088,6 +1101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BenchmarksOpenAsrRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/benchmarks/open-tts': {
+      id: '/benchmarks/open-tts'
+      path: '/benchmarks/open-tts'
+      fullPath: '/benchmarks/open-tts'
+      preLoaderRoute: typeof BenchmarksOpenTtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/benchmarks/openness': {
       id: '/benchmarks/openness'
       path: '/benchmarks/openness'
@@ -1283,6 +1303,7 @@ const rootRouteChildren: RootRouteChildren = {
   BenchmarksMatharenaRoute: BenchmarksMatharenaRoute,
   BenchmarksMtebRoute: BenchmarksMtebRoute,
   BenchmarksOpenAsrRoute: BenchmarksOpenAsrRoute,
+  BenchmarksOpenTtsRoute: BenchmarksOpenTtsRoute,
   BenchmarksOpennessRoute: BenchmarksOpennessRoute,
   BenchmarksOsworldRoute: BenchmarksOsworldRoute,
   BenchmarksPersonalityRoute: BenchmarksPersonalityRoute,

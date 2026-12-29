@@ -133,22 +133,6 @@ export function formatRatio(value: number, lang: DisplayLang): string {
   return `×${formatter(localeFor(lang), { maximumSignificantDigits: value >= 10 ? 3 : 2 }).format(value)}`;
 }
 
-/**
- * The single price a catalogue row shows: the provider's unit price for media
- * models (per image, per minute…), otherwise the blended 3:1 token price.
- */
-export function formatCatalogPrice(
-  pricing: {
-    price_1m_blended_3_to_1: number | null;
-    openrouter_display_prices?: Array<{ price: number; unit: string; kind?: string }>;
-  },
-  lang: DisplayLang,
-): string {
-  const unit = pricing.openrouter_display_prices?.find((row) => row.kind === "unit");
-  if (unit) return `${formatMoney(unit.price, lang)} ${unit.unit.replace(/^per /, "/")}`;
-  return formatMoney(pricing.price_1m_blended_3_to_1, lang);
-}
-
 const dateFormatters = new Map<DisplayLang, Intl.DateTimeFormat>();
 
 /** A calendar date such as "9 juin 2026" / "Jun 9, 2026"; invalid dates read "—". */

@@ -24,6 +24,7 @@ const DESCRIPTIONS: Record<BenchmarkHubHref, (t: Translations) => string> = {
   "/benchmarks/robotics": (t) => t.robotics.description,
   "/benchmarks/personality": (t) => t.personality.description,
   "/benchmarks/open-asr": (t) => t.openAsr.description,
+  "/benchmarks/open-tts": (t) => t.openTts.description,
   "/benchmarks/harness-leaderboard": (t) => t.harnessLeaderboard.description,
   "/benchmarks/lmarena": (t) => t.lmArena.description,
   "/benchmarks/mteb": (t) => t.mteb.description,

@@ -18,7 +18,7 @@ export function DataSummary({ data, className }: { data: BenchmarkSummary; class
   // Phones show two lines first; the rest stays in the DOM for screen readers.
   const [expanded, setExpanded] = useState(false);
   // Without a leader the page still says what to take away from it.
-  if (!summary.leader) return data.page ? <BenchmarkTakeaway page={data.page} /> : null;
+  if (!summary.leader) return <BenchmarkTakeaway page={data.page} />;
 
   const name = (pick: SummaryPick): ReactNode =>
     pick.href ? <Link href={pick.href} className="font-medium text-foreground underline-offset-4 hover:underline">{pick.name}</Link>
@@ -37,7 +37,7 @@ export function DataSummary({ data, className }: { data: BenchmarkSummary; class
       : copy.value(name(summary.value), data.formatScore(summary.value.score, lang), cost(summary.value)));
   }
   if (summary.fastest && speed) sentences.push(copy.fastest(name(summary.fastest), timed ? `${speed} ${copy.perTaskTime}` : speed));
-  if (data.page) sentences.push(t.seoContent.takeaways[data.page]);
+  sentences.push(t.seoContent.takeaways[data.page]);
 
   return (
     <section aria-label={copy.title} className={cn("max-w-3xl text-sm leading-6 text-muted-foreground", className)}>

@@ -12,7 +12,7 @@ export function HomeAbout() {
   );
   return (
     <section aria-labelledby="home-about" className="mt-10 border-t pt-6 sm:mt-12">
-      <h2 id="home-about" className="text-base font-semibold tracking-tight">{copy.title}</h2>
+      <h2 id="home-about" className="scroll-mt-20 text-base font-semibold tracking-tight">{copy.title}</h2>
       <div className="mt-3 max-w-3xl space-y-3 text-sm leading-6 text-muted-foreground text-pretty">
         {copy.paragraphs(link).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
       </div>

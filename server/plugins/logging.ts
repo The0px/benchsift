@@ -11,12 +11,12 @@ export default definePlugin((app) => {
   app.hooks.hook("response", (response, event) => {
     const path = new URL(event.req.url).pathname;
     const failed = response.status >= 400;
-    if (!failed && (path === "/health" || /^\/(?:assets|logos|fonts)\//.test(path) || /favicon/.test(path))) return;
+    if (!failed && (path === "/health" || /^\/(?:assets|logos|fonts|mascot)\//.test(path) || /favicon/.test(path))) return;
     const route = path.startsWith("/models/") ? "/models/:slug"
       : path.startsWith("/creators/") ? "/creators/:slug"
       : path.startsWith("/harnesses/") ? "/harnesses/:slug"
       : path.startsWith("/_serverFn/") ? "/_serverFn/:function"
-      : ["/", "/compare", "/models", "/examples", "/about", "/privacy", "/legal", "/accessibility", "/api/cron/refresh", "/api/cron/status", "/health", "/benchmarks", "/agents/coding", "/benchmarks/benchsift-score", "/benchmarks/deepswe", "/benchmarks/frontiercode", "/benchmarks/cursorbench", "/benchmarks/frontiermath", "/benchmarks/aa-3d", "/benchmarks/hermes-index", "/benchmarks/android-bench", "/benchmarks/safety", "/benchmarks/openness", "/benchmarks/decision-index", "/benchmarks/cyber", "/benchmarks/robotics", "/benchmarks/personality", "/benchmarks/open-asr", "/benchmarks/harness-leaderboard", "/benchmarks/lmarena", "/benchmarks/mteb", "/benchmarks/arc-agi", "/benchmarks/matharena", "/benchmarks/terminal-bench", "/benchmarks/progress-index", "/benchmarks/vals-ai", "/benchmarks/cua-driver-bench", "/benchmarks/osworld", "/benchmarks/cua-speedrun", "/benchmarks/aa-arenas", "/benchmarks/dais", "/llms.txt", "/llms-full.txt"].includes(path) ? path : "/other";
+      : ["/", "/compare", "/models", "/examples", "/about", "/privacy", "/legal", "/accessibility", "/api/cron/refresh", "/api/cron/status", "/health", "/benchmarks", "/agents/coding", "/benchmarks/benchsift-score", "/benchmarks/deepswe", "/benchmarks/frontiercode", "/benchmarks/cursorbench", "/benchmarks/frontiermath", "/benchmarks/aa-3d", "/benchmarks/hermes-index", "/benchmarks/android-bench", "/benchmarks/safety", "/benchmarks/openness", "/benchmarks/decision-index", "/benchmarks/cyber", "/benchmarks/robotics", "/benchmarks/personality", "/benchmarks/open-asr", "/benchmarks/open-tts", "/benchmarks/harness-leaderboard", "/benchmarks/lmarena", "/benchmarks/mteb", "/benchmarks/arc-agi", "/benchmarks/matharena", "/benchmarks/terminal-bench", "/benchmarks/progress-index", "/benchmarks/vals-ai", "/benchmarks/cua-driver-bench", "/benchmarks/osworld", "/benchmarks/cua-speedrun", "/benchmarks/aa-arenas", "/benchmarks/dais", "/llms.txt", "/llms-full.txt"].includes(path) ? path : "/other";
     logEvent(response.status >= 500 ? "error" : failed ? "warn" : "info", "http.response", {
       method: event.req.method, route, status: response.status,
       durationMs: Date.now() - (started.get(event) ?? Date.now()),

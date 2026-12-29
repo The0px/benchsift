@@ -25,6 +25,7 @@ import { mapPool } from "./map-pool";
 import { getMathArenaData } from "./matharena";
 import { getMtebData } from "./mteb";
 import { getOpenAsrData } from "./open-asr";
+import { getOpenTtsData } from "./open-tts";
 import { getOpennessData } from "./openness";
 import { getProgressIndexData } from "./progress-index";
 import { reportProgress } from "./refresh-progress";
@@ -40,7 +41,7 @@ const SOURCES: ReadonlyArray<() => Promise<unknown>> = [
   getLmArenaData, getArcAgiData, getFrontierMathData, getMathArenaData, getDeepSweData, getCursorBenchData,
   getAndroidBenchData, getHermesIndexData, getFrontierCodeData, getMtebData, getOpenAsrData, getHarnessLeaderboardData,
   getAa3dData, getDecisionIndexData, getAaSafetyData, getOpennessData, getRoboticsData, getPersonalityData, getCodingAgents,
-  getTerminalBenchData, getProgressIndexData, getAaArenasData, getDaisData, getValsAiData, getCuaDriverBenchData, getOsworldData, getCuaSpeedrunData,
+  getTerminalBenchData, getProgressIndexData, getAaArenasData, getDaisData, getValsAiData, getOpenTtsData, getCuaDriverBenchData, getOsworldData, getCuaSpeedrunData,
 ];
 
 let running: Promise<void> | null = null;

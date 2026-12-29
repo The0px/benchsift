@@ -1,0 +1,17 @@
+BenchSift Kingfisher — web asset license
+
+Copyright © 2026 The0px. All rights reserved.
+
+This notice covers the original kingfisher artwork, turntable, animation
+frames, associated motion data, bird call and instrumental recordings in
+this directory. The MIT license for the BenchSift source code does not
+apply to these assets.
+
+You may load, cache, display and play these files as part of normal use of
+the official BenchSift site. You may also copy the unmodified files with
+this notice for private local development and testing of BenchSift.
+
+For other uses, including public redistribution, republishing, adaptation,
+commercial reuse or use as branding, obtain prior written permission from
+the rights holder. No trademark license is granted. This notice does not
+limit statutory exceptions or rights already granted under another license.

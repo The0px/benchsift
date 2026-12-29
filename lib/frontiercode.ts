@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { parseFrontierCode, type FrontierCodeData } from "./frontiercode-data";
-export type { FrontierCodeData, FrontierCodeRow } from "./frontiercode-data";
+export type { FrontierCodeData } from "./frontiercode-data";
 
 const FRONTIERCODE_URL = "https://artificialanalysis.ai/evaluations/frontiercode-2-0";
 const FETCH_TIMEOUT_MS = 8_000;

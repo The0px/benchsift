@@ -1,6 +1,6 @@
 /*
- * The short, data-generated summary at the top of the home page and of each
- * benchmark page: the leader, the best score for the money, the fastest and
+ * The short summary at the top of each benchmark page includes
+ * the leader, the best score for the money, the fastest and
  * the date of the data. Pure, so pages compute it on the server and in the
  * browser alike; only sourced values are used, and a missing one leaves its
  * sentence out instead of guessing.
@@ -113,14 +113,4 @@ export function summarizeRanking(entries: SummaryEntry[], options: SummaryOption
     fastest: fastest ? pick(fastest) : null,
     pool: pool.length,
   };
-}
-
-/** The most recent valid date among several, as an ISO string. */
-export function latestDate(...values: Array<string | null | undefined>): string | null {
-  let latest: number | null = null;
-  for (const value of values) {
-    const time = value ? Date.parse(value) : Number.NaN;
-    if (Number.isFinite(time) && (latest === null || time > latest)) latest = time;
-  }
-  return latest === null ? null : new Date(latest).toISOString();
 }

@@ -27,6 +27,8 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
 
 @media (prefers-reduced-motion: no-preference) {
   :is(a, button, label, summary, [role="button"], [role="tab"], [role="option"]):is(:hover, :focus-visible, :active) svg[data-anim] {
+    &[data-anim="vinyl"] [data-a="grooves"] { animation: ia-turn var(--ia-dur) var(--ia-out) both; }
+
     /* Texte : le A s'écrit, le a se pose. */
     &[data-anim="text"] [data-a="A"] { animation: ia-draw 420ms var(--ia-out) both; }
     &[data-anim="text"] [data-a="bar"] { animation: ia-draw 220ms var(--ia-out) 300ms both; }
@@ -136,10 +138,6 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
     &[data-anim="tiles"] [data-a="t3"] { animation-delay: 140ms; }
     &[data-anim="tiles"] [data-a="t4"] { animation-delay: 210ms; }
 
-    /* Tableau : les lignes se remplissent. */
-    &[data-anim="table"] [data-a="r1"] { animation: ia-draw 340ms var(--ia-out) both; }
-    &[data-anim="table"] [data-a="r2"] { animation: ia-draw 300ms var(--ia-out) 200ms both; }
-
     /* À propos : le point tombe, le i s'écrit. */
     &[data-anim="info"] [data-a="dot"] { animation: ia-drop 620ms var(--ia-spring) both; }
     &[data-anim="info"] [data-a="stem"] { animation: ia-draw 320ms var(--ia-out) 220ms both; }
@@ -160,9 +158,6 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
     /* Langue : le globe tourne, ses méridiens passent de face. */
     &[data-anim="globe"] [data-a="m1"] { animation: ia-meridian 900ms ease-in-out both; }
     &[data-anim="globe"] [data-a="m2"] { animation: ia-meridian-back 900ms ease-in-out both; }
-
-    /* Export : la flèche descend dans le bac. */
-    &[data-anim="download"] [data-a="arrow"] { animation: ia-deliver var(--ia-dur) var(--ia-spring) both; }
 
     /* Spéciaux : la clé entre dans la serrure et tourne. */
     &[data-anim="key"] [data-a="key"] { animation: ia-insert var(--ia-dur) var(--ia-spring) both; }
@@ -214,7 +209,6 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
 @keyframes ia-meridian-back { 0%, 100% { transform: none; } 50% { transform: translateX(4px) scaleY(.98); opacity: .3; } }
 @keyframes ia-lift { 0%, 100% { transform: none; } 30% { transform: translateY(-2px) rotate(-7deg); } 60% { transform: translateY(-2px) rotate(6deg); } 80% { transform: translateY(-1px) rotate(-2deg); } }
 @keyframes ia-escape { 0%, 100% { transform: none; opacity: 1; } 40% { transform: translate(3px, -3px); opacity: 0; } 41% { transform: translate(-3px, 3px); opacity: 0; } }
-@keyframes ia-deliver { 0% { transform: none; } 30% { transform: translateY(-5px); opacity: 0; } 31% { transform: translateY(-7px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 
 /* ── Retours d'action ──
    Ils ne jouent qu'après un geste de l'utilisateur, jamais au chargement :

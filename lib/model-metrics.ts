@@ -250,6 +250,12 @@ export const LEADERBOARD_SCORE_DEFS = [
     lowerIsBetter: true,
     label: { fr: "Open ASR audio long (mots mal transcrits)", en: "Open ASR long-form (words transcribed wrongly)" },
   },
+  {
+    key: "open_tts_english_wer",
+    shortLabel: "Open TTS",
+    lowerIsBetter: true,
+    label: { fr: "Open TTS anglais (mots mal prononcés)", en: "Open TTS English (words spoken wrongly)" },
+  },
 ] as const;
 
 /** Every score a source publishes as a 0–1 fraction of its own, for the lists and comparisons that show one per model. */

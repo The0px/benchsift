@@ -13,7 +13,6 @@ import {
   formatTokens,
 } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { hasPricingData, inputModalities, outputModalities } from "@/lib/model-metrics";
 import type { MetricRank, ModelInsights } from "@/lib/model-insights";

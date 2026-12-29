@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "checkJs": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite/client", "node", "bun"]
+  },
+  "include": ["lib/**/*.test.mjs", "components/**/*.test.mjs", "scripts/**/*.mjs", "env.d.ts"]
+}

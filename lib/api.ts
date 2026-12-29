@@ -23,13 +23,14 @@ import { ARC_AGI_EVALUATION_KEYS } from "@/lib/arc-agi-data";
 import { mergeLeaderboardScores, mergeSlugScores, mergeValsAiScores } from "@/lib/leaderboard-catalog";
 import { getValsAiData } from "@/lib/vals-ai";
 import { hasStoredValsIndex } from "@/lib/vals-ai-data";
-import { decisionEntries, handOverDecisionModels, mergeLeaderboardModels, mtebEntries, openAsrEntries } from "@/lib/leaderboard-models";
+import { decisionEntries, handOverDecisionModels, mergeLeaderboardModels, mtebEntries, openAsrEntries, openTtsEntries } from "@/lib/leaderboard-models";
 import { getAaArenasData } from "@/lib/aa-arenas";
 import { getDecisionIndexData } from "@/lib/decision-index";
 import { mergeAnnouncedModels } from "@/lib/announced-models";
 import { fillPrices } from "@/lib/creator-prices";
 import { getMtebData } from "@/lib/mteb";
 import { getOpenAsrData } from "@/lib/open-asr";
+import { getOpenTtsData } from "@/lib/open-tts";
 import { enrichModelsWithModelsDev } from "@/lib/models-dev-source";
 import { mergeModelsDev } from "@/lib/models-dev";
 import { cached } from "@/lib/revalidate-cache";
@@ -609,7 +610,7 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
   const retriesBefore = getFetchRetryCount();
   reportProgress("Reading the sources…");
   const kept = "unavailable, previous scores kept";
-  const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi, valsAi, progressIndex, mteb, openAsr, arenas, decisions] = await Promise.all([
+  const [apiModels, validSlugs, mediaModels, cyberEntries, indexV5Entries, frontierMath, lmArena, arcAgi, valsAi, progressIndex, mteb, openAsr, openTts, arenas, decisions] = await Promise.all([
     announced(atStage("aa_language", fetchAALanguageModels()), (models) => `Artificial Analysis: ${models.length} language models`),
     announced(atStage("aa_sitemap", scrapeAllModelSlugs()), (slugs) => `Artificial Analysis: ${slugs.length} model pages listed`),
     announced(atStage("aa_media", fetchAAMediaModels(apiFetchPreferred)), (models) => `Artificial Analysis: ${models.length} media models`),
@@ -626,6 +627,7 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
     announced(getProgressIndexData(), (data) => `AA Progress Index: ${data.fetched_at ? "scores received" : kept}`),
     announced(getMtebData(), (data) => `MTEB: ${data.fetched_at ? `${data.boards.length} boards` : kept}`),
     announced(getOpenAsrData(), (data) => `Open ASR Leaderboard: ${data.fetched_at ? "scores received" : kept}`),
+    announced(getOpenTtsData(), (data) => `Open TTS Leaderboard: ${data.fetched_at ? "scores received" : kept}`),
     announced(getAaArenasData(), (data) => `Artificial Analysis arenas: ${data.fetched_at ? `${data.boards.length} boards` : kept}`),
     announced(getDecisionIndexData(), (data) => `Decision Index: ${data.rows.length ? `${data.rows.length} results` : kept}`),
   ]);
@@ -634,7 +636,7 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
   // of standing twice.
   let leaderboardModels = 0;
   const withLeaderboardModels = (models: LLMModel[]): LLMModel[] => {
-    const merged = mergeLeaderboardModels(models, [...mtebEntries(mteb), ...openAsrEntries(openAsr), ...decisionEntries(decisions.rows, models)]);
+    const merged = mergeLeaderboardModels(models, [...mtebEntries(mteb), ...openAsrEntries(openAsr), ...openTtsEntries(openTts), ...decisionEntries(decisions.rows, models)]);
     leaderboardModels = merged.added;
     return merged.models;
   };

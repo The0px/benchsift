@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { parseAa3dPage, type Aa3dData } from "./aa3d-data";
-export type { Aa3dData, Aa3dRow, Aa3dTask } from "./aa3d-data";
+export type { Aa3dData } from "./aa3d-data";
 
 const AA3D_URL = "https://artificialanalysis.ai/evaluations/aa-3d";
 const FETCH_TIMEOUT_MS = 8_000;

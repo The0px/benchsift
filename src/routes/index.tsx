@@ -136,11 +136,12 @@ function HomePage() {
 
   return (
     <div className="flex flex-col flex-1">
-      <SiteHeader modelCount={count} />
+      <SiteHeader />
 
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-5 sm:px-6 sm:pt-8 lg:px-8">
         <HomeHero
           count={count}
+          rank={search.rank}
           latestModels={latestModels}
           benchmarkNews={loaded.benchmarkNews}
         />

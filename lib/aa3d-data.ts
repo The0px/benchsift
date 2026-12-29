@@ -253,10 +253,6 @@ function winRates(records: Map<string, unknown>): WinRates {
  * Duplicates keep their first occurrence and rows are ordered by Elo, ties in
  * source order. An interval is kept only when it was published for the same Elo.
  */
-export function parseAa3d(payload: string): Aa3dRow[] {
-  return parseAa3dRecords(parseFlightRecords(payload)).rows;
-}
-
 function parseAa3dRecords(records: Map<string, unknown>): { rows: Aa3dRow[]; slugById: Map<string, string>; panelVotes: number | null } {
   const slugById = new Map<string, string>();
   const [props] = findFlightElementProps(records, (props) => Array.isArray(props.initialModels));

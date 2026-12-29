@@ -1,5 +1,5 @@
 /*
- * The data-generated summary of each benchmark page and of the home ranking:
+ * The data-generated summary of each benchmark page covers
  * which rows enter it, how their scores, costs and times read, and which date
  * the data carries. Shared by the route heads (descriptions) and the pages.
  */
@@ -27,14 +27,14 @@ import type { OpennessData } from "@/lib/openness-data";
 import type { CodingAgent } from "@/lib/coding-agents";
 import type { TakeawayKey } from "@/lib/i18n";
 import { summarizeRanking, type RankingSummary } from "@/lib/data-summary";
-import { formatDuration, formatNumber, formatSeconds, formatPercent, formatSpeed, type DisplayLang } from "@/lib/format";
+import { formatDuration, formatNumber, formatSeconds, formatPercent, type DisplayLang } from "@/lib/format";
 import { formatBenchmarkScore } from "@/lib/model-benchmark-results";
 
 export interface BenchmarkSummary {
   /** Name the page and its description use for the benchmark. */
   benchmark: string;
-  /** Page whose "what to take away" sentence follows the summary; null for none. */
-  page: TakeawayKey | null;
+  /** Page whose takeaway follows the summary. */
+  page: TakeawayKey;
   summary: RankingSummary;
   /** When the data was published or retrieved, ISO 8601; null when unknown. */
   updatedAt: string | null;
@@ -42,12 +42,11 @@ export interface BenchmarkSummary {
   retrievedAt?: string | null;
   /** When the source itself says its leaderboard last changed; absent when it gives no date. */
   sourceDate?: string | null;
-  /** Whether entries are models (the catalogue) or configurations (runs). */
+  /** Whether entries are models or configurations. */
   unit: "models" | "results";
-  /** What a cost is for: a task, a scene, a million tokens. */
-  costUnit: "perTask" | "perScene" | "perMillion" | "perRun";
+  costUnit: "perTask" | "perScene" | "perRun";
   formatScore: (value: number, lang: DisplayLang) => string;
-  /** What the score is, when the number alone does not say (on the page only). */
+  /** Which system a score refers to when the page lists several. */
   scoreLabel?: string;
   formatSpeed: (pick: { time: number | null; speed: number | null }, lang: DisplayLang) => string | null;
 }
@@ -406,21 +405,6 @@ export function leaderboardSummary(
     costUnit: spec.costUnit ?? "perTask",
     formatScore: spec.formatScore,
     formatSpeed: () => null,
-  };
-}
-
-/** The home ranking: Intelligence Index, blended price, output speed. */
-export function homeSummary(summary: RankingSummary, updatedAt: string | null): BenchmarkSummary {
-  return {
-    benchmark: "Intelligence Index",
-    page: null,
-    summary,
-    updatedAt,
-    unit: "models",
-    costUnit: "perMillion",
-    formatScore: (value, lang) => formatNumber(value, lang, 1),
-    scoreLabel: "Intelligence Index",
-    formatSpeed: ({ speed }, lang) => (speed == null ? null : formatSpeed(speed, lang)),
   };
 }
 

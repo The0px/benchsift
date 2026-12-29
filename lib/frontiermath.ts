@@ -13,7 +13,7 @@ import {
   parseFrontierMathCsv,
   type FrontierMathData,
 } from "./frontiermath-data";
-export type { FrontierMathData, FrontierMathRow, FrontierMathTier } from "./frontiermath-data";
+export type { FrontierMathData } from "./frontiermath-data";
 
 /** Epoch AI's public benchmark archive (CC BY 4.0), the files behind its benchmarking hub. */
 const EPOCH_BENCHMARK_ARCHIVE_URL = "https://epoch.ai/data/benchmark_data.zip";

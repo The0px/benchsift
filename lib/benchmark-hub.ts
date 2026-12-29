@@ -16,7 +16,7 @@ export const BENCHMARK_HUB_GROUPS = [
   { key: "computer", hrefs: ["/benchmarks/cua-driver-bench", "/benchmarks/osworld", "/benchmarks/cua-speedrun"] },
   { key: "reasoning", hrefs: ["/benchmarks/arc-agi", "/benchmarks/frontiermath", "/benchmarks/matharena", "/benchmarks/decision-index"] },
   { key: "safety", hrefs: ["/benchmarks/safety", "/benchmarks/cyber", "/benchmarks/openness"] },
-  { key: "media", hrefs: ["/benchmarks/aa-arenas", "/benchmarks/aa-3d", "/benchmarks/open-asr", "/benchmarks/dais"] },
+  { key: "media", hrefs: ["/benchmarks/aa-arenas", "/benchmarks/aa-3d", "/benchmarks/open-asr", "/benchmarks/open-tts", "/benchmarks/dais"] },
   { key: "other", hrefs: ["/benchmarks/robotics", "/benchmarks/personality", "/benchmarks/mteb"] },
 ] as const;
 
@@ -65,6 +65,7 @@ export const BENCHMARK_ADDED_ON: Record<BenchmarkHubHref, string> = {
   "/benchmarks/aa-arenas": "2026-12-21",
   "/benchmarks/dais": "2026-12-21",
   "/benchmarks/open-asr": "2026-12-08",
+  "/benchmarks/open-tts": "2026-12-28",
   "/benchmarks/mteb": "2026-12-08",
 };
 

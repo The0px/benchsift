@@ -1,4 +1,5 @@
 import { DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/seo";
+import { webMcpTools } from "./webmcp-tools";
 
 const API_CATALOG_PATH = "/.well-known/api-catalog";
 const OPENAPI_PATH = "/.well-known/openapi.json";
@@ -44,6 +45,7 @@ export const SITE_PAGES: ReadonlyArray<{ path: string; title: string; descriptio
   { path: "/benchmarks/osworld", title: "OSWorld 2.0", description: "XLANG Lab's official computer-use leaderboard on 108 long desktop workflows: share of tasks fully completed, partial score and cost per task, one ranking per task release." },
   { path: "/benchmarks/cua-speedrun", title: "cua-speedrun", description: "Carnegie Mellon's runs of computer-use agents on identical machines, over 50 OSWorld and 52 OSWorld 2.0 tasks: score, time and model cost per task, by reasoning effort." },
   { path: "/benchmarks/open-asr", title: "Open ASR Leaderboard", description: "Hugging Face's speech recognition leaderboard: average word error rate (lower is better) and speed factor of open and proprietary models, on English short-form, multilingual and long-form audio." },
+  { path: "/benchmarks/open-tts", title: "Open TTS Leaderboard", description: "Hugging Face's speech synthesis leaderboard: error rate of the transcribed speech (lower is better) per language, with a built-in or a cloned voice, speaker similarity, speed and time to first audio." },
   { path: "/examples", title: "Official examples", description: "Sample images and audio that model creators publish in their Hugging Face repositories, shown as they are, pinned to a commit, for the catalogue models that have them." },
   { path: "/about", title: "About and data sources", description: "Where the data comes from and how BenchSift relates to Artificial Analysis." },
 ];
@@ -268,18 +270,7 @@ export function mcpServerCard() {
       endpoint: absoluteUrl("/"),
     },
     capabilities: {
-      tools: [
-        {
-          name: "search_visible_models",
-          description:
-            "Search model links currently visible on the BenchSift page and return matching URLs.",
-        },
-        {
-          name: "open_benchsift_page",
-          description:
-            "Navigate to a primary BenchSift page for model discovery, comparison, or coding benchmarks.",
-        },
-      ],
+      tools: webMcpTools().map(({ name, description }) => ({ name, description })),
       resources: [
         {
           name: "api-catalog",

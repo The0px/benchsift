@@ -38,6 +38,8 @@ import { getOsworldData } from "@/lib/osworld";
 import { OSWORLD_SPEC } from "@/lib/osworld-data";
 import { computerUseScores, matchCuaSpeedrunModels } from "@/lib/computer-use-ranking";
 import { matchCuaDriverBenchModels } from "@/lib/cua-driver-bench-catalog";
+import { getOpenTtsData } from "@/lib/open-tts";
+import { OPEN_TTS_MAIN_BOARD, OPEN_TTS_SPEC } from "@/lib/open-tts-data";
 import { getHarnessLeaderboardData, type HarnessLeaderboardData } from "@/lib/harness-leaderboard";
 import { harnessProfile, harnessSlug, type HarnessProfile } from "@/lib/harness-profile";
 import { EMPTY_LEADERBOARD, type LeaderboardData } from "@/lib/leaderboard-data";
@@ -55,7 +57,7 @@ import { getValsAiData } from "@/lib/vals-ai";
 import { VALS_AI_SPEC } from "@/lib/vals-ai-data";
 import { getTerminalBenchData } from "@/lib/terminal-bench";
 import { TERMINAL_BENCH_SPEC } from "@/lib/terminal-bench-data";
-import { matchMtebModels, matchOpenAsrModels } from "@/lib/leaderboard-models";
+import { matchMtebModels, matchOpenAsrModels, matchOpenTtsModels } from "@/lib/leaderboard-models";
 import { getLmArenaData } from "@/lib/lmarena";
 import { LMARENA_SPEC } from "@/lib/lmarena-data";
 import { getMtebData } from "@/lib/mteb";
@@ -126,7 +128,6 @@ import { readAnalyticsConsent, type AnalyticsConsent } from "@/lib/analytics-con
 import { getModelCatalogPage } from "@/lib/model-catalog";
 import { catalogueRefreshedAt, catalogueStats } from "@/lib/cron-cache";
 import { carriedRankingDates } from "@/lib/catalogue-sources";
-import { summarizeRanking } from "@/lib/data-summary";
 import {
   parseComparePair,
   featuredComparePairs,
@@ -157,14 +158,6 @@ function setResponseCache(): void {
 function isSafeSlug(slug: string): boolean {
   return /^[a-z0-9][a-z0-9._-]{1,119}$/i.test(slug);
 }
-
-/** Full models list (fast KV-cached path). */
-export const fetchModels = createServerFn({ method: "GET" }).handler(
-  async (): Promise<LLMModel[]> => {
-    setResponseCache();
-    return getLLMModels();
-  },
-);
 
 type ComputerUseSources = Parameters<typeof computerUseScores>[1];
 const homeSnapshots = new WeakMap<LLMModel[], { computerUse: ComputerUseSources; full: HomeCatalogData; preview: HomeCatalogData }>();
@@ -210,17 +203,9 @@ export const fetchHomeCatalog = createServerFn({ method: "GET" })
     if (!data || data.computerUse.cuaDriverBench !== computerUse.cuaDriverBench || data.computerUse.cuaSpeedrun !== computerUse.cuaSpeedrun) {
       const updatedAt = await catalogueRefreshedAt();
       const built = buildHomeCatalogData(models, computerUseScores(models, computerUse));
-      // The summary reads the whole default ranking, so a preview carries it too.
-      const summary = summarizeRanking(built.models.map((model) => ({
-        name: model.name,
-        href: `/models/${encodeURIComponent(model.slug)}`,
-        score: model.evaluations.artificial_analysis_intelligence_index ?? null,
-        cost: model.pricing.price_1m_blended_3_to_1 ?? null,
-        speed: model.median_output_tokens_per_second ?? null,
-      })));
       const carriedScores = carriedRankingDates(await catalogueStats());
-      const full = { ...built, summary, updatedAt, carriedScores };
-      data = { computerUse, full, preview: { ...homeCatalogPreview(full), summary, updatedAt, carriedScores } };
+      const full = { ...built, updatedAt, carriedScores };
+      data = { computerUse, full, preview: { ...homeCatalogPreview(full), updatedAt, carriedScores } };
       homeSnapshots.set(models, data);
     }
     return preview ? data.preview : data.full;
@@ -552,6 +537,15 @@ export const fetchDaisData = createServerFn({ method: "GET" }).handler(
   },
 );
 
+/** Hugging Face's Open TTS Leaderboard, matched to the catalogue by repository. */
+export const fetchOpenTtsData = createServerFn({ method: "GET" }).handler(
+  async (): Promise<CatalogLeaderboard> => {
+    setResponseCache();
+    const [data, models] = await Promise.all([getOpenTtsData(), getLLMModels()]);
+    return { ...data, catalog: matchOpenTtsModels(models, data) };
+  },
+);
+
 /** Le score BenchSift de chaque modèle de texte, avec la place qu'il tient dans chaque source. */
 export const fetchBenchSiftScoreData = createServerFn({ method: "GET" }).handler(
   async (): Promise<BenchSiftScoreData> => {
@@ -700,6 +694,7 @@ type BenchmarkSnapshots = [
   Aa3dData,
   RoboticsData,
   OpenAsrData,
+  LeaderboardData,
 ];
 
 const benchmarkRefs = new WeakMap<LLMModel[], { snapshots: BenchmarkSnapshots; refs: Record<ModelBenchmarkKey, BenchmarkRunRef[]> }>();
@@ -711,7 +706,7 @@ const benchmarkRefs = new WeakMap<LLMModel[], { snapshots: BenchmarkSnapshots; r
 function benchmarkRunRefs(models: LLMModel[], snapshots: BenchmarkSnapshots): Record<ModelBenchmarkKey, BenchmarkRunRef[]> {
   const known = benchmarkRefs.get(models);
   if (known && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.refs;
-  const [agents, deepSwe, cursorBench, hermes, android, safety, aa3d, robotics, openAsr] = snapshots;
+  const [agents, deepSwe, cursorBench, hermes, android, safety, aa3d, robotics, openAsr, openTts] = snapshots;
   const bySlug = new Set(models.map((model) => model.slug));
   const deepSweRows = deepSwe.leaderboards[0]?.rows ?? [];
   const deepSweCatalog = matchDeepSweModels(models, deepSweRows);
@@ -722,6 +717,7 @@ function benchmarkRunRefs(models: LLMModel[], snapshots: BenchmarkSnapshots): Re
   const aa3dCatalog = matchFrontierCodeModels(models, aa3d.rows);
   const roboticsCatalog = matchFrontierCodeModels(models, robotics.rows);
   const openAsrCatalog = matchOpenAsrModels(models, openAsr.tables);
+  const openTtsCatalog = matchOpenTtsModels(models, openTts);
   const refs: Record<ModelBenchmarkKey, BenchmarkRunRef[]> = {
     codingAgents: agents.map((agent) => {
       const slug = resolveModelSlug(models, agent.model_slug);
@@ -740,6 +736,12 @@ function benchmarkRunRefs(models: LLMModel[], snapshots: BenchmarkSnapshots): Re
     robotics: robotics.rows.map((row) => ({ slug: roboticsCatalog[row.slug]?.slug ?? null, score: row.score, detail: runDetail(row.harness) })),
     // The English short-form average, the table the leaderboard opens on.
     openAsr: openAsr.tables.english.rows.map((row) => ({ slug: openAsrCatalog[row.id]?.slug ?? null, score: row.average, detail: null })),
+    // English with the model's own voice, the board the page opens on.
+    openTts: (openTts.boards.find((board) => board.id === OPEN_TTS_MAIN_BOARD)?.rows ?? []).map((row) => ({
+      slug: openTtsCatalog[row.id]?.slug ?? null,
+      score: row.score * 100,
+      detail: row.id.match(/ \(([^()]+)\)$/)?.[1] ?? null,
+    })),
   };
   benchmarkRefs.set(models, { snapshots, refs });
   return refs;
@@ -783,6 +785,7 @@ async function benchmarkResultsOf(slugs: string[]): Promise<Record<string, Model
       getAa3dData(),
       getRoboticsData(),
       getOpenAsrData(),
+      getOpenTtsData(),
     ]),
   ]);
   const refs = benchmarkRunRefs(models, snapshots as BenchmarkSnapshots);
@@ -822,6 +825,7 @@ type HubSnapshots = [
   CuaDriverBenchData,
   LeaderboardData,
   LeaderboardData,
+  LeaderboardData,
 ];
 
 const hubEntries = new WeakMap<LLMModel[], { snapshots: HubSnapshots; refreshedAt: string | null; entries: BenchmarkHubEntry[] }>();
@@ -849,7 +853,7 @@ function benchSiftHubEntry(models: LLMModel[], refreshedAt: string | null): Benc
 function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: string | null): BenchmarkHubEntry[] {
   const known = hubEntries.get(models);
   if (known && known.refreshedAt === refreshedAt && known.snapshots.every((snapshot, index) => snapshot === snapshots[index])) return known.entries;
-  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena, terminalBench, progressIndex, aaArenas, dais, valsAi, cuaDriverBench, osworld, cuaSpeedrun] = snapshots;
+  const [agents, deepSwe, frontierCode, cursorBench, android, frontierMath, hermes, decision, safety, aa3d, robotics, personality, openness, openAsr, harness, lmArena, mteb, arcAgi, mathArena, terminalBench, progressIndex, aaArenas, dais, valsAi, cuaDriverBench, osworld, cuaSpeedrun, openTts] = snapshots;
   const entries: BenchmarkHubEntry[] = [
     benchmarkHubEntry("/agents/coding", codingAgentsSummary(agents)),
     benchmarkHubEntry("/benchmarks/harness-leaderboard", harnessLeaderboardSummary(harness)),
@@ -881,6 +885,7 @@ function benchmarkHub(models: LLMModel[], snapshots: HubSnapshots, refreshedAt: 
     benchmarkHubEntry("/benchmarks/cua-driver-bench", cuaDriverBenchSummary({ ...cuaDriverBench, catalog: matchCuaDriverBenchModels(models, cuaDriverBench) })),
     benchmarkHubEntry("/benchmarks/osworld", leaderboardSummary("OSWorld 2.0", "osworld", { ...osworld, catalog: matchLeaderboardNames(models, osworld) }, OSWORLD_SPEC)),
     benchmarkHubEntry("/benchmarks/cua-speedrun", leaderboardSummary("cua-speedrun", "cuaSpeedrun", { ...cuaSpeedrun, catalog: matchCuaSpeedrunModels(models, cuaSpeedrun) }, CUA_SPEEDRUN_SPEC)),
+    benchmarkHubEntry("/benchmarks/open-tts", leaderboardSummary("Open TTS Leaderboard", "openTts", { ...openTts, catalog: matchOpenTtsModels(models, openTts) }, OPEN_TTS_SPEC)),
   ];
   hubEntries.set(models, { snapshots, refreshedAt, entries });
   return entries;
@@ -942,6 +947,7 @@ async function loadBenchmarkHub(): Promise<BenchmarkHubEntry[]> {
         getCuaDriverBenchData(),
         getOsworldData(),
         getCuaSpeedrunData(),
+        getOpenTtsData(),
       ]),
     ]);
     return benchmarkHub(models, snapshots as HubSnapshots, refreshedAt);

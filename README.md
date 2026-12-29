@@ -1,11 +1,11 @@
 # BenchSift
 
 [![Live site: benchsift.nxtaigen.com](https://img.shields.io/badge/live-benchsift.nxtaigen.com-2f6f4f?style=flat-square)](https://benchsift.nxtaigen.com)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+[![Code license MIT](https://img.shields.io/badge/code-MIT-blue?style=flat-square)](LICENSE)
 
 [![The BenchSift home page: the AI model ranking with score, price, speed and context](./benchsift.png)](https://benchsift.nxtaigen.com)
 
-**BenchSift brings Artificial Analysis, OpenRouter, Models.dev and Hugging Face data together with 29 benchmark pages in one open-source comparator, in English and French, with a coding-agent ranking that shows each agent's cost and time per task next to its score.**
+**BenchSift brings Artificial Analysis, OpenRouter, Models.dev and Hugging Face data together with 30 benchmark pages in one open-source comparator, in English and French, with a coding-agent ranking that shows each agent's cost and time per task next to its score.**
 
 BenchSift helps you compare AI models using text and media benchmarks, speed, pricing, and context windows. Open it at [benchsift.nxtaigen.com](https://benchsift.nxtaigen.com) ([version française](https://benchsift.nxtaigen.com/fr)).
 
@@ -39,7 +39,7 @@ The [benchmark hub](https://benchsift.nxtaigen.com/benchmarks) groups the pages 
 - **Computer use** — Cua Driver Bench, OSWorld 2.0, cua-speedrun
 - **Reasoning and maths** — ARC-AGI, FrontierMath, MathArena, Decision Index
 - **Safety and openness** — Safety Index, Cyber Index, Openness Index
-- **Audio, video and 3D** — AA Music & Video Arenas, AA-3D, Open ASR Leaderboard, DAIS-2
+- **Audio, video and 3D** — AA Music & Video Arenas, AA-3D, Open ASR Leaderboard, Open TTS Leaderboard, DAIS-2
 - **Other measures** — AA-Robotics, AA-PersonalityBench, MTEB
 
 ## Getting started
@@ -146,7 +146,29 @@ bun run typecheck
 bun run build
 ```
 
+The type check also covers JavaScript tests and maintenance scripts. It
+verifies that the [icon paths](components/phosphor-paths.ts) match the
+installed Phosphor artwork. After changing the selection in
+[scripts/icon-paths.ts](scripts/icon-paths.ts), run `bun run icons`.
+
 Use [SECURITY.md](SECURITY.md) to report vulnerabilities privately.
+
+## The BenchSift kingfisher
+
+The [clockwork kingfisher](docs/mascot.md) is BenchSift's mascot. Its eyes
+follow the pointer. Select it with a click, a tap or the keyboard to hear its
+three-note call. It reacts silently to changes of ranking and comparison.
+Its turntable plays the two original film scores, *Needle & Wing* and
+*Borrowed Light*. Find it in the sidebar or under the record icon in the
+top bar on smaller screens. Music keeps playing as you navigate between
+pages. Press Play to watch the
+kingfisher guide the pickup onto the record. The music starts on contact.
+With reduced motion enabled you can still play both tracks and the call.
+
+The application code is [MIT licensed](LICENSE). The kingfisher artwork, poses
+and sounds have [separate, restricted terms](public/mascot/LICENSE.txt).
+The website includes the small files it needs. Building it requires no access
+to the private character repository.
 
 ## Deploying
 

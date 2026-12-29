@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { parsePersonality, type PersonalityData } from "./aa-personality-data";
-export type { PersonalityData, PersonalityRow } from "./aa-personality-data";
+export type { PersonalityData } from "./aa-personality-data";
 
 const PERSONALITY_URL = "https://artificialanalysis.ai/evaluations/aa-personalitybench";
 const FETCH_TIMEOUT_MS = 8_000;

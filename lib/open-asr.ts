@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { EMPTY_OPEN_ASR, parseOpenAsr, type OpenAsrData } from "./open-asr-data";
-export type { OpenAsrData, OpenAsrRow } from "./open-asr-data";
+export type { OpenAsrData } from "./open-asr-data";
 
 /** The Space's Gradio configuration: the only public copy of the leaderboard's tables. */
 const OPEN_ASR_CONFIG_URL = "https://hf-audio-open-asr-leaderboard.hf.space/config";

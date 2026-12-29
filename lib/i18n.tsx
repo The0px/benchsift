@@ -18,10 +18,10 @@ export interface AnalysisPlacement { label: string; rank: number; total: number 
 
 export type SeoPageKey =
   | "home" | "models" | "compare" | "benchmarks" | "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench"
-  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "cuaDriverBench" | "osworld" | "cuaSpeedrun" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
+  | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "openTts" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "cuaDriverBench" | "osworld" | "cuaSpeedrun" | "benchsiftScore" | "examples" | "about" | "privacy" | "legal" | "accessibility";
 
 /** Benchmark pages with a "what to take away" sentence. */
-export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "cuaDriverBench" | "osworld" | "cuaSpeedrun";
+export type TakeawayKey = "agentsCoding" | "deepswe" | "frontiercode" | "frontiermath" | "cursorbench" | "hermesIndex" | "androidBench" | "aa3d" | "decisionIndex" | "cyber" | "safety" | "openness" | "robotics" | "personality" | "openAsr" | "openTts" | "harnessLeaderboard" | "lmArena" | "mteb" | "arcAgi" | "mathArena" | "terminalBench" | "progressIndex" | "aaArenas" | "dais" | "valsAi" | "cuaDriverBench" | "osworld" | "cuaSpeedrun";
 
 /** What a page built on the shared ranked-table view says of its own source. */
 export interface LeaderboardCopy {
@@ -36,6 +36,8 @@ export interface LeaderboardCopy {
   entriesHint: string;
   /** Names of the source's boards, by board id. */
   boards: Record<string, string>;
+  /** Boards sorted in groups: the name of each, what its menu picks, and its own measure. */
+  groups?: Record<string, { label: string; boardLabel: string; score: string; scoreHint: string }>;
   /** Headers of the source's other figures, by column key. */
   columns: Record<string, string>;
   /** The source's English notes on an entry, translated; one left out keeps its source text. */
@@ -72,7 +74,7 @@ export interface Translations {
     /** Prepended to a benchmark page's description: the current leader. */
     leaderLead: (benchmark: string, leader: string, score: string) => string;
   };
-  /** The data-generated summary on the home page and the benchmark pages. */
+  /** The data-generated summary on benchmark pages. */
   summary: {
     title: string;
     expand: string;
@@ -86,7 +88,6 @@ export interface Translations {
     perTask: string;
     perScene: string;
     perRun: string;
-    perMillion: string;
     perTaskTime: string;
   };
   /** Indexable prose of the content pages: written for readers first, search engines second. */
@@ -98,15 +99,11 @@ export interface Translations {
       /** Paragraphs; `link` renders an internal link. */
       paragraphs: (link: (href: string, label: string) => ReactNode) => ReactNode[];
     };
-    /** Opening sentence of a model page, from its sourced specifications. */
-    modelFacts: (facts: { name: string; category: string; creator: ReactNode; creatorName: string; date: string | null; context: string | null }) => ReactNode;
-    modelOpenWeights: string;
-    modelPair: (pair: ReactNode) => ReactNode;
     modelTitle: (name: string) => string;
     /** Meta description of a model page with an Intelligence Index score. */
     modelDescription: (facts: { name: string; creator: string; score: string; rank: { rank: number; total: number } | null; price: string | null; speed: string | null }) => string;
     compareIntro: { title: string; body: string; popular: string };
-    relatedPages: { models: string; compare: string };
+    relatedPages: { compare: string };
     /** The analysis that opens a model page, from lib/model-analysis.ts. */
     modelAnalysis: {
       title: string;
@@ -139,15 +136,14 @@ export interface Translations {
     priceTie: (a: ReactNode, b: ReactNode, price: string) => ReactNode;
     speed: (faster: ReactNode, sa: string, other: ReactNode, sb: string) => ReactNode;
     context: (larger: ReactNode, ca: string, other: ReactNode, cb: string) => ReactNode;
-    contextTie: (a: ReactNode, b: ReactNode, size: string) => ReactNode;
+    contextTie: (size: string) => ReactNode;
     factIntelligence: (sa: string, sb: string) => string;
     factPrice: (pa: string, pb: string) => string;
     factSpeed: (sa: string, sb: string) => string;
     related: string;
-    popular: string;
     allCompare: string;
   };
-  mobile: { filters: string; showResults: string; close: string; catalog: string; ranking: string; category: string; overview: string; specifications: string; selection: string; navigation: string; more: string; };
+  mobile: { showResults: string; close: string; ranking: string; overview: string; specifications: string; selection: string; navigation: string; more: string; };
   stealth: { active: string; former: string; title: string; listed: string; firstSeen: string; description: string; source: string; revealed: string; unranked: string; unknownCreator: string; };
   benchmarkUi: {
     search: string;
@@ -281,8 +277,6 @@ export interface Translations {
     navigate: string;
   };
   nav: {
-    allModels: string;
-    back: string;
     home: string;
     source: string;
     feedback: string;
@@ -302,6 +296,7 @@ export interface Translations {
     robotics: string;
     personality: string;
     openAsr: string;
+    openTts: string;
     harnessLeaderboard: string;
     lmArena: string;
     mteb: string;
@@ -316,7 +311,6 @@ export interface Translations {
     cuaSpeedrun: string;
     aaArenas: string;
     dais: string;
-    models: string;
     about: string;
     examples: string;
     otherBenchmarks: string;
@@ -329,10 +323,9 @@ export interface Translations {
     title: string;
     description: string;
     latestModels: string;
-    latestBenchmarks: string;
+    turntable: string;
     benchmarkAdded: string;
     benchmarkUpdated: string;
-    benchmarkLeader: (name: string) => string;
   };
   /** The gallery of official examples. */
   examples: {
@@ -364,6 +357,23 @@ export interface Translations {
   about: {
     title: string;
     lead: string;
+    mascot: string;
+    sleeveHint: string;
+    changeCue: string;
+    starCue: string;
+    mascotAlt: string;
+    hearMascot: string;
+    stopMascot: string;
+    playRecord: (track: string) => string;
+    pauseRecord: (track: string) => string;
+    recordPosition: string;
+    volume: string;
+    mute: string;
+    unmute: string;
+    recordKeys: string;
+    turnRecord: string;
+    recordSide: string;
+    recordError: string;
     browseModels: string;
     compareModels: string;
     definitionTitle: string;
@@ -392,17 +402,9 @@ export interface Translations {
   grid: {
     showMore: string;
     search: string;
-    sortBy: string;
-    /** Les deux façons d'afficher le catalogue de l'accueil. */
-    display: {
-      label: string;
-      ranking: string;
-      table: string;
-    };
     modelColumn: string;
     ranking: {
       label: string;
-      description: string;
       general: string;
       coding: string;
       math: string;
@@ -437,6 +439,7 @@ export interface Translations {
       >;
       mediaSourceLink: string;
       openAsrLink: string;
+      openTtsLink: string;
       rank: (position: number) => string;
       /** Which benchmark a ranking follows when it is not an Artificial Analysis index. */
       sources: Record<"intelligence" | "coding" | "math" | ComputerUseRanking, string>;
@@ -444,71 +447,13 @@ export interface Translations {
       /** The ranking's source did not answer the latest refresh: its scores date from `date`. */
       scoresAsOf: (date: string) => string;
     };
-    sorts: {
-      intelligence: string;
-      coding: string;
-      math: string;
-      frontiercode: string;
-      frontiermath: string;
-      frontiermath_t4: string;
-      gpqa: string;
-      mmlu_pro: string;
-      hle: string;
-      livecodebench: string;
-      math_500: string;
-      aime_25: string;
-      speed: string;
-      ttft: string;
-      openrouter_popular: string;
-      price: string;
-      input_price: string;
-      output_price: string;
-      agentic: string;
-      cyber: string;
-      cost_per_task: string;
-      context: string;
-      newest: string;
-      name: string;
-    };
     direction: {
       asc: string;
       desc: string;
-      az: string;
-      za: string;
-      newest: string;
-      oldest: string;
-      toggle: (current: string) => string;
     };
-    missingLast: (n: number) => string;
-    thresholds: {
-      title: string;
-      hint: string;
-      any: string;
-      minScore: string;
-      maxPrice: string;
-      minContext: string;
-      minSpeed: string;
-      reasoning: string;
-      reasoningYes: string;
-      reasoningNo: string;
-      chipScore: (value: string) => string;
-      chipPrice: (value: string) => string;
-      chipContext: (value: string) => string;
-      chipSpeed: (value: string) => string;
-    };
-    columns: { label: string; limit: (n: number) => string; reset: string };
-    exportCsv: string;
     contextShort: string;
     activeFilters: string;
     removeFilter: (label: string) => string;
-    sortGroups: {
-      indices: string;
-      benchmarks: string;
-      performance: string;
-      openrouter: string;
-      pricing: string;
-      general: string;
-    };
     weightAccess: {
       label: string;
       all: string;
@@ -517,36 +462,15 @@ export interface Translations {
     };
     availability: {
       label: string;
-      all: string;
-      public: string;
-      restricted: string;
     };
-    restrictedInResults: (n: number) => string;
     results: (n: number, total: number) => string;
     noResults: string;
     noOptions: string;
     loadingDetails: string;
     unavailableTitle: string;
     unavailableDescription: string;
-    models: string;
     allProviders: string;
     providerLabel: string;
-    categories: {
-      all: string;
-      new: string;
-      stealth: string;
-      text: string;
-      image: string;
-      embeddings: string;
-      audio: string;
-      video: string;
-      rerank: string;
-      speech: string;
-      transcription: string;
-      voice: string;
-      music: string;
-      decisions: string;
-    };
   };
   catalog: {
     title: string;
@@ -637,15 +561,12 @@ export interface Translations {
   card: {
     intelligence: string;
     coding: string;
-    math: string;
     speed: string;
-    ttft: string;
     price1m: string;
     addCompare: string;
     removeCompare: string;
     newBadge: string;
     examplesBadge: string;
-    agentic: string;
     huggingface: string;
     openWeightsBadge: string;
     unavailableBadge: string;
@@ -713,7 +634,6 @@ export interface Translations {
     maxOutputTokens: string;
     supportedParameters: string;
     deprecationDate: string;
-    modalities: string;
     inputModality: string;
     outputModality: string;
     reasoning: string;
@@ -757,7 +677,7 @@ export interface Translations {
       summaryCounts: (figures: number, examples: number) => string;
       summaryLink: string;
     };
-    modalityLabels: { text: string; image: string; speech: string; video: string; decisions: string };
+    modalityLabels: { text: string; image: string; speech: string; video: string };
     /** What the model produces, in a row of its capabilities. */
     modelKind: string;
     voices: string;
@@ -771,14 +691,6 @@ export interface Translations {
     similarTitle: string;
     similarHint: string;
     compareWith: (name: string) => string;
-    summary: {
-      score: (name: string, score: string, rank: { rank: number; total: number } | null) => string;
-      peers: (list: ReactNode, count: number) => ReactNode;
-      price: (price: string, clauses: ReactNode) => ReactNode;
-      speed: (speed: string, clauses: ReactNode) => ReactNode;
-      priceClause: Record<"lower" | "higher" | "similar", (list: ReactNode) => ReactNode>;
-      speedClause: Record<"lower" | "higher" | "similar", (list: ReactNode) => ReactNode>;
-    };
     capabilityIndexes: string;
     capabilityIndexesDescription: string;
     cyberIndex: string;
@@ -811,11 +723,8 @@ export interface Translations {
     sections: {
       info: string;
       capabilities: string;
-      aaIndices: string;
       benchmarks: string;
       performance: string;
-      pricing: string;
-      meta: string;
     };
     fields: {
       provider: string;
@@ -840,11 +749,10 @@ export interface Translations {
       cyberCostPerTask: string;
     };
     best: string;
-    model: string;
     remove: string;
   };
-  footer: { via: string; cache: string; description: string; explore: string; sources: string };
-  catalogUi: { filters: string; viewModel: string; noBenchmarks: string };
+  footer: { description: string };
+  catalogUi: { filters: string };
   errors: {
     actions: { home: string; browse: string; retry: string; reload: string; report: string };
   } & Record<"notFound" | "forbidden" | "rateLimited" | "server" | "unavailable" | "network", { status: string; title: string; description: string }>;
@@ -1014,7 +922,6 @@ export interface Translations {
     description: (name: string) => string;
     by: (vendor: string) => string;
     version: (version: string) => string;
-    profileLink: (name: string) => string;
     notMeasured: string;
     stats: {
       index: string;
@@ -1123,6 +1030,7 @@ export interface Translations {
   progressIndex: LeaderboardCopy;
   aaArenas: LeaderboardCopy;
   dais: LeaderboardCopy;
+  openTts: LeaderboardCopy;
   valsAi: LeaderboardCopy;
   osworld: LeaderboardCopy;
   cuaSpeedrun: LeaderboardCopy;
@@ -1244,7 +1152,7 @@ export interface Translations {
     allModels: string;
     evaluationsTitle: string;
     weight: (percent: number) => string;
-    stats: { models: string; modelsHint: string; best: string; bestOpen: string; refusal: string; compliance: string };
+    stats: { models: string; modelsHint: string; best: string; bestOpen: string; compliance: string };
     headers: { model: string; index: string; refusal: string; compliance: string };
     sorts: { index: string; refusal: string; compliance: string };
     components: Record<"fortress" | "cyberseceval" | "iris" | "or_bench" | "adversarial", string>;
@@ -1364,7 +1272,7 @@ export interface Translations {
     rankingTitle: (trait: string) => string;
     rankingHint: string;
     stats: { models: string; traits: string; traitsDetail: (indexes: number) => string; most: string; least: string };
-    headers: { model: string; elo: string };
+    headers: { elo: string };
     methodDescription: string;
     method: {
       questions: string;

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } f
 import type { ModelBenchmarkResult } from "@/lib/model-benchmark-results";
 import { useNavigate } from "@tanstack/react-router";
 import { CatalogSelect } from "@/components/catalog-select";
+import { BenchSiftMascot } from "@/components/benchsift-mascot";
 import { CompareModelSearch } from "@/components/compare-model-search";
 import { Link2, Check } from "@/components/icons";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
@@ -13,8 +14,10 @@ import type { CompareModelOption } from "@/lib/compare-model";
 import type { CatalogueModelKind } from "@/lib/model-kind";
 import type { ComparisonFamily } from "@/lib/model-insights";
 import { useCompare } from "@/lib/compare-store";
+import { selectionGesture, type MascotHandle } from "@/lib/kingfisher";
 import { buildComparisonRows } from "@/lib/comparison-rows";
 import { useI18n } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { ComparisonLineup } from "./comparison-lineup";
 import { ComparisonOverview } from "./comparison-overview";
@@ -69,6 +72,16 @@ export function CompareWorkspace({
   const navigating = useRef(false);
 
   const signature = baseModels.map((model) => model.slug).join(",");
+  const mascot = useRef<MascotHandle>(null);
+  const priorSelection = useRef({ signature, count: baseModels.length });
+  useEffect(() => {
+    const before = priorSelection.current;
+    if (signature === before.signature) return;
+    priorSelection.current = { signature, count: baseModels.length };
+    const target = root.current?.querySelector(".compare-column-fresh");
+    mascot.current?.respond(selectionGesture(before.count, baseModels.length), target);
+  }, [signature, baseModels.length]);
+
   // Models of different kinds share no measure: the first one sets what may join it.
   const kind = useMemo<CatalogueModelKind | null>(() => {
     const first = signature.split(",")[0];
@@ -149,6 +162,7 @@ export function CompareWorkspace({
     try {
       await navigator.clipboard.writeText(url);
       setShareState("copied");
+      mascot.current?.respond("copied", document.activeElement);
     } catch {
       setShareState({ url });
     }
@@ -187,20 +201,22 @@ export function CompareWorkspace({
 
   return (
     <div ref={root} tabIndex={-1} className="flex min-w-0 flex-col gap-4 outline-none sm:gap-5">
-      <header className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+      <header className={cn("panorama-intro", heading ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4" : "flex flex-wrap items-center gap-4")}>
         <div className="min-w-0 flex-1">
-          <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">
+          <h1 className="text-3xl font-semibold leading-tight text-balance wrap-anywhere sm:text-4xl">
             {heading?.title ?? t.compare.title}
           </h1>
-          {heading ? heading.intro : <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{copy.lead}</p>}
+          {!heading && <p className="mt-2 max-w-2xl text-sm text-muted-foreground">{copy.lead}</p>}
         </div>
+        <BenchSiftMascot ref={mascot} pose="watching" className={heading ? "size-16 justify-self-end sm:size-22" : "size-16 sm:order-last sm:size-22"} />
+        {heading && <div className="col-span-full min-w-0 sm:col-span-1 sm:col-start-1">{heading.intro}</div>}
         {models.length > 0 && (
-          <div className="flex gap-2">
+          <div className={heading ? "col-span-full mt-4 flex gap-2 sm:col-span-1 sm:col-start-1 sm:self-end" : "flex w-full gap-2 sm:w-auto sm:self-end"}>
             <Button variant="outline" size="control" className="touch-target gap-2" disabled={pending} onClick={share}>
               {shareState === "copied" ? <Check className="size-4" /> : <Link2 className="size-4" />}
               {shareState === "copied" ? copy.copied : copy.share}
             </Button>
-            <Button variant="ghost" size="control" className="touch-target" disabled={pending} onClick={() => update([])}>
+            <Button variant="outline" size="control" className="touch-target" disabled={pending} onClick={() => update([])}>
               {t.compare.clear}
             </Button>
           </div>
@@ -327,9 +343,13 @@ function EmptyComparison({
     .slice(0, 4);
   return (
     <section className="surface p-5 sm:p-8">
-      <h2 className="text-base font-semibold">{copy.start}</h2>
-      <p className="mt-1 text-sm text-muted-foreground">{copy.startHint}</p>
-      <div className="mt-5 max-w-xl">{search}</div>
+      <div className="grid max-w-xl gap-3 sm:gap-5">
+        <div>
+          <h2 className="text-base font-semibold">{copy.start}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{copy.startHint}</p>
+        </div>
+        <div className="min-w-0">{search}</div>
+      </div>
       {suggestions.length > 0 && (
         <>
           <h3 className="mt-6 text-xs font-medium text-muted-foreground">{copy.suggestions}</h3>

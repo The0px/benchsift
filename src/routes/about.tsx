@@ -43,6 +43,9 @@ const sourceLinks = {
   huggingFace: "https://huggingface.co",
 } as const;
 
+// Keep both links on one row on phones, including the longer French labels.
+const introAction = "max-sm:h-auto max-sm:min-h-11 max-sm:px-1.5 max-sm:text-center max-sm:text-[13px] max-sm:leading-4 max-sm:text-balance max-sm:whitespace-normal";
+
 function AboutPage() {
   const { t } = useI18n();
   const sources = [
@@ -70,32 +73,30 @@ function AboutPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-7 pb-10 sm:px-6 sm:py-14 lg:px-8">
         <article className="space-y-14 sm:space-y-16">
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <header className="max-w-3xl min-w-0">
-            <div className="mb-5 flex size-11 items-center justify-center rounded-xl border bg-card shadow-sm">
+          <header className="panorama-intro max-w-3xl">
+            <div className="mb-4 flex size-11 items-center justify-center rounded-xl border bg-card shadow-sm sm:mb-5">
               <BrandMark className="size-6" />
             </div>
             <h1 className="text-balance text-3xl font-semibold leading-tight sm:text-4xl">
               {t.about.title}
             </h1>
-            <p className="mt-5 max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+            <p className="mt-4 max-w-2xl text-base leading-6 text-muted-foreground sm:mt-5 sm:text-lg sm:leading-8">
               {t.about.lead}
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Button asChild>
+            <div className="mt-5 grid grid-cols-2 gap-2 sm:mt-7 sm:flex sm:flex-wrap sm:gap-3">
+              <Button asChild className={introAction}>
                 <Link href="/">
                   {t.about.browseModels}
-                  <ArrowRight data-icon="inline-end" />
+                  <ArrowRight data-icon="inline-end" className="hidden sm:block" />
                 </Link>
               </Button>
-              <Button variant="outline" asChild>
+              <Button variant="outline" asChild className={introAction}>
                 <Link href="/compare">{t.about.compareModels}</Link>
               </Button>
             </div>
           </header>
-          </div>
 
           <section
             aria-labelledby="what-is-benchsift"

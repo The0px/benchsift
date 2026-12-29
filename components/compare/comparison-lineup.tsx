@@ -58,14 +58,18 @@ export function ComparisonLineup({
   return (
     <ol
       aria-label={t.compare.selectedModels(models.length)}
-      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(var(--count),minmax(0,1fr))]"
-      style={{ "--count": count } as React.CSSProperties}
+      className={cn(
+        "grid gap-3",
+        count > 1 && "sm:grid-cols-2",
+        count === 3 && "lg:grid-cols-3",
+        count === 4 && "xl:grid-cols-4",
+      )}
     >
       {models.map((model, index) => (
         <li
           key={model.slug}
           className={cn(
-            "surface relative flex min-w-0 flex-col overflow-hidden",
+            "surface @container relative flex min-w-0 flex-col overflow-hidden",
             model.slug === leaving && "compare-column-leaving",
             model.slug === fresh && "compare-column-fresh",
           )}
@@ -100,15 +104,15 @@ export function ComparisonLineup({
               <X className="size-3.5" />
             </Button>
           </div>
-          <dl className="mt-auto grid grid-cols-3 gap-px border-t border-border/60 bg-border/60">
+          <dl className="mt-auto grid gap-px border-t border-border/60 bg-border/60 @xs:grid-cols-3">
             {figures.map((figure) => {
               const raw = figure.value(model);
               const value = raw != null && Number.isFinite(raw) ? raw : null;
               const winner = value != null && value === best.get(figure.key);
               return (
-                <div key={figure.key} className="min-w-0 bg-card px-3 py-2.5">
-                  <dt className="truncate text-[11px] text-muted-foreground" title={figure.label}>{figure.label}</dt>
-                  <dd className={cn("figure mt-0.5 flex items-center gap-1 truncate text-sm", winner ? "font-semibold" : value == null ? "text-muted-foreground" : "font-medium")}>
+                <div key={figure.key} className="flex items-center justify-between gap-2 bg-card px-3 py-1.5 @xs:block @xs:px-2 @xs:py-2.5">
+                  <dt className="text-[11px] text-muted-foreground">{figure.label}</dt>
+                  <dd className={cn("figure flex shrink-0 items-center gap-1 whitespace-nowrap text-sm @xs:mt-0.5", winner ? "font-semibold" : value == null ? "text-muted-foreground" : "font-medium")}>
                     {winner && (
                       <>
                         <Check aria-hidden="true" className="size-3.5 shrink-0 text-chart-1" />

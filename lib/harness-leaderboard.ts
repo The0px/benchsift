@@ -8,7 +8,7 @@ import {
   parseHarnessLeaderboard,
   type HarnessLeaderboardData,
 } from "./harness-leaderboard-data";
-export type { HarnessLeaderboardData, HarnessRow, HarnessView } from "./harness-leaderboard-data";
+export type { HarnessLeaderboardData } from "./harness-leaderboard-data";
 
 // The index weighs about 1 MB and a sleeping Space takes a while to answer.
 const FETCH_TIMEOUT_MS = 15_000;

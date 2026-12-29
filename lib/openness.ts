@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { EMPTY_OPENNESS, OPENNESS_SOURCE_URL, parseOpenness, type OpennessData } from "./openness-data";
-export type { OpennessData, OpennessRow } from "./openness-data";
+export type { OpennessData } from "./openness-data";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 21_600; // 6h
