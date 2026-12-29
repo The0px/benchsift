@@ -67,6 +67,7 @@ Before editing files for a substantial task:
 | Computer use on the home page (Cua Driver Bench, cua-speedrun) | `lib/computer-use-ranking.ts` (scores per model family, joined when the page is built, never an evaluation key) |
 | Benchmark pages | `lib/<benchmark>-data.ts`, `lib/<benchmark>.ts`, `components/<benchmark>/`, `src/routes/benchmarks/` (see "Benchmark pages") |
 | Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, AA Progress Index, AA arenas, DAIS-2, Vals AI, Open TTS, OSWorld 2.0, cua-speedrun) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source |
+| View state a benchmark page keeps in its address (search, filters, sort, chart axis) | `lib/view-search.ts` (shared readers), a `parse<Benchmark>Search` per page, `components/use-url-query.ts`, `components/sort-select.tsx` (the sort under `lg`) |
 | Analysis that opens a model page | `lib/model-analysis.ts`, `components/model-detail/model-analysis.tsx` |
 | Official examples (model page, `/examples` gallery, row badge) | `lib/model-examples.ts` (curated list pinned to commits, client-safe), `components/model-detail/model-examples.tsx`, `components/examples/`, `src/routes/examples.tsx` |
 | Example tasks of the computer-use benchmarks | `lib/computer-use-examples.ts` (curated list pinned to commits, client-safe), `components/computer-use-examples.tsx` |
@@ -97,7 +98,9 @@ same strict settings through `tsconfig.tests.json`.
   - Models.dev fills missing specifications and can add models; it supplies no
     benchmark, speed, or pricing field.
   - Hugging Face provides official repository metadata and evidence about open
-    weights.
+    weights. A repository is official when its organisation is listed for the
+    creator in `lib/huggingface.ts`, or bears the creator's slug and Hugging
+    Face marks it verified (`huggingface_org_verified`, shown as a check).
   - Epoch AI owns the FrontierMath keys (`frontiermath_tiers_1_3`,
     `frontiermath_tier_4`) and the `epoch_*` keys of its other own runs
     (`EPOCH_RUN_FILES` in `lib/frontiermath-data.ts`); it supplies no other
@@ -149,8 +152,12 @@ same strict settings through `tsconfig.tests.json`.
 - Keep the source-count and partial-build protections in `lib/api.ts`: an
   incomplete refresh must never replace a healthy catalogue.
 - Validate and encode external slugs and ids before using them as keys, paths,
-  or URLs. Idempotent upstream requests use bounded retries and timeouts
-  (`lib/fetch-with-retry.ts`).
+  or URLs (`lib/upstream-ids.ts`); read a table keyed by an upstream value
+  through `own` (`lib/own.ts`). Idempotent upstream requests use bounded
+  retries, timeouts, a byte limit on the body and redirects kept on the
+  source's own site (`lib/fetch-with-retry.ts`). A parser of an external page
+  reads it in one pass (`lib/html-elements.ts`), never with a lazy regular
+  expression over the whole document.
 
 ## Benchmark pages
 
@@ -193,6 +200,8 @@ the source does not publish.
 
 ## Server and public boundaries
 
+- A visitor's request never reads an Artificial Analysis page: capabilities
+  come from what the scheduled refresh read.
 - Route loaders call server functions in `lib/server-fns.ts`. Node APIs,
   filesystem access, secrets, and upstream requests stay on the server.
 - Keep the `@tanstack/react-start/server-only` guard on dedicated server
@@ -202,7 +211,8 @@ the source does not publish.
 - Initial SSR and the first client render must have the same structure. Read
   browser globals after hydration, or inside effects and event handlers.
 - `/api/cron/refresh` and `/api/cron/status` require
-  `Authorization: Bearer <CRON_SECRET>`. `/health` is public liveness with a
+  `Authorization: Bearer <CRON_SECRET>`, checked by `lib/cron-auth.ts`, which
+  also holds back wrong tokens that came through the proxy. `/health` is public liveness with a
   sanitized catalogue status: degraded data alone must not fail the HTTP check.
 
 ## Product behavior
@@ -241,8 +251,8 @@ quick on any machine. The data carries the colour; the interface does not.
 - Use `components/link.tsx` for internal links unless the Router API needs its
   own.
 - Icons come from `components/icons.tsx` only: Phosphor (duotone for objects,
-  regular for gestures), and the site's own drawn icons for navigation, tabs and
-  rankings, on the same 24 grid, stroke and tone.
+  regular for gestures), and the site's own drawn icons for navigation, tabs,
+  rankings, the record player and the verified seal, on the same 24 grid, stroke and tone.
   Select Phosphor artwork in `scripts/icon-paths.ts` and run `bun run icons`
   to regenerate `components/phosphor-paths.ts`. Never edit those paths by hand.
 - Figures that compare are drawn: `components/metric-bars.tsx` (bars sorted

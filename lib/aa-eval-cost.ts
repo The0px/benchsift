@@ -17,7 +17,7 @@ function count(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
 }
 
-export interface AaEvalPerTask {
+interface AaEvalPerTask {
   /** Answer plus reasoning tokens per task. */
   output_tokens: number | null;
   cost_usd: number | null;

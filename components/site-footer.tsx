@@ -24,7 +24,7 @@ export function SiteFooter() {
           <a href="https://github.com/The0px/benchsift" target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href="https://github.com/The0px" target="_blank" rel="noopener noreferrer">© The0px</a>
           <a href="https://nxtaigen.com/">NxtAIGen</a>
-          <a href="https://github.com/The0px/benchsift/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+          <a href="https://github.com/The0px/benchsift/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">{t.footer.license}</a>
         </nav>
       </div>
     </footer>

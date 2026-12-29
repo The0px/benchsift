@@ -15,12 +15,12 @@ import {
   type AndroidBenchRow,
   type AndroidBenchSearch,
 } from "@/lib/android-bench-data";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { formatMoney, formatNumber, labelColon } from "@/lib/format";
 import { useI18n, type Translations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey } from "@/lib/provider-map";
 
-export type AndroidBenchPageData = AndroidBenchData & { catalog: Record<string, CatalogRunInfo> };
+type AndroidBenchPageData = AndroidBenchData & { catalog: Record<string, CatalogRunInfo> };
 
 type Lang = "en" | "fr";
 type Copy = Translations["androidBench"];
@@ -46,7 +46,7 @@ export function AndroidBenchView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.androidBench;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const view = search.view === "v1" ? "v1" : "long_horizon";
   const sort = search.sort ?? "score";
   const openWeights = search.open === true;

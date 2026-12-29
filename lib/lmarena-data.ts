@@ -1,15 +1,5 @@
 import { formatNumber } from "./format";
-import {
-  barWithinBoard,
-  finite,
-  isoDate,
-  record,
-  text,
-  uniqueRows,
-  type Board,
-  type BoardRow,
-  type LeaderboardSpec,
-} from "./leaderboard-data";
+import { byRank, barWithinBoard, finite, isoDate, record, text, uniqueRows, type Board, type BoardRow, type LeaderboardSpec } from "./leaderboard-data";
 
 /*
  * Arena (LMArena) publishes its leaderboards as a Hugging Face dataset, one
@@ -98,7 +88,7 @@ export function parseLmArenaBoard(id: string, pages: readonly unknown[]): Board 
     }
   }
   if (!rows.length) return null;
-  return { id, rows: uniqueRows(rows).sort((a, b) => a.rank - b.rank), updated_at: updated };
+  return { id, rows: uniqueRows(rows).sort(byRank), updated_at: updated };
 }
 
 export const LMARENA_SPEC: LeaderboardSpec = {

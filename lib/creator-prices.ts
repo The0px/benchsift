@@ -22,7 +22,7 @@ interface CreatorPrice {
 const ANTHROPIC_PRICING = "https://platform.claude.com/docs/en/about-claude/pricing";
 const OPENAI_PRICING = "https://developers.openai.com/api/docs/pricing";
 
-export const CREATOR_PRICES: readonly CreatorPrice[] = [
+const CREATOR_PRICES: readonly CreatorPrice[] = [
   { slugs: ["claude-mythos-preview"], input: 25, output: 125, source: "https://www.anthropic.com/glasswing" },
   { slugs: ["claude-mythos-5"], input: 10, output: 50, cacheHit: 1, cacheWrite: 12.5, source: ANTHROPIC_PRICING },
   { slugs: ["claude-mythos-5-1"], input: 10, output: 50, cacheHit: 0.25, cacheWrite: 12.5, source: ANTHROPIC_PRICING },

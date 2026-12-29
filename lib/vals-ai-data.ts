@@ -1,7 +1,8 @@
 import type { ReasoningEffort } from "./model-reasoning";
 import { formatDuration, formatPercent } from "./format";
 import { cellText } from "./html-text";
-import { finite, isoDate, record, text, type Board, type BoardRow, type Json, type LeaderboardData, type LeaderboardSpec } from "./leaderboard-data";
+import { byRank, finite, isoDate, record, text, type Board, type BoardRow, type Json, type LeaderboardData, type LeaderboardSpec } from "./leaderboard-data";
+import { htmlElements } from "./html-elements";
 
 /*
  * Vals AI's four indexes, read from their public pages. The page renders the
@@ -113,11 +114,13 @@ function sectorScores(html: string): Map<string, Record<string, number | null>> 
  * figures; a row needs both. `detail` is the JSON file of the page, null when
  * it could not be read: the ranking then stands without components or efforts.
  */
+const MAX_ROW_LENGTH = 50_000;
+
 export function parseValsAiIndex(board: ValsAiBoard, html: string, detail: unknown): Board | null {
   const view = record(islandProps(html, "ScatterGraph")?.benchmarkView);
   const metadata = record(view?.metadata);
   const overall = record(record(view?.tasks)?.overall);
-  const table = html.match(/<table aria-labelledby="benchmark-leaderboard-title">[\s\S]*?<\/table>/)?.[0];
+  const table = htmlElements(html, "table", 50).find(({ attributes }) => attributes === ' aria-labelledby="benchmark-leaderboard-title"')?.inner;
   const name = text(metadata?.benchmark);
   if (!overall || !table || !name) return null;
   const figures = new Map(Object.entries(overall).map(([key, value]) => [key.replaceAll("/", "_"), { key, run: record(value) }]));
@@ -125,7 +128,8 @@ export function parseValsAiIndex(board: ValsAiBoard, html: string, detail: unkno
   const sectors = board.id === "index" ? sectorScores(html) : null;
 
   const seen = new Set<string>();
-  const rows = [...table.matchAll(/<tr\b[\s\S]*?<\/tr>/g)].flatMap(([tr]): BoardRow[] => {
+  const rows = htmlElements(table, "tr").flatMap(({ inner: tr }): BoardRow[] => {
+    if (tr.length > MAX_ROW_LENGTH) return [];
     const rank = Number(tr.match(/<td\b[^>]*>\s*(\d{1,4})\s*<\/td>/)?.[1]);
     const link = tr.match(/<a\b[^>]*href="\/models\/([^"]+)"[^>]*>([\s\S]*?)<\/a>/);
     const slug = link?.[1];
@@ -157,7 +161,7 @@ export function parseValsAiIndex(board: ValsAiBoard, html: string, detail: unkno
   });
   const version = text(metadata?.version);
   return rows.length
-    ? { id: board.id, title: version ? `${name} v${version}` : name, rows: rows.sort((a, b) => a.rank - b.rank), updated_at: isoDate(metadata?.updated) }
+    ? { id: board.id, title: version ? `${name} v${version}` : name, rows: rows.sort(byRank), updated_at: isoDate(metadata?.updated) }
     : null;
 }
 

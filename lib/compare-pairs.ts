@@ -8,11 +8,11 @@ import type { LLMModel } from "@/lib/api";
 import { getIndexableCatalogModels } from "@/lib/model-catalog";
 
 /** Models whose pairs are indexed: 12 models make 66 pages per language. */
-export const POPULAR_PAIR_MODELS = 12;
+const POPULAR_PAIR_MODELS = 12;
 
 const SEPARATOR = "-vs-";
 
-export function comparePairSlug(a: string, b: string): string {
+function comparePairSlug(a: string, b: string): string {
   return `${a}${SEPARATOR}${b}`;
 }
 

@@ -1,3 +1,4 @@
+import { own } from "./own";
 /**
  * Mapping des slugs créateurs renvoyés par Artificial Analysis
  * vers les clés des logos fournisseurs locaux.
@@ -10,14 +11,10 @@ const CREATOR_TO_PROVIDER: Record<string, string> = {
   google: "google",
   meta: "meta",
   mistral: "mistral",
-  mistralai: "mistral",
   cohere: "cohere",
   deepseek: "deepseek",
   nvidia: "nvidia",
   xai: "xai",
-  "x-ai": "xai",
-  spacexai: "xai",
-  spacexsi: "xai",
   perplexity: "perplexity",
 
   // Cloud / infra
@@ -32,33 +29,22 @@ const CREATOR_TO_PROVIDER: Record<string, string> = {
   alibaba: "alibaba",
   "alibaba-ath": "alibaba", // Alibaba Advanced Technology Hub
   zai: "zai",             // Z.AI (GLM) → ZAI.Avatar via ModelProviderIcon
-  "z-ai": "zai",
-  zhipu: "zhipu",
   baidu: "baidu",
-  bytedance_seed: "bytedance", // ByteDance Seed team
-  "bytedance-seed": "bytedance",
   bytedance: "bytedance",
   minimax: "minimax",
-  kimi: "moonshot",            // Kimi = Moonshot AI
-  moonshot: "moonshot",
   moonshotai: "moonshot",      // AA uses "moonshotai" for Kimi rows / AA utilise "moonshotai"
   stepfun: "stepfun",
   xiaomi: "xiaomimimo",        // Xiaomi MiMo
-  "ai21-labs": "ai21",
   ai21: "ai21",
 
   // Others with icons
-  "nous-research": "nousresearch",
   nousresearch: "nousresearch",
   "tii-uae": "tii",            // Technology Innovation Institute UAE
   tii: "tii",
   upstage: "upstage",
   longcat: "longcat",
   lg: "lg",
-  "lg-ai-research": "lg",
   voyage: "voyage",
-  voyageai: "voyage",
-  "voyage-ai": "voyage",
   groq: "groq",
   "microsoft-ai": "microsoft",
 
@@ -67,7 +53,6 @@ const CREATOR_TO_PROVIDER: Record<string, string> = {
   "aion-labs": "aionlabs",
   aion: "aionlabs",
   arcee: "arcee",
-  "arcee-ai": "arcee",
   baai: "baai",
   "black-forest-labs": "bfl",
   bria: "briaai",
@@ -84,7 +69,6 @@ const CREATOR_TO_PROVIDER: Record<string, string> = {
   lightricks: "lightricks",
   liquid: "liquidai",
   "luma-labs": "luma",
-  "meta-llama": "meta",
   midjourney: "midjourney",
   morph: "morph",
   "pika-art": "pika",
@@ -167,8 +151,6 @@ const LONGCAT_PROVIDER_OVERRIDE: ModelProviderOverride = {
 const MODEL_PROVIDER_OVERRIDE_BY_CREATOR: Readonly<Record<string, ModelProviderOverride>> = {
   alibaba: QWEN_PROVIDER_OVERRIDE,
   qwen: QWEN_PROVIDER_OVERRIDE,
-  kimi: KIMI_PROVIDER_OVERRIDE,
-  moonshot: KIMI_PROVIDER_OVERRIDE,
   moonshotai: KIMI_PROVIDER_OVERRIDE,
   meituan: LONGCAT_PROVIDER_OVERRIDE,
 };
@@ -195,7 +177,7 @@ const CREATOR_FROM_MODEL_PREFIXES: readonly CreatorPrefixRule[] = [
 
 export function getCanonicalCreatorSlug(creatorSlug: string): string {
   const slug = creatorSlug.trim().toLowerCase();
-  return CREATOR_CANONICAL_SLUG[slug] ?? slug;
+  return own(CREATOR_CANONICAL_SLUG, slug) ?? slug;
 }
 
 /**
@@ -228,7 +210,7 @@ export function creatorProfileHref(creatorSlug: string | null | undefined): stri
 
 export function getProviderKey(creatorSlug: string): string {
   const slug = getCanonicalCreatorSlug(creatorSlug);
-  return CREATOR_TO_PROVIDER[slug] ?? slug;
+  return own(CREATOR_TO_PROVIDER, slug) ?? slug;
 }
 
 /**
@@ -241,7 +223,7 @@ export function getProviderKey(creatorSlug: string): string {
 export function getModelProviderKey(modelSlug: string, creatorSlug: string): string {
   const slug = modelSlug.toLowerCase();
   const creator = getCanonicalCreatorSlug(creatorSlug);
-  const override = MODEL_PROVIDER_OVERRIDE_BY_CREATOR[creator];
+  const override = own(MODEL_PROVIDER_OVERRIDE_BY_CREATOR, creator);
   return override?.modelSlugPattern.test(slug)
     ? override.provider
     : getProviderKey(creator);
@@ -307,24 +289,17 @@ const CREATOR_DISPLAY_NAME: Record<string, string> = {
   ai21: "AI21 Labs", arcee: "Arcee AI", meta: "Meta", mistral: "Mistral", bytedance: "ByteDance",
   nousresearch: "Nous Research", "swiss-ai-initiative": "Swiss AI Initiative", "thinking-machines": "Thinking Machines",
 
-  kimi: "Moonshot AI",
-  moonshot: "Moonshot AI",
   moonshotai: "Moonshot AI",
-  "bytedance-seed": "ByteDance",
-  bytedance_seed: "ByteDance",
   zai: "Z.AI",
-  zhipu: "Z.AI",
   "google-deepmind": "Google DeepMind",
-  "ai21-labs": "AI21 Labs",
   "tii-uae": "TII",
-  "nous-research": "Nous Research",
   "reka-ai": "Reka AI",
   voyage: "Voyage AI",
 };
 
 /** Returns the canonical display name for a creator, falling back to the API name. */
 export function getCreatorDisplayName(slug: string, apiName: string): string {
-  return CREATOR_DISPLAY_NAME[getCanonicalCreatorSlug(slug)] ?? apiName;
+  return own(CREATOR_DISPLAY_NAME, getCanonicalCreatorSlug(slug)) ?? apiName;
 }
 
 /**

@@ -16,7 +16,6 @@ const sides = [{ value: "a", label: "A" }, { value: "b", label: "B" }] as const;
 type RecordOptions = {
   initialSide?: Side;
   cueSeconds?: number;
-  onSideChange?: (side: Side) => void;
 };
 
 const RecordContext = createContext<{
@@ -35,7 +34,7 @@ export function useRecordPlayback() {
 }
 
 /** Mount the audio above the router outlet. Only the controls belong to a page. */
-export function TurntableProvider({ children, initialSide = "a", cueSeconds, onSideChange }: RecordOptions & { children: ReactNode }) {
+export function TurntableProvider({ children, initialSide = "a", cueSeconds }: RecordOptions & { children: ReactNode }) {
   const audio = useRef<HTMLAudioElement>(null);
   const sidebar = useRef<MascotHandle>(null);
   const [player, setPlayer] = useState<ReturnType<typeof startTurntable> | null>(null);
@@ -73,9 +72,8 @@ export function TurntableProvider({ children, initialSide = "a", cueSeconds, onS
       if (!player || side === next) return;
       player.choose(next);
       setSide(next);
-      onSideChange?.(next);
     },
-  }), [player, state, side, heard, explored, onSideChange]);
+  }), [player, state, side, heard, explored]);
 
   return (
     <RecordContext value={value}>

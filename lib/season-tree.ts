@@ -7,7 +7,7 @@
 export const GIFT_EVENT = "benchsift:gift";
 /** Demande un passage du traîneau tout de suite (clic sur le sapin). */
 export const SLEIGH_EVENT = "benchsift:sleigh";
-export const TREE_HEIGHT = 104;
+const TREE_HEIGHT = 104;
 const MAX_GIFTS = 5;
 
 /** Les étages, du bas vers le haut : hauteur du bord, demi-largeur, hauteur de la pointe. */
@@ -34,7 +34,7 @@ const BULBS = TIERS.flatMap(({ edge, half }, tier) => {
   });
 });
 
-export interface Tree {
+interface Tree {
   /** Avance d'un pas ; vrai tant qu'un geste ou un cadeau est en train de jouer. */
   step: (dt: number) => boolean;
   draw: (ink: CanvasRenderingContext2D, x: number, ground: number, wind: number, dark: boolean) => void;

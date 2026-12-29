@@ -9,7 +9,7 @@ import type { FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
 import { parseRoboticsSearch, type RoboticsData, type RoboticsRow, type RoboticsSearch } from "@/lib/aa-robotics-data";
 import { roboticsTaskText } from "@/lib/aa-robotics-fr";
 import { RoboticsVideos } from "@/components/robotics/robotics-videos";
-import { formatDuration, formatMoney, formatMoneyCompact, formatNumber } from "@/lib/format";
+import { formatDuration, formatMoney, formatMoneyCompact, formatNumber, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelProviderKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
@@ -45,7 +45,7 @@ export function RoboticsView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.robotics;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const [xAxis, setXAxis] = useState<XAxis>("cost");
   const [scale, setScale] = useState<ChartScale>("linear");
   const update = (patch: Partial<RoboticsSearch>) => onSearchChange(parseRoboticsSearch({ ...search, ...patch }));
@@ -280,7 +280,7 @@ export function RoboticsView({
 function TaskScore({ value }: { value: number | null }) {
   const { t, lang } = useI18n();
   if (value === null) {
-    return <td className="px-3 py-3 text-right text-muted-foreground"><span aria-label={t.robotics.noAttempt}>—</span></td>;
+    return <td className="px-3 py-3 text-right text-muted-foreground"><span aria-hidden="true">—</span><span className="sr-only">{t.robotics.noAttempt}</span></td>;
   }
   return (
     <td className={cn("px-3 py-3 text-right tabular-nums", value === 100 ? "font-semibold" : value === 0 ? "text-muted-foreground" : undefined)}>

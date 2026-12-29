@@ -18,13 +18,13 @@ import {
   type CursorBenchRow,
   type CursorBenchSearch,
 } from "@/lib/cursorbench-data";
-import { formatMoney, formatMoneyCompact, formatNumber, formatPercent } from "@/lib/format";
+import { formatMoney, formatMoneyCompact, formatNumber, formatPercent, labelColon } from "@/lib/format";
 import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
 
-export type CursorBenchPageData = CursorBenchData & { catalog: Record<string, CatalogRunInfo> };
+type CursorBenchPageData = CursorBenchData & { catalog: Record<string, CatalogRunInfo> };
 
 const AXIS_VALUE: Record<CursorBenchAxis, (row: CursorBenchRow) => number | null> = {
   cost: (row) => row.cost_per_task_usd,
@@ -52,7 +52,7 @@ export function CursorBenchView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.cursorBench;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const sort = search.sort ?? "score";
   const axis: CursorBenchAxis = search.x ?? "cost";
   const allRows = data.rows;
@@ -116,7 +116,7 @@ export function CursorBenchView({
   if (allRows.length === 0) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader centered logo="cursor" title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader logo="cursor" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -131,7 +131,7 @@ export function CursorBenchView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader centered logo="cursor" title={version} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo="cursor" title={version} description={copy.description} source={source} summary={summary} />
 
       <div className="relative">
         <StatTiles

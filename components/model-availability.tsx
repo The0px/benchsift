@@ -12,7 +12,7 @@ import type { LLMModel } from "@/lib/model-types";
 import { cn } from "@/lib/utils";
 
 /** The checkered pattern Artificial Analysis uses for models that are not publicly available. */
-export function CheckeredMark({ className = "size-3" }: { className?: string }) {
+function CheckeredMark({ className = "size-3" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
@@ -69,14 +69,10 @@ export function AccessRestrictionBadge({
 
 export function ModelAvailabilityBadge({
   model,
-  compact,
-  className,
 }: {
   model: Pick<LLMModel, "availability_status" | "cyber_index_result">;
-  compact?: boolean;
-  className?: string;
 }) {
-  return <AccessRestrictionBadge restriction={modelAccessRestriction(model)} compact={compact} className={className} />;
+  return <AccessRestrictionBadge restriction={modelAccessRestriction(model)} />;
 }
 
 export function ModelAvailabilityNotice({

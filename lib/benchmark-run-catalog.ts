@@ -9,7 +9,7 @@ import { collapsedFamilyModel, describeReasoningVariant, getModelReasoningFamily
  * configuration (FrontierMath, CursorBench).
  */
 
-export interface CatalogRunMatch {
+interface CatalogRunMatch {
   model: LLMModel;
   /** True when the catalogue lists the configuration the source ran, not only the model. */
   exact: boolean;
@@ -128,7 +128,7 @@ function looseSlug(slug: string): string {
  * link to the model's page and says nothing of the configuration, so no score
  * ever follows it. A loose spelling two catalogue models share names neither.
  */
-export function matchCatalogFamily(
+function matchCatalogFamily(
   models: LLMModel[],
   bySlug: ReadonlyMap<string, LLMModel>,
   candidates: readonly string[],

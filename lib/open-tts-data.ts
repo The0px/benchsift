@@ -15,7 +15,7 @@ import { record, type Board, type BoardRow, type Json, type LeaderboardSpec } fr
 export const OPEN_TTS_SOURCE_URL = "https://huggingface.co/spaces/hf-audio/open_tts_leaderboard";
 
 export const OPEN_TTS_VOICES = ["fixed", "cloning"] as const;
-export type OpenTtsVoice = (typeof OPEN_TTS_VOICES)[number];
+type OpenTtsVoice = (typeof OPEN_TTS_VOICES)[number];
 const STREAMING = "streaming";
 export const OPEN_TTS_HARDWARE = ["A100", "H200", "CPU"] as const;
 
@@ -48,19 +48,42 @@ function outputValue(output: unknown): unknown {
  * the call failed or never completed. Python writes a missing number as a bare
  * NaN, which JSON does not have: outside a string it reads as null.
  */
+const isWordChar = (char: string | undefined) => char !== undefined && /\w/.test(char);
+
+/** A bare NaN outside a string becomes null, in one pass over the text. */
+function nanAsNull(json: string): string {
+  let out = "";
+  let from = 0;
+  let inString = false;
+  for (let i = 0; i < json.length; i++) {
+    const char = json[i];
+    if (inString) {
+      if (char === "\\") i++;
+      else if (char === '"') inString = false;
+    } else if (char === '"') {
+      inString = true;
+    } else if (char === "N" && json.startsWith("NaN", i) && !isWordChar(json[i - 1]) && !isWordChar(json[i + 3])) {
+      out += `${json.slice(from, i)}null`;
+      from = i + 3;
+      i += 2;
+    }
+  }
+  return out + json.slice(from);
+}
+
 export function parseGradioEvents(stream: string): unknown[] | null {
   const event = stream.replace(/\r\n/g, "\n").split("\n\n").find((block) => /^event: complete$/m.test(block));
   const data = event?.split("\n").find((line) => line.startsWith("data: "))?.slice(6);
   if (!data) return null;
   try {
-    const outputs: unknown = JSON.parse(data.replace(/"(?:[^"\\]|\\.)*"|\bNaN\b/g, (token) => (token === "NaN" ? "null" : token)));
+    const outputs: unknown = JSON.parse(nanAsNull(data));
     return Array.isArray(outputs) ? outputs : null;
   } catch {
     return null;
   }
 }
 
-export interface OpenTtsConfig {
+interface OpenTtsConfig {
   /** Day of the version the Space serves, e.g. "2026-12-23". */
   updated_on: string | null;
   /** The languages one can tick, flag included: what a call sends back. */
@@ -98,7 +121,7 @@ export function parseOpenTtsConfig(config: unknown): OpenTtsConfig {
 /** The models the source's footnotes say ran on a processor, whose speed compares with no graphics card's. */
 function processorModels(outputs: readonly unknown[]): Set<string> {
   const notes = outputs.map(outputValue).filter((value): value is string => typeof value === "string" && /^[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(value));
-  return new Set(notes.flatMap((value) => value.split(/\n{2,}/)).flatMap((note) => {
+  return new Set(notes.flatMap((value) => value.split(/\n{2,}/)).filter((note) => note.length <= 600).flatMap((note) => {
     const read = note.trim().match(/^[⁰¹²³⁴⁵⁶⁷⁸⁹]+\s+(\S+\/\S+(?: \([^()]+\))?)\s+—\s+([\s\S]+)$/);
     return read && /\bCPU\b/.test(read[2]) ? [read[1]] : [];
   }));

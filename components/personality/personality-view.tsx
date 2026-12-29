@@ -17,7 +17,7 @@ import {
 } from "@/lib/aa-personality-data";
 import { personalityIndexText, personalityTraitText } from "@/lib/aa-personality-fr";
 import type { FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
 
@@ -110,7 +110,7 @@ export function PersonalityView({
             {traitText.definition && <p className="mt-1 max-w-2xl text-sm leading-6">{traitText.definition}</p>}
             {indexText && (
               <p className="mt-2 max-w-2xl text-xs leading-5 text-muted-foreground">
-                {copy.indexLabel}{lang === "fr" ? " : " : ": "}
+                {copy.indexLabel}{labelColon(lang)}
                 <span className="font-medium text-foreground">{indexText.label}</span>
                 {indexText.description && ` · ${indexText.description}`}
               </p>

@@ -20,7 +20,6 @@ export function BenchmarkHeader({
   source,
   children,
   summary,
-  centered = false,
 }: {
   /** Official logo of the organisation that runs the benchmark. */
   logo: BenchmarkLogoKey;
@@ -31,11 +30,7 @@ export function BenchmarkHeader({
   children?: ReactNode;
   /** Data-generated summary shown under the description. */
   summary?: ReactNode;
-  /** Title block centred on the page, for a source whose own page is laid out that way. */
-  centered?: boolean;
 }) {
-  // Every benchmark page shares one layout; `centered` is accepted and ignored.
-  void centered;
   return (
     // Une seule carte d'en-tête : identité et source en haut, ce que dit le classement dessous.
     <header className="surface min-w-0 flex-1 overflow-hidden">
@@ -157,7 +152,7 @@ export function BenchmarkDisclosure({ title, children }: { title: string; childr
         {title}
         <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
       </summary>
-      <div className="disclosure-content border-t px-4 py-3 text-xs leading-5 text-muted-foreground">{children}</div>
+      <div className="border-t px-4 py-3 text-xs leading-5 text-muted-foreground">{children}</div>
     </details>
   );
 }

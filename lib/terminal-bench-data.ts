@@ -1,6 +1,6 @@
 import { parseFlightRecords } from "./aa-flight";
 import { formatPercent, formatTokens } from "./format";
-import { BOARD_ID_PATTERN, finite, isoDate, record, text, uniqueRows, type Board, type BoardRow, type LeaderboardSpec } from "./leaderboard-data";
+import { byRank, BOARD_ID_PATTERN, finite, isoDate, record, text, uniqueRows, type Board, type BoardRow, type LeaderboardSpec } from "./leaderboard-data";
 
 /*
  * Terminal-Bench (Stanford, Harbor, Laude Institute) sends the leaderboard of
@@ -48,7 +48,7 @@ export function parseTerminalBench(payload: string): Board[] {
         url: null,
       }];
     });
-    if (rows.length) return [{ id, title, rows: uniqueRows(rows).sort((a, b) => a.rank - b.rank), updated_at: isoDate(leaderboard.updated_at) }];
+    if (rows.length) return [{ id, title, rows: uniqueRows(rows).sort(byRank), updated_at: isoDate(leaderboard.updated_at) }];
   }
   return [];
 }

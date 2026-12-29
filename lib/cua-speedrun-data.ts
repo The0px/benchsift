@@ -19,7 +19,12 @@ export const CUA_SPEEDRUN_BOARDS = [
 export type CuaSpeedrunBoard = (typeof CUA_SPEEDRUN_BOARDS)[number];
 
 /** Une variante à l'écran accéléré : la source la montre, mais classe en mode normal. */
-export const FAST_IO = "Fast I/O";
+const FAST_IO = "Fast I/O";
+
+/** Whether a row is a Fast I/O run: its note opens with the variant, and a setting may follow it. */
+export function isFastIo(row: { note: string | null }): boolean {
+  return row.note === FAST_IO || row.note?.startsWith(`${FAST_IO} · `) === true;
+}
 
 const EFFORTS: ReadonlySet<string> = new Set<ReasoningEffort>(["minimal", "low", "medium", "high", "xhigh", "max"]);
 
@@ -28,8 +33,12 @@ const positive = (value: unknown) => {
   return figure !== null && figure > 0 ? figure : null;
 };
 
+const RESULTS_OPEN = '<script type="application/json" data-results-data>';
+
 export function parseCuaSpeedrun(board: CuaSpeedrunBoard, html: string): Board | null {
-  const json = html.match(/<script type="application\/json" data-results-data>([\s\S]*?)<\/script>/)?.[1];
+  const start = html.indexOf(RESULTS_OPEN);
+  const end = start < 0 ? -1 : html.indexOf("</script>", start + RESULTS_OPEN.length);
+  const json = end < 0 ? undefined : html.slice(start + RESULTS_OPEN.length, end);
   let entries: unknown;
   try {
     entries = json ? JSON.parse(json) : null;
@@ -59,7 +68,12 @@ export function parseCuaSpeedrun(board: CuaSpeedrunBoard, html: string): Board |
       url: null,
     }];
   });
-  return rows.length ? { id: board.id, rows: rankByScore(uniqueRows(rows)), updated_at: null } : null;
+  if (!rows.length) return null;
+  const unique = uniqueRows(rows);
+  // La source classe en mode normal : une ligne Fast I/O garde sa place par score, sans rang.
+  const ranks = new Map(rankByScore(unique.filter((row) => !isFastIo(row))).map((row) => [row.id, row.rank]));
+  const ordered = [...unique].sort((a, b) => b.score - a.score).map((row) => ({ ...row, rank: ranks.get(row.id) ?? null }));
+  return { id: board.id, rows: ordered, updated_at: null };
 }
 
 export const CUA_SPEEDRUN_SPEC: LeaderboardSpec = {

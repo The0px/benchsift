@@ -7,7 +7,12 @@ export const MISSING = "—";
 
 export type DisplayLang = "fr" | "en";
 
-export function localeFor(lang: DisplayLang): string {
+/** The colon between a label and its value: French sets a space before it. */
+export function labelColon(lang: DisplayLang): string {
+  return lang === "fr" ? " : " : ": ";
+}
+
+function localeFor(lang: DisplayLang): string {
   return lang === "fr" ? "fr-BE" : "en-US";
 }
 

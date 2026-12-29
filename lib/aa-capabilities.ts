@@ -1,8 +1,9 @@
-import * as cheerio from "cheerio/slim";
+import { findAll, findOne, innerText, textContent } from "domutils";
+import { parseDocument } from "htmlparser2";
 import { aaIndexV5Scores } from "./aa-index-v5";
 import type { Evaluations } from "./model-types";
 
-export interface AAHtmlDocument {
+interface AAHtmlDocument {
   structuredSources: string[];
   visibleText: string;
   metaDescription: string | null;
@@ -21,34 +22,26 @@ function normaliseVisibleText(value: string): string {
  * visible copy. Raw HTML remains the final fallback for historical RSC shapes.
  */
 export function parseAAHtmlDocument(html: string): AAHtmlDocument {
-  const $ = cheerio.load(html);
-  const scripts = $("script")
-    .toArray()
-    .map((element) => $(element).text().trim())
-    .filter(Boolean);
-  const body = $("body").first();
-  let visibleText: string;
-  if (body.length > 0) {
-    const innerText = body.prop("innerText");
-    const preferredText =
-      typeof innerText === "string" ? normaliseVisibleText(innerText) : "";
-    visibleText = preferredText || normaliseVisibleText(body.text());
-  } else {
-    visibleText = normaliseVisibleText($.root().text());
-  }
-  const clean = (value: string): string | null => {
-    const normalised = normaliseVisibleText(value);
-    return normalised || null;
+  const document = parseDocument(html);
+  const first = (name: string) => findOne((element) => element.name === name, document.children);
+  const text = (name: string): string | null => {
+    const element = first(name);
+    return element ? normaliseVisibleText(textContent(element)) || null : null;
   };
+  const scripts = findAll((element) => element.name === "script", document.children)
+    .map((element) => textContent(element).trim())
+    .filter(Boolean);
+  const body = first("body");
+  const description = findOne((element) => element.name === "meta" && element.attribs.name === "description", document.children);
 
   return {
     structuredSources: scripts.length > 0 ? [...scripts, html] : [html],
-    visibleText,
-    metaDescription: clean(
-      $('meta[name="description"]').first().attr("content") ?? "",
-    ),
-    title: clean($("title").first().text()),
-    heading: clean($("h1").first().text()),
+    visibleText: body
+      ? normaliseVisibleText(innerText(body)) || normaliseVisibleText(textContent(body))
+      : normaliseVisibleText(textContent(document.children)),
+    metaDescription: normaliseVisibleText(description?.attribs.content ?? "") || null,
+    title: text("title"),
+    heading: text("h1"),
   };
 }
 
@@ -183,7 +176,8 @@ function extractModelName(input: AAHtmlInput, slug: string): string {
   const heading = typeof input === "string" ? null : input.heading;
   const title = typeof input === "string" ? null : input.title;
   const cleanHeading = heading
-    ?.replace(/[:\s]+Intelligence,\s*Performance\s*&\s*Price Analysis$/i, "")
+    ?.slice(0, 300)
+    .replace(/[:\s]+Intelligence,\s*Performance\s*&\s*Price Analysis$/i, "")
     .trim();
   return (
     extractJsonString(input, "model_name", "short_name") ??
@@ -487,7 +481,7 @@ const MAX_PAGE_MODEL_RECORD = 200_000;
  * walks the balanced JSON object that starts with the page slug, decoding the
  * JS-string escaping of Next.js Flight scripts when present.
  */
-export function extractPageModelRecord(
+function extractPageModelRecord(
   input: AAHtmlInput,
   slug: string,
 ): Record<string, unknown> | null {
@@ -572,9 +566,15 @@ function extractOpenness(input: AAHtmlInput): number | null {
     input,
     /\\?"openness\\?"\s*:\s*\{[\s\S]{0,800}?\\?"opennessIndex\\?"\s*:\s*([\d.-]+)/,
   );
-  return match
-    ? Number.parseFloat(match[1])
-    : extractJsonNumber(input, "openness_index", "openness_score");
+  if (!match) return extractJsonNumber(input, "openness_index", "openness_score");
+  const value = Number.parseFloat(match[1]);
+  return Number.isFinite(value) ? value : null;
+}
+
+/** The page model's own Openness Index; null when Artificial Analysis publishes none for it. */
+function recordOpenness(record: Record<string, unknown>): number | null {
+  const openness = record.openness;
+  return openness && typeof openness === "object" ? recordNumber((openness as Record<string, unknown>).opennessIndex, 100) : null;
 }
 
 function extractIntelligenceIndexTokens(input: AAHtmlInput): number | null {
@@ -650,7 +650,8 @@ export function extractAACapabilities(input: AAHtmlInput, slug?: string) {
     output_modality_speech: flag("output_modality_speech", "outputModalitySpeech"),
     output_modality_video: flag("output_modality_video", "outputModalityVideo"),
     knowledge_cutoff: extractKnowledgeCutoff(document),
-    openness_index: extractOpenness(document),
+    // Les pages embarquent une liste d'autres modèles avec leur indice : sans celui de la fiche, rien n'est emprunté.
+    openness_index: record ? recordOpenness(record) : extractOpenness(document),
     intelligence_index_tokens: extractIntelligenceIndexTokens(document),
     intelligence_index_cost_usd: extractIntelligenceIndexCost(document),
     intelligence_index_cost_per_task_usd: extractIntelligenceIndexCostPerTask(document),

@@ -26,13 +26,13 @@ interface Rocket { x: number; y: number; vx: number; vy: number; top: number; ki
 
 /** En clair, des teintes assez denses pour se voir sur l'aube. */
 const palette = () => (isDark() ? ["#ff5d73", "#ffc84a", "#59b8ff", "#b98bff", "#5cf2b0", "#ff8a3d", "#ff7ad9"] : ["#d02a4e", "#c98a08", "#1f6fd1", "#7a3fd0", "#0f8a5a", "#d9581e", "#c22e96"]);
-export const gold = () => (isDark() ? "#ffd27a" : "#b9800c");
+const gold = () => (isDark() ? "#ffd27a" : "#b9800c");
 const pick = <T,>(from: readonly T[]): T => from[Math.floor(Math.random() * from.length)];
 const MAX_STARS = 1500;
 const DRAG = 2.3;
 const FALL = 46;
 
-export interface Shells {
+interface Shells {
   launch: (kind: Shell, x: number, y: number, radius: number, from: { x: number; y: number }) => void;
   /** Quelques étincelles tirées d'un point. */
   spray: (x: number, y: number, count: number) => void;

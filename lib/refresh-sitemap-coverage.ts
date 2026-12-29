@@ -1,6 +1,18 @@
 const CORE_AA_COUNTS = ["apiModels", "mediaModels", "sitemapSlugs", "apiModelsInSitemap"] as const;
 const MIN_PRIOR_COVERAGE = 0.9;
 
+const MIN_API_SHARE = 0.5;
+
+/**
+ * Whether the AA API answered with far fewer models than the last refresh: a
+ * truncated answer, whose missing models would all be rebuilt from their pages
+ * over the rows the catalogue holds. The catalogue does not shrink by half.
+ */
+export function isTruncatedApiAnswer(apiModels: number, previous: Record<string, number> | undefined): boolean {
+  const baseline = previous?.apiModels;
+  return typeof baseline === "number" && Number.isFinite(baseline) && baseline > 0 && apiModels < baseline * MIN_API_SHARE;
+}
+
 type CoreAACounts = Record<(typeof CORE_AA_COUNTS)[number], number>;
 type Coverage = "accept" | "degraded" | "reject";
 

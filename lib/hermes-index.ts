@@ -30,14 +30,17 @@ const getHermesIndexDataCached = cached(
   { revalidate: CACHE_SECONDS, serveStale: true, label: "Hermes Index" },
 );
 
+// Le même objet à chaque échec : la mémoïsation du hub compare les instantanés par identité.
+const UNAVAILABLE: HermesIndexData = Object.freeze({ rows: [] });
+
 let retryAt = 0;
 /** Never throws: an unavailable source yields no rows, retried after 30 s. */
 export async function getHermesIndexData(): Promise<HermesIndexData> {
-  if (Date.now() < retryAt) return { rows: [] };
+  if (Date.now() < retryAt) return UNAVAILABLE;
   try {
     return await getHermesIndexDataCached();
   } catch {
     retryAt = Date.now() + 30_000;
-    return { rows: [] };
+    return UNAVAILABLE;
   }
 }

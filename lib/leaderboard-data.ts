@@ -1,3 +1,4 @@
+import { searchQuery } from "./view-search";
 import type { DisplayLang } from "./format";
 
 /*
@@ -12,8 +13,8 @@ export interface BoardRow {
   id: string;
   name: string;
   organisation: string | null;
-  /** The source's rank, or its order by score when it publishes none. */
-  rank: number;
+  /** The source's rank, or its order by score when it publishes none; null for a row the source lists without ranking it. */
+  rank: number | null;
   /** In the source's unit. */
   score: number;
   /** Confidence interval, in the unit of the score. */
@@ -44,7 +45,7 @@ export interface LeaderboardData {
 
 export const EMPTY_LEADERBOARD: LeaderboardData = { boards: [] };
 
-export type LeaderboardSort = "rank" | "cost";
+type LeaderboardSort = "rank" | "cost";
 
 export interface LeaderboardSearch {
   board?: string;
@@ -69,7 +70,6 @@ export interface LeaderboardSpec {
 export type Json = Record<string, unknown>;
 
 const MAX_NAME_LENGTH = 120;
-const MAX_QUERY_LENGTH = 80;
 export const BOARD_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 
 export function record(value: unknown): Json | null {
@@ -113,6 +113,12 @@ export function rankByScore<Row extends { score: number }>(rows: readonly Row[])
   });
 }
 
+/** Rank order; a row the source does not rank comes after those it does. */
+export function byRank(a: { rank: number | null }, b: { rank: number | null }): number {
+  if (a.rank === null || b.rank === null) return a.rank === b.rank ? 0 : a.rank === null ? 1 : -1;
+  return a.rank - b.rank;
+}
+
 /** Keeps the first row of each id: a source that repeats one would break the list's keys. */
 export function uniqueRows<Row extends { id: string }>(rows: readonly Row[]): Row[] {
   const seen = new Set<string>();
@@ -145,7 +151,7 @@ export function selectBoardRows(rows: readonly BoardRow[], options: { query: str
 
 /** URL state of a leaderboard page; default values are omitted. */
 export function parseLeaderboardSearch(raw: Record<string, unknown>): LeaderboardSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   const board = typeof raw.board === "string" && BOARD_ID_PATTERN.test(raw.board) ? raw.board : null;
   return {
     ...(board ? { board } : {}),

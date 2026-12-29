@@ -1,3 +1,4 @@
+import { compactSearch, searchChoice, searchDirection, searchQuery } from "./view-search";
 export type DeepSweVersion = "v1.1" | "v1";
 
 export const DEEPSWE_VERSIONS: Array<{
@@ -17,32 +18,13 @@ export interface DeepSweRow {
   reasoning_effort: string | null;
   config: string;
   source: string | null;
-  pass_rate: number | null;
   pass_at_1: number | null;
   pass_at_4: number | null;
-  n_passed: number | null;
-  n_attempted: number | null;
-  n_tasks_attempted: number | null;
-  n_tasks_passed_any: number | null;
-  ci_passed: number | null;
-  ci_attempted: number | null;
-  ci_half: number | null;
   ci_lo: number | null;
   ci_hi: number | null;
-  ci_method: string | null;
-  n_runs: number | null;
   mean_cost_usd: number | null;
-  median_cost_usd: number | null;
   mean_output_tokens: number | null;
-  median_output_tokens: number | null;
-  mean_input_tokens: number | null;
-  median_input_tokens: number | null;
   mean_duration_seconds: number | null;
-  median_duration_seconds: number | null;
-  mean_agent_steps: number | null;
-  median_agent_steps: number | null;
-  median_peak_context_tokens: number | null;
-  median_output_tokens_to_pass: number | null;
 }
 
 export interface DeepSweLeaderboard {
@@ -50,14 +32,15 @@ export interface DeepSweLeaderboard {
   label: string;
   scoring: string;
   generated_at: string | null;
-  latest_job: { name?: string; finished_at?: string } | null;
+  /** When the source's latest run ended. */
+  finished_at: string | null;
   n_tasks_in_set: number | null;
   scope: string | null;
   unit: string | null;
   rows: DeepSweRow[];
 }
 
-export interface DeepSweDeltaConfig {
+interface DeepSweDeltaConfig {
   config: string;
   model: string;
   reasoning_effort: string | null;
@@ -84,8 +67,9 @@ export interface DeepSweData {
   fetched_at?: string;
 }
 
-type RawDeepSweLeaderboard = Partial<Omit<DeepSweLeaderboard, "rows">> & {
+type RawDeepSweLeaderboard = Partial<Omit<DeepSweLeaderboard, "rows" | "finished_at">> & {
   rows?: unknown;
+  latest_job?: { finished_at?: unknown } | null;
 };
 
 type RawDeepSweComparison = Partial<
@@ -109,6 +93,10 @@ function fraction(value: unknown): number | null {
   return result !== null && result >= 0 && result <= 1 ? result : null;
 }
 
+function isoDate(value: unknown): string | null {
+  return typeof value === "string" && Number.isFinite(Date.parse(value)) ? value : null;
+}
+
 function str(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
@@ -116,7 +104,10 @@ function str(value: unknown): string | null {
 function normalizeRow(row: Partial<DeepSweRow>): DeepSweRow | null {
   if (!row || typeof row !== "object") return null;
   const model = str(row.model);
-  if (!model) return null;
+  const passAt1 = fraction(row.pass_at_1);
+  const passAt4 = fraction(row.pass_at_4);
+  // Une ligne sans taux de réussite n'a rien à classer.
+  if (!model || (passAt1 === null && passAt4 === null)) return null;
 
   return {
     model,
@@ -126,32 +117,13 @@ function normalizeRow(row: Partial<DeepSweRow>): DeepSweRow | null {
     reasoning_effort: str(row.reasoning_effort),
     config: str(row.config) ?? model,
     source: str(row.source),
-    pass_rate: fraction(row.pass_rate),
-    pass_at_1: fraction(row.pass_at_1),
-    pass_at_4: fraction(row.pass_at_4),
-    n_passed: nonnegative(row.n_passed),
-    n_attempted: nonnegative(row.n_attempted),
-    n_tasks_attempted: nonnegative(row.n_tasks_attempted),
-    n_tasks_passed_any: nonnegative(row.n_tasks_passed_any),
-    ci_passed: nonnegative(row.ci_passed),
-    ci_attempted: nonnegative(row.ci_attempted),
-    ci_half: fraction(row.ci_half),
+    pass_at_1: passAt1,
+    pass_at_4: passAt4,
     ci_lo: fraction(row.ci_lo),
     ci_hi: fraction(row.ci_hi),
-    ci_method: str(row.ci_method),
-    n_runs: nonnegative(row.n_runs),
     mean_cost_usd: nonnegative(row.mean_cost_usd),
-    median_cost_usd: nonnegative(row.median_cost_usd),
     mean_output_tokens: nonnegative(row.mean_output_tokens),
-    median_output_tokens: nonnegative(row.median_output_tokens),
-    mean_input_tokens: nonnegative(row.mean_input_tokens),
-    median_input_tokens: nonnegative(row.median_input_tokens),
     mean_duration_seconds: nonnegative(row.mean_duration_seconds),
-    median_duration_seconds: nonnegative(row.median_duration_seconds),
-    mean_agent_steps: nonnegative(row.mean_agent_steps),
-    median_agent_steps: nonnegative(row.median_agent_steps),
-    median_peak_context_tokens: nonnegative(row.median_peak_context_tokens),
-    median_output_tokens_to_pass: nonnegative(row.median_output_tokens_to_pass),
   };
 }
 
@@ -163,7 +135,7 @@ function emptyLeaderboard(
     label: version.label,
     scoring: version.scoring,
     generated_at: null,
-    latest_job: null,
+    finished_at: null,
     n_tasks_in_set: null,
     scope: null,
     unit: null,
@@ -185,11 +157,8 @@ export function normalizeLeaderboard(
     version: version.id,
     label: version.label,
     scoring: version.scoring,
-    generated_at: str(raw.generated_at),
-    latest_job:
-      raw.latest_job && typeof raw.latest_job === "object"
-        ? raw.latest_job
-        : null,
+    generated_at: isoDate(raw.generated_at),
+    finished_at: isoDate(raw.latest_job?.finished_at),
     n_tasks_in_set: nonnegative(raw.n_tasks_in_set),
     scope: str(raw.scope),
     unit: str(raw.unit),
@@ -253,6 +222,28 @@ export const DEEPSWE_DEFAULT_DIRECTION: Record<DeepSweSort, DeepSweSortDirection
   time: "asc",
   tokens: "asc",
 };
+
+/** Page state kept in the URL; defaults are omitted. `v` is checked against the versions the page holds. */
+export interface DeepSweSearch {
+  v?: DeepSweVersion;
+  q?: string;
+  efforts?: "all";
+  sort?: DeepSweSort;
+  dir?: DeepSweSortDirection;
+  x?: "time";
+}
+
+export function parseDeepSweSearch(raw: Record<string, unknown>): DeepSweSearch {
+  const sort = searchChoice(raw.sort, Object.keys(SORT_FIELDS) as DeepSweSort[], "score");
+  return compactSearch<DeepSweSearch>({
+    v: DEEPSWE_VERSIONS.find((version) => version.id === raw.v)?.id,
+    q: searchQuery(raw.q),
+    efforts: raw.efforts === "all" ? "all" : undefined,
+    sort,
+    dir: searchDirection(raw.dir, DEEPSWE_DEFAULT_DIRECTION[sort ?? "score"]),
+    x: raw.x === "time" ? "time" : undefined,
+  });
+}
 
 /**
  * Rows to display: optionally the best configuration of each model and

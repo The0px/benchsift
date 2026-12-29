@@ -145,7 +145,7 @@ export function CreatorProfileView({
             {(data.huggingFace?.organizations.length || otherSlugs.length > 0) && (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {data.huggingFace?.organizations.map((organization) => (
-                  <SourceLink key={organization.id} href={organization.url} label={`${t.card.huggingface} · ${organization.id}`} />
+                  <SourceLink key={organization.id} href={organization.url} label={`${t.card.huggingface} · ${organization.name ?? organization.id}`} verified={organization.verified ? t.card.huggingfaceVerified : undefined} />
                 ))}
                 {otherSlugs.length > 0 && (
                   <span className="text-xs text-muted-foreground">{t.creator.alsoListedAs(otherSlugs.join(", "))}</span>
@@ -233,7 +233,7 @@ export function CreatorProfileView({
               <ul className="mt-2 flex flex-wrap gap-2">
                 {data.huggingFace.organizations.map((organization) => (
                   <li key={organization.id}>
-                    <SourceLink href={organization.url} label={`${organization.id} · ${organization.repositories}`} />
+                    <SourceLink href={organization.url} label={`${organization.name ?? organization.id} · ${organization.repositories}`} verified={organization.verified ? t.card.huggingfaceVerified : undefined} />
                   </li>
                 ))}
               </ul>

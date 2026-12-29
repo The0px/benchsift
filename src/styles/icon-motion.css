@@ -99,6 +99,19 @@ svg[data-anim] [data-a] { transform-box: fill-box; transform-origin: center; }
     &[data-anim="shield"] [data-a="shield"] { animation: ia-brace 520ms var(--ia-spring) both; }
     &[data-anim="shield"] [data-a="check"] { animation: ia-draw 360ms var(--ia-out) 240ms both; }
 
+    /* Lecteur : lecture, pause, arrêt, volume et chant. */
+    &[data-anim="start"] [data-a="tri"] { animation: ia-start var(--ia-dur) var(--ia-spring) both; }
+    &[data-anim="pause"] [data-a="b1"] { transform-origin: bottom; animation: ia-grow-up 420ms var(--ia-spring) both; }
+    &[data-anim="pause"] [data-a="b2"] { transform-origin: bottom; animation: ia-grow-up 420ms var(--ia-spring) 70ms both; }
+    &[data-anim="stop"] [data-a="block"] { animation: ia-brace 520ms var(--ia-spring) both; }
+    &[data-anim="speaker"] [data-a="w1"] { animation: ia-draw 360ms var(--ia-out) both; }
+    &[data-anim="speaker"] [data-a="w2"] { animation: ia-draw 360ms var(--ia-out) 70ms both; }
+    &[data-anim="notes"] [data-a="notes"] { animation: ia-settle 520ms var(--ia-spring) both; }
+
+    /* Organisation vérifiée : le sceau se pose, la coche se trace. */
+    &[data-anim="seal"] [data-a="seal"] { animation: ia-brace 520ms var(--ia-spring) both; }
+    &[data-anim="seal"] [data-a="check"] { animation: ia-draw 360ms var(--ia-out) 240ms both; }
+
     /* Computer use : le pointeur parcourt l'écran, revient et clique. */
     &[data-anim="computer"] [data-a="pointer"] { transform-box: view-box; transform-origin: 9.5px 7.8px; animation: ia-point var(--ia-dur) ease-in-out both; }
     &[data-anim="computer"] [data-a="click"] { animation: ia-ripple 420ms var(--ia-out) 480ms both; }

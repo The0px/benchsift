@@ -1,3 +1,4 @@
+import { searchQuery } from "./view-search";
 import { catalogSlug } from "./catalog-slug";
 import { cellText } from "./html-text";
 
@@ -81,7 +82,7 @@ export interface OpenAsrSearch {
 }
 
 /** What a table is ordered by, once a URL's `sort` is read against its columns. */
-export type OpenAsrSort =
+type OpenAsrSort =
   | { by: "average" }
   | { by: "rtfx" }
   | { by: "entity-match" }
@@ -95,7 +96,6 @@ export const EMPTY_OPEN_ASR: OpenAsrData = {
 
 const MAX_ID_LENGTH = 140;
 const MAX_URL_LENGTH = 500;
-const MAX_QUERY_LENGTH = 80;
 const MAX_COLUMNS = 40;
 const ID_PATTERN = /^([\w.-]+\/[\w.-]+)(?: \(([^()]{1,80})\))?$/;
 const SORT_PATTERN = /^[a-z0-9][a-z0-9-]{0,47}$/;
@@ -276,7 +276,7 @@ export function selectOpenAsrRows(
 
 /** URL state of the page; default values are omitted. */
 export function parseOpenAsrSearch(raw: Record<string, unknown>): OpenAsrSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   return {
     ...(q ? { q } : {}),
     ...(raw.view === "multilingual" || raw.view === "longform" ? { view: raw.view } : {}),

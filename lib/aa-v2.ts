@@ -4,6 +4,8 @@ import {
   getCanonicalCreatorSlug,
   getCreatorDisplayName,
 } from "@/lib/provider-map";
+import { huggingFaceRepoIdFromUrl, isUpstreamModelSlug, isUpstreamName } from "./upstream-ids";
+import { own } from "./own";
 
 export const AA_LANGUAGE_MODELS_ENDPOINT = "/language/models/free";
 export const AA_LANGUAGE_MODELS_PRO_ENDPOINT = "/language/models";
@@ -119,6 +121,8 @@ function endpointForPage(endpoint: string, page: number): string {
   return `${url.pathname}${url.search}`;
 }
 
+const MAX_AA_PAGES = 500;
+
 export async function collectAAPaginatedData<T>(
   endpoint: string,
   firstPage: AAApiEnvelope<T[]>,
@@ -127,6 +131,7 @@ export async function collectAAPaginatedData<T>(
   const rows = [...firstPage.data];
   const pagination = firstPage.pagination;
   if (!pagination?.has_more) return rows;
+  if (pagination.total_pages > MAX_AA_PAGES) throw new Error("Artificial Analysis announced too many pages");
 
   if (
     !Number.isSafeInteger(pagination.page) ||
@@ -142,6 +147,7 @@ export async function collectAAPaginatedData<T>(
     if (!Array.isArray(response.data)) {
       throw new Error(`Artificial Analysis page ${page} did not return an array`);
     }
+    if (!response.data.length) break;
     rows.push(...response.data);
   }
 
@@ -200,7 +206,9 @@ function normaliseEvaluations(raw: unknown): Evaluations {
   for (const [rawKey, rawValue] of Object.entries(raw)) {
     if (rawValue !== null && optionalFiniteNumber(rawValue) === undefined) continue;
     if (LEFT_OUT_EVALUATIONS.test(rawKey) || READ_FROM_PAGE.has(rawKey)) continue;
-    const key = EVALUATION_ALIASES[rawKey] ?? CURRENT_VERSIONS[rawKey] ?? rawKey;
+    const key = own(EVALUATION_ALIASES, rawKey) ?? own(CURRENT_VERSIONS, rawKey) ?? rawKey;
+    // Deux clés de la source peuvent viser la même : une absente n'efface pas la valeur de l'autre.
+    if (rawValue === null && evaluations[key] != null) continue;
     evaluations[key] = rawValue === null ? null : finiteNumber(rawValue);
   }
 
@@ -286,11 +294,11 @@ export function normaliseAAV2LanguageModel(
   const name = optionalString(raw.name);
   const slug = optionalString(raw.slug);
   const creator = normaliseCreator(raw.model_creator);
-  if (!id || !name || !slug || !creator) return null;
+  if (!id || !isUpstreamName(name) || !isUpstreamModelSlug(slug) || !creator) return null;
 
   const performance = normalisePerformance(raw);
   const releaseDate = optionalString(raw.release_date);
-  const huggingfaceUrl = optionalString(raw.huggingface_url);
+  const huggingfaceUrl = huggingFaceRepoIdFromUrl(optionalString(raw.huggingface_url)) ? optionalString(raw.huggingface_url) : undefined;
   const openRouterApiId = optionalString(raw.openrouter_api_id);
 
   return {

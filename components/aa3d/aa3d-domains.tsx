@@ -15,12 +15,10 @@ export function Aa3dDomains({
   rows,
   domains,
   panelVotes,
-  name,
 }: {
   rows: readonly Aa3dRow[];
   domains: readonly Aa3dDomain[];
   panelVotes: number | null;
-  name: (row: Aa3dRow) => string;
 }) {
   const { t, lang } = useI18n();
   const copy = t.aa3d.domains;
@@ -77,7 +75,7 @@ export function Aa3dDomains({
             {visible.map((row) => (
               <tr key={row.slug}>
                 <th scope="row" className="sticky left-0 z-10 max-w-44 truncate bg-card px-2 py-1 text-left font-medium" title={row.name}>
-                  {name(row)}
+                  {row.name}
                 </th>
                 {domains.map((domain) => {
                   const result = row.domains[domain.id];

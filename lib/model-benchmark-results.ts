@@ -37,6 +37,8 @@ export interface BenchmarkRunRef {
   score: number | null;
   /** Configuration the source names: reasoning level, agent, harness. */
   detail: string | null;
+  /** The source's own rank, when it does not rank by the score shown; else the place by score. */
+  rank?: number | null;
 }
 
 export interface ModelBenchmarkEntry {
@@ -81,8 +83,9 @@ export function modelBenchmarkResult(
   const own = scored
     .filter((row): row is BenchmarkRunRef & { score: number; slug: string } => row.slug !== null && family.has(row.slug))
     .map((row, order) => ({ row, order }))
-    .sort((a, b) => byBest(a.row.score, b.row.score) || a.order - b.order)
-    .map(({ row }) => ({ slug: row.slug, detail: row.detail, score: row.score, rank: rankOf(row.score) }));
+    .map(({ row, order }) => ({ row, order, rank: row.rank ?? rankOf(row.score) }))
+    .sort((a, b) => a.rank - b.rank || byBest(a.row.score, b.row.score) || a.order - b.order)
+    .map(({ row, rank }) => ({ slug: row.slug, detail: row.detail, score: row.score, rank }));
   if (own.length === 0) return null;
   return { key, href: page.href, scale: page.scale, total: scored.length, entries: own.slice(0, MAX_ENTRIES), more: Math.max(0, own.length - MAX_ENTRIES) };
 }

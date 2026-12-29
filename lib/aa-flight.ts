@@ -19,6 +19,9 @@ export function parseFlightRecords(payload: string): Map<string, unknown> {
   return records;
 }
 
+// Quelques kilo-octets de références imbriquées se déplient sinon sans fin.
+const MAX_RESOLVED_NODES = 2_000_000;
+
 /**
  * Replaces `$id:path` references with the values they point to. Cycles,
  * missing records and prototype keys throw rather than produce a guess.
@@ -27,8 +30,10 @@ export function resolveFlightReferences(
   value: unknown,
   records: ReadonlyMap<string, unknown>,
 ): unknown {
+  let nodes = 0;
   function resolve(value: unknown, seen: Set<string>, depth: number): unknown {
     if (depth > 64) throw new Error("Nested Flight data");
+    if (++nodes > MAX_RESOLVED_NODES) throw new Error("Flight data too large");
     if (typeof value === "string" && /^\$[a-f0-9]+(?::|$)/.test(value)) {
       if (seen.has(value)) throw new Error("Cyclic Flight reference");
       const [id, ...path] = value.slice(1).split(":");

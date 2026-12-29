@@ -156,6 +156,9 @@ export function SeasonCorner({ className }: { className?: string }) {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  // Sans mouvement, la scène reste une image : son bouton n'aurait rien à jouer, il ne prend plus le focus.
+  const [still, setStill] = useState(false);
+  useEffect(() => setStill(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
   useEffect(() => {
     if (!active) return;
     let stop: (() => void) | undefined;
@@ -171,7 +174,7 @@ export function SeasonCorner({ className }: { className?: string }) {
   const label = active === "christmas" ? t.nav.season.campfire : t.nav.season.champagne;
   return (
     <div className={className}>
-      <button ref={button} type="button" aria-label={label} title={label} className="campfire">
+      <button ref={button} type="button" disabled={still} aria-label={still ? undefined : label} title={still ? undefined : label} className="campfire">
         <canvas key={active} ref={canvas} aria-hidden="true" />
         {active === "newyear" && <Countdown />}
       </button>

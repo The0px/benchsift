@@ -75,13 +75,18 @@ function niceStep(span: number, count: number): number {
   return (unit <= 1.5 ? 1 : unit <= 3 ? 2 : unit <= 7 ? 5 : 10) * power;
 }
 
+const MAX_TICKS = 50;
+
 function linearTicks(max: number, count: number, min = 0): { min: number; max: number; ticks: number[] } {
   if (max <= min) return min === 0 ? { min: 0, max: 1, ticks: [0, 1] } : { min: min - 1, max: min + 1, ticks: [min - 1, min, min + 1] };
   const step = niceStep(max - min, count);
   const bottom = Math.floor(min / step) * step;
   const top = Math.ceil(max / step) * step;
-  const ticks: number[] = [];
-  for (let value = bottom; value <= top + step / 2; value += step) ticks.push(Number(value.toPrecision(12)));
+  // Des valeurs à un ulp d'écart donnent un pas trop petit pour avancer : l'indice entier borne la boucle.
+  const intervals = Math.round((top - bottom) / step);
+  if (!(bottom + step > bottom) || !Number.isFinite(intervals) || intervals < 1 || intervals > MAX_TICKS)
+    return { min: min - 1, max: min + 1, ticks: [min - 1, min, min + 1] };
+  const ticks = Array.from({ length: intervals + 1 }, (_, index) => Number((bottom + index * step).toPrecision(12)));
   return { min: bottom, max: top, ticks };
 }
 
@@ -182,9 +187,6 @@ export function TradeoffChart({
   // cleared search, another axis) is drawn unless the reader removed it, and
   // the chart stays readable however many series there are.
   const [choice, setChoice] = useState<SeriesChoice>(EMPTY_CHOICE);
-  // Once the reader has picked series, a series shown again appears at once
-  // instead of waiting for its place in the opening animation.
-  const [picked, setPicked] = useState(false);
 
   const drawable = useMemo(
     () =>
@@ -289,7 +291,6 @@ export function TradeoffChart({
   }
 
   function pickSeries(ids: readonly string[], show: boolean) {
-    setPicked(true);
     setChoice((current) => {
       const added = new Set(current.added);
       const removed = new Set(current.removed);
@@ -342,6 +343,12 @@ export function TradeoffChart({
   // Labels: one per highlighted point ("series") or one per point ("points"),
   // placed around the point where they do not collide with earlier labels.
   const placed: Box[] = [];
+  // Une clé de libellé est `<série>-<point>` ; un identifiant peut en préfixer un autre, le plus long l'emporte.
+  const seriesOfKey = (key: string) =>
+    plotted.reduce<(typeof plotted)[number] | undefined>(
+      (found, entry) => (key.startsWith(`${entry.id}-`) && entry.id.length > (found?.id.length ?? -1) ? entry : found),
+      undefined,
+    );
   const labels: Array<{ key: string; box: Box; anchor: "start" | "middle" | "end"; title: string | null; tag: string | null; color: string; badge: boolean; leader: { x1: number; y1: number; x2: number; y2: number } | null }> = [];
   const pointBoxes = allPoints.map((point) => ({ x: xPos(point.x) - 5, y: yPos(point.y) - 5, width: 10, height: 10 }));
   const bounds = { left: MARGIN.left + 2, right: width - MARGIN.right, top: MARGIN.top - 8, bottom: MARGIN.top + plotHeight - 4 };
@@ -388,7 +395,7 @@ export function TradeoffChart({
     const clearOfLeaders = (box: Box) => !leaders.some((line) => crosses(line, box));
     const clearOfLines = (box: Box) => !lineSegments.some((line) => crosses(line, box));
     // A name must sit nearer its own point than any other series' point, or it reads as theirs.
-    const series = plotted.find((entry) => key.startsWith(`${entry.id}-`))?.id;
+    const series = seriesOfKey(key)?.id;
     const nearestIsOwn = (box: Box) => {
       const own = distanceTo(box, px, py);
       return !owners.some((other) => other.series !== series && distanceTo(box, other.x, other.y) + 2 < own);
@@ -536,18 +543,17 @@ export function TradeoffChart({
               </g>
             )}
 
-            {plotted.map((entry, seriesIndex) => {
+            {plotted.map((entry) => {
               const dimmed = dimmedExcept !== null && dimmedExcept !== entry.id;
               const path = entry.points.map((point, index) => `${index ? "L" : "M"}${xPos(point.x).toFixed(1)} ${yPos(point.y).toFixed(1)}`).join(" ");
               return (
-                <g key={entry.id} className="tradeoff-series" data-dimmed={dimmed || undefined} style={{ "--series-delay": `${picked ? 0 : seriesIndex * 90}ms` } as React.CSSProperties}>
+                <g key={entry.id} className="tradeoff-series" data-dimmed={dimmed || undefined}>
                   {entry.points.length > 1 && (
-                    <path d={path} pathLength={1} fill="none" stroke={entry.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" className="tradeoff-line" />
+                    <path d={path} pathLength={1} fill="none" stroke={entry.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
                   )}
-                  {entry.points.map((point, pointIndex) => {
+                  {entry.points.map((point) => {
                     const highlight = entry.highlights.find((item) => item.id === point.id);
                     const index = order.findIndex((item) => item.series === entry.id && item.point === point.id);
-                    const isActive = active?.series === entry.id && active.point === point.id;
                     const selectable = Boolean(onSelectPoint) && !highlight;
                     return (
                       <g
@@ -562,7 +568,6 @@ export function TradeoffChart({
                         aria-label={`${describe(point)}${selectable && selectHint ? `. ${selectHint}` : ""}`}
                         aria-current={highlight ? "true" : undefined}
                         className={cn("tradeoff-point outline-none", selectable && "cursor-pointer")}
-                        style={{ "--point-delay": `${(picked ? 0 : seriesIndex * 90 + 220) + pointIndex * 40}ms` } as React.CSSProperties}
                         onPointerEnter={(event) => event.pointerType === "mouse" && setActive({ series: entry.id, point: point.id })}
                         onPointerLeave={(event) => event.pointerType === "mouse" && setActive((current) => (current?.series === entry.id && current.point === point.id ? null : current))}
                         onFocus={() => {
@@ -586,7 +591,7 @@ export function TradeoffChart({
                           fill={highlight?.color ?? entry.color}
                           stroke="var(--card)"
                           strokeWidth={highlight ? 2.5 : 1.5}
-                          className={cn("tradeoff-dot", isActive && "is-active")}
+                          className="tradeoff-dot"
                         />
                       </g>
                     );
@@ -595,10 +600,10 @@ export function TradeoffChart({
               );
             })}
 
-            <g aria-hidden="true" className="tradeoff-labels">
+            <g aria-hidden="true">
               {labels.map((label) => {
                 const x = label.anchor === "middle" ? label.box.x + label.box.width / 2 : label.anchor === "start" ? label.box.x : label.box.x + label.box.width;
-                const series = plotted.find((entry) => label.key.startsWith(`${entry.id}-`));
+                const series = seriesOfKey(label.key);
                 const dimmed = dimmedExcept !== null && series && dimmedExcept !== series.id;
                 return (
                   <g key={label.key} className="transition-opacity duration-150" opacity={hiddenOwn === label.key ? 0 : dimmed ? 0.25 : 1}>
@@ -636,7 +641,7 @@ export function TradeoffChart({
           <div
             role="presentation"
             ref={tipRef}
-            className="tradeoff-tooltip pointer-events-none absolute z-10 w-max max-w-[16rem] rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
+            className="pointer-events-none absolute z-10 w-max max-w-[16rem] rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md"
             style={{ left: tooltip.left, top: tooltip.top, transform: tooltip.shift }}
           >
             <p className="font-medium leading-snug">{activePoint.name}</p>

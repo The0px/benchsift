@@ -106,7 +106,7 @@ export function extractAAAvailabilityStatus(
     : null;
 }
 
-export function isModelCurrentlyUnavailable(model: {
+function isModelCurrentlyUnavailable(model: {
   availability_status?: ModelAvailabilityStatus | null;
 }): boolean {
   return model.availability_status === "not_currently_available";

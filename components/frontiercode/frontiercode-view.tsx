@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ChevronDown } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
+import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
 import { BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
@@ -13,9 +14,11 @@ import {
   selectFrontierCodeRows,
   type FrontierCodeData,
   type FrontierCodeRow,
+  type FrontierCodeSearch,
   type FrontierCodeSort,
+  parseFrontierCodeSearch,
 } from "@/lib/frontiercode-data";
-import { formatDate, formatDuration, formatMoney, formatMoneyCompact, formatNumber, formatPercent, formatTokens } from "@/lib/format";
+import { formatDate, formatDuration, formatMoney, formatMoneyCompact, formatNumber, formatPercent, formatTokens, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
@@ -36,14 +39,20 @@ const X_VALUE: Record<XAxis, (row: FrontierCodeRow) => number | null> = {
  * searchable table. Ranks follow the full source order, so filters never
  * renumber them.
  */
-export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & { catalog: Record<string, FrontierCodeModelInfo> }; summary?: ReactNode }) {
+export function FrontierCodeView({ data, summary, search, onSearchChange }: {
+  data: FrontierCodeData & { catalog: Record<string, FrontierCodeModelInfo> };
+  summary?: ReactNode;
+  search: FrontierCodeSearch;
+  onSearchChange: (search: FrontierCodeSearch) => void;
+}) {
   const { t, lang } = useI18n();
   const copy = t.frontierCode;
-  const colon = lang === "fr" ? " : " : ": ";
-  const [query, setQuery] = useState("");
-  const [openOnly, setOpenOnly] = useState(false);
-  const [sort, setSort] = useState<FrontierCodeSort>("score");
-  const [xAxis, setXAxis] = useState<XAxis>("cost");
+  const colon = labelColon(lang);
+  const [query, setQuery] = useUrlQuery(search, onSearchChange, parseFrontierCodeSearch);
+  const update = (patch: Partial<FrontierCodeSearch>) => onSearchChange(parseFrontierCodeSearch({ ...search, ...patch }));
+  const openOnly = search.weights === "open";
+  const sort: FrontierCodeSort = search.sort ?? "score";
+  const xAxis: XAxis = search.x ?? "cost";
   // Costs span two orders of magnitude, so the log scale keeps cheap models apart.
   const [scale, setScale] = useState<ChartScale>("log");
 
@@ -135,7 +144,7 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
           <div className="flex flex-wrap gap-2">
             <SegmentedControl
               value={xAxis}
-              onChange={setXAxis}
+              onChange={(next: XAxis) => update({ x: next === "cost" ? undefined : next })}
               label={t.tradeoff.xAxis}
               size="sm"
               options={[
@@ -176,7 +185,7 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
         <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={openOnly ? "open" : "all"}
-          onChange={(value) => setOpenOnly(value === "open")}
+          onChange={(value) => update({ weights: value === "open" ? "open" : undefined })}
           label={copy.openOnly}
           options={[
             { value: "all", label: copy.allModels },
@@ -185,7 +194,7 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
         />
         <SegmentedControl
           value={sort}
-          onChange={setSort}
+          onChange={(next: FrontierCodeSort) => update({ sort: next === "release" ? "release" : undefined })}
           label={copy.sortBy}
           options={[
             { value: "score", label: copy.headers.score },
@@ -277,7 +286,7 @@ export function FrontierCodeView({ data, summary }: { data: FrontierCodeData & {
           {t.benchmarkUi.methodology}
           <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <div className="disclosure-content border-t px-4 py-3 text-xs leading-5 text-muted-foreground">
+        <div className="border-t px-4 py-3 text-xs leading-5 text-muted-foreground">
           <p>{copy.methodDescription}</p>
           <ul className="mt-3 list-disc space-y-1.5 pl-4">
             {Object.values(copy.method).map((line) => (

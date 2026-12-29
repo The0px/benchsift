@@ -6,7 +6,7 @@
  * sentence out instead of guessing.
  */
 
-export interface SummaryEntry {
+interface SummaryEntry {
   name: string;
   /** Internal page of the model, when the catalogue has one. */
   href?: string | null;
@@ -43,7 +43,7 @@ export interface RankingSummary {
   pool: number;
 }
 
-export interface SummaryOptions {
+interface SummaryOptions {
   value?: "ratio" | "cheapest";
   /**
    * Which end of the scale leads: "lower" for an error rate, "listed" when the

@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { ChevronDown } from "@/components/icons";
 import { SearchField } from "@/components/search-field";
+import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
 import { BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
@@ -12,8 +13,8 @@ import { SegmentedControl } from "@/components/segmented-control";
 import { TradeoffChart, type ChartScale, type ChartSeries } from "@/components/tradeoff-chart";
 import { Badge } from "@/components/ui/badge";
 import type { FrontierCodeModelInfo } from "@/lib/frontiercode-catalog";
-import { selectAa3dRows, type Aa3dData, type Aa3dRow, type Aa3dSort } from "@/lib/aa3d-data";
-import { formatDate, formatMoney, formatMoneyCompact, formatNumber, formatTokens } from "@/lib/format";
+import { parseAa3dSearch, selectAa3dRows, type Aa3dData, type Aa3dRow, type Aa3dSearch, type Aa3dSort } from "@/lib/aa3d-data";
+import { formatDate, formatMoney, formatMoneyCompact, formatNumber, formatTokens, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
@@ -35,14 +36,20 @@ const X_VALUE: Record<XAxis, (row: Aa3dRow) => number | null> = {
  * behavior follow the same search, then comes the task explorer. Ranks follow the full source
  * order, so filters never renumber them.
  */
-export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record<string, FrontierCodeModelInfo> }; summary?: ReactNode }) {
+export function Aa3dView({ data, summary, search, onSearchChange }: {
+  data: Aa3dData & { catalog: Record<string, FrontierCodeModelInfo> };
+  summary?: ReactNode;
+  search: Aa3dSearch;
+  onSearchChange: (search: Aa3dSearch) => void;
+}) {
   const { t, lang } = useI18n();
   const copy = t.aa3d;
-  const colon = lang === "fr" ? " : " : ": ";
-  const [query, setQuery] = useState("");
-  const [openOnly, setOpenOnly] = useState(false);
-  const [sort, setSort] = useState<Aa3dSort>("elo");
-  const [xAxis, setXAxis] = useState<XAxis>("cost");
+  const colon = labelColon(lang);
+  const [query, setQuery] = useUrlQuery(search, onSearchChange, parseAa3dSearch);
+  const update = (patch: Partial<Aa3dSearch>) => onSearchChange(parseAa3dSearch({ ...search, ...patch }));
+  const openOnly = search.weights === "open";
+  const sort: Aa3dSort = search.sort ?? "elo";
+  const xAxis: XAxis = search.x ?? "cost";
   // Costs per scene span two orders of magnitude, so the log scale keeps cheap models apart.
   const [scale, setScale] = useState<ChartScale>("log");
 
@@ -140,7 +147,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
           <div className="flex flex-wrap gap-2">
             <SegmentedControl
               value={xAxis}
-              onChange={setXAxis}
+              onChange={(next: XAxis) => update({ x: next === "cost" ? undefined : next })}
               label={t.tradeoff.xAxis}
               size="sm"
               options={[
@@ -181,7 +188,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
         <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={openOnly ? "open" : "all"}
-          onChange={(value) => setOpenOnly(value === "open")}
+          onChange={(value) => update({ weights: value === "open" ? "open" : undefined })}
           label={copy.openOnly}
           options={[
             { value: "all", label: copy.allModels },
@@ -190,7 +197,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
         />
         <SegmentedControl
           value={sort}
-          onChange={setSort}
+          onChange={(next: Aa3dSort) => update({ sort: next === "release" ? "release" : undefined })}
           label={copy.sortBy}
           options={[
             { value: "elo", label: copy.headers.elo },
@@ -283,8 +290,8 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
         </>
       )}
 
-      <Aa3dDomains rows={rows} domains={data.domains} panelVotes={data.panel_votes} name={(row) => row.name} />
-      <Aa3dAgent rows={rows} name={(row) => row.name} />
+      <Aa3dDomains rows={rows} domains={data.domains} panelVotes={data.panel_votes} />
+      <Aa3dAgent rows={rows} />
       <Aa3dTasks tasks={data.tasks} domains={data.domains} models={sceneModels} modelCount={data.rows.length} />
 
       <details className="group surface">
@@ -292,7 +299,7 @@ export function Aa3dView({ data, summary }: { data: Aa3dData & { catalog: Record
           {t.benchmarkUi.methodology}
           <ChevronDown aria-hidden="true" className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <div className="disclosure-content border-t px-4 py-3 text-xs leading-5 text-muted-foreground">
+        <div className="border-t px-4 py-3 text-xs leading-5 text-muted-foreground">
           <p>{copy.methodDescription}</p>
           <ul className="mt-3 list-disc space-y-1.5 pl-4">
             {Object.values(copy.method).map((line) => (
@@ -324,7 +331,7 @@ function Interval({ row }: { row: Aa3dRow }) {
   const label = t.aa3d.interval(formatNumber(row.elo_lower, lang, 0), formatNumber(row.elo_upper, lang, 0));
   return (
     <span className="whitespace-nowrap text-[11px] tabular-nums text-muted-foreground">
-      <span className="sr-only">{t.aa3d.headers.interval}{lang === "fr" ? " : " : ": "}</span>
+      <span className="sr-only">{t.aa3d.headers.interval}{labelColon(lang)}</span>
       {label}
     </span>
   );

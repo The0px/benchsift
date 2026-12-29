@@ -115,7 +115,7 @@ export function cursorBenchSummary(data: CursorBenchData & { catalog: Record<str
   };
 }
 
-/** Summary of the English short-form table, the default view: the lowest average word error rate leads. */
+/** Summary of the English short-form table, the default view: its rows come in the source's own rank order. */
 export function openAsrSummary(data: OpenAsrData & { catalog: Record<string, CatalogRunInfo> }): BenchmarkSummary {
   return {
     benchmark: "Open ASR Leaderboard",
@@ -124,7 +124,7 @@ export function openAsrSummary(data: OpenAsrData & { catalog: Record<string, Cat
       name: row.id,
       href: modelHref(data.catalog[row.id]?.slug),
       score: row.average,
-    })), { better: "lower" }),
+    })), { better: "listed" }),
     updatedAt: data.fetched_at ?? null,
     sourceDate: data.updated_on,
     unit: "models",
@@ -309,9 +309,9 @@ export function deepSweSummary(data: DeepSweData & { catalog: Record<string, Dee
         time: row.mean_duration_seconds,
       };
     })),
-    updatedAt: leaderboard?.generated_at ?? leaderboard?.latest_job?.finished_at ?? null,
+    updatedAt: leaderboard?.generated_at ?? leaderboard?.finished_at ?? null,
     retrievedAt: data.fetched_at ?? null,
-    sourceDate: leaderboard?.generated_at ?? leaderboard?.latest_job?.finished_at ?? null,
+    sourceDate: leaderboard?.generated_at ?? leaderboard?.finished_at ?? null,
     unit: "results",
     costUnit: "perTask",
     formatScore: (value, lang) => `${formatPercent(value, lang)} pass@1`,
@@ -392,7 +392,8 @@ export function leaderboardSummary(
   return {
     benchmark,
     page,
-    summary: summarizeRanking((board?.rows ?? []).map((row) => ({
+    // Une ligne que la source liste sans la classer ne mène pas son résumé.
+    summary: summarizeRanking((board?.rows ?? []).filter((row) => row.rank !== null).map((row) => ({
       name: data.catalog[row.id]?.name ?? row.name,
       href: modelHref(data.catalog[row.id]?.slug),
       score: row.score,

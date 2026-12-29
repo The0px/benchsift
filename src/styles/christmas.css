@@ -26,7 +26,6 @@ html[data-season="christmas"] {
   /* 5,4:1 sur blanc. */
   --chart-1: #1c7a4b;
   --chart-1-soft: #d5eadc;
-  --brand: #1c7a4b;
   --scrollbar-thumb: #a9bbb0;
   --scrollbar-thumb-hover: #7b9184;
   --bulb-1: #b3202c;
@@ -57,8 +56,6 @@ html[data-season="christmas"].dark {
   --link: #7fd6a7;
   --chart-1: #56bd87;
   --chart-1-soft: #163a28;
-  --brand: #56bd87;
-  --brand-foreground: #08110c;
   --scrollbar-thumb: #3f5a4b;
   --scrollbar-thumb-hover: #5f7e6d;
   --bulb-1: #e0525c;

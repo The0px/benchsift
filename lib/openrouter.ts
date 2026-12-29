@@ -10,6 +10,8 @@ import { mergeIdentityMetadata } from "./model-identity";
 import { logEvent } from "./logger";
 import { mapPool } from "./map-pool";
 import { blendedThreeToOne } from "@/lib/creator-prices";
+import { own } from "./own";
+import { isHuggingFaceRepoId, isOpenRouterModelId, isUpstreamName } from "./upstream-ids";
 
 const OR_BASE = "https://openrouter.ai/api/v1";
 const OPENROUTER_APP_REFERER = "https://benchsift.nxtaigen.com";
@@ -35,7 +37,7 @@ interface OpenRouterDisplayPricingRow {
   unitLabel?: string;
 }
 
-export interface OpenRouterModel {
+interface OpenRouterModel {
   description?: string;
   id: string;
   canonical_slug: string;
@@ -89,15 +91,15 @@ export interface OpenRouterModel {
 
 interface OpenRouterRankingRow {
   model_permaslug?: string;
-  variant?: string;
   variant_permaslug?: string;
-  change?: number | null;
 }
 
 interface OpenRouterEnrichmentOptions {
   apiKey?: string;
   includeUsageRankings?: boolean;
   includeOpenRouterOnly?: boolean;
+  /** Reads the page prices the API leaves out: hundreds of requests, for the scheduled refresh only. */
+  displayPricing?: boolean;
 }
 
 function fetchWithTimeout(
@@ -136,7 +138,7 @@ export async function getOpenRouterModels(
       return [];
     }
     const json = (await res.json()) as { data?: OpenRouterModel[] };
-    const models = filterOpenRouterCatalogEntries(json.data ?? []);
+    const models = filterOpenRouterCatalogEntries(validOpenRouterEntries(json.data));
     if (options.displayPricing) await enrichOpenRouterDisplayPricing(models);
     logEvent("info", "source.openrouter_received", { models: models.length });
     return models;
@@ -154,17 +156,35 @@ function needsDisplayPricing(model: OpenRouterModel): boolean {
   return modalities.some((modality) => OPENROUTER_DISPLAY_PRICING_CATEGORIES.has(modality));
 }
 
+/** Entries whose id and name have the expected form; a repository id of another form is dropped. */
+function validOpenRouterEntries(data: unknown): OpenRouterModel[] {
+  if (!Array.isArray(data)) return [];
+  return data
+    .filter((entry): entry is OpenRouterModel =>
+      Boolean(entry) && typeof entry === "object" && isOpenRouterModelId(entry.id) && isUpstreamName(entry.name))
+    .map((entry) => ({ ...entry, hugging_face_id: isHuggingFaceRepoId(entry.hugging_face_id) ? entry.hugging_face_id : null }));
+}
+
 async function enrichOpenRouterDisplayPricing(models: OpenRouterModel[]): Promise<void> {
-  await mapPool(models.filter(needsDisplayPricing), 8, async (model) => {
+  await mapPool(models.filter(needsDisplayPricing).slice(0, MAX_DISPLAY_PRICING_PAGES), 8, async (model) => {
     const rows = await getOpenRouterDisplayPricing(model.id);
     if (rows.length > 0) model.display_pricing = rows;
   });
 }
 
+const MAX_DISPLAY_PRICING_ROWS = 64;
+const MAX_DISPLAY_PRICING_PAGES = 500;
+const isShortText = (value: unknown) => value === undefined || value === null || (typeof value === "string" && value.length <= 120);
+function isDisplayPricingRow(row: unknown): row is OpenRouterDisplayPricingRow {
+  if (!row || typeof row !== "object") return false;
+  const { sku_label, unitLabel, kind } = row as Record<string, unknown>;
+  return isShortText(sku_label) && isShortText(unitLabel) && isShortText(kind);
+}
+
 async function getOpenRouterDisplayPricing(modelId: string): Promise<OpenRouterDisplayPricingRow[]> {
   try {
     const res = await fetchWithTimeout(
-      `https://openrouter.ai/${modelId}`,
+      `https://openrouter.ai/${modelId.split("/").map(encodeURIComponent).join("/")}`,
       {},
       OPENROUTER_PAGE_TIMEOUT_MS,
     );
@@ -215,8 +235,8 @@ function extractOpenRouterDisplayPricing(html: string): OpenRouterDisplayPricing
         const raw = html.slice(start, i + 1);
         try {
           const json = isEscapedJson ? raw.replace(/\\"/g, '"') : raw;
-          const parsed = JSON.parse(json) as OpenRouterDisplayPricingRow[];
-          return Array.isArray(parsed) ? parsed : [];
+          const parsed: unknown = JSON.parse(json);
+          return Array.isArray(parsed) ? parsed.filter(isDisplayPricingRow).slice(0, MAX_DISPLAY_PRICING_ROWS) : [];
         } catch {
           return [];
         }
@@ -400,7 +420,7 @@ function providerSlug(or: OpenRouterModel): string {
     "x-ai": "xai",
     "z-ai": "zai",
   };
-  return aliases[slug] ?? slug;
+  return own(aliases, slug) ?? slug;
 }
 
 function catalogProviderSlug(
@@ -620,13 +640,13 @@ function mergeOpenRouterData(
 
   // OpenRouter's popularity order is the only usage signal it publishes.
   const usageIndex = usageRows.findIndex((row) => matchesModel(modelIds, row));
-  if (usageIndex < 0) return { ...model, evaluations };
+  // Sans liste d'usage, rien n'est dit ; avec une liste, un modèle qui n'y est plus perd son rang (null l'efface de l'historique).
+  if (usageRows.length === 0) return { ...model, evaluations };
 
   return {
     ...model,
     evaluations,
-    openrouter_weekly_rank: usageIndex + 1,
-    openrouter_variant: usageRows[usageIndex].variant ?? null,
+    openrouter_weekly_rank: usageIndex < 0 ? null : usageIndex + 1,
   };
 }
 
@@ -659,7 +679,6 @@ const OPENROUTER_OWNED_MODEL_FIELDS = [
   "openrouter_max_completion_tokens",
   "openrouter_expiration_date",
   "openrouter_weekly_rank",
-  "openrouter_variant",
 ] as const satisfies ReadonlyArray<keyof LLMModel>;
 
 function mergeMissingCatalogData(primary: LLMModel, fallback: LLMModel): LLMModel {
@@ -727,7 +746,8 @@ function openRouterDisplayPrices(or: OpenRouterModel): LLMModel["pricing"]["open
   const prices = rows
     .map((row) => {
       if (!row) return null;
-      const rawPrice = Number(row.price);
+      // Un prix absent n'est pas un prix nul.
+      const rawPrice = row.price == null || String(row.price).trim() === "" ? Number.NaN : Number(row.price);
       const multiplier = row.displayMultiplier ?? 1;
       if (!Number.isFinite(rawPrice) || !Number.isFinite(multiplier)) return null;
       return {
@@ -863,6 +883,40 @@ function openRouterPricing(or: OpenRouterModel): LLMModel["pricing"] {
   };
 }
 
+/**
+ * Les prix qu'aucune source ne donne à un modèle déjà au catalogue, lus chez
+ * OpenRouter. Jamais par-dessus un prix existant ; l'entrée et la sortie
+ * viennent ensemble, avec leurs prix de cache, pour rester un seul tarif.
+ */
+export function fillMissingOpenRouterPricing(pricing: LLMModel["pricing"], or: OpenRouterModel): LLMModel["pricing"] {
+  const listed = openRouterPricing(or);
+  const unpriced = pricing.price_1m_input_tokens == null && pricing.price_1m_output_tokens == null && pricing.price_1m_blended_3_to_1 == null;
+  const input = listed.price_1m_input_tokens;
+  const output = listed.price_1m_output_tokens;
+  const tokens = unpriced && input != null && output != null && input >= 0 && output >= 0;
+  // Un prix à l'unité ne s'ajoute pas à un tarif au token déjà donné : la fiche le lirait à sa place.
+  const displayPrices = unpriced && !pricing.openrouter_display_prices?.length && listed.openrouter_display_prices?.length
+    ? listed.openrouter_display_prices
+    : pricing.openrouter_display_prices;
+  const webSearch = pricing.price_web_search == null ? listed.price_web_search : null;
+  if (!tokens && displayPrices === pricing.openrouter_display_prices && webSearch == null) return pricing;
+  return {
+    ...pricing,
+    ...(tokens
+      ? {
+          price_1m_blended_3_to_1: listed.price_1m_blended_3_to_1,
+          price_1m_input_tokens: input,
+          price_1m_output_tokens: output,
+          price_1m_cache_hit_tokens: pricing.price_1m_cache_hit_tokens ?? listed.price_1m_cache_hit_tokens,
+          price_1m_cache_write_tokens: pricing.price_1m_cache_write_tokens ?? listed.price_1m_cache_write_tokens,
+          price_1m_reasoning_tokens: pricing.price_1m_reasoning_tokens ?? listed.price_1m_reasoning_tokens,
+        }
+      : {}),
+    ...(webSearch != null ? { price_web_search: webSearch } : {}),
+    ...(displayPrices ? { openrouter_display_prices: displayPrices } : {}),
+  };
+}
+
 function titleFromSlug(slug: string): string {
   const overrides: Record<string, string> = {
     ai21: "AI21",
@@ -875,7 +929,7 @@ function titleFromSlug(slug: string): string {
     qwen: "Qwen",
     xai: "xAI",
   };
-  return overrides[slug] ?? slug
+  return own(overrides, slug) ?? slug
     .split("-")
     .map((part) => part ? part[0].toUpperCase() + part.slice(1) : part)
     .join(" ");
@@ -1052,7 +1106,7 @@ export async function enrichModelsWithOpenRouter(
   options: OpenRouterEnrichmentOptions = {},
 ): Promise<LLMModel[]> {
   const [orModels, usageRows] = await Promise.all([
-    getOpenRouterModels({ apiKey: options.apiKey, displayPricing: true }),
+    getOpenRouterModels({ apiKey: options.apiKey, displayPricing: options.displayPricing === true }),
     options.includeUsageRankings
       ? getOpenRouterUsageRankings(options.apiKey)
       : Promise.resolve([]),
@@ -1065,7 +1119,10 @@ export async function enrichModelsWithOpenRouter(
   const enrichedModels = models.map((model) => {
     const orModel = findOpenRouterModelForCatalogModel(model, orModels);
     const caps = orModel ? openRouterCapabilities(orModel) : {};
-    const enriched = mergeDefined(model, { ...caps, ...(orModel ? { openrouter_api_id: orModel.id } : {}) });
+    const enriched = mergeDefined(model, {
+      ...caps,
+      ...(orModel ? { openrouter_api_id: orModel.id, pricing: fillMissingOpenRouterPricing(model.pricing, orModel) } : {}),
+    });
     return mergeOpenRouterData(
       enriched,
       modelCandidates(model, orModel),

@@ -182,7 +182,7 @@ export function RankedModelCard({
         <p className="figure mt-0.5 text-3xl font-semibold tracking-tight">{primaryValue}</p>
         {share != null && (
           <span aria-hidden="true" className="mt-2 block h-2 overflow-hidden rounded-full bg-muted">
-            <span className="compare-bar block h-full w-full origin-left rounded-full bg-chart-1" style={{ transform: `scaleX(${share})` }} />
+            <span className="block h-full w-full origin-left rounded-full bg-chart-1" style={{ transform: `scaleX(${share})` }} />
           </span>
         )}
       </div>
@@ -209,9 +209,9 @@ export function RankingTopChart({ rows, metric }: { rows: Array<{ model: HomeCat
   const entries = rows
     .filter((row) => row.rank != null)
     .slice(0, 10)
-    .flatMap(({ model }) => {
+    .flatMap(({ model, rank }) => {
       const value = normalRankingValue(model, metric);
-      return value == null ? [] : [{ slug: model.slug, name: model.name, creatorSlug: model.model_creator.slug, iconUrl: model.provider_icon_url ?? null, value }];
+      return value == null ? [] : [{ rank, slug: model.slug, name: model.name, creatorSlug: model.model_creator.slug, iconUrl: model.provider_icon_url ?? null, value }];
     });
   const title = `${primaryLabel(metric, t)} · ${t.insight.topTen}`;
   return (

@@ -46,6 +46,7 @@ export const EPOCH_RUN_FILES = {
 export type EpochRunKey = keyof typeof EPOCH_RUN_FILES;
 export const EPOCH_RUN_KEYS = Object.keys(EPOCH_RUN_FILES) as EpochRunKey[];
 
+import { searchQuery } from "./view-search";
 import { catalogSlug } from "./catalog-slug";
 
 const EFFORTS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
@@ -78,7 +79,7 @@ export interface FrontierMathData {
   fetched_at?: string;
 }
 
-export interface EpochModelMetadata {
+interface EpochModelMetadata {
   display_name: string | null;
   model_group: string | null;
 }
@@ -93,7 +94,6 @@ export interface FrontierMathSearch {
 
 const VERSION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const MAX_QUERY_LENGTH = 80;
 
 /** RFC 4180 CSV: quoted fields may hold commas, doubled quotes and line breaks. */
 export function parseCsv(text: string): string[][] {
@@ -246,7 +246,7 @@ export function selectFrontierMathRows(
 
 /** URL state of the page; default values are omitted. */
 export function parseFrontierMathSearch(raw: Record<string, unknown>): FrontierMathSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   return {
     ...(raw.tier === "tier_4" ? { tier: "tier_4" as const } : {}),
     ...(q ? { q } : {}),

@@ -6,8 +6,11 @@ function codePoint(value: number, entity: string): string {
   return Number.isInteger(value) && value > 0 && value <= 0x10ffff ? String.fromCodePoint(value) : entity;
 }
 
+const MAX_CELL_LENGTH = 20_000;
+
 /** Text outside angle brackets; the brackets themselves never reach the result. */
 function textOutsideTags(html: string): string {
+  if (html.length > MAX_CELL_LENGTH) html = html.slice(0, MAX_CELL_LENGTH);
   let text = "";
   let inTag = false;
   for (const char of html) {

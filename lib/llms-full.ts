@@ -13,12 +13,12 @@ const finite = (value: number | null | undefined): number | null =>
 
 const number = (value: number, digits = 1) => value.toLocaleString("en-US", { maximumFractionDigits: digits });
 const price = (value: number) => `$${value.toLocaleString("en-US", { maximumSignificantDigits: 3 })}`;
-// Square brackets would close the Markdown link text early.
-const linkText = (text: string) => text.replace(/[[\]]/g, (char) => `\\${char}`);
+// Un nom venu d'une source ne doit ni fermer le lien ni ouvrir une ligne dans le document.
+const linkText = (text: string) => text.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/[\\[\]]/g, (char) => `\\${char}`);
 
 /** One Markdown line per model: link, creator, then each published figure. */
-export function modelLine(model: LLMModel, rank: number, total: number): string {
-  const facts = [model.model_creator.name];
+function modelLine(model: LLMModel, rank: number, total: number): string {
+  const facts = [linkText(model.model_creator.name)];
   const intelligence = textMetricValue(model, "artificial_analysis_intelligence_index");
   if (intelligence !== null) facts.push(`Intelligence Index ${number(intelligence)} (${rank} of ${total} listed)`);
   const coding = textMetricValue(model, "artificial_analysis_coding_index");

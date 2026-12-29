@@ -1,3 +1,4 @@
+import { compactSearch, searchChoice, searchQuery } from "./view-search";
 import { aaEvalFigures } from "./aa-eval-cost";
 import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
@@ -10,7 +11,7 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
  */
 
 /** Size of FrontierCode 2.0, the task set AA runs; per-task figures divide by it. */
-export const FRONTIERCODE_TASKS = 132;
+const FRONTIERCODE_TASKS = 132;
 
 export interface FrontierCodeRow {
   /** AA model slug, also the catalogue join key. */
@@ -146,4 +147,21 @@ export function selectFrontierCodeRows(
       .map(({ row }) => row);
   }
   return selected;
+}
+
+/** Page state kept in the URL; defaults are omitted. */
+export interface FrontierCodeSearch {
+  q?: string;
+  weights?: "open";
+  sort?: "release";
+  x?: "time" | "tokens";
+}
+
+export function parseFrontierCodeSearch(raw: Record<string, unknown>): FrontierCodeSearch {
+  return compactSearch<FrontierCodeSearch>({
+    q: searchQuery(raw.q),
+    weights: raw.weights === "open" ? "open" : undefined,
+    sort: raw.sort === "release" ? "release" : undefined,
+    x: searchChoice(raw.x, ["cost", "time", "tokens"], "cost"),
+  });
 }

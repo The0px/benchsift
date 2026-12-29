@@ -26,7 +26,7 @@ export interface ModelExampleItem {
   text?: string;
 }
 
-export interface ModelExampleSet {
+interface ModelExampleSet {
   /** Official repository, `owner/name`. */
   repo: string;
   /** Commit the files were reviewed at. */

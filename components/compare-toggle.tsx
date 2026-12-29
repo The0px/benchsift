@@ -31,7 +31,7 @@ export function CompareToggle({ slug, name, kind, className }: { slug: string; n
       aria-pressed={selected}
       aria-label={`${selected ? t.card.removeCompare : t.card.addCompare} · ${name}${hint ? ` · ${hint}` : ""}`}
       title={hint ?? (blocked ? t.compare.maxReached : selected ? t.card.removeCompare : t.card.addCompare)}
-      className={cn("selection-button touch-target size-11 shrink-0 sm:size-9", className)}
+      className={cn("touch-target size-11 shrink-0 sm:size-9", className)}
     >
       {selected ? <CheckDrawn key="check" /> : <PlusDrawn key="plus" />}
     </Button>

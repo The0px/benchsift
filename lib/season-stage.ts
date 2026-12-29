@@ -5,7 +5,7 @@
  */
 
 /** Le délai avant l'image suivante, ou null pour s'arrêter jusqu'au prochain `wake`. */
-export type NextFrame = number | null;
+type NextFrame = number | null;
 export const LIVELY = 0;
 export const CALM = 30;
 /** Pour le feu, puis pour l'aurore : des multiples du rythme calme, donc jamais une image de plus. */

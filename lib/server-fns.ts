@@ -6,6 +6,7 @@ import { getRequestHeader, setResponseHeader } from "@tanstack/react-start/serve
 import {
   getLLMModels,
   getLLMModelSupplementary,
+  getHuggingFaceOrg,
   getCodingAgents,
   type LLMModel,
 } from "@/lib/api";
@@ -155,9 +156,11 @@ function setResponseCache(): void {
 }
 
 /** Validates a model slug the same way the AA scraper does. */
-function isSafeSlug(slug: string): boolean {
-  return /^[a-z0-9][a-z0-9._-]{1,119}$/i.test(slug);
+function isSafeSlug(slug: unknown): slug is string {
+  return typeof slug === "string" && /^[a-z0-9][a-z0-9._-]{1,119}$/i.test(slug);
 }
+
+const safeSlugs = (slugs: unknown): string[] => (Array.isArray(slugs) ? [...new Set(slugs.filter(isSafeSlug))].slice(0, 4) : []);
 
 type ComputerUseSources = Parameters<typeof computerUseScores>[1];
 const homeSnapshots = new WeakMap<LLMModel[], { computerUse: ComputerUseSources; full: HomeCatalogData; preview: HomeCatalogData }>();
@@ -254,7 +257,17 @@ export const fetchCreatorProfile = createServerFn({ method: "GET" })
     if (typeof data !== "string" || !isSafeSlug(data)) return null;
     setResponseCache();
     const profile = creatorProfile(await getLLMModels(), data);
-    return profile ? { ...profile, updatedAt: await catalogueRefreshedAt() } : null;
+    if (!profile) return null;
+    const listed = profile.huggingFace?.organizations ?? [];
+    const organizations = await withinRenderBudget(
+      Promise.all(listed.map(async (organization) => {
+        const read = await getHuggingFaceOrg(organization.id);
+        return read ? { ...organization, name: read.name ?? organization.name, verified: organization.verified || read.verified } : organization;
+      })),
+      listed,
+    );
+    const huggingFace = profile.huggingFace && { ...profile.huggingFace, organizations };
+    return { ...profile, huggingFace, updatedAt: await catalogueRefreshedAt() };
   });
 
 const searchOptionsCache = new WeakMap<LLMModel[], CompareModelOption[]>();
@@ -308,7 +321,7 @@ export const fetchCompareData = createServerFn({ method: "GET" })
       popularPairs: ComparePair[];
     }> => {
       setResponseCache();
-      const slugs = [...new Set(data.filter(isSafeSlug))].slice(0, 4);
+      const slugs = safeSlugs(data);
       const models = await getLLMModels();
       const bySlug = new Map(models.map(model => [model.slug, model]));
       const selectedModels = [...new Set(slugs.map(slug => resolveModelSlug(models, slug)))].map(slug => bySlug.get(slug));
@@ -335,7 +348,7 @@ export const fetchCompareData = createServerFn({ method: "GET" })
     },
   );
 
-export interface ComparePairData {
+interface ComparePairData {
   /** Slugs in the order of the address. */
   pair: [string, string];
   /** The address the pair is indexed at, when it differs from the request. */
@@ -449,12 +462,13 @@ export const fetchHarnessProfile = createServerFn({ method: "GET" })
     const profile = harnessProfile(agents, hub, data);
     if (!profile) return null;
     const catalogue = new Set(models.map((model) => model.slug));
-    const modelPages = [...new Set(profile.agents.map(({ agent }) => agent.model_slug))].filter((slug) => catalogue.has(slug));
+    // La fiche résout aussi les alias : un agent listé sous l'ancien identifiant garde son lien.
+    const modelPages = [...new Set(profile.agents.map(({ agent }) => agent.model_slug))].filter((slug) => catalogue.has(resolveModelSlug(models, slug)));
     return { ...profile, modelPages };
   });
 
 /** A ranked-table leaderboard with the catalogue models its rows name. */
-export type CatalogLeaderboard = LeaderboardData & { catalog: Record<string, CatalogRunInfo> };
+type CatalogLeaderboard = LeaderboardData & { catalog: Record<string, CatalogRunInfo> };
 
 /** Arena (LMArena) ratings from blind votes, matched to the catalogue by name and reasoning effort. */
 export const fetchLmArenaData = createServerFn({ method: "GET" }).handler(
@@ -735,7 +749,7 @@ function benchmarkRunRefs(models: LLMModel[], snapshots: BenchmarkSnapshots): Re
     aa3d: aa3d.rows.map((row) => ({ slug: aa3dCatalog[row.slug]?.slug ?? null, score: row.elo, detail: row.configuration })),
     robotics: robotics.rows.map((row) => ({ slug: roboticsCatalog[row.slug]?.slug ?? null, score: row.score, detail: runDetail(row.harness) })),
     // The English short-form average, the table the leaderboard opens on.
-    openAsr: openAsr.tables.english.rows.map((row) => ({ slug: openAsrCatalog[row.id]?.slug ?? null, score: row.average, detail: null })),
+    openAsr: openAsr.tables.english.rows.map((row) => ({ slug: openAsrCatalog[row.id]?.slug ?? null, score: row.average, detail: null, rank: row.rank })),
     // English with the model's own voice, the board the page opens on.
     openTts: (openTts.boards.find((board) => board.id === OPEN_TTS_MAIN_BOARD)?.rows ?? []).map((row) => ({
       slug: openTtsCatalog[row.id]?.slug ?? null,
@@ -762,7 +776,7 @@ export const fetchModelBenchmarkResults = createServerFn({ method: "GET" })
 export const fetchCompareBenchmarkResults = createServerFn({ method: "GET" })
   .validator((slugs: string[]) => slugs)
   .handler(async ({ data }): Promise<Record<string, ModelBenchmarkResult[]>> => {
-    const slugs = Array.isArray(data) ? [...new Set(data.filter(isSafeSlug))].slice(0, 4) : [];
+    const slugs = safeSlugs(data);
     if (!slugs.length) return {};
     setResponseCache();
     return benchmarkResultsOf(slugs);
@@ -953,7 +967,7 @@ async function loadBenchmarkHub(): Promise<BenchmarkHubEntry[]> {
     return benchmarkHub(models, snapshots as HubSnapshots, refreshedAt);
 }
 
-export interface Preferences {
+interface Preferences {
   /** The language the visitor last picked, if any; the page's own comes from its URL. */
   savedLang: Lang | null;
   theme: string;

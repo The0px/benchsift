@@ -101,7 +101,7 @@ function TaskItem({
           </span>
           <ChevronDown aria-hidden="true" className="mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
         </summary>
-        <div className="disclosure-content border-t px-3 py-3">
+        <div className="border-t px-3 py-3">
           <p lang="en" className="text-xs leading-5 text-muted-foreground">{task.brief}</p>
           {scenes.length === 0 ? (
             <p className="mt-3 text-xs text-muted-foreground">{copy.noScenes}</p>

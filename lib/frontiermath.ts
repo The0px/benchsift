@@ -27,7 +27,7 @@ async function fetchFrontierMathData(): Promise<FrontierMathData> {
   const res = await fetchWithRetry(
     EPOCH_BENCHMARK_ARCHIVE_URL,
     { headers: { Accept: "application/zip", "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)" } },
-    { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
+    { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2, maxBytes: MAX_ARCHIVE_BYTES },
   );
   if (!res.ok) throw new Error("FrontierMath source unavailable");
   const length = Number(res.headers.get("content-length"));

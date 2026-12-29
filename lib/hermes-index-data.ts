@@ -1,3 +1,4 @@
+import { searchQuery } from "./view-search";
 import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 import { getCanonicalCreatorSlug } from "./provider-map";
 
@@ -54,7 +55,7 @@ export interface HermesIndexData {
   fetched_at?: string;
 }
 
-export type HermesIndexSort = "index" | "cost";
+type HermesIndexSort = "index" | "cost";
 
 export interface HermesIndexSearch {
   q?: string;
@@ -65,7 +66,6 @@ export interface HermesIndexSearch {
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,119}$/;
 const MAX_NAME_LENGTH = 120;
-const MAX_QUERY_LENGTH = 80;
 
 type Props = Record<string, unknown>;
 
@@ -176,7 +176,7 @@ export function selectHermesIndexRows(
 
 /** URL state of the page; default values are omitted. */
 export function parseHermesIndexSearch(raw: Record<string, unknown>): HermesIndexSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   return {
     ...(q ? { q } : {}),
     ...(raw.sort === "cost" ? { sort: "cost" as const } : {}),

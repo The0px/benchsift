@@ -54,7 +54,7 @@ export function ComparisonCell({
         <span aria-hidden="true" className={cn("h-1.5 overflow-hidden rounded-full bg-muted", align === "end" ? "w-24" : "w-full max-w-40")}>
           <span
             className={cn(
-              "compare-bar block h-full w-full rounded-full",
+              "block h-full w-full rounded-full",
               align === "end" ? "origin-right" : "origin-left",
               !color && (winner ? "bg-chart-1" : "bg-foreground/35"),
             )}

@@ -61,7 +61,7 @@ export function matchTerminalBenchModels(models: LLMModel[], data: LeaderboardDa
  * ("meta_muse-wonder"), which holds the version a display name may leave out,
  * then by that name. The part before the first underscore may be a host.
  */
-export function runFromValsAi(row: BoardRow): ReturnType<typeof runFromName> {
+function runFromValsAi(row: BoardRow): ReturnType<typeof runFromName> {
   const named = runFromName(row.name);
   const slug = catalogSlug(row.id.slice(row.id.indexOf("_") + 1));
   return { effort: named.effort, candidates: [slug, ...named.candidates], family: [slug, ...named.family] };

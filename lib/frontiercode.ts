@@ -31,13 +31,16 @@ const getFrontierCodeDataCached = cached(
   { revalidate: CACHE_SECONDS, serveStale: true, label: "FrontierCode" },
 );
 
+// Le même objet à chaque échec : la mémoïsation du hub compare les instantanés par identité.
+const UNAVAILABLE: FrontierCodeData = Object.freeze({ rows: [] });
+
 let retryAt = 0;
 export async function getFrontierCodeData(): Promise<FrontierCodeData> {
-  if (Date.now() < retryAt) return { rows: [] };
+  if (Date.now() < retryAt) return UNAVAILABLE;
   try {
     return await getFrontierCodeDataCached();
   } catch {
     retryAt = Date.now() + 30_000;
-    return { rows: [] };
+    return UNAVAILABLE;
   }
 }

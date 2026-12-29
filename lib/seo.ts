@@ -9,7 +9,7 @@ export const SITE_URL = "https://benchsift.nxtaigen.com";
  * scripts/og-image.html. Each name carries the start of the file's SHA-256:
  * networks keep a preview by its address, so a redrawn image needs a new one.
  */
-export const OG_IMAGES: Record<Locale, { path: string; width: number; height: number; alt: string }> = {
+const OG_IMAGES: Record<Locale, { path: string; width: number; height: number; alt: string }> = {
     en: { path: "/og-image-en-93e74b80.png", width: 1200, height: 630, alt: "BenchSift: compare AI models on real evidence" },
     fr: { path: "/og-image-fr-9bba722b.png", width: 1200, height: 630, alt: "BenchSift : comparez les modèles d'IA sur des preuves" },
 };
@@ -46,7 +46,7 @@ export function localizedUrl(path: string, lang: Locale = "en"): string {
 }
 
 /** The hreflang alternates of a page: each language, and English as x-default. */
-export function alternateLinks(path: string): LinkTag[] {
+function alternateLinks(path: string): LinkTag[] {
     return [
         ...LOCALES.map((locale) => ({ rel: "alternate", hrefLang: locale, href: localizedUrl(path, locale) })),
         { rel: "alternate", hrefLang: "x-default", href: localizedUrl(path, "en") },

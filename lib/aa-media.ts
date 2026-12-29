@@ -8,6 +8,7 @@ import {
   getCanonicalCreatorSlug,
   getCreatorDisplayName,
 } from "@/lib/provider-map";
+import { huggingFaceRepoIdFromUrl, isUpstreamModelSlug, isUpstreamName } from "./upstream-ids";
 
 type AAMediaKind =
   | "text_to_image"
@@ -150,7 +151,7 @@ function normaliseReleaseDate(value: string | null | undefined): string | null {
   if (/^\d{4}-\d{2}$/.test(trimmed)) return `${trimmed}-01`;
   if (/^\d{4}$/.test(trimmed)) return `${trimmed}-01-01`;
   const parsed = new Date(trimmed);
-  if (Number.isNaN(parsed.getTime())) return trimmed;
+  if (Number.isNaN(parsed.getTime())) return null;
   return parsed.toISOString().slice(0, 10);
 }
 
@@ -272,7 +273,7 @@ function mediaModelFromRow(row: AAMediaRow, kind: AAMediaKind): LLMModel | null 
   // score the row says nothing the catalogue can show.
   if (scores && !scores.some(([field]) => finiteScore(row[field]) !== null)) return null;
   const slug = row.slug?.trim() || slugify(name);
-  if (!row.slug && !/^[a-z0-9][a-z0-9._-]{1,119}$/.test(slug)) return null;
+  if (!isUpstreamModelSlug(slug) || !isUpstreamName(name)) return null;
   const creator = creatorFromRow(row);
   const openWeightsUrl = row.open_weights_url?.trim();
   return {
@@ -289,7 +290,7 @@ function mediaModelFromRow(row: AAMediaRow, kind: AAMediaKind): LLMModel | null 
     ...(openWeightsUrl
       ? {
           is_open_weights: true,
-          ...(openWeightsUrl.startsWith("https://huggingface.co/")
+          ...(huggingFaceRepoIdFromUrl(openWeightsUrl)
             ? {
                 huggingface_url: openWeightsUrl,
                 huggingface_source: "artificial-analysis",
@@ -457,7 +458,7 @@ function arenaModels(data: LeaderboardData): Array<{ rowId: string; model: LLMMo
       name: row.name,
       model_creator: { name: row.organisation ?? undefined },
       elo: row.score,
-      rank: row.rank,
+      rank: row.rank ?? undefined,
       appearances: row.values.votes ?? undefined,
       release_date: row.values.released == null ? null : new Date(row.values.released).toISOString().slice(0, 10),
       open_weights_url: row.url,

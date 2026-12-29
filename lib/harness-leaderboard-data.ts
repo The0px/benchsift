@@ -1,3 +1,4 @@
+import { searchQuery } from "./view-search";
 /*
  * The Harness Leaderboard of harness-hub (Hugging Face), read from the JSON
  * its Space serves at `/api/index`. The harness is what is ranked: every
@@ -85,7 +86,7 @@ export interface HarnessLeaderboardData {
   fetched_at?: string;
 }
 
-export type HarnessSort = "rank" | "cost";
+type HarnessSort = "rank" | "cost";
 
 export interface HarnessLeaderboardSearch {
   q?: string;
@@ -103,7 +104,6 @@ const MODEL_ID_PATTERN = /^[A-Za-z0-9][\w.-]{0,95}\/[A-Za-z0-9][\w.-]{0,95}$/;
 const EFFORT_PATTERN = /^[a-z][a-z0-9_-]{0,23}$/;
 const VERSION_PATTERN = /^[\w.+-]{1,40}$/;
 const MAX_NAME_LENGTH = 80;
-const MAX_QUERY_LENGTH = 80;
 const MAX_HARNESSES = 200;
 
 type Json = Record<string, unknown>;
@@ -273,7 +273,7 @@ export function selectHarnessRows(rows: readonly HarnessRow[], options: { query:
 
 /** URL state of the page; default values are omitted. */
 export function parseHarnessLeaderboardSearch(raw: Record<string, unknown>): HarnessLeaderboardSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   const model = typeof raw.model === "string" && MODEL_ID_PATTERN.test(raw.model) ? raw.model : null;
   const effort = typeof raw.effort === "string" && EFFORT_PATTERN.test(raw.effort) ? raw.effort : null;
   return {

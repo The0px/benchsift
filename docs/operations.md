@@ -122,6 +122,13 @@ performed by this implementation.
 
 ## Sources
 
+**OpenRouter prices of a model another source lists.** A catalogue model that
+no source prices and that OpenRouter lists takes OpenRouter's input and output
+prices together, with their cache and reasoning prices
+(`fillMissingOpenRouterPricing` in `lib/openrouter.ts`). A price a source gives
+is never replaced, and half a tariff is not taken. The web search price is
+added wherever it is missing.
+
 **Creators' published prices and figures.** `lib/creator-prices.ts` fills the
 token prices of models no price source covers (restricted models above all)
 from the creator's own pricing page, in dollars as published, and never
@@ -231,6 +238,9 @@ an existing row; it does not invent a missing row. Look for
 `source.aa_partial_model_failed` (slug and sanitized reason) and
 `refresh.sitemap_partial` in the logs. Cold starts and broader coverage failures
 still use the existing guard.
+A refresh whose AA API answer holds fewer than half the models of the previous
+one is rejected (`source.aa_api_truncated`): a truncated answer would have every
+missing model rebuilt from its page, over the rows the catalogue holds.
 
 Each refresh reads a model's AA page (parameters, open weights, knowledge
 cutoff, availability) only when it is due: 12 to 24 hours after the last
@@ -412,6 +422,8 @@ older versions its changelog lists. A row needs a name and a score in
 `[0, 100]` %; cost, tokens and steps per task are kept when readable, else
 null. Names end with Cursor's reasoning level ("Extra High" → `xhigh`), and
 Claude families appear without their brand ("Opus 5.5" → `claude-opus-5-5`).
+A name whose last word reads as a level but that the catalogue lists as a model
+of its own, without reasoning levels ("Qwen3.8 Max"), is that model.
 Rows are matched to the catalogue for display only; CursorBench writes no
 catalogue field. Epoch's `cursorbench_external.csv` is an older copy and stays
 out. The page is cached for 6 h.
@@ -491,7 +503,11 @@ without a score, a name with a bracket adds none. Open ASR rows carrying a note,
 source leaves unranked add no model and write no score. These models are
 added after the Hugging Face enrichment, so that they are first compared with
 what OpenRouter and Models.dev added: they carry no licence, download count
-or price. The model page shows the scores under "Specialised leaderboards".
+or price. The model page shows the scores under "Specialised leaderboards",
+and its Open ASR place is the source's own rank, which is not the order of the
+average shown. Once another source lists a model one of these leaderboards
+added, the row the history kept takes that model's id and its address stays an
+alias (`handOverLeaderboardModels`), as for the Decision Index.
 
 - **LMArena** reads the dataset `lmarena-ai/leaderboard-dataset` (CC BY 4.0)
   through the dataset viewer API (`datasets-server.huggingface.co/filter`,
@@ -667,7 +683,9 @@ cua-speedrun (Carnegie Mellon University, `https://cuaspeedrun.com`) embeds its
 rows as JSON (`data-results-data`) in one page per task set. Two are read:
 `results.html` (50 OSWorld tasks) and `dataset-osworld2-k52.html` (52 OSWorld 2.0
 tasks). CUA-World and MyPCBench hold a single model, which ranks nothing. Rows
-flagged `ablation`, `provisional` or `reference` are left out. `performance` is a
+flagged `ablation`, `provisional` or `reference` are left out. A Fast I/O run
+keeps its place by score and takes no rank: the source ranks the normal mode
+only. `performance` is a
 mean score with partial credit on a subset: it does not compare with the official
 OSWorld leaderboards. The source dates nothing, so the page is never shown as
 updated. Both sources are cached for 6 h.
@@ -906,13 +924,17 @@ announcement (`https://openai.com/index/voyager/`), by invitation
 shown on its page in their own "Announced figures" card with their units and
 conditions as published, and never written as an evaluation key, ranked or
 compared. A source that brings the model under the same slug, or one of its
-variants, replaces the entry; the card stays. The announcement gives no
+variants, replaces the entry, the row a previous refresh added included; the
+card stays. The announcement gives no
 release date, price, context window or API id, and those stay empty.
 The same entry carries what BenchSift writes of the model from the
 announcement (a few paragraphs, in both languages) and the pictures the
 announcement shows of its work, each opened and described by hand and linked
 from OpenAI's own servers (`cdn.openai.com`, `images.ctfassets.net`), never
 copied, with the link to OpenAI's interactive tour of the JavaScript engine.
+A picture that is the still of a video leads to its figure on the
+announcement (`?video=<figure>`): the videos stay on OpenAI's page and are
+never played or copied here.
 The four Voxtral 3.1 models come from Mistral's release note of 21 December
 2026. Their prices are per minute or per character, so they stand in the text
 and never in the token price fields.

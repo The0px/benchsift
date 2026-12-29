@@ -1,3 +1,4 @@
+import { compactSearch, searchChoice, searchQuery } from "./view-search";
 import { aaEvalFigures } from "./aa-eval-cost";
 import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
@@ -398,4 +399,21 @@ export function selectAa3dRows(
       .map(({ row }) => row);
   }
   return selected;
+}
+
+/** Page state kept in the URL; defaults are omitted. */
+export interface Aa3dSearch {
+  q?: string;
+  weights?: "open";
+  sort?: "release";
+  x?: "tokens" | "turns";
+}
+
+export function parseAa3dSearch(raw: Record<string, unknown>): Aa3dSearch {
+  return compactSearch<Aa3dSearch>({
+    q: searchQuery(raw.q),
+    weights: raw.weights === "open" ? "open" : undefined,
+    sort: raw.sort === "release" ? "release" : undefined,
+    x: searchChoice(raw.x, ["cost", "tokens", "turns"], "cost"),
+  });
 }

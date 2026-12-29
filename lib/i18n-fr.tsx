@@ -207,7 +207,7 @@ export const fr: Translations = {
     related: "Autres comparaisons",
     allCompare: "Comparer d'autres modèles",
   },
-  mobile: { showResults: "Voir les résultats", close: "Fermer", ranking: "Classement", overview: "Benchmarks", specifications: "Prix et capacités", selection: "Votre sélection", navigation: "Navigation mobile", more: "Plus" },
+  mobile: { showResults: "Voir les résultats", close: "Fermer", ranking: "Classement", overview: "Benchmarks", specifications: "Prix et capacités", sections: "Sections de la page", selection: "Votre sélection", navigation: "Navigation mobile", more: "Plus" },
   stealth: { active: "Modèle furtif", former: "Ancien modèle furtif", title: "Historique du modèle furtif", listed: "Publié sur OpenRouter", firstSeen: "Détecté par BenchSift", description: "Le fournisseur était anonyme pendant cet aperçu. Les correspondances ci-dessous sont confirmées par OpenRouter. La date de détection indique notre première observation, pas la sortie du modèle.", source: "Source OpenRouter", revealed: "Identité révélée", unranked: "Sans classement", unknownCreator: "Créateur non révélé" },
   benchmarkUi: {
     "search": "Rechercher un modèle ou un harnais…",
@@ -223,7 +223,8 @@ export const fr: Translations = {
     axisTime: "Durée moyenne par tâche",
     xAxis: "Axe horizontal",
     byPass4: "pass@4",
-    cheapestTop: "Le moins cher du top 10"
+    cheapestTop: "Le moins cher du top 10",
+    sortBy: "Trier par"
 },
   compareWorkspace: {
     "lead": "Comparez jusqu’à quatre modèles avec les mêmes critères.",
@@ -324,7 +325,7 @@ export const fr: Translations = {
           },
           {
                 "title": "Statistiques et services tiers",
-                "body": "Avec votre consentement, le site charge Rybbit depuis rybbit.nxtaigen.com pour comprendre les visites et améliorer le service : pages et paramètres d’URL, navigation, liens sortants, clics, copies, interactions avec les formulaires, erreurs et performances. La relecture de sessions est activée ; les valeurs saisies y sont masquées. Le serveur de statistiques reçoit aussi des informations techniques de connexion. Aucun script Rybbit ne se charge avant votre accord ou après un refus. Cette instance est hébergée sur le même VPS OVHcloud à Gravelines (GRA), en France. Les relectures de sessions utilisent la conservation par défaut de Rybbit, annoncée à 30 jours. La durée de conservation des statistiques de visite reste à vérifier. Les polices et logos sont hébergés avec le site ; les données du catalogue sont récupérées par le serveur auprès des sources citées. Les exemples officiels d’une fiche modèle ne sont chargés depuis huggingface.co que lorsque vous cliquez pour les afficher : Hugging Face reçoit alors votre adresse IP et des informations techniques de connexion. Les services ouverts via des liens externes appliquent leurs propres règles."
+                "body": "Avec votre consentement, le site charge Rybbit depuis rybbit.nxtaigen.com pour comprendre les visites et améliorer le service : pages et paramètres d’URL, navigation, liens sortants, clics, copies, interactions avec les formulaires, erreurs et performances. La relecture de sessions est activée ; les valeurs saisies y sont masquées. Le serveur de statistiques reçoit aussi des informations techniques de connexion. Aucun script Rybbit ne se charge avant votre accord ou après un refus. Cette instance est hébergée sur le même VPS OVHcloud à Gravelines (GRA), en France. Les relectures de sessions utilisent la conservation par défaut de Rybbit, annoncée à 30 jours. La durée de conservation des statistiques de visite reste à vérifier. Les polices et logos sont hébergés avec le site ; les données du catalogue sont récupérées par le serveur auprès des sources citées. Les exemples officiels d’une fiche modèle ne sont chargés depuis huggingface.co que lorsque vous cliquez pour les afficher : Hugging Face reçoit alors votre adresse IP et des informations techniques de connexion. Sur la fiche d’un modèle connu par l’annonce de son créateur, les images de l’annonce s’affichent depuis les serveurs du créateur (cdn.openai.com, images.ctfassets.net), qui reçoivent alors votre adresse IP et des informations techniques de connexion ; ses vidéos restent sur l’annonce, vers laquelle chaque image renvoie. Les services ouverts via des liens externes appliquent leurs propres règles."
           },
           {
                 "title": "Hébergement et journaux techniques",
@@ -731,6 +732,7 @@ export const fr: Translations = {
     newBadge: "Nouveau",
     examplesBadge: "Exemples",
     huggingface: "Hugging Face",
+    huggingfaceVerified: "Organisation vérifiée par Hugging Face",
     openWeightsBadge: "Poids ouverts",
     unavailableBadge: "Non disponible publiquement",
     notPublicBadge: "Non public",
@@ -852,9 +854,8 @@ export const fr: Translations = {
       noNumber: "Sans chiffre",
       aboutTitle: "Le modèle",
       examplesTitle: "Exemples de l'annonce",
-      examplesDescription: (creator) => `Travaux que ${creator} attribue au modèle, affichés depuis ses serveurs. Chacun mène à l'annonce, où les vidéos se lisent.`,
-      videoBadge: (creator) => `Vidéo chez ${creator}`,
-      watchVideos: (creator) => `Voir les vidéos chez ${creator}`,
+      examplesDescription: (creator) => `Travaux que ${creator} attribue au modèle dans son annonce, affichés depuis ses serveurs. Chaque image ouvre sa figure dans l'annonce, où les vidéos se lisent.`,
+      videoBadge: (creator) => `Voir la vidéo chez ${creator}`,
       resourcesTitle: "Voir son travail",
       resourcesDescription: "Démos, jeu, code et pages que l'annonce cite. Chacun s'ouvre chez son éditeur.",
       summaryLabel: (creator) => `Annonce ${/^[aeiouyhAEIOUYH]/.test(creator) ? "d’" : "de "}${creator}`,
@@ -946,12 +947,11 @@ export const fr: Translations = {
     best: "Meilleur",
     remove: "Retirer",
   },
-  footer: { description: "Trouvez le bon modèle. Comparez ses capacités, ses performances et son prix, sources à l’appui." },
+  footer: { description: "Trouvez le bon modèle. Comparez ses capacités, ses performances et son prix, sources à l’appui.", license: "Licence MIT" },
   catalogUi: { filters: "Filtres" },
   errors: {
     actions: {
       home: "Retour à l’accueil",
-      browse: "Parcourir les modèles",
       retry: "Réessayer",
       reload: "Recharger la page",
       report: "Signaler le problème",

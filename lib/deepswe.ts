@@ -15,22 +15,21 @@ import {
 } from "./deepswe-data";
 export type { DeepSweData } from "./deepswe-data";
 
+/** Null quand la source ne publie pas l'artefact ; une panne lève, pour que l'instantané précédent reste servi. */
 async function fetchArtifact<T>(path: string): Promise<T | null> {
-  try {
-    const res = await fetchWithRetry(
-      `${DEEPSWE_ARTIFACT_BASE}/${path}.json`,
-      {
-        headers: {
-          Accept: "application/json",
-          "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)",
-        },
+  const res = await fetchWithRetry(
+    `${DEEPSWE_ARTIFACT_BASE}/${path}.json`,
+    {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)",
       },
-      { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
-    );
-    return res.ok ? ((await res.json()) as T) : null;
-  } catch {
-    return null;
-  }
+    },
+    { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("DeepSWE source unavailable");
+  return (await res.json()) as T;
 }
 
 const getDeepSweDataCached = cached(
@@ -57,12 +56,14 @@ const getDeepSweDataCached = cached(
 );
 
 let retryAt = 0;
-const unavailable = (): DeepSweData => ({
+// Le même objet à chaque échec : la mémoïsation du hub compare les instantanés par identité.
+let unavailableData: DeepSweData | undefined;
+const unavailable = (): DeepSweData => unavailableData ??= {
   leaderboards: DEEPSWE_VERSIONS.map((version) =>
     normalizeLeaderboard(version, null),
   ),
   comparison: null,
-});
+};
 export async function getDeepSweData(): Promise<DeepSweData> {
   if (Date.now() < retryAt) return unavailable();
   try {

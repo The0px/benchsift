@@ -21,7 +21,7 @@ import {
   type LeaderboardSearch,
   type LeaderboardSpec,
 } from "@/lib/leaderboard-data";
-import { formatDate, formatMoney, formatNumber } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber, labelColon } from "@/lib/format";
 import { useI18n, type LeaderboardCopy } from "@/lib/i18n";
 import { getCreatorDisplayName, getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
@@ -57,7 +57,7 @@ export function LeaderboardView({
 }) {
   const { t, lang } = useI18n();
   const shared = t.leaderboard;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const board = useMemo(() => selectBoard(data, search.board), [data, search.board]);
   const allRows = board?.rows ?? [];
   const priced = allRows.some((row) => row.cost_usd !== null);
@@ -81,7 +81,9 @@ export function LeaderboardView({
   }
 
   const shownName = (row: BoardRow) => data.catalog[row.id]?.name ?? row.name;
-  const leaders = allRows.filter((row) => row.rank === allRows[0].rank);
+  // Le premier est la première ligne classée : une ligne que la source ne classe pas peut la précéder par son score.
+  const leaderRank = allRows.find((row) => row.rank !== null)?.rank ?? null;
+  const leaders = allRows.filter((row) => row.rank === leaderRank);
   // Rows come in rank order: the cheapest is picked among the better half, or a failed run at no cost would win.
   const cheapest = allRows.slice(0, Math.ceil(allRows.length / 2)).reduce<BoardRow | null>(
     (best, row) => (row.cost_usd !== null && (best === null || row.cost_usd < best.cost_usd!) ? row : best),

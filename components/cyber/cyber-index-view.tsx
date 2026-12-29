@@ -6,6 +6,7 @@ import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { CreatorMark } from "@/components/creator-mark";
 import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
+import { SortSelect } from "@/components/sort-select";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SortButton } from "@/components/sort-button";
 import { TradeoffChart, type ChartScale, type ChartSeries } from "@/components/tradeoff-chart";
@@ -19,7 +20,7 @@ import {
   type CyberLeaderboardRow,
   type CyberSearch,
 } from "@/lib/cyber-index";
-import { formatMoney, formatMoneyCompact, formatNumber, formatPercent } from "@/lib/format";
+import { formatMoney, formatMoneyCompact, formatNumber, formatPercent, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { matchesSearch } from "@/lib/model-grid-logic";
 import { providerColor, shadeIndex } from "@/lib/provider-colors";
@@ -131,7 +132,7 @@ export function CyberIndexView({
   const blockedCount = data.rows.filter((row) => (row.result.safety_block_rate ?? 0) > 0).length;
   const hasTrusted = data.rows.some((row) => row.result.access === "trusted");
   const hasBlocks = data.rows.some((row) => row.result.benchmarks.some((benchmark) => benchmark.safety_blocks));
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const directionHint = (key: string) =>
     sort === key ? (direction === "asc" ? t.grid.direction.asc : t.grid.direction.desc) : undefined;
   const hasCost = data.rows.some((row) => row.result.cost_per_task_usd != null);
@@ -252,6 +253,7 @@ export function CyberIndexView({
             ]}
           />
         )}
+        <SortSelect value={sort} onChange={(next) => update({ sort: next === "index" ? undefined : next, dir: undefined })} options={headers} />
         <p role="status" className="shrink-0 text-xs text-muted-foreground">
           {rows.length} / {data.rows.length} {ui.configurations}
         </p>

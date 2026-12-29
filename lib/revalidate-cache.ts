@@ -22,6 +22,8 @@ type LoadListener = (label: string, ok: boolean) => void;
 interface CacheState {
   memory: Map<string, Entry<unknown>>;
   pending: Map<string, Promise<unknown>>;
+  // Les arguments d'un cache viennent parfois du visiteur : chaque cache a son quota, pour qu'il n'évince jamais ceux des autres sources.
+  namespaces: Map<string, Set<string>>;
   loadListeners: Set<LoadListener>;
   expiryTimer?: ReturnType<typeof setTimeout>;
 }
@@ -29,8 +31,8 @@ interface CacheState {
 // l'état passe par globalThis pour que le préchauffage au démarrage remplisse le cache que lisent les pages.
 const STATE_KEY = Symbol.for("benchsift.revalidate-cache");
 const runtime = globalThis as typeof globalThis & { [STATE_KEY]?: CacheState };
-const state: CacheState = runtime[STATE_KEY] ??= { memory: new Map(), pending: new Map(), loadListeners: new Set() };
-const { memory, pending, loadListeners } = state;
+const state: CacheState = runtime[STATE_KEY] ??= { memory: new Map(), pending: new Map(), namespaces: new Map(), loadListeners: new Set() };
+const { memory, pending, namespaces, loadListeners } = state;
 
 export function watchLoads(listener: LoadListener): () => void {
   loadListeners.add(listener);
@@ -78,10 +80,19 @@ export function cached<Args extends unknown[], T>(
     serveStale?: boolean;
     /** A name a person would recognise, given to `watchLoads` listeners. */
     label?: string;
+    maxEntries?: number;
   },
 ): (...args: Args) => Promise<T> {
   const lifetime = options.revalidate * 1000;
   const staleWindow = options.serveStale ? lifetime : 0;
+  const maxEntries = Math.max(1, options.maxEntries ?? MAX_ENTRIES);
+  const namespace = JSON.stringify(keyParts);
+  const keys = namespaces.get(namespace) ?? new Set<string>();
+  namespaces.set(namespace, keys);
+  const forget = (key: string) => {
+    keys.delete(key);
+    memory.delete(key);
+  };
 
   const load = (key: string, args: Args): Promise<T> => {
     const active = pending.get(key);
@@ -92,10 +103,16 @@ export function cached<Args extends unknown[], T>(
         notifyLoad(options.label, true);
         // Zero TTL shares concurrent work without retaining a second catalogue.
         if (lifetime <= 0) return value;
-        memory.delete(key);
-        if (memory.size >= MAX_ENTRIES)
-          memory.delete(memory.keys().next().value!);
+        forget(key);
+        for (const stored of keys) {
+          if (!memory.has(stored)) keys.delete(stored);
+        }
+        for (const stored of keys) {
+          if (keys.size < maxEntries) break;
+          forget(stored);
+        }
         const now = Date.now();
+        keys.add(key);
         memory.set(key, { value, expires: now + lifetime, staleUntil: now + lifetime + staleWindow });
         scheduleExpiry();
         return value;
@@ -116,6 +133,8 @@ export function cached<Args extends unknown[], T>(
       // Promote hits so frequently used data survives a burst of detail requests.
       memory.delete(key);
       memory.set(key, entry);
+      keys.delete(key);
+      keys.add(key);
       if (entry.expires <= now && !pending.has(key)) {
         load(key, args).catch(() => {
           // The source is down: keep serving what it last said, and try again later.
@@ -124,7 +143,7 @@ export function cached<Args extends unknown[], T>(
       }
       return entry.value;
     }
-    memory.delete(key);
+    forget(key);
     return load(key, args);
   };
 }

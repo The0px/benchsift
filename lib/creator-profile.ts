@@ -1,5 +1,5 @@
 import type { LLMModel } from "./model-types";
-import { metricRank, rankedMetricValue, ranksLowerFirst, type MetricRank, type RankedMetric } from "./model-insights";
+import { metricRank, peersOfKind, rankedMetricValue, ranksLowerFirst, type MetricRank, type RankedMetric } from "./model-insights";
 import {
   getPrimaryCategory,
   inputModalities,
@@ -23,7 +23,7 @@ import { getCanonicalCreatorSlug, getCreatorDisplayName, getCreatorProfileSlug }
  */
 
 /** Metrics whose leader the profile shows, in display order. */
-export const CREATOR_BEST_METRICS = [
+const CREATOR_BEST_METRICS = [
   "artificial_analysis_intelligence_index",
   "artificial_analysis_coding_index",
   "artificial_analysis_math_index",
@@ -62,7 +62,7 @@ export interface CreatorModelEntry {
   variants: number;
 }
 
-/** The creator's best model on a metric, and where it stands in the whole catalogue. */
+/** The creator's best model on a metric, and where it stands among the models of its kind, as on its own page. */
 export interface CreatorBest {
   metric: CreatorBestMetric;
   slug: string;
@@ -92,7 +92,7 @@ export interface CreatorPriceSummary {
 
 export interface CreatorHuggingFace {
   /** Organisations that host the creator's official repositories, most repositories first. */
-  organizations: Array<{ id: string; url: string; repositories: number }>;
+  organizations: Array<{ id: string; url: string; repositories: number; verified: boolean; /** The name Hugging Face displays for it, when read. */ name?: string }>;
   repositories: number;
   licenses: CreatorCount[];
 }
@@ -214,7 +214,7 @@ function bestOn(models: LLMModel[], catalogue: LLMModel[], metric: CreatorBestMe
     if (better) best = { model, value };
   }
   if (!best) return null;
-  const rank = metricRank(catalogue, best.model, metric);
+  const rank = metricRank(peersOfKind(catalogue, modelKind(best.model)), best.model, metric);
   return rank ? { metric, slug: best.model.slug, name: best.model.name, value: best.value, rank } : null;
 }
 
@@ -295,10 +295,12 @@ function huggingFaceOf(models: LLMModel[]): CreatorHuggingFace | null {
   }
   if (!repositories.size) return null;
   const organizations = new Map<string, number>();
+  const verified = new Set<string>();
   const licenses = new Map<string, number>();
   for (const model of repositories.values()) {
     const organization = model.huggingface_id!.trim().split("/")[0];
     if (HF_ORGANIZATION.test(organization)) increment(organizations, organization);
+    if (model.huggingface_org_verified === true) verified.add(organization);
     const license = model.huggingface_license?.trim().toLowerCase();
     if (license) increment(licenses, license);
   }
@@ -307,6 +309,7 @@ function huggingFaceOf(models: LLMModel[]): CreatorHuggingFace | null {
       id: key,
       url: `https://huggingface.co/${encodeURIComponent(key)}`,
       repositories: count,
+      verified: verified.has(key),
     })),
     repositories: repositories.size,
     licenses: counted(licenses),

@@ -68,14 +68,11 @@ export function RankNote({ rank, className }: { rank: MetricRank; className?: st
 }
 
 /** A label and its value on one line, for specifications and prices. */
-export function StatRow({ label, value, tooltip, rank, className }: { label: string; value: ReactNode; tooltip?: string; rank?: MetricRank; className?: string }) {
+export function StatRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className={cn("flex items-center justify-between gap-4 py-2.5 text-sm", className)}>
-      <Label label={label} tooltip={tooltip} />
-      <span className="flex shrink-0 flex-col items-end text-right">
-        <span className="font-medium tabular-nums">{value}</span>
-        {rank && <RankNote rank={rank} />}
-      </span>
+    <div className="flex items-center justify-between gap-4 py-2.5 text-sm">
+      <Label label={label} />
+      <span className="shrink-0 text-right font-medium tabular-nums">{value}</span>
     </div>
   );
 }
@@ -117,7 +114,7 @@ export function BenchmarkRow({
       </div>
       <span aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-muted">
         <span
-          className="compare-bar block h-full w-full origin-left rounded-full"
+          className="block h-full w-full origin-left rounded-full"
           style={{ transform: `scaleX(${clamped})`, background: rankTone(rank) }}
         />
       </span>

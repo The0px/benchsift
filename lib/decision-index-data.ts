@@ -1,3 +1,4 @@
+import { compactSearch, searchChoice, searchQuery } from "./view-search";
 import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
 
@@ -146,5 +147,20 @@ export function selectDecisionIndexRows(
     if (!query) return true;
     return [row.name, row.model_slug, row.creator_name, row.host_name, options.searchText?.(row)]
       .some((value) => value?.toLowerCase().includes(query));
+  });
+}
+
+/** Page state kept in the URL; defaults are omitted. */
+export interface DecisionIndexSearch {
+  q?: string;
+  kind?: DecisionModelKind;
+  x?: "time";
+}
+
+export function parseDecisionIndexSearch(raw: Record<string, unknown>): DecisionIndexSearch {
+  return compactSearch<DecisionIndexSearch>({
+    q: searchQuery(raw.q),
+    kind: searchChoice(raw.kind, ["all", "decision", "llm"], "all"),
+    x: raw.x === "time" ? "time" : undefined,
   });
 }

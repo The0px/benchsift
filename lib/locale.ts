@@ -7,7 +7,7 @@
 export type Locale = "en" | "fr";
 
 export const LOCALES: readonly Locale[] = ["en", "fr"];
-export const DEFAULT_LOCALE: Locale = "en";
+const DEFAULT_LOCALE: Locale = "en";
 
 /** Open Graph locale codes. */
 export const OG_LOCALE: Record<Locale, string> = { en: "en_US", fr: "fr_FR" };
@@ -16,9 +16,9 @@ export const OG_LOCALE: Record<Locale, string> = { en: "en_US", fr: "fr_FR" };
  * Paths that are not translated pages: files, feeds, APIs and agent
  * documents. They are served at the root only, so /fr/<one of these> is a 404.
  */
-const UNLOCALIZED = /^\/(?:_serverFn|api|assets|logos|fonts|_build|\.well-known|docs|health|sitemap\.xml|robots\.txt|auth\.md|og-image[^/]*|favicon[^/]*)(?:\/|$)/i;
+const UNLOCALIZED = /^\/(?:_serverFn|api|assets|logos|fonts|_build|\.well-known|docs|health|mascot|licenses|sitemap\.xml|robots\.txt|llms(?:-full)?\.txt|auth\.md|og-image[^/]*|favicon[^/]*)(?:\/|$)/i;
 
-export function isLocalizablePath(pathname: string): boolean {
+function isLocalizablePath(pathname: string): boolean {
   return !UNLOCALIZED.test(pathname);
 }
 

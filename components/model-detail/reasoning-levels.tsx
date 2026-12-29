@@ -73,7 +73,7 @@ export function ReasoningLevelPicker({
                 resetScroll={false}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "reasoning-level inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
+                  "inline-flex min-h-9 items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
                   current
                     ? "border-foreground bg-foreground text-background"
                     : "bg-background/60 text-muted-foreground hover:border-foreground/30 hover:text-foreground",

@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { Link, useRouter, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
+import { useRouter, useRouterState, type ErrorComponentProps } from "@tanstack/react-router";
+import { Link } from "@/components/link";
 import { ExternalLink, Home, RefreshCw } from "@/components/icons";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -10,7 +11,7 @@ import { useI18n } from "@/lib/i18n";
 const ISSUES_URL = "https://github.com/The0px/benchsift/issues";
 
 /** Full error page: header, the kind of error, then what to do next. */
-export function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => void }) {
+function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => void }) {
   const { t } = useI18n();
   const copy = t.errors[kind];
   const actions = t.errors.actions;
@@ -47,7 +48,7 @@ export function ErrorPage({ kind, onRetry }: { kind: ErrorKind; onRetry?: () => 
               </Button>
             ) : null}
             <Button asChild size="control" variant={kind === "network" || (retry && onRetry) ? "outline" : "default"}>
-              <Link to="/">
+              <Link href="/">
                 <Home aria-hidden="true" />
                 {actions.home}
               </Link>

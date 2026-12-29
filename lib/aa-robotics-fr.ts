@@ -1,4 +1,5 @@
 import type { RoboticsClip, RoboticsTask } from "./aa-robotics-data";
+import { own } from "./own";
 
 /*
  * French versions of the AA-Robotics texts Artificial Analysis publishes in
@@ -137,7 +138,7 @@ const ASSET_FOLDER = "/aa-robotics/";
 
 /** A task's texts in the reader's language, falling back to AA's English. */
 export function roboticsTaskText(task: RoboticsTask, lang: "fr" | "en"): TaskText {
-  const french = lang === "fr" ? TASKS[task.id] : undefined;
+  const french = lang === "fr" ? own(TASKS, task.id) : undefined;
   return french ?? task;
 }
 

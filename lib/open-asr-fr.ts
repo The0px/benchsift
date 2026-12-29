@@ -1,5 +1,6 @@
 import type { DisplayLang } from "./format";
 import type { OpenAsrColumn } from "./open-asr-data";
+import { own } from "./own";
 
 /*
  * French versions of the column names the Open ASR Leaderboard publishes in
@@ -32,5 +33,5 @@ const COLUMNS: Record<string, string> = {
 
 /** A column's name in the page's language. */
 export function openAsrColumnLabel(column: OpenAsrColumn, lang: DisplayLang): string {
-  return lang === "fr" ? COLUMNS[column.key] ?? column.label : column.label;
+  return lang === "fr" ? own(COLUMNS, column.key) ?? column.label : column.label;
 }

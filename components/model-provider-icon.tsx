@@ -25,7 +25,6 @@ export function ModelProviderIcon({
   return (
     <span
       aria-hidden="true"
-      data-shared="logo"
       // Only the initials need the box to cut them: a logo whose strokes reach its edges would lose their tips when picked up.
       className={cn("brand-logo relative inline-flex shrink-0 items-center justify-center rounded-md font-semibold text-muted-foreground", !src && "overflow-hidden")}
       data-monochrome={candidate?.monochrome || undefined}
@@ -46,7 +45,7 @@ export function ModelProviderIcon({
           alt=""
           loading="lazy"
           decoding="async"
-          className="provider-logo size-full object-contain"
+          className="size-full object-contain"
           onError={() => setFailed((previous) => [...previous, src])}
         />
       ) : (

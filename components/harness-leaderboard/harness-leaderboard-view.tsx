@@ -18,7 +18,7 @@ import {
   type HarnessLeaderboardSearch,
   type HarnessRow,
 } from "@/lib/harness-leaderboard-data";
-import { formatDate, formatDuration, formatMoney, formatNumber, formatPercent, formatTokens } from "@/lib/format";
+import { formatDate, formatDuration, formatMoney, formatNumber, formatPercent, formatTokens, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +41,7 @@ export function HarnessLeaderboardView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.harnessLeaderboard;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const sort = search.sort ?? "rank";
   const view = useMemo(() => selectHarnessView(data, search), [data, search]);
   const allRows = view?.rows ?? [];
@@ -53,7 +53,7 @@ export function HarnessLeaderboardView({
   if (!view) {
     return (
       <div className="space-y-6">
-        <BenchmarkHeader centered logo="huggingFace" title={copy.title} description={copy.description} source={source} />
+        <BenchmarkHeader logo="huggingFace" title={copy.title} description={copy.description} source={source} />
         <p role="status" className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">{copy.empty}</p>
       </div>
     );
@@ -69,19 +69,20 @@ export function HarnessLeaderboardView({
 
   return (
     <div className="flex flex-col gap-6">
-      <BenchmarkHeader centered logo="huggingFace" title={copy.title} description={copy.description} source={source} summary={summary} />
+      <BenchmarkHeader logo="huggingFace" title={copy.title} description={copy.description} source={source} summary={summary} />
 
       <div className="relative">
         <StatTiles
           tiles={[
             { key: "harnesses", label: copy.stats.harnesses, value: formatNumber(allRows.length, lang, 0), hint: copy.stats.harnessesHint },
-            {
+            // Une vue sans ligne classée n'a pas de premier : la tuile ne s'affiche pas.
+            ...(leaders[0] ? [{
               key: "best",
               label: copy.stats.best,
               value: formatPercent(leaders[0].rate, lang),
               detail: leaders.length > 1 ? copy.stats.tied(leaders[0].name, leaders.length - 1) : leaders[0].name,
               hint: copy.rateHint,
-            },
+            }] : []),
             {
               key: "cheapest",
               label: copy.stats.cheapest,

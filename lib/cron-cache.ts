@@ -223,9 +223,10 @@ export async function writeModelsCache(
     };
     // Persist to disk first. Redis is an optional shared accelerator, never the
     // only durable copy. Retain stale data through outages (30-day Redis TTL).
-    await redisCommand("SET", [REDIS_KEY, serialized, "EX", "2592000"]);
-    sharedSnapshot = process.env.REDIS_URL ? entry : null;
-    sharedDigest = process.env.REDIS_URL ? hash : null;
+    // Un SET perdu laisse Redis sur l'ancien catalogue : ne pas noter le nouveau comme partagé.
+    const shared = (await redisCommand("SET", [REDIS_KEY, serialized, "EX", "2592000"])) !== null;
+    sharedSnapshot = shared ? entry : null;
+    sharedDigest = shared ? hash : null;
     nextSharedCheck = 0;
     logEvent("info", "catalogue.persisted", { models: models.length, redisConfigured: Boolean(process.env.REDIS_URL) });
   } catch (error) {

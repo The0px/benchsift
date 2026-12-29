@@ -2,7 +2,7 @@ import type { BenchmarkLogoKey } from "@/components/benchmark-logo";
 import { BENCHMARK_HUB_GROUPS, type BenchmarkHubGroup, type BenchmarkHubHref } from "@/lib/benchmark-hub";
 import type { Translations } from "@/lib/i18n";
 
-export interface BenchmarkLink {
+interface BenchmarkLink {
   href: BenchmarkHubHref;
   logo: BenchmarkLogoKey;
   label: (t: Translations) => string;

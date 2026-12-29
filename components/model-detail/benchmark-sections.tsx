@@ -394,7 +394,7 @@ export function ExtraBenchmarks({ model }: { model: LLMModel }) {
         <span className="ml-auto text-xs tabular-nums text-muted-foreground">{entries.length}</span>
         <ChevronDown aria-hidden="true" className="size-4 text-muted-foreground transition-transform duration-200 group-open:rotate-180" />
       </summary>
-      <TwoColumnRows className="disclosure-content border-t px-4 pb-2">
+      <TwoColumnRows className="border-t px-4 pb-2">
         {entries.map(([key, raw]) => {
           const value = raw as number;
           const points = key.startsWith("openrouter_da_");

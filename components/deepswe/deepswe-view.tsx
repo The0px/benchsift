@@ -1,24 +1,27 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { SearchField } from "@/components/search-field";
+import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
 import { BenchmarkDisclosure as Disclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { CreatorMark } from "@/components/creator-mark";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SortButton } from "@/components/sort-button";
+import { SortSelect } from "@/components/sort-select";
 import { TradeoffChart, type ChartScale, type ChartSeries } from "@/components/tradeoff-chart";
 import { Badge } from "@/components/ui/badge";
 import { deepSweCatalogKey, deepSweFallbackName, type DeepSweModelInfo } from "@/lib/deepswe-catalog";
 import {
   DEEPSWE_DEFAULT_DIRECTION,
+  parseDeepSweSearch,
   selectDeepSweRows,
   type DeepSweData,
   type DeepSweRow,
   type DeepSweSort,
-  type DeepSweSortDirection,
+  type DeepSweSearch,
   type DeepSweVersion,
 } from "@/lib/deepswe-data";
-import { formatDate, formatDuration, formatMoney, formatMoneyCompact, formatNumber, formatPercent, formatTokens } from "@/lib/format";
+import { formatDate, formatDuration, formatMoney, formatMoneyCompact, formatNumber, formatPercent, formatTokens, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { getModelLogoKey, resolveCreatorFromModelSlug } from "@/lib/provider-map";
@@ -30,19 +33,27 @@ type XAxis = "cost" | "time";
  * DeepSWE leaderboard: headline figures, the score against cost chart (one
  * line per model across its effort levels), then the sortable table.
  */
-export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: Record<string, DeepSweModelInfo> }; summary?: ReactNode }) {
+export function DeepSweView({ data, summary, search, onSearchChange }: {
+  data: DeepSweData & { catalog: Record<string, DeepSweModelInfo> };
+  summary?: ReactNode;
+  search: DeepSweSearch;
+  onSearchChange: (search: DeepSweSearch) => void;
+}) {
   const { t, lang } = useI18n();
   const copy = t.deepSwe;
   const ui = t.benchmarkUi;
-  const [version, setVersion] = useState<DeepSweVersion>(
-    data.leaderboards.find((entry) => entry.rows.length > 0)?.version ?? "v1.1",
-  );
-  const leaderboard = data.leaderboards.find((entry) => entry.version === version) ?? data.leaderboards[0];
-  const [query, setQuery] = useState("");
-  const [bestOnly, setBestOnly] = useState(true);
-  const [sort, setSort] = useState<DeepSweSort>("score");
-  const [direction, setDirection] = useState<DeepSweSortDirection>("desc");
-  const [xAxis, setXAxis] = useState<XAxis>("cost");
+  // La source ne nomme pas toujours le niveau d'effort : c'est alors celui par défaut du modèle.
+  const defaultEffort = t.detail.reasoningLevels.default.toLowerCase();
+  // La version ouverte par défaut est la première qui a des lignes : elle seule reste hors de l'adresse.
+  const defaultVersion = data.leaderboards.find((entry) => entry.rows.length > 0)?.version ?? "v1.1";
+  const leaderboard = data.leaderboards.find((entry) => entry.version === (search.v ?? defaultVersion)) ?? data.leaderboards[0];
+  const version = leaderboard.version;
+  const [query, setQuery] = useUrlQuery(search, onSearchChange, parseDeepSweSearch);
+  const update = (patch: Partial<DeepSweSearch>) => onSearchChange(parseDeepSweSearch({ ...search, ...patch }));
+  const bestOnly = search.efforts !== "all";
+  const sort = search.sort ?? "score";
+  const direction = search.dir ?? DEEPSWE_DEFAULT_DIRECTION[sort];
+  const xAxis: XAxis = search.x ?? "cost";
   // Costs span two orders of magnitude, so the log scale keeps cheap models apart.
   const [scale, setScale] = useState<ChartScale>("log");
 
@@ -82,16 +93,15 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
           const x = xAxis === "cost" ? row.mean_cost_usd : row.mean_duration_seconds;
           return x == null || row.pass_at_1 == null
             ? []
-            : [{ id: row.config, name: `${nameOf(row)} · ${row.reasoning_effort ?? "default"}`, tag: row.reasoning_effort, x, y: row.pass_at_1 * 100 }];
+            : [{ id: row.config, name: `${nameOf(row)} · ${row.reasoning_effort ?? defaultEffort}`, tag: row.reasoning_effort, x, y: row.pass_at_1 * 100 }];
         }),
       };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rows, leaderboard.rows, xAxis, data.catalog]);
+  }, [rows, leaderboard.rows, xAxis, data.catalog, defaultEffort]);
 
   function sortBy(next: DeepSweSort) {
-    setDirection(next === sort ? (direction === "asc" ? "desc" : "asc") : DEEPSWE_DEFAULT_DIRECTION[next]);
-    setSort(next);
+    update({ sort: next, dir: next === sort ? (direction === "asc" ? "desc" : "asc") : undefined });
   }
 
   const source = { href: "https://deepswe.datacurve.ai/", label: copy.viewOnDeepSwe };
@@ -127,7 +137,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <SegmentedControl
             value={version}
-            onChange={setVersion}
+            onChange={(next: DeepSweVersion) => update({ v: next === defaultVersion ? undefined : next })}
             label={copy.versions}
             size="sm"
             options={data.leaderboards.map((entry) => ({ value: entry.version, label: entry.version }))}
@@ -147,7 +157,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
               key: "best",
               label: copy.stats.best,
               value: formatPercent(top?.pass_at_1, lang),
-              detail: top ? `${nameOf(top)} · ${top.reasoning_effort ?? "default"}` : undefined,
+              detail: top ? `${nameOf(top)} · ${top.reasoning_effort ?? defaultEffort}` : undefined,
               hint: ui.passAt1Tooltip,
             },
             {
@@ -169,7 +179,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
           <div className="flex flex-wrap gap-2">
             <SegmentedControl
               value={xAxis}
-              onChange={setXAxis}
+              onChange={(next: XAxis) => update({ x: next === "time" ? "time" : undefined })}
               label={ui.xAxis}
               size="sm"
               options={[
@@ -209,13 +219,14 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
         <SearchField value={query} onChange={setQuery} placeholder={ui.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={bestOnly ? "best" : "all"}
-          onChange={(value) => setBestOnly(value === "best")}
+          onChange={(value) => update({ efforts: value === "best" ? undefined : "all" })}
           label={ui.bestOnly}
           options={[
             { value: "best", label: ui.bestOnly },
             { value: "all", label: ui.allEfforts },
           ]}
         />
+        <SortSelect value={sort} onChange={(next) => update({ sort: next, dir: undefined })} options={headers} />
         <p role="status" className="shrink-0 text-xs text-muted-foreground">
           {rows.length} / {leaderboard.rows.length} {ui.configurations}
         </p>
@@ -323,7 +334,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
             ))}
           </div>
           {leaderboard.generated_at && (
-            <p className="mt-3 text-xs">{copy.stats.updated} : {formatDate(leaderboard.generated_at, lang)}</p>
+            <p className="mt-3 text-xs">{copy.stats.updated}{labelColon(lang)}{formatDate(leaderboard.generated_at, lang)}</p>
           )}
         </Disclosure>
         {rows.some((row) => row.cost_basis) && (
@@ -331,7 +342,7 @@ export function DeepSweView({ data, summary }: { data: DeepSweData & { catalog: 
             <ul className="space-y-2">
               {rows.filter((row) => row.cost_basis).map((row) => (
                 <li key={row.config}>
-                  <span className="font-medium text-foreground">{nameOf(row)} · {row.reasoning_effort ?? "default"} : </span>
+                  <span className="font-medium text-foreground">{nameOf(row)} · {row.reasoning_effort ?? defaultEffort}{labelColon(lang)}</span>
                   {row.cost_basis}
                 </li>
               ))}

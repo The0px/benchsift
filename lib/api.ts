@@ -11,7 +11,7 @@ import {
 } from "@/lib/aa-index-v5";
 import { getFrontierMathData } from "@/lib/frontiermath";
 import { datedSourceStats, type SourcedRanking } from "@/lib/catalogue-sources";
-import { checkPartialSitemapCoverage } from "@/lib/refresh-sitemap-coverage";
+import { checkPartialSitemapCoverage, isTruncatedApiAnswer } from "@/lib/refresh-sitemap-coverage";
 import { extractAAModelSitemapSlugs, isSafeModelSlug } from "@/lib/aa-sitemap";
 import { mergeFrontierMath } from "@/lib/frontiermath-catalog";
 import { getLmArenaData } from "@/lib/lmarena";
@@ -23,7 +23,7 @@ import { ARC_AGI_EVALUATION_KEYS } from "@/lib/arc-agi-data";
 import { mergeLeaderboardScores, mergeSlugScores, mergeValsAiScores } from "@/lib/leaderboard-catalog";
 import { getValsAiData } from "@/lib/vals-ai";
 import { hasStoredValsIndex } from "@/lib/vals-ai-data";
-import { decisionEntries, handOverDecisionModels, mergeLeaderboardModels, mtebEntries, openAsrEntries, openTtsEntries } from "@/lib/leaderboard-models";
+import { decisionEntries, handOverDecisionModels, handOverLeaderboardModels, mergeLeaderboardModels, mtebEntries, openAsrEntries, openTtsEntries } from "@/lib/leaderboard-models";
 import { getAaArenasData } from "@/lib/aa-arenas";
 import { getDecisionIndexData } from "@/lib/decision-index";
 import { mergeAnnouncedModels } from "@/lib/announced-models";
@@ -48,7 +48,7 @@ import {
   isOpenRouterOnlyMovingAliasModel,
   openRouterCapabilities,
 } from "@/lib/openrouter";
-import { attachOfficialHuggingFaceHints, enrichModelsWithHuggingFace } from "@/lib/huggingface";
+import { attachOfficialHuggingFaceHints, enrichModelsWithHuggingFace, readOrg, type HuggingFaceOrg } from "@/lib/huggingface";
 import {
   fetchAAMediaModels,
   mergeAAArenaModels,
@@ -126,8 +126,13 @@ function getApiKeys(): string[] {
   ].filter((k): k is string => typeof k === "string" && k.length > 0);
 }
 
+// Une panne lève au lieu de rendre une liste vide : sinon elle resterait en cache une heure à la place de la dernière liste lue.
 const getOpenRouterModels = cached(
-  async () => fetchOpenRouterModels({ apiKey: process.env.OPENROUTER_API_KEY }),
+  async () => {
+    const models = await fetchOpenRouterModels({ apiKey: process.env.OPENROUTER_API_KEY });
+    if (!models.length) throw new Error("OpenRouter source unavailable");
+    return models;
+  },
   ["openrouter-models"],
   { revalidate: CACHE_API_SECONDS, serveStale: true }
 );
@@ -300,10 +305,10 @@ async function buildPartialModel(slug: string, includeCapabilities = true): Prom
     const document = parseAAHtmlDocument(html);
     const parsedModelData = extractAAPartialModelData(document, slug);
     if (!parsedModelData) return NOT_A_MODEL_PAGE;
-    const creatorSlug = resolveCreatorFromModelSlug(
-      slug,
-      parsedModelData.model_creator.slug,
-    );
+    // Le créateur que la page nomme fait foi ; la règle de préfixe ne sert que si la page n'en donne pas
+    // et que le parseur a dû prendre le premier mot du slug (« llama » n'est pas un créateur).
+    const stated = parsedModelData.model_creator.slug;
+    const creatorSlug = stated === slug.split("-")[0] ? resolveCreatorFromModelSlug(slug, stated) : stated;
     const modelData = {
       ...parsedModelData,
       model_creator: {
@@ -351,6 +356,9 @@ async function readAACapabilities(slug: string): Promise<Partial<LLMModel> | nul
       },
       SCRAPE_FETCH_TIMEOUT_MS
     );
+    // Sans page chez AA (la plupart des modèles d'image, de vidéo et de voix), la lecture est faite et ne donne rien :
+    // un échec la redemanderait à chaque refresh.
+    if (res.status === 404) return {};
     if (!res.ok) return null;
     const html = await res.text();
     return {
@@ -362,8 +370,13 @@ async function readAACapabilities(slug: string): Promise<Partial<LLMModel> | nul
   }
 }
 
-async function scrapeAACapabilities(slug: string): Promise<Partial<LLMModel>> {
-  return (await readAACapabilities(slug)) ?? {};
+const PER_MODEL_CACHE_ENTRIES = 4096;
+const CAPABILITY_MERGE_SECONDS = 1800;
+// Un visiteur ne déclenche jamais la lecture d'une page AA : il reçoit ce que le refresh a lu, déjà fusionné au catalogue.
+async function knownAACapabilities(slug: string): Promise<Partial<LLMModel>> {
+  const read = capabilityReads.get(slug);
+  // Une lecture vide (modèle sans page AA) ne remplace pas ce que le catalogue sait.
+  return read && Object.keys(read).length > 0 ? read : (await getLLMModels()).find((model) => model.slug === slug) ?? {};
 }
 
 /*
@@ -380,13 +393,14 @@ const capabilityReads = createPageReads<Partial<LLMModel>>(CACHE_SCRAPE_SECONDS 
  * - OpenRouter API   → context, modalities (structured, reliable) / structuré, fiable
  * - AA HTML scraping → parameters, weights, reasoning (AA only) / uniquement sur AA
  *
- * OR takes priority for context & modalities; AA for the rest. Cached 24h.
+ * OR takes priority for context & modalities; AA for the rest. The AA part is
+ * what the scheduled refresh read: nothing is fetched from AA for a visitor.
  */
 const scrapeModelCapabilities = cached(
   async (slug: string): Promise<Partial<LLMModel>> => {
     const [aa, orModels] = await Promise.all([
-      scrapeAACapabilities(slug),
-      getOpenRouterModels(),
+      knownAACapabilities(slug),
+      getOpenRouterModels().catch(() => []),
     ]);
 
     const or = (() => {
@@ -399,7 +413,8 @@ const scrapeModelCapabilities = cached(
       active_parameters_b:  aa.active_parameters_b,
       reasoning_properties: aa.reasoning_properties ?? null,
       is_open_weights:      aa.is_open_weights,
-      reasoning_model:   or.reasoning_model   ?? aa.reasoning_model,
+      // AA distingue les variantes avec et sans raisonnement ; OpenRouter dit seulement que le point d'accès accepte le paramètre.
+      reasoning_model:   aa.reasoning_model   ?? or.reasoning_model,
       context_window_tokens:  or.context_window_tokens  ?? aa.context_window_tokens,
       input_modality_text:    or.input_modality_text    ?? aa.input_modality_text,
       input_modality_image:   or.input_modality_image   ?? aa.input_modality_image,
@@ -422,8 +437,7 @@ const scrapeModelCapabilities = cached(
     };
   },
   ["aa-model-caps"],
-  // Capabilities (params, modalities, openness, cutoff) change rarely → 24h cache.
-  { revalidate: CACHE_SCRAPE_SECONDS }
+  { revalidate: CAPABILITY_MERGE_SECONDS, serveStale: true, maxEntries: PER_MODEL_CACHE_ENTRIES }
 );
 
 
@@ -531,14 +545,22 @@ async function fetchLightModels(): Promise<LLMModel[]> {
   );
 }
 
+const COLD_FETCH_RETRY_MS = 30_000;
 let coldFetch: Promise<LLMModel[]> | undefined;
+let coldFetchRetryAt = 0;
 function fetchLightModelsShared(): Promise<LLMModel[]> {
+  if (!coldFetch && Date.now() < coldFetchRetryAt) return Promise.resolve([]);
   coldFetch ??= fetchLightModels().then((models) => {
     if (models.length > 0) {
       lastSuccessfulModels = models;
       scheduleWriteModelsCache(models);
+    } else {
+      coldFetchRetryAt = Date.now() + COLD_FETCH_RETRY_MS;
     }
     return models;
+  }, (error: unknown) => {
+    coldFetchRetryAt = Date.now() + COLD_FETCH_RETRY_MS;
+    throw error;
   }).finally(() => { coldFetch = undefined; });
   return coldFetch;
 }
@@ -553,6 +575,7 @@ async function enrichCronModelsWithSources(
     apiKey: process.env.OPENROUTER_API_KEY,
     includeUsageRankings: true,
     includeOpenRouterOnly: true,
+    displayPricing: true,
   });
   logEvent("info", "refresh.capabilities_started", { models: enriched.length });
   reportProgress("Reading model capabilities…");
@@ -653,6 +676,10 @@ async function fetchModelsForCron(previousStats?: Record<string, number>): Promi
       arc_agi: arcAgi.boards.some((board) => Object.hasOwn(ARC_AGI_EVALUATION_KEYS, board.id)),
     },
   };
+  if (isTruncatedApiAnswer(apiModels.length, previousStats)) {
+    logEvent("error", "source.aa_api_truncated", { models: apiModels.length, previous: previousStats?.apiModels });
+    throw new Error(`AA API returned only ${apiModels.length} models`);
+  }
 
   const validSlugSet = new Set(validSlugs);
   const apiModelsInSitemap = apiModels.filter((m) => validSlugSet.has(m.slug));
@@ -801,7 +828,7 @@ async function performModelsRefresh(): Promise<{ count: number; stats: CronFetch
   const { models: rawModels, stats, sources } = await fetchModelsForCron(previous?.stats);
   const freshModels = normaliseCatalogModels(rawModels);
   const previousModels = previous
-    ? handOverDecisionModels(normaliseCatalogModels(previous.models), freshModels)
+    ? handOverLeaderboardModels(handOverDecisionModels(normaliseCatalogModels(previous.models), freshModels), freshModels)
     : [];
   const mergedCatalog = mergeModelHistory(
     freshModels,
@@ -943,10 +970,13 @@ function reportCapabilityProgress(processed: number, total: number) {
   reportProgress(`Model capabilities: ${processed}/${total}`);
 }
 
+// Champs relus en entier à chaque refresh : un null y dit « la source n'en donne plus », et efface l'ancienne valeur.
+const CLEARED_BY_NULL: ReadonlySet<string> = new Set(["availability_status", "openness_index", "openrouter_weekly_rank"]);
+
 function mergeDefinedModel<T extends object>(model: T, patch: Partial<T>): T {
   const next = { ...model };
   for (const [key, value] of Object.entries(patch)) {
-    if (value !== undefined && (value !== null || key === "availability_status")) {
+    if (value !== undefined && (value !== null || CLEARED_BY_NULL.has(key))) {
       (next as Record<string, unknown>)[key] = value;
     }
   }
@@ -1028,6 +1058,7 @@ const HUGGINGFACE_PATCH_KEYS: Array<keyof LLMModel> = [
   "huggingface_id",
   "huggingface_url",
   "huggingface_official",
+  "huggingface_org_verified",
   "huggingface_source",
   "huggingface_license",
   "huggingface_downloads",
@@ -1054,30 +1085,37 @@ function pickHuggingFacePatch(model: LLMModel): Partial<LLMModel> {
   return patch;
 }
 
-async function enrichSupplementaryWithHuggingFace(
-  model: LLMModel,
-  supplementary: Partial<LLMModel>,
-): Promise<Partial<LLMModel>> {
-  const combined = { ...model, ...supplementary };
-  if (combined.is_open_weights !== true && combined.huggingface_official !== true) {
-    return supplementary;
-  }
-  const [enriched] = await enrichModelsWithHuggingFace([combined], {
-    apiKey: getHuggingFaceApiKey(),
-  });
-  return {
-    ...supplementary,
-    ...pickHuggingFacePatch(enriched),
-  };
+// Sans ce cache, chaque requête anonyme interrogeait Hugging Face avec le jeton du serveur.
+const huggingFacePatch = cached(
+  async (slug: string): Promise<Partial<LLMModel>> => {
+    const model = (await getLLMModels()).find((m) => m.slug === slug);
+    if (!model) return {};
+    const combined = { ...model, ...(await modelCapabilities(slug)) };
+    if (combined.is_open_weights !== true && combined.huggingface_official !== true) return {};
+    const [enriched] = await enrichModelsWithHuggingFace([combined], {
+      apiKey: getHuggingFaceApiKey(),
+    });
+    return pickHuggingFacePatch(enriched);
+  },
+  ["hf-model-patch"],
+  { revalidate: CACHE_SCRAPE_SECONDS, serveStale: true, maxEntries: PER_MODEL_CACHE_ENTRIES },
+);
+
+function modelCapabilities(slug: string): Promise<Partial<LLMModel>> {
+  return slug.startsWith("modelsdev-") ? Promise.resolve({}) : scrapeModelCapabilities(slug);
+}
+
+/** What Hugging Face says of an organisation, read once a day per organisation. */
+export function getHuggingFaceOrg(organization: string): Promise<HuggingFaceOrg | null> {
+  return readOrg(organization, getHuggingFaceApiKey());
 }
 
 export async function getLLMModelSupplementary(slug: string): Promise<Partial<LLMModel>> {
   if (!isSafeModelSlug(slug)) return {};
   const models = await getLLMModels();
-  const model = models.find((m) => m.slug === slug);
-  if (!model) return {};
-  const supplementary = slug.startsWith("modelsdev-") ? {} : await scrapeModelCapabilities(slug);
-  return enrichSupplementaryWithHuggingFace(model, supplementary);
+  if (!models.some((m) => m.slug === slug)) return {};
+  const [supplementary, patch] = await Promise.all([modelCapabilities(slug), huggingFacePatch(slug)]);
+  return { ...supplementary, ...patch };
 }
 
 

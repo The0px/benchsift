@@ -5,6 +5,7 @@ import {
 } from "@/lib/provider-map";
 import { isExcludedOpenRouterModelId } from "@/lib/openrouter-model-filter";
 import { mergeIdentityMetadata } from "./model-identity";
+import { isUpstreamName } from "./upstream-ids";
 
 type RecordValue = Record<string, unknown>;
 function record(value: unknown): RecordValue {
@@ -53,7 +54,7 @@ export function parseModelsDev(payload: unknown): LLMModel[] {
     )
       return [];
     const name = text(row.name);
-    if (!name) return [];
+    if (!isUpstreamName(name)) return [];
     const [lab] = id.split("/");
     const creator = owner(lab);
     const limit = record(row.limit);

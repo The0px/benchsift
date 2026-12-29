@@ -1,5 +1,5 @@
 import { BarChart3 } from "@/components/icons";
-import { MetricBars, MetricBarsGrid } from "@/components/metric-bars";
+import { MetricBars, MetricBarsGrid, MIN_METRIC_BAR_ROWS } from "@/components/metric-bars";
 import { DetailCard } from "@/components/model-detail/detail-primitives";
 import { formatMoney, formatNumber, formatSpeed } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -18,7 +18,10 @@ export function ComparisonOverview({ models, benchsift }: { models: LLMModel[]; 
     { key: "price", title: t.insight.pricePer1m, better: "lower", value: (model) => model.pricing.price_1m_blended_3_to_1, format: (value) => formatMoney(value, lang) },
     { key: "task", title: t.detail.costPerTask, better: "lower", value: (model) => model.intelligence_index_cost_per_task_usd, format: (value) => formatMoney(value, lang) },
   ];
-  const charts = measures.map((measure) => (
+  // Une mesure se dessine à partir de deux valeurs : sans aucune, la carte n'aurait que son titre.
+  const drawn = measures.filter((measure) => models.filter((model) => Number.isFinite(measure.value(model) ?? Number.NaN)).length >= MIN_METRIC_BAR_ROWS);
+  if (!drawn.length) return null;
+  const charts = drawn.map((measure) => (
     <MetricBars
       key={measure.key}
       title={measure.title}
