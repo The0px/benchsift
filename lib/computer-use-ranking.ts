@@ -1,7 +1,7 @@
 import { matchCatalogRuns, type CatalogRunInfo } from "./benchmark-run-catalog";
 import { matchCuaDriverBenchModels } from "./cua-driver-bench-catalog";
 import type { CuaDriverBenchData } from "./cua-driver-bench-data";
-import { FAST_IO } from "./cua-speedrun-data";
+import { isFastIo } from "./cua-speedrun-data";
 import { runFromName } from "./leaderboard-catalog";
 import type { LeaderboardData } from "./leaderboard-data";
 import type { LLMModel } from "./model-types";
@@ -16,7 +16,7 @@ import type { ComputerUseRanking } from "./model-grid-logic";
  */
 
 /** Le pilote de Cua sur Linux, le seul système où la source a passé tous les modèles sur les dix tâches. */
-export const CUA_HOME_SETUP = { system: "linux", driver: "cua-driver" } as const;
+const CUA_HOME_SETUP = { system: "linux", driver: "cua-driver" } as const;
 
 export type ComputerUseScores = Partial<Record<ComputerUseRanking, number>>;
 
@@ -54,7 +54,7 @@ export function computerUseScores(
   const speedrunModels = matchCuaSpeedrunModels(models, sources.cuaSpeedrun);
   for (const [boardId, key] of [["osworld", "computer_use_osworld"], ["osworld2", "computer_use_osworld2"]] as const) {
     for (const row of sources.cuaSpeedrun.boards.find(({ id }) => id === boardId)?.rows ?? []) {
-      if (row.note !== FAST_IO) keep(speedrunModels[row.id], key, row.score);
+      if (!isFastIo(row)) keep(speedrunModels[row.id], key, row.score);
     }
   }
   return scores;

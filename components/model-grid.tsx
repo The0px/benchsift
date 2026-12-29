@@ -149,7 +149,8 @@ export function ModelGrid({
   const rankingBest = ranked[0] ? normalRankingValue(ranked[0].model, state.ranking) : null;
   const normalResults = useMemo(() => {
     // A search also finds unranked models, listed after the ranking without a rank.
-    const unranked: RankedEntry[] = appliedQuery
+    // Not on the Special tab: its cards say access is restricted, which is false of any other model.
+    const unranked: RankedEntry[] = appliedQuery && state.ranking !== "special"
       ? models.filter((model) => !hasNormalRankingValue(model, state.ranking)).map((model) => ({ model }))
       : [];
     return [...ranked, ...unranked].filter(
@@ -188,7 +189,6 @@ export function ModelGrid({
         onChange={(value) => update("provider", value)}
         placeholder={t.grid.allProviders}
         label={t.grid.providerLabel}
-        withSearch
         width="w-48"
       />
       <CatalogSelect
@@ -334,7 +334,7 @@ export function ModelGrid({
           {/* Stable keys keep focus and mounted rows while the filters change. */}
           <div ref={resultsRef} aria-busy={state.query.toLowerCase().trim() !== appliedQuery}>
             {resultCount === 0 ? (
-              <div className="model-grid-empty-refresh flex flex-col items-center justify-center py-20 text-center">
+              <div className="flex flex-col items-center justify-center py-20 text-center">
                 <p className="text-muted-foreground">{t.grid.noResults}</p>
               </div>
             ) : (

@@ -1,4 +1,6 @@
+import { searchQuery } from "./view-search";
 import type { NormalRankingKey, WeightAccessFilter } from "@/lib/model-grid-logic";
+import { own } from "@/lib/own";
 
 /**
  * Catalogue state kept in the URL so a filtered view can be shared or
@@ -21,7 +23,6 @@ const RANKS = [
 /** Links shared when the table sorted by price. */
 const LEGACY_RANKS: Record<string, (typeof RANKS)[number]> = { price: "price_asc", price_asc: "price_asc", speed: "speed", coding: "coding", math: "math", cyber: "cyber" };
 const WEIGHTS = ["open", "closed"] as const;
-const MAX_QUERY_LENGTH = 80;
 const PROVIDER_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 
 function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
@@ -29,9 +30,9 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | und
 }
 
 export function parseCatalogSearch(raw: Record<string, unknown>): CatalogSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   const provider = typeof raw.provider === "string" && PROVIDER_PATTERN.test(raw.provider) ? raw.provider : undefined;
-  const legacy = typeof raw.sort === "string" ? LEGACY_RANKS[raw.sort] : undefined;
+  const legacy = typeof raw.sort === "string" ? own(LEGACY_RANKS, raw.sort) : undefined;
   const search: CatalogSearch = {
     q: q || undefined,
     rank: oneOf(raw.rank, RANKS) ?? legacy,

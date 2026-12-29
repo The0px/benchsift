@@ -145,11 +145,12 @@ export interface LLMModel {
   /** AA Cyber Index breakdown: safety blocks, trusted access, benchmarks and cost. */
   cyber_index_result?: import("./cyber-index").CyberIndexResult | null;
   openrouter_weekly_rank?: number | null;       // OpenRouter weekly Top Models rank
-  openrouter_variant?: string | null;           // OpenRouter ranking variant (free/standard)
   openrouter_api_id?: string | null;             // Structured AA V2 link to OpenRouter
   huggingface_id?: string | null;
   huggingface_url?: string | null;
   huggingface_official?: boolean | null;
+  /** Whether Hugging Face itself marks the organisation that owns the repository as verified. */
+  huggingface_org_verified?: boolean | null;
   huggingface_source?: string | null;
   huggingface_license?: string | null;
   huggingface_downloads?: number | null;

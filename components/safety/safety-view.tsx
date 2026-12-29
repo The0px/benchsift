@@ -13,11 +13,11 @@ import {
   type AaSafetyRow,
   type AaSafetySearch,
 } from "@/lib/aa-safety-data";
-import { formatNumber, formatPercent } from "@/lib/format";
+import { formatNumber, formatPercent, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export type AaSafetyPageData = AaSafetyData & { catalog: Record<string, FrontierCodeModelInfo> };
+type AaSafetyPageData = AaSafetyData & { catalog: Record<string, FrontierCodeModelInfo> };
 
 type Lang = "en" | "fr";
 
@@ -44,7 +44,7 @@ export function SafetyView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.safety;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const sort = search.sort ?? "index";
   const openWeights = search.open === true;
   const allRows = data.rows;

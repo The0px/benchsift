@@ -1,3 +1,4 @@
+import { searchQuery } from "./view-search";
 import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 import { getCanonicalCreatorSlug, getCreatorDisplayName } from "./provider-map";
 
@@ -60,7 +61,6 @@ export const EMPTY_OPENNESS: OpennessData = { rows: [] };
 
 const ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,119}$/;
-const MAX_QUERY_LENGTH = 80;
 
 type Props = Record<string, unknown>;
 
@@ -163,7 +163,7 @@ export function selectOpennessRows(
 
 /** URL state of the page; default values are omitted. */
 export function parseOpennessSearch(raw: Record<string, unknown>): OpennessSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   return {
     ...(q ? { q } : {}),
     ...(raw.sort === "transparency" || raw.sort === "intelligence" ? { sort: raw.sort } : {}),

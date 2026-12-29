@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Aa3dRow, Aa3dToolCalls } from "@/lib/aa3d-data";
-import { formatNumber, formatPercent } from "@/lib/format";
+import { formatNumber, formatPercent, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 
 const TOOL_KINDS = ["browser_test", "code", "assets", "image_views", "other"] as const satisfies ReadonlyArray<keyof Aa3dToolCalls>;
@@ -22,7 +22,7 @@ function toolTotal(calls: Aa3dToolCalls): number {
  * How each visible model works through its scenes: the spread of agent
  * turns, the mix of tool calls, and two shares AA publishes per model.
  */
-export function Aa3dAgent({ rows, name }: { rows: readonly Aa3dRow[]; name: (row: Aa3dRow) => string }) {
+export function Aa3dAgent({ rows }: { rows: readonly Aa3dRow[] }) {
   const { t, lang } = useI18n();
   const copy = t.aa3d.agent;
   const visible = rows.filter((row) => row.turns || row.tool_calls || row.first_look_share !== null || row.asset_library_share !== null);
@@ -63,14 +63,14 @@ export function Aa3dAgent({ rows, name }: { rows: readonly Aa3dRow[]; name: (row
       <ol className="grid grid-cols-1 gap-2 lg:hidden">
         {visible.map((row) => (
           <li key={row.slug} className="rounded-lg border p-3">
-            <p className="truncate text-sm font-medium" title={row.name}>{name(row)}</p>
+            <p className="truncate text-sm font-medium" title={row.name}>{row.name}</p>
             <p className="mt-2 text-[11px] text-muted-foreground">{copy.turns}</p>
             {turns(row)}
             <p className="mt-2 text-[11px] text-muted-foreground">{copy.tools}</p>
             {tools(row)}
             <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              <span title={copy.firstLookHint}>{copy.firstLook}{lang === "fr" ? " : " : ": "}<span className="font-medium tabular-nums text-foreground">{formatPercent(row.first_look_share, lang)}</span></span>
-              <span title={copy.assetLibraryHint}>{copy.assetLibrary}{lang === "fr" ? " : " : ": "}<span className="font-medium tabular-nums text-foreground">{formatPercent(row.asset_library_share, lang)}</span></span>
+              <span title={copy.firstLookHint}>{copy.firstLook}{labelColon(lang)}<span className="font-medium tabular-nums text-foreground">{formatPercent(row.first_look_share, lang)}</span></span>
+              <span title={copy.assetLibraryHint}>{copy.assetLibrary}{labelColon(lang)}<span className="font-medium tabular-nums text-foreground">{formatPercent(row.asset_library_share, lang)}</span></span>
             </p>
           </li>
         ))}
@@ -94,7 +94,7 @@ export function Aa3dAgent({ rows, name }: { rows: readonly Aa3dRow[]; name: (row
           <tbody>
             {visible.map((row) => (
               <tr key={row.slug} className="border-b last:border-b-0">
-                <th scope="row" className="max-w-56 truncate px-2 py-2.5 text-left font-medium" title={row.name}>{name(row)}</th>
+                <th scope="row" className="max-w-56 truncate px-2 py-2.5 text-left font-medium" title={row.name}>{row.name}</th>
                 <td className="px-3 py-2.5">{turns(row)}</td>
                 <td className="px-3 py-2.5">{tools(row)}</td>
                 <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums">{formatPercent(row.first_look_share, lang)}</td>
@@ -137,7 +137,7 @@ function ToolMix({ row, max }: { row: Aa3dRow; max: number }) {
   if (!row.tool_calls) return <span className="text-xs text-muted-foreground">—</span>;
   const calls = row.tool_calls;
   const total = toolTotal(calls);
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const label = TOOL_KINDS.map((kind) => `${t.aa3d.agent.toolKinds[kind]}${colon}${formatNumber(calls[kind], lang, 1)}`).join(", ");
   return (
     <span className="flex items-center gap-2">

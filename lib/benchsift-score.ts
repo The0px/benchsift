@@ -36,7 +36,7 @@ export const BENCHSIFT_SCORE_SOURCES = [
 export type BenchSiftScoreSource = (typeof BENCHSIFT_SCORE_SOURCES)[number]["key"];
 
 /** Poids du point neutre (50) ajouté à chaque modèle. */
-export const BENCHSIFT_PRIOR_WEIGHT = 0.5;
+const BENCHSIFT_PRIOR_WEIGHT = 0.5;
 const NEUTRAL = 50;
 
 /** Plafond de reprises du calcul ; il s'arrête avant, dès que rien ne bouge de plus de TOLERANCE. */

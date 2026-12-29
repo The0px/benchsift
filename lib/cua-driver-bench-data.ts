@@ -1,3 +1,4 @@
+import { searchQuery } from "./view-search";
 import { BOARD_ID_PATTERN, finite, rankByScore, record, text } from "./leaderboard-data";
 import { catalogSlug } from "./catalog-slug";
 
@@ -18,7 +19,7 @@ export interface CuaTally {
   trials: number;
 }
 
-export interface CuaResult extends CuaTally {
+interface CuaResult extends CuaTally {
   /** Taux de réussite moyen par tâche, entre 0 et 1, comme la source le calcule. */
   rate: number;
   tasks: Record<string, CuaTally>;
@@ -60,7 +61,7 @@ export interface CuaDriverBenchData {
   fetched_at?: string;
 }
 
-export type CuaSort = "foreground" | "background" | "cost";
+type CuaSort = "foreground" | "background" | "cost";
 
 export interface CuaDriverBenchSearch {
   os?: string;
@@ -80,7 +81,6 @@ const FAMILIES: ReadonlyArray<{ prefix: string; family: CuaTaskFamily }> = [
 ];
 const TASK_ID_PATTERN = /^[A-Z]{2,4}-[A-Z]?\d{2}$/;
 const VERSION_PATTERN = /^[\w.+-]{1,40}$/;
-const MAX_QUERY_LENGTH = 80;
 
 interface Trial {
   condition: CuaCondition;
@@ -247,7 +247,7 @@ export function cuaTaskTally(rows: readonly CuaConfiguration[], task: string, co
 
 /** État de la page dans l'URL ; les valeurs par défaut en sont absentes. */
 export function parseCuaDriverBenchSearch(raw: Record<string, unknown>): CuaDriverBenchSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   const driver = text(raw.driver);
   const os = typeof raw.os === "string" && BOARD_ID_PATTERN.test(raw.os) && raw.os !== SYSTEM_ORDER[0] ? raw.os : null;
   return {

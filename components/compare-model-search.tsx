@@ -1,5 +1,5 @@
 import { matchesSearch } from "@/lib/model-grid-logic";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Search, X } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
@@ -27,7 +27,6 @@ export function CompareModelSearch({
 }) {
   const { t } = useI18n();
   const id = useId();
-  const root = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -59,7 +58,6 @@ export function CompareModelSearch({
   }
   return (
     <div
-      ref={root}
       className="relative"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -90,7 +88,8 @@ export function CompareModelSearch({
           "rounded-full bg-card pl-10 pr-11",
           compact ? "h-10 text-sm" : "h-12 text-base sm:h-11 sm:text-sm",
         )}
-        onFocus={() => setOpen(true)}
+        // Pas à la prise de focus : le comparateur y ramène le clavier après chaque ajout ou retrait.
+        onClick={() => setOpen(true)}
         onChange={(event) => {
           setQuery(event.target.value);
           setActive(-1);
@@ -139,7 +138,7 @@ export function CompareModelSearch({
       {expanded && (
         <div
           className={cn(
-            "compare-picker absolute top-full z-40 mt-2 rounded-2xl border bg-popover text-popover-foreground shadow-lg",
+            "absolute top-full z-40 mt-2 rounded-2xl border bg-popover text-popover-foreground shadow-lg",
             compact ? "right-0 w-[min(22rem,80vw)]" : "inset-x-0",
           )}
         >

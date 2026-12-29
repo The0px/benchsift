@@ -13,10 +13,9 @@ const selected = {
   ],
   duotone: [
     "BookOpenText", "Brain", "ChartBar", "Coins", "Cpu", "CurrencyDollar", "Eye", "Gauge",
-    "Heart", "House", "Lightning", "LockSimple", "LockSimpleOpen", "MusicNotes", "Path",
-    "Pause", "Play", "PuzzlePiece", "SpeakerHigh", "SpeakerLow", "SpeakerSlash", "TrendUp", "Warning",
+    "Heart", "House", "Lightning", "LockSimple", "LockSimpleOpen", "Path",
+    "PuzzlePiece", "TrendUp", "Warning",
   ],
-  fill: ["Stop"],
 } as const satisfies Partial<Record<IconWeight, readonly (keyof typeof icons)[]>>;
 
 const output = new URL("../components/phosphor-paths.ts", import.meta.url);

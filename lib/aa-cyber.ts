@@ -199,7 +199,7 @@ function parseHomeSection(records: ReadonlyMap<string, unknown>): AACyberIndexEn
     const id = text(props.evalSlug);
     if (!id || costs.has(id)) continue;
     costs.set(id, costPanelValues(props));
-    if (id !== INDEX_EVAL_SLUG) labels.set(id, label?.replace(/\s+vs\.?\s+cost per task$/i, "").trim() || id);
+    if (id !== INDEX_EVAL_SLUG) labels.set(id, label?.slice(0, 200).replace(/\s+vs\.?\s+cost per task$/i, "").trim() || id);
   }
   for (const row of breakdown.values()) {
     for (const id of Object.keys(isProps(row.evalScores) ? row.evalScores : {})) {

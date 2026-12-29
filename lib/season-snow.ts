@@ -168,7 +168,11 @@ export function startSnow(air: HTMLCanvasElement, ground: HTMLElement): () => vo
   };
   let pendingDiscover = 0;
   const unsettle = () => { unsettledUntil = performance.now() + UNSETTLED; };
-  const mutated = new MutationObserver(() => {
+  // Un texte qui change (le compteur du disque, chaque seconde) ne déplace aucun rebord.
+  const moves = (record: MutationRecord) =>
+    record.type !== "childList" || [...record.addedNodes, ...record.removedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE);
+  const mutated = new MutationObserver((records) => {
+    if (!records.some(moves)) return;
     unsettle();
     if (pendingDiscover) return;
     pendingDiscover = window.setTimeout(() => { pendingDiscover = 0; discover(); }, 200);

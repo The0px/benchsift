@@ -46,7 +46,6 @@ export function CatalogFilters({
             onChange={(value) => update("provider", value)}
             placeholder={t.grid.allProviders}
             label={t.grid.providerLabel}
-            withSearch
             width="w-full"
           />
         </div>

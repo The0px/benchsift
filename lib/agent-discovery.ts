@@ -7,11 +7,11 @@ const AGENT_SKILLS_INDEX_PATH = "/.well-known/agent-skills/index.json";
 const MCP_SERVER_CARD_PATH = "/.well-known/mcp/server-card.json";
 const API_DOCS_PATH = "/docs/api";
 const AUTH_MD_PATH = "/auth.md";
-export const LLMS_TXT_PATH = "/llms.txt";
-export const LLMS_FULL_TXT_PATH = "/llms-full.txt";
+const LLMS_TXT_PATH = "/llms.txt";
+const LLMS_FULL_TXT_PATH = "/llms-full.txt";
 
 /** The site's main pages, as agents and language models are told about them. */
-export const SITE_PAGES: ReadonlyArray<{ path: string; title: string; description: string }> = [
+const SITE_PAGES: ReadonlyArray<{ path: string; title: string; description: string }> = [
   { path: "/", title: "AI model ranking", description: "Every catalogue model ranked by the Artificial Analysis Intelligence Index, with price, output speed, latency and context window. Image, video and speech models (text to speech, transcription, voice conversation) have rankings of their own." },
   { path: "/models", title: "All models", description: "Directory of the indexed model pages, grouped by creator." },
   { path: "/compare", title: "Compare models", description: "Up to four models side by side: benchmarks, prices, speed, latency, context window and capabilities." },
@@ -414,7 +414,7 @@ export function markdownTokenEstimate(markdown: string): string {
   return Math.ceil(markdown.trim().split(/\s+/).length * 1.35).toString();
 }
 
-export interface AgentSkill {
+interface AgentSkill {
   slug: string;
   name: string;
   type: "navigation" | "information";

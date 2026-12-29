@@ -26,7 +26,6 @@ html[data-season="newyear"] {
   --link: #2b3f9e;
   --chart-1: #3a4fb0;
   --chart-1-soft: #dce2f8;
-  --brand: #3a4fb0;
   --scrollbar-thumb: #a8b0c9;
   --scrollbar-thumb-hover: #7a84a3;
   --bulb-1: #d9a21b;
@@ -58,8 +57,6 @@ html[data-season="newyear"].dark {
   --link: #afbdff;
   --chart-1: #93a6ff;
   --chart-1-soft: #212c5c;
-  --brand: #93a6ff;
-  --brand-foreground: #070a17;
   --scrollbar-thumb: #3f4a75;
   --scrollbar-thumb-hover: #626e9c;
   --bulb-1: #f5c451;

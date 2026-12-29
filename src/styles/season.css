@@ -29,8 +29,9 @@
 
 /* Le décor passe devant la page et ses barres, sous les fenêtres, et ne prend aucun clic. */
 .season-air { position: fixed; inset: 0; z-index: 32; width: 100vw; height: 100vh; pointer-events: none; }
-/* Pas de flou derrière la barre du haut : le navigateur le recalculerait à chaque image du décor. */
-[data-season] header.sticky { background: color-mix(in srgb, var(--background) 90%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Pas de flou derrière les barres posées sur le décor : le navigateur le recalculerait à chaque image. */
+[data-season] :is(header.sticky, nav.sticky) { background: color-mix(in srgb, var(--background) 90%, transparent); }
+[data-season] :is(header.sticky, nav.sticky, nav[data-ledge], [data-compare-dock]) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* Le panorama, derrière la page : le fond de <body> est peint par la racine, plus bas encore. */
 .season-backdrop { position: absolute; top: 0; right: 0; left: 0; z-index: -1; height: 30rem; overflow: hidden; background: var(--sky); opacity: 0; pointer-events: none; }
@@ -62,6 +63,7 @@
 .champagne-note { position: absolute; left: calc(50% + 2px); bottom: 1rem; display: grid; text-align: left; line-height: 1.15; }
 .champagne-note strong { font-size: 1.625rem; font-weight: 600; letter-spacing: -.03em; }
 .champagne-note span { font-size: .75rem; color: var(--muted-foreground); }
+.campfire:disabled { cursor: default; }
 .campfire:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 
 /* Le podium : trois boules de Noël, ou trois médailles au Nouvel An, avec leur attache. */

@@ -140,7 +140,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         return new Response(renderSitemap(entries), {
           headers: {
             "content-type": "application/xml; charset=utf-8",
-            "cache-control": "public, max-age=3600, s-maxage=3600",
+            // Un catalogue indisponible ne doit pas rester en cache comme plan du site.
+            "cache-control": models.length ? "public, max-age=3600, s-maxage=3600" : "no-store",
           },
         });
       },

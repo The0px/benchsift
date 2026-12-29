@@ -4,8 +4,8 @@
  * focalise ou presse ce qui les porte. Le mouvement est dans « Icon motion »
  * (src/styles/icon-motion.css) ; au repos, chaque icône est un dessin fixe.
  */
-import { forwardRef, useId, type ReactNode } from "react";
-import type { RuneIcon, RuneIconProps } from "@/components/icons";
+import { useId, type ReactNode } from "react";
+import type { RuneIcon } from "@/components/icons";
 
 const TONE = { fill: "currentColor", fillOpacity: 0.18, stroke: "none" } as const;
 const SOLID = { fill: "currentColor", stroke: "none" } as const;
@@ -17,11 +17,10 @@ const SOLID = { fill: "currentColor", stroke: "none" } as const;
  */
 /* @__NO_SIDE_EFFECTS__ */
 function drawn(name: string, body: ReactNode | ((id: string) => ReactNode)): RuneIcon {
-  const Drawn = forwardRef<SVGSVGElement, RuneIconProps>(function DrawnIcon({ size = 24, ...props }, ref) {
+  const Drawn: RuneIcon = function DrawnIcon({ size = 24, ...props }) {
     const id = useId().replace(/:/g, "");
     return (
       <svg
-        ref={ref}
         xmlns="http://www.w3.org/2000/svg"
         width={size}
         height={size}
@@ -39,7 +38,7 @@ function drawn(name: string, body: ReactNode | ((id: string) => ReactNode)): Run
         {typeof body === "function" ? body(id) : body}
       </svg>
     );
-  });
+  };
   Drawn.displayName = `DrawnIcon(${name})`;
   return Drawn;
 }
@@ -176,6 +175,15 @@ export const ShieldIcon = drawn("shield", <>
   <path data-a="check" pathLength={1} d="m9 12 2.2 2.2L15.2 10" />
 </>);
 
+/** Organisation vérifiée : le sceau se pose, la coche se trace. */
+export const SealIcon = drawn("seal", <>
+  <g data-a="seal">
+    <path d="M19.48 15.1A3.1 3.1 0 0 1 15.1 19.48A3.1 3.1 0 0 1 8.9 19.48A3.1 3.1 0 0 1 4.52 15.1A3.1 3.1 0 0 1 4.52 8.9A3.1 3.1 0 0 1 8.9 4.52A3.1 3.1 0 0 1 15.1 4.52A3.1 3.1 0 0 1 19.48 8.9A3.1 3.1 0 0 1 19.48 15.1Z" {...TONE} />
+    <path d="M19.48 15.1A3.1 3.1 0 0 1 15.1 19.48A3.1 3.1 0 0 1 8.9 19.48A3.1 3.1 0 0 1 4.52 15.1A3.1 3.1 0 0 1 4.52 8.9A3.1 3.1 0 0 1 8.9 4.52A3.1 3.1 0 0 1 15.1 4.52A3.1 3.1 0 0 1 19.48 8.9A3.1 3.1 0 0 1 19.48 15.1Z" />
+  </g>
+  <path data-a="check" pathLength={1} d="m8.9 12.2 2.1 2.1 4.1-4.3" />
+</>);
+
 /** Computer use : le pointeur parcourt l'écran, revient sur sa cible et clique. */
 export const ComputerIcon = drawn("computer", <>
   <rect x="3" y="4" width="18" height="12.5" rx="2.5" {...TONE} />
@@ -202,6 +210,65 @@ export const PlayIcon = drawn("play", <>
     <path d="M10 8.5v7l5.5-3.5Z" />
   </g>
 </>);
+
+/** Lecture : le triangle part. */
+export const StartIcon = drawn("start", <g data-a="tri">
+  <path d="M8 5.25v13.5L19 12Z" {...TONE} />
+  <path d="M8 5.25v13.5L19 12Z" />
+</g>);
+
+/** Pause : les deux barres se dressent l'une après l'autre. */
+export const PauseIcon = drawn("pause", <>
+  <g data-a="b1">
+    <rect x="6" y="5" width="4.25" height="14" rx="1.5" {...TONE} />
+    <rect x="6" y="5" width="4.25" height="14" rx="1.5" />
+  </g>
+  <g data-a="b2">
+    <rect x="13.75" y="5" width="4.25" height="14" rx="1.5" {...TONE} />
+    <rect x="13.75" y="5" width="4.25" height="14" rx="1.5" />
+  </g>
+</>);
+
+/** Arrêt : le carré encaisse. */
+export const StopIcon = drawn("stop", <g data-a="block">
+  <rect x="6" y="6" width="12" height="12" rx="2.75" {...TONE} />
+  <rect x="6" y="6" width="12" height="12" rx="2.75" />
+</g>);
+
+const speaker = <>
+  <path d="M4 9.5h3.25L12 5.5v13l-4.75-4H4Z" {...TONE} />
+  <path d="M4 9.5h3.25L12 5.5v13l-4.75-4H4Z" />
+</>;
+
+/** Volume fort : les deux ondes partent du haut-parleur. */
+export const SpeakerHighIcon = drawn("speaker", <>
+  {speaker}
+  <path data-a="w1" pathLength={1} d="M15.25 9.5a3.5 3.5 0 0 1 0 5" />
+  <path data-a="w2" pathLength={1} d="M17.75 6.75a7.25 7.25 0 0 1 0 10.5" />
+</>);
+
+/** Volume faible : une seule onde. */
+export const SpeakerLowIcon = drawn("speaker", <>
+  {speaker}
+  <path data-a="w1" pathLength={1} d="M15.25 9.5a3.5 3.5 0 0 1 0 5" />
+</>);
+
+/** Son coupé : la croix se trace. */
+export const SpeakerOffIcon = drawn("speaker", <>
+  {speaker}
+  <path data-a="w1" pathLength={1} d="m15.75 9.5 5 5" />
+  <path data-a="w2" pathLength={1} d="m20.75 9.5-5 5" />
+</>);
+
+/** Chant de l'oiseau : les deux notes sautent. */
+export const NotesIcon = drawn("notes", <g data-a="notes">
+  <circle cx="6.75" cy="17.5" r="2.5" {...TONE} />
+  <circle cx="16.75" cy="15.5" r="2.5" {...TONE} />
+  <circle cx="6.75" cy="17.5" r="2.5" />
+  <circle cx="16.75" cy="15.5" r="2.5" />
+  <path d="M9.25 17.5V6.5l10-2v11" />
+  <path d="m9.25 10.25 10-2" />
+</g>);
 
 /** Agent vocal : le chemin se trace jusqu'à son but. */
 export const RouteIcon = drawn("route", <>

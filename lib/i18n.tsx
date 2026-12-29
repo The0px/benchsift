@@ -143,7 +143,7 @@ export interface Translations {
     related: string;
     allCompare: string;
   };
-  mobile: { showResults: string; close: string; ranking: string; overview: string; specifications: string; selection: string; navigation: string; more: string; };
+  mobile: { showResults: string; close: string; ranking: string; overview: string; specifications: string; sections: string; selection: string; navigation: string; more: string; };
   stealth: { active: string; former: string; title: string; listed: string; firstSeen: string; description: string; source: string; revealed: string; unranked: string; unknownCreator: string; };
   benchmarkUi: {
     search: string;
@@ -160,6 +160,7 @@ export interface Translations {
     xAxis: string;
     byPass4: string;
     cheapestTop: string;
+    sortBy: string;
   };
   compareWorkspace: {
     lead: string;
@@ -568,6 +569,7 @@ export interface Translations {
     newBadge: string;
     examplesBadge: string;
     huggingface: string;
+    huggingfaceVerified: string;
     openWeightsBadge: string;
     unavailableBadge: string;
     notPublicBadge: string;
@@ -668,8 +670,8 @@ export interface Translations {
       aboutTitle: string;
       examplesTitle: string;
       examplesDescription: (creator: string) => string;
+      /** Over the still of a video: it plays on the creator's announcement. */
       videoBadge: (creator: string) => string;
-      watchVideos: (creator: string) => string;
       resourcesTitle: string;
       resourcesDescription: string;
       summaryLabel: (creator: string) => string;
@@ -751,10 +753,10 @@ export interface Translations {
     best: string;
     remove: string;
   };
-  footer: { description: string };
+  footer: { description: string; license: string };
   catalogUi: { filters: string };
   errors: {
-    actions: { home: string; browse: string; retry: string; reload: string; report: string };
+    actions: { home: string; retry: string; reload: string; report: string };
   } & Record<"notFound" | "forbidden" | "rateLimited" | "server" | "unavailable" | "network", { status: string; title: string; description: string }>;
   agents: {
     title: string;

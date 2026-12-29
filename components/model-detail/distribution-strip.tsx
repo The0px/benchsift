@@ -1,5 +1,4 @@
 import type { MetricDistribution } from "@/lib/model-insights";
-import { cn } from "@/lib/utils";
 
 const WIDTH = 280;
 const HEIGHT = 40;
@@ -14,21 +13,19 @@ export function DistributionStrip({
   minLabel,
   maxLabel,
   label,
-  className,
 }: {
   distribution: MetricDistribution;
   minLabel: string;
   maxLabel: string;
   /** Phrase lue par les lecteurs d'écran à la place du dessin. */
   label: string;
-  className?: string;
 }) {
   const { bins, at } = distribution;
   const peak = Math.max(...bins, 1);
   const step = WIDTH / bins.length;
   const barWidth = step - GAP;
   return (
-    <figure className={cn("flex flex-col gap-1", className)}>
+    <figure className="flex flex-col gap-1">
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" className="h-10 w-full" role="img" aria-label={label}>
         {bins.map((count, index) => {
           const height = count === 0 ? 1.5 : Math.max(3, (count / peak) * (HEIGHT - 6));

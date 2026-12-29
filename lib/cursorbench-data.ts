@@ -1,5 +1,7 @@
+import { searchQuery } from "./view-search";
 import { catalogSlug } from "./catalog-slug";
 import { cellText } from "./html-text";
+import { htmlElements } from "./html-elements";
 
 /** The leaderboard page this parser reads, and the page credited as the source. */
 export const CURSORBENCH_SOURCE_URL = "https://cursor.com/cursorbench";
@@ -64,7 +66,6 @@ export interface CursorBenchSearch {
 }
 
 const MAX_NAME_LENGTH = 120;
-const MAX_QUERY_LENGTH = 80;
 
 function number(text: string, pattern: RegExp): number | null {
   const match = text.match(pattern);
@@ -102,14 +103,14 @@ export function cursorBenchSlugCandidates(row: Pick<CursorBenchRow, "model">): s
  */
 export function parseCursorBench(html: string): CursorBenchData {
   // The heading names the current version; the page also lists older ones in its changelog.
-  const heading = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map(([, inner]) => cellText(inner)).find((text) => /CursorBench/i.test(text));
+  const heading = htmlElements(html, "h1", 20).map(({ inner }) => cellText(inner)).find((text) => /CursorBench/i.test(text));
   const version = heading?.match(/CursorBench\s*(\d+(?:\.\d+){0,2})\b/i)?.[1] ?? null;
-  const table = html.match(/<table\b[\s\S]*?<\/table>/i)?.[0];
-  const body = table?.match(/<tbody\b[\s\S]*?<\/tbody>/i)?.[0];
+  const table = htmlElements(html, "table", 1)[0]?.inner;
+  const body = table === undefined ? undefined : htmlElements(table, "tbody", 1)[0]?.inner;
   if (!body) return { rows: [], version };
   const seen = new Set<string>();
-  const rows = [...body.matchAll(/<tr\b[\s\S]*?<\/tr>/gi)].flatMap(([tr]): CursorBenchRow[] => {
-    const cells = [...tr.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(([, cell]) => cellText(cell));
+  const rows = htmlElements(body, "tr").flatMap(({ inner: tr }): CursorBenchRow[] => {
+    const cells = htmlElements(tr, "td", 40).map(({ inner: cell }) => cellText(cell));
     if (cells.length < 3) return [];
     const [, name, scoreText, costText, tokensText, stepsText] = cells;
     if (!name || name.length > MAX_NAME_LENGTH || seen.has(name)) return [];
@@ -157,7 +158,7 @@ export function selectCursorBenchRows(
 
 /** URL state of the page; default values are omitted. */
 export function parseCursorBenchSearch(raw: Record<string, unknown>): CursorBenchSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   return {
     ...(q ? { q } : {}),
     ...(raw.sort === "cost" ? { sort: "cost" as const } : {}),

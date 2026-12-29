@@ -22,6 +22,13 @@ with the included `docker-compose.yml`. It builds the same `Dockerfile`, keeps
 tab; `ARTIFICIAL_ANALYSIS_API_KEY` and `CRON_SECRET` are required, the others
 optional.
 
+`CRON_SECRET` protects `/api/cron/refresh` and `/api/cron/status`, which the
+domain serves like any other route. Generate it with `openssl rand -hex 32`:
+the application logs `cron.secret_short` for a shorter one. After ten wrong
+tokens in ten minutes, requests that came through the proxy get `429` until the
+window passes; the scheduled command calls `127.0.0.1` directly and is never
+held back.
+
 ## Runtime Variables
 
 Set these in the Dokploy service Environment tab:

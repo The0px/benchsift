@@ -35,7 +35,7 @@ const MAX_ENTRIES = 300;
 
 const MODEL_PAGE = /^\/(?:fr\/)?models\/[A-Za-z0-9][A-Za-z0-9._-]{1,119}$/;
 
-export interface CachedPage {
+interface CachedPage {
   status: number;
   headers: [string, string][];
   body: string;
@@ -60,7 +60,7 @@ export function isStorableResponse(response: Response): boolean {
     !response.headers.has("set-cookie");
 }
 
-export type CacheState = "fresh" | "stale" | "expired";
+type CacheState = "fresh" | "stale" | "expired";
 
 export function cacheState(entry: CachedPage, now: number): CacheState {
   if (now < entry.freshUntil) return "fresh";
@@ -100,7 +100,7 @@ export function withinRenderBudget<T>(promise: Promise<T>, fallback: T): Promise
 // means memory alone, through the deadline and breaker of `redisCommand`.
 
 /** Storage shared across processes; Redis in production. */
-export interface SharedHtmlStore {
+interface SharedHtmlStore {
   /** Values of `keys`, in order (null when absent), or null when unavailable. */
   get(keys: string[]): Promise<(string | null)[] | null>;
   set(key: string, value: string, ttlSeconds: number): Promise<void>;
@@ -138,6 +138,22 @@ const SHARED_TTL_SECONDS = Math.ceil(STALE_MS / 1000);
 const entries = new Map<string, CachedPage>();
 let localEpoch = 0;
 
+const EPOCH_POLL_MS = 30_000;
+let epochReadAt = 0;
+
+/**
+ * Un autre processus a pu rafraîchir le catalogue : son époque est relue au
+ * plus deux fois par minute, hors du chemin de la requête.
+ */
+function followSharedEpoch(): void {
+  const now = Date.now();
+  if (now - epochReadAt < EPOCH_POLL_MS) return;
+  epochReadAt = now;
+  void shared.get([EPOCH_KEY]).then((values) => {
+    localEpoch = Math.max(localEpoch, Number(values?.[0]) || 0);
+  }).catch(() => {});
+}
+
 function remember(key: string, page: CachedPage): void {
   entries.delete(key);
   entries.set(key, page);
@@ -171,6 +187,7 @@ function stored(key: string, page: CachedPage): void {
 async function lookup(key: string): Promise<CachedPage | null> {
   const local = entries.get(key);
   if (local) {
+    followSharedEpoch();
     if (local.storedAt < localEpoch) local.freshUntil = 0;
     return local;
   }

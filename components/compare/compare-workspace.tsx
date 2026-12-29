@@ -28,7 +28,7 @@ import { ComparisonTradeoff } from "./comparison-tradeoff";
 import { visibleSections, type ComparisonView } from "./row-sections";
 import { useComparisonModels } from "./use-comparison-models";
 
-export const MAX_COMPARED_MODELS = 4;
+const MAX_COMPARED_MODELS = 4;
 const FRESH_COLUMN_MS = 700;
 
 export function CompareWorkspace({
@@ -93,7 +93,8 @@ export function CompareWorkspace({
   );
   useEffect(() => {
     requested.current = signature ? signature.split(",") : [];
-    replace(requested.current, kind);
+    // Une adresse sans modèle ne dit rien de la sélection gardée : seule une liste la remplace (vider passe par `update`).
+    if (signature) replace(requested.current, kind);
     setLeaving(null);
     setShareState("idle");
   }, [signature, kind, replace]);
@@ -176,8 +177,7 @@ export function CompareWorkspace({
     capabilities: t.compare.sections.capabilities,
     info: t.compare.sections.info,
   };
-  const shownView: ComparisonView = view;
-  const sections = visibleSections(rows, shownView, models.length > 1 && differencesOnly, groupTitles);
+  const sections = visibleSections(rows, view, models.length > 1 && differencesOnly, groupTitles);
   const views: Array<{ value: ComparisonView; label: string }> = [
     { value: "essential", label: copy.essential },
     { value: "benchmarks", label: groupTitles.benchmarks },
@@ -283,7 +283,7 @@ export function CompareWorkspace({
           <ComparisonMatrix
             models={models}
             sections={sections}
-            viewKey={`${shownView}-${differencesOnly}`}
+            viewKey={`${view}-${differencesOnly}`}
             pending={pending}
             leaving={leaving}
             fresh={fresh}
@@ -292,7 +292,7 @@ export function CompareWorkspace({
           <ComparisonStack
             models={models}
             sections={sections}
-            viewKey={`${shownView}-${differencesOnly}`}
+            viewKey={`${view}-${differencesOnly}`}
             pending={pending}
             empty={copy.noMetrics}
           />

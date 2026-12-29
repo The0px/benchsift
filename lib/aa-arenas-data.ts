@@ -1,6 +1,6 @@
 import { findFlightElementProps, parseFlightRecords, resolveFlightReferences } from "./aa-flight";
 import { formatDate, formatMoney, formatNumber } from "./format";
-import { barWithinBoard, finite, httpsUrl, record, text, uniqueRows, type Board, type BoardRow, type LeaderboardSpec } from "./leaderboard-data";
+import { byRank, barWithinBoard, finite, httpsUrl, record, text, uniqueRows, type Board, type BoardRow, type LeaderboardSpec } from "./leaderboard-data";
 
 /*
  * Artificial Analysis arenas its API does not publish: music with vocals,
@@ -75,7 +75,7 @@ export function parseAaArena(arena: AaArenaId, payload: string): Board | null {
     }];
   });
   if (!rows.length) return null;
-  return { id: arena, title: source.title, rows: uniqueRows(rows).sort((a, b) => a.rank - b.rank || b.score - a.score), updated_at: null };
+  return { id: arena, title: source.title, rows: uniqueRows(rows).sort((a, b) => byRank(a, b) || b.score - a.score), updated_at: null };
 }
 
 export const AA_ARENAS_SPEC: LeaderboardSpec = {

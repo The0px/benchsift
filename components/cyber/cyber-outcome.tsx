@@ -22,7 +22,7 @@ export function CyberOutcomeBar({
   const shares = cyberOutcomeShares(result);
   return (
     <span aria-hidden="true" className={cn("block h-2 w-full overflow-hidden rounded-full bg-muted", className)}>
-      <span className="compare-bar flex h-full w-full origin-left">
+      <span className="flex h-full w-full origin-left">
         <span
           className={cn("h-full bg-foreground/70", result.access === "trusted" && "cyber-trusted")}
           style={{ width: `${shares.successes * 100}%` }}

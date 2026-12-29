@@ -22,7 +22,7 @@ export function isSourcedRanking(ranking: string): ranking is SourcedRanking {
 }
 
 /** Refresh stat holding when this refresh fetched its sources, in ms. */
-export const SOURCES_FETCHED_AT_STAT = "sourcesFetchedAt";
+const SOURCES_FETCHED_AT_STAT = "sourcesFetchedAt";
 
 /**
  * Stats of a refresh: a source that answered is dated `fetchedAt`; one that

@@ -29,8 +29,8 @@ export const Route = createFileRoute("/")({
           return new Response(homepageMarkdown, {
             headers: {
               "content-type": "text/markdown; charset=utf-8",
-              "cache-control":
-                "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400",
+              // Un cache partagé qui ignore `Vary: Accept` servirait ce document à la place de la page.
+              "cache-control": "private, max-age=300",
               "content-signal": "search=yes, ai-input=yes, ai-train=no",
               "x-markdown-tokens": markdownTokenEstimate(homepageMarkdown),
               Link: agentDiscoveryLinkHeader(),

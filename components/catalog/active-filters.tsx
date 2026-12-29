@@ -26,7 +26,7 @@ export function ActiveFilters({
   return (
     <ul aria-label={t.grid.activeFilters} className="flex flex-wrap gap-2">
       {chips.map((chip) => (
-        <li key={chip.key} className="filter-chip">
+        <li key={chip.key}>
           <button
             type="button"
             onClick={() => onRemove(chip.key)}

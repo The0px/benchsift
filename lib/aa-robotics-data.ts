@@ -46,7 +46,7 @@ export interface RoboticsHumanBaseline {
 }
 
 /** A category of the article's "mistake wall". */
-export interface RoboticsIssue {
+interface RoboticsIssue {
   id: string;
   label: string;
   description: string | null;
@@ -110,7 +110,7 @@ const SLUG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,119}$/;
 const IDENT = String.raw`[A-Za-z_$][\w$]*`;
 const STRING = String.raw`"(?:[^"\\\n]|\\.)*"`;
 // The minifier writes some integers in hex ("0xe0167c") and some constants as fractions ("1/60").
-const NUMBER = String.raw`-?(?:0x[0-9a-f]+|(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?(?:\/\d+(?:\.\d+)?)?)`;
+const NUMBER = String.raw`-?(?:0x[0-9a-f]+|(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?(?:\/\d+(?:\.\d+)?)?)`;
 const VALUE = String.raw`(?:${STRING}|!0|!1|null|${NUMBER})`;
 const PAIR = new RegExp(String.raw`(${IDENT}):(${VALUE})`, "g");
 
@@ -178,13 +178,14 @@ function balancedObject(source: string, start: number): string | null {
 
 /** The JSON map of scores by model, then by task, that the result charts read. */
 function scoreMap(source: string, models: Set<string>, tasks: Set<string>): Map<string, Map<string, number>> {
-  const start = /\{"[a-z0-9][a-z0-9._-]*":\{"[a-z0-9][a-z0-9-]*":-?\d/g;
+  const start = /\{"[a-z0-9][a-z0-9._-]*":\{"[a-z0-9][a-z0-9-]*":-?\.?\d/g;
   for (const match of source.matchAll(start)) {
     const literal = balancedObject(source, match.index);
     if (!literal) continue;
     let parsed: unknown;
     try {
-      parsed = JSON.parse(literal);
+      // Un minifieur écrit 0.5 « .5 », que JSON refuse.
+      parsed = JSON.parse(literal.replace(/([:,])(-?)\.(?=\d)/g, "$1$20."));
     } catch {
       continue;
     }
@@ -300,6 +301,7 @@ const VIDEO_PATH = /^[A-Za-z0-9][A-Za-z0-9/_.-]{0,255}\.mp4$/;
 
 /** An AA CDN video URL, or null for anything else. */
 function cdnVideo(base: string, file: string): string | null {
+  if (base.length > 300) return null;
   const url = `${base.replace(/\/+$/, "")}/${file}`;
   const path = url.startsWith(CDN_ORIGIN) ? url.slice(CDN_ORIGIN.length) : "";
   return VIDEO_PATH.test(path) && !path.includes("..") && !path.includes("//") ? url : null;
@@ -417,13 +419,15 @@ export function parseAARobotics(source: string, payload = ""): RoboticsData {
     const own = attempts.filter((attempt) => attempt.model === model.slug);
     if (own.length === 0) return [];
     const byTask = scores.get(model.slug);
+    // Sans score lu, la ligne n'a pas de mesure : un zéro en serait une fausse.
+    if (!byTask) return [];
     const attempted = new Set(own.map((attempt) => attempt.task as string));
     const costs = own.map((attempt) => measure(attempt.costUsd));
     const minutes = own.map((attempt) => measure(attempt.minutes));
     const firstAction = mean(firstActions.get(model.slug) ?? []);
     return [{
       ...model,
-      score: mean(own.map((attempt) => byTask?.get(attempt.task as string) ?? 0)) ?? 0,
+      score: mean(own.map((attempt) => byTask.get(attempt.task as string) ?? 0)) ?? 0,
       attempts: own.length,
       passes: own.filter((attempt) => attempt.pass === true).length,
       cost_per_task_usd: costs.every((cost) => cost !== null) ? mean(costs as number[]) : null,
@@ -431,7 +435,7 @@ export function parseAARobotics(source: string, payload = ""): RoboticsData {
       first_action_minutes: firstAction === null ? null : firstAction / 60,
       task_scores: Object.fromEntries(tasks.map((task) => [
         task.id,
-        attempted.has(task.id) ? byTask?.get(task.id) ?? 0 : null,
+        attempted.has(task.id) ? byTask.get(task.id) ?? 0 : null,
       ])),
     }];
   });

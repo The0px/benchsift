@@ -14,7 +14,7 @@ import {
   type ComputerUseExample,
   type ComputerUseExampleSet,
 } from "@/lib/computer-use-examples";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -108,7 +108,7 @@ function Recording({ title, run, base }: { title: string; run: NonNullable<Compu
   if (!asked) {
     const size = formatNumber(mediaBytes(media) / 1_000_000, lang, 1);
     return (
-      <Button variant="outline" size="control" className="self-start" onClick={() => setAsked(true)} aria-label={`${media.kind === "video" ? copy.watch(size) : copy.showSteps(size)} : ${title}`}>
+      <Button variant="outline" size="control" className="self-start" onClick={() => setAsked(true)} aria-label={`${media.kind === "video" ? copy.watch(size) : copy.showSteps(size)}${labelColon(lang)}${title}`}>
         {media.kind === "video" ? <Play data-icon="inline-start" /> : <ImageIcon data-icon="inline-start" />}
         {media.kind === "video" ? copy.watch(size) : copy.showSteps(size)}
       </Button>

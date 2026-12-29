@@ -59,16 +59,28 @@ function semanticRates(cells: readonly unknown[]): Rates {
 /** The mean of a system's ranks over the languages; one it does not support counts as the place after the last system. */
 function averageRanks(rates: Rates): Map<string, number> {
   const languages = new Set([...rates.values()].flatMap((own) => [...own.languages.keys()]));
+  const sorted = new Map([...languages].map((language) =>
+    [language, [...rates.values()].flatMap((own) => own.languages.get(language) ?? []).sort((a, b) => a - b)] as const));
   return new Map([...rates].map(([id, own]) => {
     let sum = 0;
     for (const language of languages) {
       const rate = own.languages.get(language);
-      sum += rate === undefined
-        ? rates.size + 1
-        : 1 + [...rates.values()].filter((other) => (other.languages.get(language) ?? Number.POSITIVE_INFINITY) < rate).length;
+      sum += rate === undefined ? rates.size + 1 : 1 + lowerCount(sorted.get(language) ?? [], rate);
     }
     return [id, sum / languages.size];
   }));
+}
+
+/** How many values of an ascending list are below `value`. */
+function lowerCount(ascending: readonly number[], value: number): number {
+  let low = 0;
+  let high = ascending.length;
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (ascending[middle] < value) low = middle + 1;
+    else high = middle;
+  }
+  return low;
 }
 
 function boardOf(id: string, title: string | null, names: ReadonlyMap<string, string>, rates: Rates): Board | null {
@@ -100,10 +112,12 @@ function boardOf(id: string, title: string | null, names: ReadonlyMap<string, st
 }
 
 /** Reads the three rankings. A row needs an id, a name, an overall error rate and at least one language. */
+const MAX_SYSTEMS = 1000;
+
 export function parseDais(payload: string): Board[] {
   const elements = findFlightElementProps(parseFlightRecords(payload), (props) => Array.isArray(record(props.initialData)?.results) || record(props.criticalErrors) !== null);
   const data = elements.map((props) => record(props.initialData)).find((value) => Array.isArray(value?.results));
-  if (!data || !Array.isArray(data.systems)) return [];
+  if (!data || !Array.isArray(data.systems) || data.systems.length > MAX_SYSTEMS) return [];
   const names = new Map(data.systems.flatMap((raw): Array<[string, string]> => {
     const system = record(raw);
     const name = text(system?.name);

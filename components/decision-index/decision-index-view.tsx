@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { SearchField } from "@/components/search-field";
+import { useUrlQuery } from "@/components/use-url-query";
 import { Link } from "@/components/link";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { InfoTip } from "@/components/info-tip";
@@ -15,6 +16,8 @@ import {
   type DecisionIndexData,
   type DecisionIndexRow,
   type DecisionKindFilter,
+  parseDecisionIndexSearch,
+  type DecisionIndexSearch,
 } from "@/lib/decision-index-data";
 import { formatMoney, formatMoneyCompact, formatNumber, formatSeconds } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
@@ -39,12 +42,18 @@ type Data = DecisionIndexData & { catalog: Record<string, DecisionIndexModelInfo
  * then every measured configuration. Ranks follow the full source order, so
  * filters never renumber them.
  */
-export function DecisionIndexView({ data, summary }: { data: Data; summary?: ReactNode }) {
+export function DecisionIndexView({ data, summary, search, onSearchChange }: {
+  data: Data;
+  summary?: ReactNode;
+  search: DecisionIndexSearch;
+  onSearchChange: (search: DecisionIndexSearch) => void;
+}) {
   const { t, lang } = useI18n();
   const copy = t.decisionIndex;
-  const [query, setQuery] = useState("");
-  const [kind, setKind] = useState<DecisionKindFilter>("all");
-  const [xAxis, setXAxis] = useState<XAxis>("cost");
+  const [query, setQuery] = useUrlQuery(search, onSearchChange, parseDecisionIndexSearch);
+  const update = (patch: Partial<DecisionIndexSearch>) => onSearchChange(parseDecisionIndexSearch({ ...search, ...patch }));
+  const kind: DecisionKindFilter = search.kind ?? "all";
+  const xAxis: XAxis = search.x ?? "cost";
   // Costs span three orders of magnitude, so the log scale keeps cheap models apart.
   const [scale, setScale] = useState<ChartScale>("log");
 
@@ -121,7 +130,7 @@ export function DecisionIndexView({ data, summary }: { data: Data; summary?: Rea
           <div className="flex flex-wrap gap-2">
             <SegmentedControl
               value={xAxis}
-              onChange={setXAxis}
+              onChange={(next: XAxis) => update({ x: next === "time" ? "time" : undefined })}
               label={t.tradeoff.xAxis}
               size="sm"
               options={[
@@ -161,7 +170,7 @@ export function DecisionIndexView({ data, summary }: { data: Data; summary?: Rea
         <SearchField value={query} onChange={setQuery} placeholder={copy.search} clearLabel={t.compare.clear} className="flex-1" />
         <SegmentedControl
           value={kind}
-          onChange={setKind}
+          onChange={(next: DecisionKindFilter) => update({ kind: next === "all" ? undefined : next })}
           label={copy.kindLabel}
           options={[
             { value: "all", label: copy.kinds.all },

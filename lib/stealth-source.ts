@@ -7,8 +7,12 @@ import { discoverStealthPageIds, parseStealthPage, safeOpenRouterModelId } from 
 import { logEvent } from "./logger";
 import { ANNOUNCED_STEALTH_MODELS } from "./openrouter-model-filter";
 
+const MAX_PAGE_BYTES = 4 * 1024 * 1024;
+// La page de découverte est écrite par la source : elle ne décide pas du nombre de requêtes.
+const MAX_CANDIDATES = 80;
+
 async function readPage(path: string): Promise<string> {
-  const response = await fetchWithRetry(`https://openrouter.ai/${path}`, {}, { timeoutMs: 6000, maxAttempts: 2 });
+  const response = await fetchWithRetry(`https://openrouter.ai/${path}`, {}, { timeoutMs: 6000, maxAttempts: 2, maxBytes: MAX_PAGE_BYTES });
   if (!response.ok) throw new Error("OpenRouter page unavailable");
   return response.text();
 }
@@ -27,7 +31,7 @@ export async function enrichStealthModels(models: LLMModel[]): Promise<LLMModel[
   const result = [...models];
   let found = 0;
   let failed = 0;
-  const candidates = [...ids];
+  const candidates = [...ids].slice(0, MAX_CANDIDATES);
   for (let offset = 0; offset < candidates.length; offset += 4) {
     const rows = await Promise.all(candidates.slice(offset, offset + 4).map(async (id) => {
       try { return parseStealthPage(await readPage(id), id); }

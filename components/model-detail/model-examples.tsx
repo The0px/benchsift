@@ -24,7 +24,8 @@ export function ModelExamplesCard({ model }: { model: LLMModel }) {
       description={t.detail.examplesDescription}
       contentClassName="space-y-4"
     >
-      <ExamplesPanel examples={examples} />
+      {/* L'accord pour charger les fichiers d'un dépôt ne vaut pas pour celui du modèle suivant. */}
+      <ExamplesPanel key={examples.repo} examples={examples} />
     </DetailCard>
   );
 }

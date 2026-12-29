@@ -7,6 +7,7 @@
 
 import { modelEffort, type CodingAgent } from "./coding-agents";
 import { HARNESS_ALL, type HarnessBenchmark, type HarnessLeaderboardData, type HarnessRow } from "./harness-leaderboard-data";
+import { own } from "./own";
 
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 
@@ -25,7 +26,7 @@ const HARNESS_ALIASES: Record<string, string> = {
 export function harnessSlug(sourceSlug: string): string | null {
   const slug = sourceSlug.trim().toLowerCase();
   if (!SLUG_PATTERN.test(slug)) return null;
-  return HARNESS_ALIASES[slug] ?? slug;
+  return own(HARNESS_ALIASES, slug) ?? slug;
 }
 
 /** One Artificial Analysis configuration of the harness: a model at an effort. */

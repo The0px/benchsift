@@ -3,7 +3,9 @@ import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { cn } from "@/lib/utils";
 
-export interface TopChartEntry {
+interface TopChartEntry {
+  /** Rang dans le classement entier, quand la liste affichée est filtrée ; sinon la place dans le graphique. */
+  rank?: number;
   slug: string;
   name: string;
   creatorSlug: string;
@@ -43,7 +45,7 @@ export function TopChart({ title, note, entries, format, label }: { title: strin
               <Link
                 href={`/models/${entry.slug}`}
                 title={entry.name}
-                aria-label={`${index + 1}. ${entry.name} · ${values[index]}`}
+                aria-label={`${entry.rank ?? index + 1}. ${entry.name} · ${values[index]}`}
                 className="flex flex-col rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring @max-2xl/chart:grid @max-2xl/chart:grid-cols-[minmax(0,1fr)_auto] @max-2xl/chart:items-center @max-2xl/chart:gap-x-3 @max-2xl/chart:gap-y-1"
               >
                 <span className="flex h-44 flex-col items-center justify-end gap-1.5 @max-2xl/chart:contents">

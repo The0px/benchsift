@@ -31,13 +31,16 @@ const getDecisionIndexDataCached = cached(
   { revalidate: CACHE_SECONDS, serveStale: true, label: "Decision Index" },
 );
 
+// Le même objet à chaque échec : la mémoïsation du hub compare les instantanés par identité.
+const UNAVAILABLE: DecisionIndexData = Object.freeze({ rows: [] });
+
 let retryAt = 0;
 export async function getDecisionIndexData(): Promise<DecisionIndexData> {
-  if (Date.now() < retryAt) return { rows: [] };
+  if (Date.now() < retryAt) return UNAVAILABLE;
   try {
     return await getDecisionIndexDataCached();
   } catch {
     retryAt = Date.now() + 30_000;
-    return { rows: [] };
+    return UNAVAILABLE;
   }
 }

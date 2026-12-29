@@ -208,7 +208,7 @@ export const en: Translations = {
     related: "More comparisons",
     allCompare: "Compare other models",
   },
-  mobile: { showResults: "Show results", close: "Close", ranking: "Ranking", overview: "Benchmarks", specifications: "Price and capabilities", selection: "Your selection", navigation: "Mobile navigation", more: "More" },
+  mobile: { showResults: "Show results", close: "Close", ranking: "Ranking", overview: "Benchmarks", specifications: "Price and capabilities", sections: "Sections of this page", selection: "Your selection", navigation: "Mobile navigation", more: "More" },
   stealth: { active: "Stealth model", former: "Former stealth model", title: "Stealth model history", listed: "Listed on OpenRouter", firstSeen: "First seen by BenchSift", description: "The provider was anonymous during this preview. The identities below are confirmed by OpenRouter. First seen is our first observation, not the model release date.", source: "OpenRouter source", revealed: "Identity revealed", unranked: "Unranked", unknownCreator: "Undisclosed creator" },
   benchmarkUi: {
     "search": "Search for a model or harness…",
@@ -224,7 +224,8 @@ export const en: Translations = {
     axisTime: "Average time per task",
     xAxis: "Horizontal axis",
     byPass4: "pass@4",
-    cheapestTop: "Cheapest in the top 10"
+    cheapestTop: "Cheapest in the top 10",
+    sortBy: "Sort by"
 },
   compareWorkspace: {
     "lead": "Compare up to four models using the same criteria.",
@@ -325,7 +326,7 @@ export const en: Translations = {
           },
           {
                 "title": "Analytics and external services",
-                "body": "With your consent, the site loads Rybbit from rybbit.nxtaigen.com to understand visits and improve the service: pages and URL parameters, navigation, outbound links, clicks, copies, form interactions, errors and performance. Session replay is enabled; input values are masked in replays. The analytics server also receives technical connection information. No Rybbit script loads before acceptance or after refusal. This instance is hosted on the same OVHcloud VPS in Gravelines (GRA), France. Session replays use Rybbit’s default retention, documented as 30 days. Retention of visit statistics still needs verification. Fonts and logos are hosted with the site; catalogue data is fetched by the server from the attributed sources. A model page’s official examples load from huggingface.co only when you click to show them: Hugging Face then receives your IP address and technical connection information. Services opened through external links apply their own rules."
+                "body": "With your consent, the site loads Rybbit from rybbit.nxtaigen.com to understand visits and improve the service: pages and URL parameters, navigation, outbound links, clicks, copies, form interactions, errors and performance. Session replay is enabled; input values are masked in replays. The analytics server also receives technical connection information. No Rybbit script loads before acceptance or after refusal. This instance is hosted on the same OVHcloud VPS in Gravelines (GRA), France. Session replays use Rybbit’s default retention, documented as 30 days. Retention of visit statistics still needs verification. Fonts and logos are hosted with the site; catalogue data is fetched by the server from the attributed sources. A model page’s official examples load from huggingface.co only when you click to show them: Hugging Face then receives your IP address and technical connection information. On the page of a model known from its creator’s announcement, the announcement’s pictures are shown from the creator’s servers (cdn.openai.com, images.ctfassets.net), which then receive your IP address and technical connection information; its videos stay on the announcement, which each picture links to. Services opened through external links apply their own rules."
           },
           {
                 "title": "Hosting and technical logs",
@@ -732,6 +733,7 @@ export const en: Translations = {
     newBadge: "New",
     examplesBadge: "Examples",
     huggingface: "Hugging Face",
+    huggingfaceVerified: "Organisation verified by Hugging Face",
     openWeightsBadge: "Open weights",
     unavailableBadge: "Not publicly available",
     notPublicBadge: "Not public",
@@ -853,9 +855,8 @@ export const en: Translations = {
       noNumber: "No figure",
       aboutTitle: "The model",
       examplesTitle: "Examples from the announcement",
-      examplesDescription: (creator) => `Work ${creator} credits to the model, shown from its servers. Each leads to the announcement, where the videos play.`,
-      videoBadge: (creator) => `Video at ${creator}`,
-      watchVideos: (creator) => `Watch the videos at ${creator}`,
+      examplesDescription: (creator) => `Work ${creator} credits to the model in its announcement, shown from its servers. Each picture opens its figure in the announcement, where the videos play.`,
+      videoBadge: (creator) => `Watch the video at ${creator}`,
       resourcesTitle: "See its work",
       resourcesDescription: "Demos, a game, code and pages the announcement cites. Each opens at its publisher.",
       summaryLabel: (creator) => `${creator}'s announcement`,
@@ -947,12 +948,11 @@ export const en: Translations = {
     best: "Best",
     remove: "Remove",
   },
-  footer: { description: "Find the right model. Compare capabilities, performance and pricing, backed by sources." },
+  footer: { description: "Find the right model. Compare capabilities, performance and pricing, backed by sources.", license: "MIT License" },
   catalogUi: { filters: "Filters" },
   errors: {
     actions: {
       home: "Back to home",
-      browse: "Browse models",
       retry: "Try again",
       reload: "Reload the page",
       report: "Report the problem",

@@ -1,6 +1,8 @@
 import type { LLMModel } from "@/lib/api";
 import { mapPool } from "./map-pool";
 import { fetchWithRetry } from "@/lib/fetch-with-retry";
+import { own } from "./own";
+import { huggingFaceRepoIdFromUrl, isHuggingFaceRepoId, isUpstreamName } from "./upstream-ids";
 
 const HF_BASE = "https://huggingface.co";
 const HF_API_BASE = `${HF_BASE}/api/models`;
@@ -52,7 +54,7 @@ interface HuggingFaceModelInfo {
   };
 }
 
-export interface HuggingFaceEnrichmentOptions {
+interface HuggingFaceEnrichmentOptions {
   apiKey?: string;
 }
 
@@ -139,13 +141,20 @@ async function getHuggingFaceModelInfo(
   officialOrgs: Set<string>,
   apiKey?: string,
 ): Promise<Partial<LLMModel>> {
+  if (!isHuggingFaceRepoId(repoId)) return {};
   const requestedOrg = repoId.split("/")[0]?.toLowerCase();
   const requestedOfficial = Boolean(requestedOrg && officialOrgs.has(requestedOrg));
   try {
-    const res = await fetchWithTimeout(
+    let res = await fetchWithTimeout(
       huggingFaceModelApiUrl(repoId),
       { headers: huggingFaceHeaders(apiKey) },
     );
+    // Une clé expirée répond 401 à tout : sans elle un dépôt public répond encore, et seul un refus qui persiste retire le lien.
+    if (res.status === 401 && apiKey) {
+      res = await fetchWithTimeout(huggingFaceModelApiUrl(repoId), { headers: huggingFaceHeaders() });
+    }
+    // Un quota épuisé ou une panne ne dit rien du dépôt : seul un refus net retire le lien officiel.
+    if (!res.ok && ![401, 403, 404].includes(res.status)) return {};
     if (!res.ok) {
       return {
         huggingface_id: repoId,
@@ -159,7 +168,7 @@ async function getHuggingFaceModelInfo(
       normaliseLicense(info.cardData?.license) ??
       normaliseLicense(info.cardData?.license_name) ??
       tagLicense(info.tags);
-    const verifiedId = info.id ?? repoId;
+    const verifiedId = isHuggingFaceRepoId(info.id) ? info.id : repoId;
     const verifiedOrg = verifiedId.split("/")[0]?.toLowerCase();
     const inferenceProviders = Object.entries(info.inferenceProviderMapping ?? {})
       .filter(([, provider]) => provider?.status === "live")
@@ -189,11 +198,7 @@ async function getHuggingFaceModelInfo(
       is_open_weights: inferOpenSource(info, license),
     };
   } catch {
-    return {
-      huggingface_id: repoId,
-      huggingface_url: null,
-      huggingface_official: false,
-    };
+    return {};
   }
 }
 
@@ -257,6 +262,7 @@ function huggingFaceSearchSlugs(modelSlug: string, modelName?: string): string[]
   return [...slugs].filter(Boolean);
 }
 
+// Indexé par le slug canonique du créateur (`getCanonicalCreatorSlug`) : une autre clé ne serait jamais lue.
 const OFFICIAL_ORG_ALIASES: Record<string, string[]> = {
   meta: ["meta-llama"],
   mistral: ["mistralai"],
@@ -265,23 +271,61 @@ const OFFICIAL_ORG_ALIASES: Record<string, string[]> = {
   qwen: ["Qwen"],
   stability: ["stabilityai"],
   cohere: ["CohereForAI", "CohereLabs"],
-  moonshot: ["moonshotai"],
+  moonshotai: ["moonshotai"],
   ibm: ["ibm-granite", "ibm"],
   nvidia: ["nvidia"],
   yi: ["01-ai"],
   "01ai": ["01-ai"],
-  zhipu: ["zai-org", "THUDM"],
-  zhipuai: ["zai-org", "THUDM"],
+  zai: ["zai-org", "THUDM"],
   minimax: ["MiniMaxAI"],
   minimaxai: ["MiniMaxAI"],
   openai: ["openai"],
 };
 
+const ORG_READ_TTL_MS = 24 * 60 * 60_000;
+const MAX_ORG_READS = 2000;
+export interface HuggingFaceOrg { verified: boolean; name: string | null }
+const orgReads = new Map<string, HuggingFaceOrg & { at: number }>();
+
+/**
+ * What Hugging Face says of an organisation: whether it marks it verified and
+ * the name it displays, or null when it could not be read. An account that is
+ * not an organisation is not verified.
+ */
+export async function readOrg(org: string, apiKey?: string, now = Date.now()): Promise<HuggingFaceOrg | null> {
+  const key = org.toLowerCase();
+  if (!/^[a-z0-9][a-z0-9._-]{0,95}$/.test(key)) return { verified: false, name: null };
+  const known = orgReads.get(key);
+  if (known && now - known.at < ORG_READ_TTL_MS) return known;
+  try {
+    const res = await fetchWithTimeout(`${HF_BASE}/api/organizations/${encodeURIComponent(key)}/overview`, { headers: huggingFaceHeaders(apiKey) });
+    if (!res.ok && res.status !== 404) return known ?? null;
+    const overview = res.ok ? await res.json() as { isVerified?: unknown; fullname?: unknown } : {};
+    const name = typeof overview.fullname === "string" ? overview.fullname.trim() : "";
+    const read = { verified: overview.isVerified === true, name: isUpstreamName(name) ? name : null, at: now };
+    if (orgReads.size >= MAX_ORG_READS) orgReads.delete(orgReads.keys().next().value!);
+    orgReads.set(key, read);
+    return read;
+  } catch {
+    return known ?? null;
+  }
+}
+
+async function readOrgVerified(org: string, apiKey?: string): Promise<boolean | null> {
+  return (await readOrg(org, apiKey))?.verified ?? null;
+}
+
+// Un espace de noms égal au slug du créateur peut appartenir à n'importe qui : il ne compte que si Hugging Face a vérifié l'organisation.
 function officialOrgsForCreator(creatorSlug: string): Set<string> {
-  const candidateOrgs = new Set<string>();
-  candidateOrgs.add(creatorSlug);
-  (OFFICIAL_ORG_ALIASES[creatorSlug] ?? []).forEach((alias) => candidateOrgs.add(alias));
+  const candidateOrgs = new Set<string>(own(OFFICIAL_ORG_ALIASES, creatorSlug) ?? []);
+  if (orgReads.get(creatorSlug.toLowerCase())?.verified) candidateOrgs.add(creatorSlug);
   return new Set([...candidateOrgs].map((org) => org.toLowerCase()));
+}
+
+/** A repository under the creator's own slug whose organisation Hugging Face has not answered for yet: nothing is concluded. */
+function isUnreadCreatorOrg(creatorSlug: string, repoId: string): boolean {
+  const org = repoId.split("/")[0].toLowerCase();
+  return org === creatorSlug && !orgReads.has(org) && !officialOrgsForCreator(creatorSlug).has(org);
 }
 
 function knownOfficialRepo(model: LLMModel): string | null {
@@ -300,8 +344,8 @@ export function attachOfficialHuggingFaceHints(models: LLMModel[]): LLMModel[] {
   return models.map((model) => {
     const creatorSlug = model.model_creator.slug.toLowerCase();
     const officialOrgs = officialOrgsForCreator(creatorSlug);
-    const repoId = model.huggingface_id ?? knownOfficialRepo(model);
-    if (!repoId) return model;
+    const repoId = model.huggingface_id ?? huggingFaceRepoIdFromUrl(model.huggingface_url) ?? knownOfficialRepo(model);
+    if (!isHuggingFaceRepoId(repoId) || isUnreadCreatorOrg(creatorSlug, repoId)) return model;
 
     const repoOrg = repoId.split("/")[0]?.toLowerCase();
     const official = Boolean(repoOrg && officialOrgs.has(repoOrg));
@@ -344,7 +388,6 @@ async function searchHuggingFaceRepo(
             const repoName = rest.join("/");
             const normalizedRepo = normaliseForCompare(repoName);
             let score = 0;
-            score += 100;
             if (normalizedRepo === normalizedTarget) score += 100;
             else if (normalizedRepo.startsWith(normalizedTarget)) score += 60;
             else if (normalizedRepo.includes(normalizedTarget)) score += 30;
@@ -383,6 +426,8 @@ export async function enrichModelsWithHuggingFace(
   models: LLMModel[],
   options: HuggingFaceEnrichmentOptions = {},
 ): Promise<LLMModel[]> {
+  const creators = [...new Set(models.map((model) => model.model_creator.slug.toLowerCase()))];
+  await mapPool(creators, READ_CONCURRENCY, (creator) => readOrgVerified(creator, options.apiKey));
   const hintedModels = attachOfficialHuggingFaceHints(models);
 
   // Phase 1 — every open-weight model without an official HF repo gets a Hub
@@ -415,6 +460,7 @@ export async function enrichModelsWithHuggingFace(
   for (const model of modelsWithInferred) {
     if (!model.huggingface_id) continue;
     const creatorSlug = model.model_creator.slug.toLowerCase();
+    if (isUnreadCreatorOrg(creatorSlug, model.huggingface_id)) continue;
     const orgs = officialOrgsForCreator(creatorSlug);
     const existing = repoOfficialOrgs.get(model.huggingface_id);
     if (existing) {
@@ -449,13 +495,18 @@ export async function enrichModelsWithHuggingFace(
   }
 
   const avatarByCreator = new Map<string, string>();
+  const verifiedByOwner = new Map<string, boolean>();
   await mapPool([...ownerByCreator], READ_CONCURRENCY, async ([creator, owner]) => {
-    const avatar = await getHuggingFaceProfileAvatar(owner);
+    const [avatar, verified] = await Promise.all([getHuggingFaceProfileAvatar(owner), readOrgVerified(owner, options.apiKey)]);
     if (avatar) avatarByCreator.set(creator, avatar);
+    if (verified !== null) verifiedByOwner.set(owner.toLowerCase(), verified);
   });
 
   return enrichedModels.map((model) => ({
     ...model,
+    ...(model.huggingface_official === true && model.huggingface_id
+      ? { huggingface_org_verified: verifiedByOwner.get(model.huggingface_id.split("/")[0].toLowerCase()) ?? model.huggingface_org_verified ?? null }
+      : { huggingface_org_verified: null }),
     provider_icon_url:
       avatarByCreator.get(model.model_creator.slug.toLowerCase()) ??
       model.provider_icon_url ??

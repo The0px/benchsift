@@ -10,7 +10,12 @@ export interface SectionLink {
  * Sommaire collant d'une fiche : il reste sous la barre du haut pendant la lecture.
  * Une section que le niveau de détail masque perd son lien après l'hydratation.
  */
-export function SectionNav({ sections, label }: { sections: SectionLink[]; label: string }) {
+export function SectionNav({ sections, label, page }: {
+  sections: SectionLink[];
+  label: string;
+  /** Ce qui nomme la fiche affichée : d'une fiche à l'autre le menu reste monté, et ses sections se remesurent. */
+  page: string;
+}) {
   const [hidden, setHidden] = useState<string[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
 
@@ -32,7 +37,7 @@ export function SectionNav({ sections, label }: { sections: SectionLink[]; label
     return () => {
       observer.disconnect();
     };
-  }, [sections]);
+  }, [sections, page]);
 
   return (
     <nav aria-label={label} className="sticky top-14 z-10 -mb-2 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">

@@ -48,7 +48,8 @@ export function parseOsworld(raw: unknown): Board[] {
     const cost = finite(run.estimatedCostUsd);
     const rows = byRelease.get(release) ?? [];
     rows.push({
-      id: [release, name, tools].filter(Boolean).join(" · "),
+      // Un réglage hors des efforts connus (« thinking », « none ») ne se lit pas dans le nom : il distingue encore deux runs.
+      id: [release, name, effort && !EFFORTS.has(effort) ? effort : null, tools].filter(Boolean).join(" · "),
       name,
       organisation: text(run.company) ?? text(run.modelFamily),
       score,

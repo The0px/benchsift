@@ -34,8 +34,12 @@ export interface AnnouncedExample {
   alt: Localized;
   /** What the announcement says the model did there. */
   caption: Localized;
-  /** The announcement plays it as a video: the picture is its still, the video stays on the creator's page. */
-  video?: true;
+  /**
+   * The announcement plays it as a video: the picture is its still and leads
+   * to the announcement, where the video stays. `figure` is the address the
+   * announcement gives it, when it has one.
+   */
+  video?: { figure?: string };
 }
 
 /** A page where the model's work can be seen or tried, as the announcement links it. */
@@ -94,7 +98,7 @@ export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
         width: 1920,
         height: 960,
         alt: { en: "A rendered processor package beside a serial console, with the stages firmware, Linux kernel and memory test.", fr: "Rendu d'un boîtier de processeur à côté d'une console série, avec les étapes micrologiciel, noyau Linux et test mémoire." },
-        video: true,
+        video: { figure: "voyager-figure-07" },
         caption: { en: "A RISC-V core it designed boots Linux in RTL simulation.", fr: "Un cœur RISC-V qu'il a conçu démarre Linux en simulation RTL." },
       },
       {
@@ -102,7 +106,7 @@ export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
         width: 3200,
         height: 1152,
         alt: { en: "Two robot arms with a ball and a plastic cup, in simulation on the left and on a real bench on the right.", fr: "Deux bras robotisés avec une balle et un gobelet, en simulation à gauche et sur un vrai banc à droite." },
-        video: true,
+        video: { figure: "voyager-figure-08" },
         caption: { en: "The same robot task, tossing a ball into a cup the other gripper holds, in simulation and on real arms.", fr: "La même tâche robotique, lancer une balle dans un gobelet tenu par l'autre pince, en simulation puis sur de vrais bras." },
       },
       {
@@ -110,7 +114,7 @@ export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
         width: 1920,
         height: 1080,
         alt: { en: "A white robot arm lifting a green printed vase out of a 3D printer.", fr: "Un bras robotisé blanc sort un vase vert imprimé d'une imprimante 3D." },
-        video: true,
+        video: {},
         caption: { en: "A robot it controls takes a freshly printed vase out of a 3D printer.", fr: "Un robot qu'il pilote retire un vase tout juste imprimé d'une imprimante 3D." },
       },
       {
@@ -118,7 +122,7 @@ export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
         width: 1920,
         height: 1080,
         alt: { en: "Two robot hands on the keys of a digital piano, above a keyboard diagram.", fr: "Deux mains robotisées sur les touches d'un piano numérique, au-dessus d'un schéma de clavier." },
-        video: true,
+        video: { figure: "voyager-figure-09" },
         caption: { en: "Robot hands learn a piano piece: from 12 missed notes out of 59 to all 59 in under 20 minutes.", fr: "Des mains robotisées apprennent un morceau au piano : de 12 notes manquées sur 59 à toutes les 59 en moins de 20 minutes." },
       },
       {
@@ -126,7 +130,7 @@ export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
         width: 1732,
         height: 1080,
         alt: { en: "A white furry creature on a mossy path through a forest village of woven huts, under a compass bar.", fr: "Une créature blanche et duveteuse sur un sentier moussu, dans un village forestier de huttes tressées, sous une boussole." },
-        video: true,
+        video: { figure: "voyager-figure-06" },
         caption: { en: "CRITTERZ Island, a 3D game built from a prompt: a new high on Higgsfield's code-to-video benchmark.", fr: "CRITTERZ Island, un jeu en 3D construit à partir d'un prompt : un nouveau record sur le benchmark code-vers-vidéo de Higgsfield." },
       },
       {
@@ -134,7 +138,7 @@ export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
         width: 1920,
         height: 1080,
         alt: { en: "A closed laptop rendered on a dark blue background.", fr: "Rendu d'un ordinateur portable fermé sur fond bleu nuit." },
-        video: true,
+        video: { figure: "voyager-figure-02" },
         caption: { en: "A laptop designed and rendered as a 3D scene.", fr: "Un ordinateur portable conçu et rendu en scène 3D." },
       },
     ],
@@ -744,7 +748,7 @@ export function announcedModel(slug: string): AnnouncedModel | null {
 
 function announcedCatalogModel(entry: AnnouncedModel, creator: LLMModel["model_creator"]): LLMModel {
   return {
-    id: `announced:${entry.creatorSlug}/${entry.slug}`,
+    id: `${ANNOUNCED_ID}${entry.creatorSlug}/${entry.slug}`,
     name: entry.name,
     slug: entry.slug,
     release_date: null,
@@ -758,19 +762,33 @@ function announcedCatalogModel(entry: AnnouncedModel, creator: LLMModel["model_c
   };
 }
 
+const ANNOUNCED_ID = "announced:";
+
+/** Whether a catalogue model is the announced one: under its slug, one of its variants, an alias or its name. */
+function isAnnouncedEntry(model: LLMModel, entry: AnnouncedModel): boolean {
+  return announcedModel(model.slug) === entry ||
+    model.alias_slugs?.includes(entry.slug) === true ||
+    (model.model_creator.slug === entry.creatorSlug && comparableName(model.name, model.model_creator.name) === comparableName(entry.name, model.model_creator.name));
+}
+
 /**
  * Adds the announced models no source lists yet. One a source already brings
- * under its slug, its name or one of its variants is left to that source. A creator
- * the catalogue does not list adds nothing: its name would be a guess.
+ * under its slug, its name or one of its variants is left to that source, and
+ * the row added for it earlier goes. A creator the catalogue does not list adds
+ * nothing: its name would be a guess.
  */
 export function mergeAnnouncedModels(models: LLMModel[]): LLMModel[] {
+  const sourced = models.filter((model) => !model.id.startsWith(ANNOUNCED_ID));
+  // L'historique garde la ligne annoncée d'un refresh passé : dès qu'une source liste le modèle, même sous ses seules variantes, elle ferait doublon.
+  const kept = models.filter((model) => {
+    if (!model.id.startsWith(ANNOUNCED_ID)) return true;
+    const entry = announcedModel(model.slug);
+    return !entry || !sourced.some((other) => isAnnouncedEntry(other, entry));
+  });
   const additions = ANNOUNCED_MODELS.flatMap((entry) => {
-    if (entry.figuresOnly || models.some((model) =>
-      announcedModel(model.slug) === entry ||
-      model.alias_slugs?.includes(entry.slug) ||
-      (model.model_creator.slug === entry.creatorSlug && comparableName(model.name, model.model_creator.name) === comparableName(entry.name, model.model_creator.name)))) return [];
-    const creator = models.find((model) => model.model_creator.slug === entry.creatorSlug)?.model_creator;
+    if (entry.figuresOnly || kept.some((model) => isAnnouncedEntry(model, entry))) return [];
+    const creator = kept.find((model) => model.model_creator.slug === entry.creatorSlug)?.model_creator;
     return creator ? [announcedCatalogModel(entry, creator)] : [];
   });
-  return additions.length ? [...models, ...additions] : models;
+  return additions.length || kept.length !== models.length ? [...kept, ...additions] : models;
 }

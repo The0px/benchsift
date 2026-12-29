@@ -17,12 +17,12 @@ import {
   type FrontierMathSearch,
   type FrontierMathTier,
 } from "@/lib/frontiermath-data";
-import { formatDate, formatNumber, formatPercent } from "@/lib/format";
+import { formatDate, formatNumber, formatPercent, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey } from "@/lib/provider-map";
 
-export type FrontierMathPageData = FrontierMathData & { catalog: Record<string, FrontierMathModelInfo> };
+type FrontierMathPageData = FrontierMathData & { catalog: Record<string, FrontierMathModelInfo> };
 
 /**
  * Epoch AI FrontierMath leaderboard for one tier: headline figures, then a
@@ -42,7 +42,7 @@ export function FrontierMathView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.frontierMath;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const tier: FrontierMathTier = search.tier ?? DEFAULT_FRONTIERMATH_TIER;
   const sort = search.sort ?? "score";
   const allRows = data.tiers[tier];

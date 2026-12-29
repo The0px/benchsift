@@ -17,12 +17,12 @@ import {
   type HermesIndexSearch,
   type HermesSuiteResult,
 } from "@/lib/hermes-index-data";
-import { formatMoney, formatNumber } from "@/lib/format";
+import { formatMoney, formatNumber, labelColon } from "@/lib/format";
 import { useI18n, type Translations } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey } from "@/lib/provider-map";
 
-export type HermesIndexPageData = HermesIndexData & { catalog: Record<string, CatalogRunInfo> };
+type HermesIndexPageData = HermesIndexData & { catalog: Record<string, CatalogRunInfo> };
 
 type Lang = "en" | "fr";
 
@@ -58,7 +58,7 @@ export function HermesIndexView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.hermesIndex;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const sort = search.sort ?? "index";
   const openWeights = search.open === true;
   const allRows = data.rows;

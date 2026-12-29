@@ -33,11 +33,11 @@ import {
   type CuaTask,
   type RankedCuaConfiguration,
 } from "@/lib/cua-driver-bench-data";
-import { formatDuration, formatMoney, formatNumber, formatPercent } from "@/lib/format";
+import { formatDuration, formatMoney, formatNumber, formatPercent, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export type CuaDriverBenchPageData = CuaDriverBenchData & { catalog: Record<string, CatalogRunInfo> };
+type CuaDriverBenchPageData = CuaDriverBenchData & { catalog: Record<string, CatalogRunInfo> };
 
 const CONDITIONS = ["foreground", "background"] as const;
 const ALL_DRIVERS = "all";
@@ -60,7 +60,7 @@ export function CuaDriverBenchView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.cuaDriverBench;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const sort = search.sort ?? "foreground";
   const system = useMemo(() => selectCuaSystem(data, search.os), [data, search.os]);
   const drivers = useMemo(() => (system ? cuaDrivers(system) : []), [system]);

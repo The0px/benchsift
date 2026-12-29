@@ -5,9 +5,9 @@ import { serveWithHtmlCache } from "@/lib/html-cache";
 const LEGACY_HOST = "nxtaicard.nxtaigen.com";
 const CANONICAL_HOST = "benchsift.nxtaigen.com";
 
+// `X-Forwarded-Host` vient du client tant qu'aucun proxy ne l'écrase : seul `Host` décide de la redirection.
 function requestHost(request: Request): string {
-  const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0];
-  const host = forwardedHost ?? request.headers.get("host") ?? new URL(request.url).host;
+  const host = request.headers.get("host") ?? new URL(request.url).host;
   return host.trim().toLowerCase().replace(/:\d+$/, "");
 }
 

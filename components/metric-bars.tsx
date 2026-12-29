@@ -3,7 +3,7 @@ import { Link } from "@/components/link";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export interface MetricBarRow {
+interface MetricBarRow {
   key: string;
   label: ReactNode;
   value: number | null | undefined;
@@ -12,6 +12,9 @@ export interface MetricBarRow {
   emphasis?: boolean;
   href?: string;
 }
+
+/** En dessous, il n'y a rien à comparer : la mesure ne se dessine pas. */
+export const MIN_METRIC_BAR_ROWS = 2;
 
 /**
  * Une mesure dessinée en barres horizontales, de la meilleure valeur à la moins bonne :
@@ -22,19 +25,17 @@ export function MetricBars({
   better,
   rows,
   format,
-  minRows = 2,
 }: {
   title: string;
   better: "higher" | "lower";
   rows: MetricBarRow[];
   format: (value: number) => string;
-  minRows?: number;
 }) {
   const { t } = useI18n();
   const measured = rows
     .filter((row): row is MetricBarRow & { value: number } => row.value != null && Number.isFinite(row.value))
     .sort((a, b) => (better === "higher" ? b.value - a.value : a.value - b.value));
-  if (measured.length < minRows) return null;
+  if (measured.length < MIN_METRIC_BAR_ROWS) return null;
   const max = Math.max(...measured.map((row) => row.value), Number.EPSILON);
   return (
     <figure className="flex min-w-0 flex-col gap-3">

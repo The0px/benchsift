@@ -1,3 +1,4 @@
+import { searchQuery } from "./view-search";
 import type { LLMModel } from "./model-types";
 import { describeReasoningVariant } from "./model-reasoning";
 
@@ -49,7 +50,7 @@ export function cyberIndexResult(
   return result && Number.isFinite(result.score) ? result : null;
 }
 
-export function isTrustedAccessModel(model: Pick<LLMModel, "cyber_index_result">): boolean {
+function isTrustedAccessModel(model: Pick<LLMModel, "cyber_index_result">): boolean {
   return cyberIndexResult(model)?.access === "trusted";
 }
 
@@ -182,7 +183,6 @@ export interface CyberSearch {
 }
 
 const SORT_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
-const MAX_QUERY_LENGTH = 80;
 
 /** Scores sort best first; safety blocks and cost sort lowest first. */
 export function cyberDefaultDirection(sort: string): CyberSortDirection {
@@ -194,7 +194,7 @@ function sortId(value: unknown): string | undefined {
 }
 
 export function parseCyberSearch(raw: Record<string, unknown>): CyberSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   const sort = sortId(raw.sort);
   const dir = raw.dir === "asc" || raw.dir === "desc" ? raw.dir : undefined;
   const chart = sortId(raw.chart);
@@ -208,7 +208,7 @@ export function parseCyberSearch(raw: Record<string, unknown>): CyberSearch {
   return Object.fromEntries(Object.entries(search).filter(([, value]) => value !== undefined)) as CyberSearch;
 }
 
-export function cyberSortValue(row: CyberLeaderboardRow, sort: string): number | null {
+function cyberSortValue(row: CyberLeaderboardRow, sort: string): number | null {
   if (sort === "index") return row.result.score;
   if (sort === "blocks") return row.result.safety_block_rate;
   if (sort === "cost") return row.result.cost_per_task_usd;

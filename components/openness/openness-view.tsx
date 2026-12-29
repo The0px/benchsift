@@ -23,11 +23,11 @@ import {
   type OpennessRow,
   type OpennessSearch,
 } from "@/lib/openness-data";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export type OpennessPageData = OpennessData & { catalog: Record<string, FrontierCodeModelInfo> };
+type OpennessPageData = OpennessData & { catalog: Record<string, FrontierCodeModelInfo> };
 
 type Lang = "en" | "fr";
 
@@ -63,7 +63,7 @@ export function OpennessView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.openness;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const sort = search.sort ?? "index";
   const allRows = data.rows;
 

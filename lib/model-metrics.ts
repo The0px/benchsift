@@ -64,7 +64,7 @@ export const ARC_FRACTION_KEYS = ["arc_agi_2"] as const;
 export const VALS_FRACTION_KEYS = ["vals_index_v2"] as const;
 
 /** Arena (LMArena) ratings from blind votes, written by the catalogue refresh; each reads within its own arena only. */
-export const LMARENA_RATING_KEYS = ["lmarena_text", "lmarena_webdev", "lmarena_text_to_image", "lmarena_text_to_video"] as const;
+const LMARENA_RATING_KEYS = ["lmarena_text", "lmarena_webdev", "lmarena_text_to_image", "lmarena_text_to_video"] as const;
 
 /** Elo-rated benchmarks; every other text benchmark is a 0–1 fraction. */
 export const ELO_BENCHMARK_KEYS = ["gdpval", "aa_briefcase", "code2video_aa", ...LMARENA_RATING_KEYS] as const;
@@ -170,7 +170,7 @@ export const AA_MEDIA_BENCHMARK_DEFS = [
  * Artificial Analysis speech measurements that are scores, not arena Elos:
  * 0–1 fractions. AA-WER is an error rate, so the lowest is the best.
  */
-export const AA_SPEECH_SCORE_DEFS = [
+const AA_SPEECH_SCORE_DEFS = [
   {
     kind: "speech_to_text",
     key: "artificial_analysis_media_speech_to_text_wer",
@@ -206,7 +206,7 @@ export const AA_SPEECH_SCORE_DEFS = [
  * written by the catalogue refresh as 0–1 fractions: MTEB's mean over the
  * tasks of a benchmark, Open ASR's average word error rate over a table.
  */
-export const LEADERBOARD_SCORE_DEFS = [
+const LEADERBOARD_SCORE_DEFS = [
   {
     key: "mteb_multilingual",
     shortLabel: "MTEB",
@@ -418,7 +418,7 @@ export function textMetricValue(
   return numericEval(model.evaluations, String(key));
 }
 
-export function hasAAIndexBenchmarks(model: LLMModel): boolean {
+function hasAAIndexBenchmarks(model: LLMModel): boolean {
   return isTextOutputModel(model) && hasEvaluationValue(model.evaluations, [
     "artificial_analysis_intelligence_index",
     "artificial_analysis_coding_index",
@@ -461,7 +461,7 @@ export function leaderboardScoreValues(model: LLMModel) {
 }
 
 /** A model's scores outside the text benchmarks, Artificial Analysis's first. */
-export function sourceScoreValues(model: LLMModel) {
+function sourceScoreValues(model: LLMModel) {
   return [...speechScoreValues(model), ...leaderboardScoreValues(model)];
 }
 

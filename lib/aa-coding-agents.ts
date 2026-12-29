@@ -21,10 +21,7 @@ interface AAAgentRow {
   agentCreator?: { slug?: string } | null;
   modelCreators?: Array<{ slug?: string } | null> | null;
   model?: { release?: { name?: string } | null; suffix?: string | null } | null;
-  displayLabel?: string;
   releaseDate?: string;
-  hostName?: string;
-  hostShortName?: string;
   modelName?: string;
   indexScore?: number;
   mean?: {
@@ -36,7 +33,6 @@ interface AAAgentRow {
     outputTokens?: number;
     cacheTokens?: number;
     cacheHitRate?: number;
-    totalTokens?: number;
   };
   evals?: Array<{
     datasetIndexName?: string;
@@ -125,6 +121,9 @@ function finite(value: unknown): number | null {
     ? value
     : null;
 }
+function text(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value : null;
+}
 function score(value: unknown): number | null {
   const result = finite(value);
   return result !== null && result <= 1 ? result : null;
@@ -186,11 +185,15 @@ export function parseCodingAgents(payload: string): CodingAgent[] {
         },
       ];
     });
-    const component = (id: string) =>
-      benchmarks.find((item) => item.id === id)?.value ?? null;
     const mean = row.mean ?? {};
     const index = score(row.indexScore);
-    const displayModel = row.display?.model ?? row.modelName ?? modelSlug;
+    const cost = finite(mean.costUsd);
+    const time = finite(mean.agentWallTimeSec);
+    // Une ligne sans indice, sans score de benchmark, sans coût ni durée n'a rien de mesuré.
+    if (index === null && cost === null && time === null && benchmarks.every((item) => item.value === null)) return [];
+    const shortName = text(row.display?.model);
+    const fullName = text(row.modelName);
+    const displayModel = shortName ?? fullName ?? modelSlug;
     const parts = displayModel.split(" + ");
     const sourceCreators = Array.isArray(row.modelCreators)
       ? row.modelCreators.map((creator) => (typeof creator?.slug === "string" ? creator.slug : null))
@@ -233,7 +236,7 @@ export function parseCodingAgents(payload: string): CodingAgent[] {
     });
     return [
       {
-        id: row.id ?? `${slug}-${i}`,
+        id: text(row.id) ?? `${slug}-${i}`,
         agent_name: agentName,
         agent_slug: slug,
         agent_creator_slug: typeof row.agentCreator?.slug === "string"
@@ -244,11 +247,8 @@ export function parseCodingAgents(payload: string): CodingAgent[] {
             ? "cognition"
             : null,
         models: modelParts,
-        display_label:
-          row.displayLabel ??
-          `${agentName} - ${row.modelName ?? row.display?.model ?? ""}`,
-        model_name: row.modelName ?? row.display?.model ?? modelSlug,
-        model_short: row.display?.model ?? row.modelName ?? "",
+        model_name: fullName ?? shortName ?? modelSlug,
+        model_short: shortName ?? fullName ?? "",
         model_slug: modelSlug,
         model_creator_slug: parts.length === 1 && creators?.[0]
           ? getCanonicalCreatorSlug(creators[0].toLowerCase())
@@ -256,19 +256,14 @@ export function parseCodingAgents(payload: string): CodingAgent[] {
           modelSlug,
           (hostRaw || row.provider || "").toLowerCase(),
         ),
-        release_date: row.releaseDate ?? null,
+        release_date: text(row.releaseDate),
         coding_agent_index: index === null ? null : index * 100,
         benchmark_scores: benchmarks,
-        // Historical keys remain separate: a new benchmark is never a renamed old score.
-        deep_swe: component("deep-swe"),
-        terminal_bench_v2: component("terminal-bench-v2"),
-        swe_atlas_qna: component("swe-atlas-qna"),
-        cost_per_task_usd: finite(mean.costUsd),
-        time_per_task_seconds: finite(mean.agentWallTimeSec),
+        cost_per_task_usd: cost,
+        time_per_task_seconds: time,
         input_tokens_per_task: finite(mean.inputTokens),
         cached_input_tokens_per_task: finite(mean.cacheTokens),
         output_tokens_per_task: finite(mean.outputTokens),
-        total_tokens_per_task: finite(mean.totalTokens),
         cache_hit_rate: score(mean.cacheHitRate),
         steps_per_task: finite(mean.steps),
       },

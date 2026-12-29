@@ -145,7 +145,7 @@ export function CapabilitiesCard({ promise, model }: { promise: Promise<Caps>; m
             {t.detail.supportedParameters}
             <span className="figure text-foreground">{parameters.length}</span>
           </summary>
-          <div className="disclosure-content mt-2 flex flex-wrap gap-1">
+          <div className="mt-2 flex flex-wrap gap-1">
             {parameters.map((parameter) => (
               <Badge key={parameter} variant="secondary" className="text-[11px]">{parameter}</Badge>
             ))}
@@ -167,7 +167,7 @@ export function HuggingFaceCard({ promise, model }: { promise?: Promise<Caps>; m
   const count = (value: number) => formatNumber(value, lang, 0);
   const providers = caps.huggingface_inference_providers ?? [];
   const specs: Spec[] = [
-    { key: "repository", label: t.detail.hub.repository, value: caps.huggingface_url ? <SourceLink href={caps.huggingface_url} label={caps.huggingface_id} /> : caps.huggingface_id },
+    { key: "repository", label: t.detail.hub.repository, value: caps.huggingface_url ? <SourceLink href={caps.huggingface_url} label={caps.huggingface_id} verified={caps.huggingface_org_verified === true ? t.card.huggingfaceVerified : undefined} /> : caps.huggingface_id },
     { key: "license", label: t.detail.hub.license, value: caps.huggingface_license },
     { key: "task", label: t.detail.hub.task, value: caps.huggingface_pipeline_tag },
     { key: "library", label: t.detail.hub.library, value: caps.huggingface_library_name },

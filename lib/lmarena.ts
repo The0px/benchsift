@@ -33,7 +33,8 @@ async function fetchPage(board: (typeof LMARENA_BOARDS)[number], offset: number)
 async function fetchBoard(board: (typeof LMARENA_BOARDS)[number]): Promise<Board | null> {
   try {
     const first = await fetchPage(board, 0);
-    const pageCount = Math.ceil(Math.min(lmArenaTotal(first), MAX_PAGES * LMARENA_PAGE_SIZE) / LMARENA_PAGE_SIZE);
+    const pageCount = Math.ceil(lmArenaTotal(first) / LMARENA_PAGE_SIZE);
+    if (pageCount > MAX_PAGES) return null;
     const rest = await Promise.all(Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) => fetchPage(board, (index + 1) * LMARENA_PAGE_SIZE)));
     return parseLmArenaBoard(board, [first, ...rest]);
   } catch {

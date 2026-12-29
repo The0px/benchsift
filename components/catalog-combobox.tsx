@@ -18,7 +18,6 @@ export function Combobox({
   onChange,
   placeholder,
   label,
-  withSearch = false,
   width = "w-full sm:w-52",
 }: {
   items: ComboboxItem[];
@@ -27,7 +26,6 @@ export function Combobox({
   placeholder: string;
   /** Names the control for assistive technology; defaults to the placeholder. */
   label?: string;
-  withSearch?: boolean;
   width?: string;
 }) {
   const { t } = useI18n();
@@ -85,16 +83,10 @@ export function Combobox({
   useEffect(() => {
     if (!open) return;
     const id = window.setTimeout(() => {
-      if (withSearch) inputRef.current?.focus({ preventScroll: true });
-      else
-        (
-          ref.current?.querySelector<HTMLButtonElement>(
-            '[role="option"][aria-selected="true"]',
-          ) ?? ref.current?.querySelector<HTMLButtonElement>('[role="option"]')
-        )?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     }, 0);
     return () => window.clearTimeout(id);
-  }, [open, withSearch]);
+  }, [open]);
 
   const selectedLabel =
     items.find((i) => i.value === value)?.label ?? placeholder;
@@ -172,22 +164,20 @@ export function Combobox({
 
       <Leaves open={open}>
         <div className="absolute top-full left-0 right-0 z-50 mt-1 overflow-hidden rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 unfolds origin-top">
-          {withSearch && (
-            <div className="border-b p-1">
-              <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
-                <input
-                  ref={inputRef}
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder={placeholder}
-                  aria-label={placeholder}
-                  autoComplete="off"
-                  className="w-full h-8 pl-8 pr-3 text-sm bg-background border rounded-md outline-none focus:ring-1 focus:ring-ring"
-                />
-              </div>
+          <div className="border-b p-1">
+            <div className="relative">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+              <input
+                ref={inputRef}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={placeholder}
+                aria-label={placeholder}
+                autoComplete="off"
+                className="w-full h-8 pl-8 pr-3 text-sm bg-background border rounded-md outline-none focus:ring-1 focus:ring-ring"
+              />
             </div>
-          )}
+          </div>
 
           <div
             id={listboxId}

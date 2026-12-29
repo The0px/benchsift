@@ -54,14 +54,20 @@ function ScrapedBadges({ promise, model, restricted }: { promise: Promise<Caps>;
   );
 }
 
-function StreamedHuggingFaceLink({ promise, label }: { promise: Promise<Caps>; label: string }) {
+/** The official repository, from the catalogue or from what the page streams after it. */
+function HuggingFaceLink({ model, label, verified }: { model: Caps; label: string; verified: string }) {
+  return model.huggingface_official === true && model.huggingface_url
+    ? <SourceLink href={model.huggingface_url} label={label} verified={model.huggingface_org_verified === true ? verified : undefined} />
+    : null;
+}
+
+function StreamedHuggingFaceLink({ promise, model, label, verified }: { promise: Promise<Caps>; model: Caps; label: string; verified: string }) {
   const caps = use(promise);
-  return caps.huggingface_official === true && caps.huggingface_url ? <SourceLink href={caps.huggingface_url} label={label} /> : null;
+  const known = Object.fromEntries(Object.entries(caps).filter(([, value]) => value != null));
+  return <HuggingFaceLink model={{ ...model, ...known }} label={label} verified={verified} />;
 }
 
 /** The handful of figures most people look for first, when they are published. */
-const PLAIN_KEYS: ReadonlySet<string> = new Set(["intelligence", "speed", "price", "context"]);
-
 function KeyFigures({ model, ranks, distributions, exclude }: { model: LLMModel; ranks: ModelInsights["ranks"]; distributions: ModelInsights["distributions"]; exclude?: ReadonlySet<string> }) {
   const { t, lang } = useI18n();
   const unitPrice = model.pricing.openrouter_display_prices?.find((row) => row.kind === "unit");
@@ -122,6 +128,18 @@ function plainFigures(model: LLMModel, ranks: ModelInsights["ranks"]) {
     { key: "context", metric: "context", value: modelKind(model) === "text" ? model.context_window_tokens : null, rank: ranks.context },
   ];
   return figures.flatMap(({ key, metric, value, rank }) => (value != null && rank && rank.total >= PLAIN_MIN_RANKED ? [{ key, metric, value, rank }] : []));
+}
+
+/** Les chiffres de la grille que ceux racontés au-dessus montrent déjà : ni doublon, ni chiffre perdu. */
+function shownAbove(plain: ReturnType<typeof plainFigures>, model: LLMModel): ReadonlySet<string> {
+  // Avec un prix à l'unité, la grille montre ce prix-là, que le prix au token raconté au-dessus ne remplace pas.
+  const unitPrice = model.pricing.openrouter_display_prices?.some((row) => row.kind === "unit") === true;
+  return new Set(plain.flatMap(({ key, metric }) =>
+    key === "quality" ? ["intelligence"]
+      : key === "speed" ? ["speed"]
+      : metric === "cost_per_task" ? ["task"]
+      : metric === "price" && !unitPrice ? ["price"]
+      : []));
 }
 
 const PLAIN_ICONS = { quality: Brain, speed: Zap, price: CircleDollarSign, context: BookOpen } as const;
@@ -195,7 +213,6 @@ export function ModelHero({
   const blocked = !inComparison && (isFull || otherKind);
   const blockedHint = otherKind && comparedKind ? t.compare.otherKind(t.modelKinds[comparedKind]) : isFull ? t.compare.maxReached : undefined;
   const { title, qualifier } = splitTitle(familyName);
-  const officialHuggingFace = model.huggingface_official === true ? model.huggingface_url : null;
   const plain = plainFigures(model, ranks);
 
   function openComparison() {
@@ -232,11 +249,11 @@ export function ModelHero({
               {/* Where the figures come from is for Advanced; `contents` keeps the links in the row of badges. */}
               <span className="contents">
                 {model.models_dev_url && <SourceLink href={model.models_dev_url} label="Models.dev" />}
-                {officialHuggingFace ? (
-                  <SourceLink href={officialHuggingFace} label={t.card.huggingface} />
-                ) : capabilitiesPromise ? (
-                  <Suspense><StreamedHuggingFaceLink promise={capabilitiesPromise} label={t.card.huggingface} /></Suspense>
-                ) : null}
+                {capabilitiesPromise ? (
+                  <Suspense fallback={<HuggingFaceLink model={model} label={t.card.huggingface} verified={t.card.huggingfaceVerified} />}>
+                    <StreamedHuggingFaceLink promise={capabilitiesPromise} model={model} label={t.card.huggingface} verified={t.card.huggingfaceVerified} />
+                  </Suspense>
+                ) : <HuggingFaceLink model={model} label={t.card.huggingface} verified={t.card.huggingfaceVerified} />}
               </span>
             </div>
           </div>
@@ -255,8 +272,8 @@ export function ModelHero({
       </div>
 
       {plain.length > 0 ? <PlainFigures figures={plain} distributions={distributions} /> : <AnnouncementSummary model={model} />}
-      {/* Les trois chiffres racontés au-dessus ne se répètent pas dans la grille. */}
-      <KeyFigures model={model} ranks={ranks} distributions={distributions} exclude={plain.length > 0 ? PLAIN_KEYS : undefined} />
+      {/* Les chiffres racontés au-dessus ne se répètent pas dans la grille. */}
+      <KeyFigures model={model} ranks={ranks} distributions={distributions} exclude={shownAbove(plain, model)} />
 
       {variants.length > 1 && <ReasoningLevelPicker variants={variants} points={points} currentSlug={model.slug} />}
     </section>

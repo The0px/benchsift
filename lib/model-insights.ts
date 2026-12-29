@@ -46,7 +46,7 @@ function finite(value: number | null | undefined): number | null {
   return value != null && Number.isFinite(value) ? value : null;
 }
 
-export function tradeoffPoint(
+function tradeoffPoint(
   model: LLMModel,
   descriptor: { mode: ReasoningMode; effort: ReasoningEffort | null },
 ): FamilyPoint {
@@ -309,10 +309,22 @@ export interface ModelInsights {
   cyberCounterparts: CyberCounterpart[];
 }
 
+// Le même tableau de pairs par catalogue et par genre, pour que les tables de rang gardent leur cache.
+const peerCache = new WeakMap<LLMModel[], Map<string, LLMModel[]>>();
+export function peersOfKind(models: LLMModel[], kind: string): LLMModel[] {
+  const byKind = peerCache.get(models) ?? new Map<string, LLMModel[]>();
+  peerCache.set(models, byKind);
+  const known = byKind.get(kind);
+  if (known) return known;
+  const peers = models.filter((candidate) => modelKind(candidate) === kind);
+  byKind.set(kind, peers);
+  return peers;
+}
+
 export function modelInsights(models: LLMModel[], family: ModelReasoningFamily, model: LLMModel): ModelInsights {
   // Un modèle se classe parmi ceux de son genre : une fenêtre de contexte d'image ne se compare pas à celles des LLM.
   const kind = modelKind(model);
-  const peers = models.filter((candidate) => modelKind(candidate) === kind);
+  const peers = peersOfKind(models, kind);
   return {
     familyPoints: familyPoints(family),
     ranks: metricRanks(peers, model),

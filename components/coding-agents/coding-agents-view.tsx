@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { SearchField } from "@/components/search-field";
+import { useUrlQuery } from "@/components/use-url-query";
 import { BenchmarkHeader, ScoreBar, StatTiles, RankBadge } from "@/components/benchmark-page";
 import { HarnessIcon } from "@/components/harness-icon";
 import { HarnessLink } from "@/components/harness-link";
@@ -7,19 +8,17 @@ import { InfoTip } from "@/components/info-tip";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { SortButton } from "@/components/sort-button";
+import { SortSelect } from "@/components/sort-select";
 import { TradeoffChart, type ChartScale, type ChartSeries } from "@/components/tradeoff-chart";
-import { modelEffort, type CodingAgent } from "@/lib/coding-agents";
+import { codingAgentDefaultDirection, modelEffort, parseCodingAgentSearch, type CodingAgent, type CodingAgentSearch, type CodingAgentSort } from "@/lib/coding-agents";
 import { formatDuration, formatMoney, formatMoneyCompact, formatNumber, formatPercent, formatTokens } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { providerColor, shadeIndex } from "@/lib/provider-colors";
 import { cn } from "@/lib/utils";
 
-type SortKey = "index" | "cost" | "time" | "tokens" | `bench:${string}`;
-type Direction = "asc" | "desc";
+type SortKey = CodingAgentSort;
 type XAxis = "cost" | "time";
-
-const LOWER_IS_BETTER = new Set<SortKey>(["cost", "time", "tokens"]);
 
 function sortValue(agent: CodingAgent, key: SortKey): number | null {
   if (key === "index") return agent.coding_agent_index;
@@ -39,14 +38,18 @@ function configurationKey(agent: CodingAgent): string {
  * cost chart (one line per harness and model across effort levels) and the
  * sortable table. Ranks always follow the index, whatever the order shown.
  */
-export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; summary?: ReactNode }) {
+export function CodingAgentsView({ agents, summary, search, onSearchChange }: {
+  agents: CodingAgent[];
+  summary?: ReactNode;
+  search: CodingAgentSearch;
+  onSearchChange: (search: CodingAgentSearch) => void;
+}) {
   const { t, lang } = useI18n();
   const copy = t.agents;
   const ui = t.benchmarkUi;
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<SortKey>("index");
-  const [direction, setDirection] = useState<Direction>("desc");
-  const [xAxis, setXAxis] = useState<XAxis>("cost");
+  const [query, setQuery] = useUrlQuery(search, onSearchChange, parseCodingAgentSearch);
+  const update = (patch: Partial<CodingAgentSearch>) => onSearchChange(parseCodingAgentSearch({ ...search, ...patch }));
+  const xAxis: XAxis = search.x ?? "cost";
   const [scale, setScale] = useState<ChartScale>("log");
 
   const ranked = useMemo(
@@ -58,6 +61,10 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
     () => [...new Map(agents.flatMap((agent) => agent.benchmark_scores).map((item) => [item.id, item])).values()],
     [agents],
   );
+
+  // Un tri sur un benchmark que la source ne publie plus retombe sur l'index.
+  const sort: SortKey = search.sort && (!search.sort.startsWith("bench:") || benchmarks.some((item) => `bench:${item.id}` === search.sort)) ? search.sort : "index";
+  const direction = search.dir ?? codingAgentDefaultDirection(sort);
 
   const rows = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -118,8 +125,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
   const describe = (agent: CodingAgent) => `${agent.agent_name} · ${agent.models.map((model) => model.name).join(" + ")}`;
 
   function sortBy(next: SortKey) {
-    setDirection(next === sort ? (direction === "asc" ? "desc" : "asc") : LOWER_IS_BETTER.has(next) ? "asc" : "desc");
-    setSort(next);
+    update({ sort: next, dir: next === sort ? (direction === "asc" ? "desc" : "asc") : undefined });
   }
   const directionHint = (key: SortKey) => (sort === key ? (direction === "asc" ? t.grid.direction.asc : t.grid.direction.desc) : undefined);
   const columns: Array<{ key: SortKey; label: string }> = [
@@ -128,6 +134,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
     { key: "time", label: copy.headers.time },
     { key: "tokens", label: copy.metrics.outputTokens },
   ];
+  const sortable = [{ key: "index" as SortKey, label: copy.headers.index }, ...columns];
   const cellValue = (agent: CodingAgent, key: SortKey) => {
     const value = sortValue(agent, key);
     if (key === "cost") return formatMoney(value, lang);
@@ -174,7 +181,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
           <div className="flex flex-wrap gap-2">
             <SegmentedControl
               value={xAxis}
-              onChange={setXAxis}
+              onChange={(next: XAxis) => update({ x: next === "time" ? "time" : undefined })}
               label={ui.xAxis}
               size="sm"
               options={[
@@ -212,6 +219,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchField value={query} onChange={setQuery} placeholder={ui.search} clearLabel={t.compare.clear} className="flex-1" />
+        <SortSelect value={sort} onChange={(next) => update({ sort: next, dir: undefined })} options={sortable} />
         <p role="status" className="shrink-0 text-xs text-muted-foreground">
           {rows.length} / {agents.length} {ui.configurations}
         </p>
@@ -253,7 +261,7 @@ export function CodingAgentsView({ agents, summary }: { agents: CodingAgent[]; s
                   <th scope="col" className="w-12 px-4 py-2 text-left text-xs font-medium text-muted-foreground">#</th>
                   <th scope="col" className="px-2 py-2 text-left text-xs font-medium text-muted-foreground">{copy.headers.harness}</th>
                   <th scope="col" className="px-2 py-2 text-left text-xs font-medium text-muted-foreground">{copy.headers.model}</th>
-                  {[{ key: "index" as SortKey, label: copy.headers.index }, ...columns].map((column) => (
+                  {sortable.map((column) => (
                     <th
                       key={column.key}
                       scope="col"

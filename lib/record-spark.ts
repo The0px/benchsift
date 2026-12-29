@@ -96,7 +96,7 @@ export function starPath(print: NightPrint) {
 // from the centre of its shoulder screw to the centre of the hot bead.
 // All positions below use the 800 × 600 jacket, including the hand-off
 // between the two canvases just above the crest.
-export function featherPoint(time: number): Point {
+function featherPoint(time: number): Point {
   const turn = featherAngle(time);
   const c = Math.cos(turn), s = Math.sin(turn);
   return onCover(307 + 144.5 * c + 33.2 * s, 274 + 144.5 * s - 33.2 * c);

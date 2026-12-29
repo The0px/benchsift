@@ -52,32 +52,33 @@ function AboutCard({ entry }: { entry: AnnouncedModel }) {
 
 /**
  * Les travaux que l'annonce montre. Chaque image s'affiche depuis les serveurs du
- * créateur et mène à son annonce : ses vidéos y restent, elles ne sont pas recopiées.
+ * créateur et mène à sa figure dans l'annonce : les vidéos y restent.
  */
 function ExamplesCard({ entry, creator }: { entry: AnnouncedModel; creator: string }) {
   const { t, lang } = useI18n();
   const copy = t.detail.announcedFigures;
   if (!entry.examples.length) return null;
-  const hasVideo = entry.examples.some((example) => example.video);
+  const announcement = entry.announcement[lang];
   return (
     <DetailCard
       icon={ImageIcon}
       title={copy.examplesTitle}
       description={copy.examplesDescription(creator)}
       className="[column-span:all]"
-      footer={hasVideo ? <SourceFooter href={entry.announcement[lang]} label={copy.watchVideos(creator)} /> : undefined}
+      footer={<SourceFooter href={announcement} label={copy.source} />}
     >
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {entry.examples.map((example) => (
           <li key={example.src} className="min-w-0">
             <a
-              href={entry.announcement[lang]}
+              href={example.video?.figure ? `${announcement}?video=${example.video.figure}` : announcement}
               target="_blank"
               rel="noopener noreferrer"
               className="group block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             >
               <figure className="space-y-2">
-                <span className="relative block overflow-hidden rounded-xl border bg-muted">
+                {/* Le cadre tient sa forme sans son image : si elle manque, le lien reste visible. */}
+                <span className="relative block aspect-video overflow-hidden rounded-xl border bg-muted">
                   <img
                     src={example.src}
                     width={example.width}
@@ -86,12 +87,13 @@ function ExamplesCard({ entry, creator }: { entry: AnnouncedModel; creator: stri
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className="aspect-video w-full object-cover transition-opacity duration-150 group-hover:opacity-90"
+                    className="absolute inset-0 size-full object-cover transition-opacity duration-150 group-hover:opacity-90"
                   />
                   {example.video && (
                     <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-full bg-black/70 py-1 pr-2.5 pl-1.5 text-xs font-medium text-white">
                       <PlayCircle className="size-4" aria-hidden="true" />
                       {copy.videoBadge(creator)}
+                      <ExternalLink className="size-3" aria-hidden="true" />
                     </span>
                   )}
                 </span>

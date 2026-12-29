@@ -1,4 +1,5 @@
 import { getCanonicalCreatorSlug } from "./provider-map";
+import { own } from "./own";
 
 /** Providers with their own hue in multi-model charts; others share a neutral one. */
 const PROVIDER_HUES: Record<string, string> = {
@@ -31,7 +32,7 @@ const SHADES = [100, 68, 84, 52];
  */
 export function providerColor(creatorSlug: string | null | undefined, shade = 0): string {
   const key = creatorSlug ? getCanonicalCreatorSlug(creatorSlug.toLowerCase()) : "";
-  const hue = `var(--provider-${PROVIDER_HUES[key] ?? PROVIDER_HUES[creatorSlug?.toLowerCase() ?? ""] ?? "other"})`;
+  const hue = `var(--provider-${own(PROVIDER_HUES, key) ?? own(PROVIDER_HUES, creatorSlug?.toLowerCase() ?? "") ?? "other"})`;
   const amount = SHADES[shade % SHADES.length];
   return amount === 100 ? hue : `color-mix(in oklch, ${hue} ${amount}%, var(--foreground))`;
 }

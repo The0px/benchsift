@@ -1,3 +1,6 @@
+import { own } from "./own";
+import type { SortDirection } from "./model-grid-logic";
+import { compactSearch, searchDirection, searchQuery } from "./view-search";
 // Coding Agents (AA Coding Agent Index) — shared types + static metadata.
 //
 // Client-safe: this module has no server-only dependencies, so both the
@@ -11,7 +14,6 @@ export interface CodingAgent {
   agent_creator_slug: string | null;
   /** `effort` is set when the source states it; older caches leave it undefined. */
   models: Array<{ name: string; creator: string | null; effort?: string | null }>;
-  display_label: string; // "Claude Code - Opus 4.7 (Medium)"
   model_name: string; // underlying model name (full)
   model_short: string; // shorter display name
   model_slug: string; // underlying model slug
@@ -19,15 +21,11 @@ export interface CodingAgent {
   release_date: string | null; // ISO date
   coding_agent_index: number | null; // composite 0-100 (× 100 from raw 0-1)
   benchmark_scores: Array<{ id: string; label: string; value: number | null }>;
-  deep_swe: number | null; // pass@1 (0-1)
-  terminal_bench_v2: number | null; // pass@1 (0-1)
-  swe_atlas_qna: number | null; // pass@1 (0-1)
   cost_per_task_usd: number | null; // USD per task
   time_per_task_seconds: number | null; // wall time per task
   input_tokens_per_task: number | null;
   cached_input_tokens_per_task: number | null;
   output_tokens_per_task: number | null;
-  total_tokens_per_task: number | null;
   cache_hit_rate: number | null; // 0-1
   steps_per_task: number | null;
 }
@@ -75,7 +73,8 @@ const HARNESS_PROVIDERS: Record<string, string> = {
 export function harnessProvider(slug: string, creator?: string | null): string {
   if (creator) return creator;
   const key = slug.toLowerCase();
-  if (HARNESS_PROVIDERS[key]) return HARNESS_PROVIDERS[key];
+  const known = own(HARNESS_PROVIDERS, key);
+  if (known) return known;
   const prefix = Object.keys(HARNESS_PROVIDERS)
     .filter((candidate) => key.startsWith(`${candidate}-`))
     .sort((a, b) => b.length - a.length)[0];
@@ -85,8 +84,8 @@ export function harnessProvider(slug: string, creator?: string | null): string {
 const EFFORT = "minimal|low|medium|high|xhigh|max";
 // "(Max)" or "(Max, Default Fallback)": the effort leads a parenthesised suffix.
 const PAREN_EFFORT = new RegExp(`\\s*\\(\\s*(${EFFORT})\\s*(?:,\\s*([^)]*?)\\s*)?\\)`, "i");
-// Compound names ("GPT-6 Astra XHigh + SWE-2 Medium") append a bare effort word.
-const BARE_EFFORT = new RegExp(`\\s*\\b(${EFFORT})\\b`, "i");
+// Compound names ("GPT-6 Astra XHigh + SWE-2 Medium") append a bare effort word to each model.
+const BARE_EFFORT = new RegExp(`\\s+(${EFFORT})$`, "i");
 
 /** "Sonnet 5.5 (max)" → { base: "Sonnet 5.5", effort: "max" }; names without an effort keep it null. */
 export function splitEffort(name: string): { base: string; effort: string | null } {
@@ -101,4 +100,35 @@ export function splitEffort(name: string): { base: string; effort: string | null
 /** Name and effort of one model of a configuration, preferring the effort the source stated. */
 export function modelEffort(model: { name: string; effort?: string | null }): { base: string; effort: string | null } {
   return model.effort === undefined ? splitEffort(model.name) : { base: model.name, effort: model.effort };
+}
+
+/** A column of the table: the index, a fixed measure, or one benchmark of the index. */
+export type CodingAgentSort = "index" | "cost" | "time" | "tokens" | `bench:${string}`;
+
+const FIXED_SORTS: readonly string[] = ["cost", "time", "tokens"];
+const BENCHMARK_SORT = /^bench:[\w-]{1,64}$/;
+
+/** Scores sort best first; cost, time and tokens sort lowest first. */
+export function codingAgentDefaultDirection(sort: CodingAgentSort): SortDirection {
+  return FIXED_SORTS.includes(sort) ? "asc" : "desc";
+}
+
+/** Page state kept in the URL; defaults are omitted. The page checks a benchmark sort against its columns. */
+export interface CodingAgentSearch {
+  q?: string;
+  sort?: CodingAgentSort;
+  dir?: SortDirection;
+  x?: "time";
+}
+
+export function parseCodingAgentSearch(raw: Record<string, unknown>): CodingAgentSearch {
+  const sort = typeof raw.sort === "string" && (FIXED_SORTS.includes(raw.sort) || BENCHMARK_SORT.test(raw.sort))
+    ? (raw.sort as CodingAgentSort)
+    : undefined;
+  return compactSearch<CodingAgentSearch>({
+    q: searchQuery(raw.q),
+    sort,
+    dir: searchDirection(raw.dir, codingAgentDefaultDirection(sort ?? "index")),
+    x: raw.x === "time" ? "time" : undefined,
+  });
 }

@@ -25,7 +25,7 @@ export function pageHead(lang: Locale, key: SeoPageKey, path: string, options: {
 }
 
 /** The leader sentence of a summary, as plain text for a description. */
-export function summaryLead(lang: Locale, data: BenchmarkSummary | null): string {
+function summaryLead(lang: Locale, data: BenchmarkSummary | null): string {
   const leader = data?.summary.leader;
   if (!data || !leader) return "";
   return translationsFor(lang).seo.leaderLead(data.benchmark, leader.name, data.formatScore(leader.score, lang));

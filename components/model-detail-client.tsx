@@ -40,7 +40,7 @@ type Caps = Partial<LLMModel>;
 
 const SECTION_TITLE = "mb-3 text-lg font-semibold tracking-tight";
 /** Cards flow down balanced columns, so cards of different heights leave no holes. */
-const COLUMNS = "detail-columns gap-4 md:columns-2 [&_.detail-card]:mb-4";
+const COLUMNS = "gap-4 md:columns-2 [&_.detail-card]:mb-4";
 
 function StreamedAvailabilityNotice({ promise, slug }: { promise: Promise<Caps>; slug: string }) {
   const caps = use(promise);
@@ -95,7 +95,7 @@ export function ModelDetailClient({
         capabilitiesPromise={capabilitiesPromise}
       />
 
-      <SectionNav label={t.mobile.overview} sections={sections} />
+      <SectionNav label={t.mobile.sections} sections={sections} page={model.slug} />
 
       <BenchSiftStanding standing={benchsift} />
 

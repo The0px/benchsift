@@ -42,12 +42,13 @@ export function readZipTextEntries(archive: Uint8Array, names: readonly string[]
     const name = decoder.decode(archive.subarray(offset + 46, offset + 46 + nameLength));
     offset += 46 + nameLength + extraLength + commentLength;
 
-    if (!wanted.has(name) || size > MAX_ENTRY_BYTES) continue;
+    if (!wanted.has(name) || result.has(name) || size > MAX_ENTRY_BYTES) continue;
     if (view.getUint32(localOffset, true) !== LOCAL_SIGNATURE) throw new Error("Corrupt ZIP entry");
     const dataStart = localOffset + 30 + view.getUint16(localOffset + 26, true) + view.getUint16(localOffset + 28, true);
     const data = archive.subarray(dataStart, dataStart + compressedSize);
     if (method === 0) result.set(name, decoder.decode(data));
     else if (method === 8) result.set(name, decoder.decode(inflateRawSync(data, { maxOutputLength: MAX_ENTRY_BYTES })));
+    if (result.size === wanted.size) break;
   }
   return result;
 }

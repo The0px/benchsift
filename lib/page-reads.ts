@@ -4,7 +4,7 @@
  * read together fall due across several refreshes rather than all at once. A
  * failed read is not recorded: the previous one stays, and the page stays due.
  */
-export interface PageReads<T> {
+interface PageReads<T> {
   due(slug: string, now: number): boolean;
   /** Records a read; null (a failed read) records nothing. */
   record(slug: string, value: T | null, now: number): void;

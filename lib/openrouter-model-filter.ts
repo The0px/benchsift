@@ -26,7 +26,7 @@ export function isExcludedOpenRouterModelId(id: string): boolean {
   return isOpenRouterNonModelId(id) || isOpenRouterFreeVariantId(id);
 }
 
-export interface OpenRouterCatalogIdentity {
+interface OpenRouterCatalogIdentity {
   id: string;
   description?: string;
   architecture?: {

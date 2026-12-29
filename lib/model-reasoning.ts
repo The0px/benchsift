@@ -15,7 +15,7 @@ export type ReasoningEffort =
   | "xhigh"
   | "max";
 
-export interface ReasoningVariantDescriptor {
+interface ReasoningVariantDescriptor {
   familyKey: string;
   familyName: string;
   mode: ReasoningMode;

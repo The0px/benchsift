@@ -10,6 +10,7 @@ import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useCompare } from "@/lib/compare-store";
+import { formatMoney, formatNumber, formatSpeed, labelColon } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import type {
   CatalogModelSummary,
@@ -44,24 +45,8 @@ function paginationItems(page: number, totalPages: number): Array<number | strin
   return items;
 }
 
-function formatScore(value: number | null): string {
-  return value === null ? "—" : value.toFixed(1);
-}
-
-function formatSpeed(value: number | null): string {
-  if (value === null) return "—";
-  return `${Math.round(value)} t/s`;
-}
-
-function formatPrice(value: number | null): string {
-  if (value === null) return "—";
-  if (value === 0) return "$0";
-  if (value < 0.01) return `$${value.toFixed(4).replace(/0+$/, "")}`;
-  return `$${value.toFixed(2).replace(/\.00$/, "")}`;
-}
-
 function CatalogModelRow({ model }: { model: CatalogModelSummary }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { isSelected } = useCompare();
   const selected = isSelected(model.slug);
   const providerKey = getModelLogoKey(model.slug, model.model_creator.slug);
@@ -98,24 +83,22 @@ function CatalogModelRow({ model }: { model: CatalogModelSummary }) {
         </span>
         <span className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground md:hidden">
           <span className="figure text-foreground">
-            {t.card.intelligence} {formatScore(model.intelligence_score)}
+            {t.card.intelligence} {formatNumber(model.intelligence_score, lang)}
           </span>
           <span aria-hidden="true">·</span>
-          <span className="figure">{formatPrice(model.blended_price)}</span>
+          <span className="figure">{formatMoney(model.blended_price, lang)}</span>
         </span>
       </Link>
 
-      <span
-        aria-label={`${t.card.intelligence}: ${formatScore(model.intelligence_score)}`}
-        className="figure hidden text-sm font-medium md:block"
-      >
-        {formatScore(model.intelligence_score)}
+      <span className="figure hidden text-sm font-medium md:block">
+        <span className="sr-only">{t.card.intelligence}{labelColon(lang)}</span>
+        {formatNumber(model.intelligence_score, lang)}
       </span>
       <span className="figure hidden text-sm text-muted-foreground md:block">
-        {formatSpeed(model.output_speed)}
+        {formatSpeed(model.output_speed, lang)}
       </span>
       <span className="figure hidden text-sm text-muted-foreground md:block">
-        {formatPrice(model.blended_price)}
+        {formatMoney(model.blended_price, lang)}
       </span>
 
       <CompareToggle slug={model.slug} name={model.name} kind="text" className="justify-self-end" />

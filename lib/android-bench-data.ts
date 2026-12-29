@@ -1,7 +1,9 @@
+import { searchQuery } from "./view-search";
 import { catalogSlug } from "./catalog-slug";
 import { cellText } from "./html-text";
 import type { ReasoningEffort } from "./model-reasoning";
 import { getCanonicalCreatorSlug, resolveCreatorFromModelSlug } from "./provider-map";
+import { htmlElements } from "./html-elements";
 
 /*
  * Google's Android Bench, read from the server-rendered tables of
@@ -58,7 +60,7 @@ export interface AndroidBenchData {
   fetched_at?: string;
 }
 
-export type AndroidBenchSort = "score" | "cost";
+type AndroidBenchSort = "score" | "cost";
 
 export interface AndroidBenchSearch {
   q?: string;
@@ -75,7 +77,6 @@ export const EMPTY_ANDROID_BENCH: AndroidBenchData = {
 
 const EFFORTS = new Set<ReasoningEffort>(["minimal", "low", "medium", "high", "xhigh", "max"]);
 const MAX_NAME_LENGTH = 120;
-const MAX_QUERY_LENGTH = 80;
 const AGENT_PATTERN = /^[a-z0-9][a-z0-9._-]{0,39}$/;
 const LAB_PATTERN = /\/bench\/icons\/([a-z0-9-]{1,40}?)(?:_dt)?\.png/;
 
@@ -113,7 +114,7 @@ export function androidBenchSlugCandidates(row: Pick<AndroidBenchRow, "model" | 
 }
 
 function parseRow(tr: string, longHorizon: boolean): AndroidBenchRow | null {
-  const cells = [...tr.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(([, cell]) => cell);
+  const cells = htmlElements(tr, "td", 40).map(({ inner }) => inner);
   const [modelCell, scoreCell, intervalCell, ...rest] = cells;
   if (!modelCell || !scoreCell) return null;
   const nameHtml = modelCell.match(/class="android-bench-score-model-name"[^>]*>([\s\S]*?)<\/span>\s*<br/i)?.[1];
@@ -154,7 +155,7 @@ function parseRow(tr: string, longHorizon: boolean): AndroidBenchRow | null {
 
 function parseTable(section: string, longHorizon: boolean): AndroidBenchTable {
   const seen = new Set<string>();
-  const rows = [...section.matchAll(/<tr class="android-bench-score-table-row">([\s\S]*?)<\/tr>/gi)].flatMap(([, tr]) => {
+  const rows = htmlElements(section, "tr").filter(({ attributes }) => attributes === ' class="android-bench-score-table-row"').flatMap(({ inner: tr }) => {
     const row = parseRow(tr, longHorizon);
     if (!row || !row.id || seen.has(row.id)) return [];
     seen.add(row.id);
@@ -212,7 +213,7 @@ export function selectAndroidBenchRows(
 
 /** URL state of the page; default values are omitted. */
 export function parseAndroidBenchSearch(raw: Record<string, unknown>): AndroidBenchSearch {
-  const q = typeof raw.q === "string" ? raw.q.trim().slice(0, MAX_QUERY_LENGTH) : "";
+  const q = searchQuery(raw.q) ?? "";
   return {
     ...(q ? { q } : {}),
     ...(raw.view === "v1" ? { view: "v1" as const } : {}),

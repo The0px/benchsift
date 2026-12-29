@@ -43,7 +43,7 @@ export const Route = createFileRoute("/compare")({
       jsonLd: [{
         "@context": "https://schema.org",
         "@type": "WebPage",
-        name: "AI Model Compare",
+        name: match.context.lang === "fr" ? "Comparateur de modèles d'IA" : "AI Model Compare",
         url: localizedUrl("/compare", match.context.lang),
         inLanguage: match.context.lang,
       }],
@@ -53,6 +53,8 @@ export const Route = createFileRoute("/compare")({
 
 function ComparePending() {
   const { t } = useI18n();
+  // Le compte vient de l'adresse : la liste demandée se charge encore.
+  const count = new Set((Route.useSearch().models ?? "").split(",").filter(Boolean)).size;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -72,7 +74,7 @@ function ComparePending() {
                 <h1 className="text-3xl font-semibold leading-tight sm:text-4xl">
                   {t.compare.title}
                 </h1>
-                <Badge variant="secondary">{t.compare.selectedCount(0)}</Badge>
+                {count > 0 && <Badge variant="secondary">{t.compare.selectedCount(Math.min(count, 4))}</Badge>}
               </div>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
                 {t.compare.description}

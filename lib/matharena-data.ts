@@ -1,5 +1,6 @@
 import { formatPercent } from "./format";
-import { text, uniqueRows, type BoardRow, type LeaderboardData, type LeaderboardSpec } from "./leaderboard-data";
+import { byRank, text, uniqueRows, type BoardRow, type LeaderboardData, type LeaderboardSpec } from "./leaderboard-data";
+import { htmlElements } from "./html-elements";
 
 /*
  * MathArena (ETH Zurich) prints its overall ranking as one HTML table: a row
@@ -13,7 +14,7 @@ const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"'
 
 /** The text of a cell: tags dropped, the few entities a name can hold decoded. */
 function cellText(html: string): string {
-  return html.replace(/<[^>]*>/g, " ").replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, (_, name: string) => ENTITIES[name]).replace(/\s+/g, " ").trim();
+  return html.slice(0, 4000).replace(/<[^>]*>/g, " ").replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, (_, name: string) => ENTITIES[name]).replace(/\s+/g, " ").trim();
 }
 
 function number(value: string | undefined): number | null {
@@ -27,8 +28,9 @@ function number(value: string | undefined): number | null {
  */
 export function parseMathArena(html: string): LeaderboardData {
   const rows: BoardRow[] = [];
-  for (const [, attributes, body] of html.matchAll(/<tr class="model-row"([^>]*)>([\s\S]*?)<\/tr>/g)) {
-    const cells = [...body.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((match) => cellText(match[1]));
+  for (const { attributes, inner } of htmlElements(html, "tr")) {
+    if (!attributes.startsWith(' class="model-row"')) continue;
+    const cells = htmlElements(inner, "td", 40).map((cell) => cellText(cell.inner));
     if (cells.length < 5) continue;
     const name = text(cells[1]);
     const rank = /^\d+$/.test(cells[0]) ? Number(cells[0]) : null;
@@ -51,7 +53,7 @@ export function parseMathArena(html: string): LeaderboardData {
     });
   }
   if (!rows.length) return { boards: [] };
-  return { boards: [{ id: "overall", rows: uniqueRows(rows).sort((a, b) => a.rank - b.rank), updated_at: null }] };
+  return { boards: [{ id: "overall", rows: uniqueRows(rows).sort(byRank), updated_at: null }] };
 }
 
 export const MATHARENA_SPEC: LeaderboardSpec = {

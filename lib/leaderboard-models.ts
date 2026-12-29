@@ -28,17 +28,17 @@ export const MTEB_EVALUATION_KEYS = {
 } as const;
 
 /** Open ASR's average word error rate of each table, stored as a 0–1 fraction: lower is better. */
-export const OPEN_ASR_EVALUATION_KEYS: Record<OpenAsrView, string> = {
+const OPEN_ASR_EVALUATION_KEYS: Record<OpenAsrView, string> = {
   english: "open_asr_english_wer",
   multilingual: "open_asr_multilingual_wer",
   longform: "open_asr_longform_wer",
 };
 
 /** Open TTS's error rate in English with the model's own voice, a 0–1 fraction: lower is better. */
-export const OPEN_TTS_EVALUATION_KEY = "open_tts_english_wer";
+const OPEN_TTS_EVALUATION_KEY = "open_tts_english_wer";
 
 /** A leaderboard row read as a model. */
-export interface LeaderboardEntry {
+interface LeaderboardEntry {
   source: "mteb" | "open-asr" | "open-tts" | "decision-index";
   /** The model as the source names it, "organisation/name": unique within the source. */
   ref: string;
@@ -221,6 +221,31 @@ export function handOverDecisionModels(previous: LLMModel[], fresh: LLMModel[]):
   });
 }
 
+/**
+ * Does the same for the models MTEB, Open ASR and Open TTS added: once another
+ * source lists one, its row takes that model's id and its address stays an alias.
+ */
+export function handOverLeaderboardModels(previous: LLMModel[], fresh: LLMModel[]): LLMModel[] {
+  const sourceOf = (model: LLMModel) => HANDED_OVER.find((source) => model.id.startsWith(`${source}:`));
+  if (!previous.some(sourceOf)) return previous;
+  const find = catalogueIndex(fresh);
+  return previous.map((model) => {
+    const source = sourceOf(model);
+    if (!source) return model;
+    const match = find({
+      source,
+      ref: model.id.slice(source.length + 1),
+      name: model.name,
+      organisation: model.model_creator.slug,
+      repository: model.huggingface_id ?? null,
+    });
+    if (!match || match.id === model.id) return model;
+    return { ...model, id: match.id, slug: match.slug, alias_slugs: [...new Set([model.slug, ...(model.alias_slugs ?? [])])].filter((alias) => alias !== match.slug) };
+  });
+}
+
+const HANDED_OVER = ["mteb", "open-asr", "open-tts"] as const;
+
 const entryId = (entry: Pick<LeaderboardEntry, "source" | "ref">) => `${entry.source}:${entry.ref}`;
 const creatorSlug = (organisation: string) => getCanonicalCreatorSlug(slugify(organisation).replace(/[._]/g, "-") || "unknown");
 
@@ -341,7 +366,7 @@ export function mergeLeaderboardModels(
  * says more, such as a note in brackets: such a row leads to the model's page
  * like the others.
  */
-export function matchLeaderboardEntries<Row extends { id: string; url: string | null }>(
+function matchLeaderboardEntries<Row extends { id: string; url: string | null }>(
   models: readonly LLMModel[],
   source: LeaderboardEntry["source"],
   rows: readonly Row[],

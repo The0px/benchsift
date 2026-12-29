@@ -19,13 +19,13 @@ import {
   type OpenAsrSearch,
 } from "@/lib/open-asr-data";
 import { openAsrColumnLabel } from "@/lib/open-asr-fr";
-import { formatDate, formatNumber, formatPercent } from "@/lib/format";
+import { formatDate, formatNumber, formatPercent, labelColon } from "@/lib/format";
 import { useI18n, type Translations } from "@/lib/i18n";
 import { InfoTip } from "@/components/info-tip";
 import { cn } from "@/lib/utils";
 import { getModelLogoKey } from "@/lib/provider-map";
 
-export type OpenAsrPageData = OpenAsrData & { catalog: Record<string, CatalogRunInfo> };
+type OpenAsrPageData = OpenAsrData & { catalog: Record<string, CatalogRunInfo> };
 
 type Lang = "en" | "fr";
 type Copy = Translations["openAsr"];
@@ -57,7 +57,7 @@ export function OpenAsrView({
 }) {
   const { t, lang } = useI18n();
   const copy = t.openAsr;
-  const colon = lang === "fr" ? " : " : ": ";
+  const colon = labelColon(lang);
   const view = search.view ?? "english";
   const openWeights = search.open === true;
   const table = data.tables[view];
