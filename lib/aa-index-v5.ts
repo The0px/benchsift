@@ -1,13 +1,6 @@
 import type { Evaluations, LLMModel } from "./model-types";
 import { findFlightElementProps, parseFlightRecords } from "./aa-flight";
 
-/*
- * Benchmarks published on the Artificial Analysis Intelligence Index page, read
- * from the `initialModels` prop of the `/evaluations/artificial-analysis-intelligence-index`
- * RSC payload. AA lists only the configurations its page charts, so these
- * fill gaps in the API evaluations and never replace a value the API sent.
- */
-
 /**
  * Catalogue evaluation key for each benchmark and the AA fields it comes from:
  * the current name first, then the names earlier payloads used. A dot steps
@@ -103,25 +96,6 @@ export function aaIndexV5Scores(model: Record<string, unknown>): AAIndexV5Entry[
     }
   }
   return scores;
-}
-
-/**
- * Parses the published scores. A configuration needs a valid slug and at least
- * one score; a measured zero is kept and duplicates keep their first occurrence.
- */
-export function parseAAIndexV5(payload: string): AAIndexV5Entry[] {
-  const [props] = findFlightElementProps(parseFlightRecords(payload), (props) => Array.isArray(props.initialModels));
-  if (!props) return [];
-  const seen = new Set<string>();
-  return (props.initialModels as unknown[]).flatMap((model): AAIndexV5Entry[] => {
-    if (!isProps(model)) return [];
-    const slug = text(model.slug);
-    if (!slug || !SLUG_PATTERN.test(slug) || seen.has(slug)) return [];
-    const scores = aaIndexV5Scores(model);
-    if (!Object.keys(scores).length) return [];
-    seen.add(slug);
-    return [{ aa_id: text(model.id), slug, scores }];
-  });
 }
 
 /**

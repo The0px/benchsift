@@ -17,6 +17,7 @@ export const MODEL_BENCHMARK_PAGES = [
   { key: "aa3d", href: "/benchmarks/aa-3d", scale: "elo" },
   { key: "robotics", href: "/benchmarks/robotics", scale: "index" },
   { key: "openAsr", href: "/benchmarks/open-asr", scale: "wer" },
+  { key: "openTts", href: "/benchmarks/open-tts", scale: "wer" },
 ] as const;
 
 export type ModelBenchmarkKey = (typeof MODEL_BENCHMARK_PAGES)[number]["key"];

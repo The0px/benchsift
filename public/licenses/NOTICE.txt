@@ -1,3 +1,7 @@
+BenchSift kingfisher and record player. The artwork, animation, bird call
+and music in /mascot/ are reserved by The0px under /mascot/LICENSE.txt.
+The application's MIT licence does not cover these assets.
+
 Interface icons: Phosphor Icons (@phosphor-icons/react 2.1.10), MIT.
 Models.dev logos from https://models.dev/; trademarks belong to their respective owners.
 
@@ -115,5 +119,5 @@ application's MIT licence:
   2026-12-24 and unchanged (cua-speedrun, Carnegie Mellon University)
 CursorBench uses the Cursor logo from the Artificial Analysis set above
 (/logos/artificial-analysis/cursor_small.svg).
-The Open ASR Leaderboard uses the Hugging Face logo from the Models.dev set
-above (/logos/models-dev/huggingface.svg).
+The Open ASR and Open TTS Leaderboards use the Hugging Face logo from the
+Models.dev set above (/logos/models-dev/huggingface.svg).

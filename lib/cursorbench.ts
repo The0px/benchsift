@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { CURSORBENCH_SOURCE_URL, parseCursorBench, type CursorBenchData } from "./cursorbench-data";
-export type { CursorBenchData, CursorBenchRow } from "./cursorbench-data";
+export type { CursorBenchData } from "./cursorbench-data";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 21_600; // 6h

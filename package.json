@@ -12,10 +12,10 @@
     "preview": "bun run build && bun run start",
     "refresh-cache": "bun scripts/refresh-cache.mjs",
     "test": "bun test lib components",
-    "typecheck": "tsc --noEmit"
+    "icons": "bun scripts/icon-paths.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.tests.json && bun run icons --check"
   },
   "dependencies": {
-    "@phosphor-icons/react": "2.1.10",
     "@tanstack/react-router": "^1.171.0",
     "@tanstack/react-start": "^1.170.1",
     "cheerio": "^1.2.0",
@@ -29,8 +29,10 @@
     "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
+    "@phosphor-icons/react": "2.1.10",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/intent": "^0.5.7",
+    "@types/bun": "1.5.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

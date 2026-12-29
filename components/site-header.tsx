@@ -1,8 +1,8 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { switchLocaleHref } from "@/lib/locale";
 import { Link } from "@/components/link";
-import { ChevronRight, Coffee, GlobeIcon, ExternalLink, GitCompareArrows, GalleryIcon, Info, MessageSquarePlus, PanelsTopLeft, Search, Ranking } from "@/components/icons";
+import { ChevronRight, Coffee, GlobeIcon, ExternalLink, GitCompareArrows, GalleryIcon, Info, MessageSquarePlus, PanelsTopLeft, Search, Ranking, VinylIcon } from "@/components/icons";
 import { SearchTrigger, openCommandPalette } from "@/components/command-palette";
 import { useCompare } from "@/lib/compare-store";
 import { BenchmarkLogo } from "@/components/benchmark-logo";
@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SeasonCorner, Garland, SeasonMenu } from "@/components/season";
 import { useI18n, type Lang } from "@/lib/i18n";
+import { MascotPlayer, useRecordPlayback } from "@/components/mascot-player";
+import { MobileSheet } from "@/components/mobile-sheet";
 
 const SIDE_ITEM =
   "flex min-h-9 items-center gap-2.5 rounded-lg px-2.5 text-sm text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[active=true]:bg-card data-[active=true]:font-medium data-[active=true]:text-foreground data-[active=true]:shadow-[0_1px_2px_rgb(15_17_21/0.06)] dark:data-[active=true]:bg-[color-mix(in_srgb,var(--foreground)_14%,var(--card))] [&>svg]:size-[18px]";
@@ -45,8 +47,9 @@ function LangToggle() {
 }
 
 /** La navigation sur ordinateur : une barre latérale fixe, comme dans une application. */
-function Sidebar({ pathname }: { pathname: string }) {
+function Sidebar() {
   const { t, lang } = useI18n();
+  const pathname = useRouterState({ select: (state) => (state.resolvedLocation ?? state.location).pathname });
   const { selected, lastChange } = useCompare();
   const onRanking = pathname === "/" || pathname.startsWith("/models") || pathname.startsWith("/creators");
   const onBenchmark = isBenchmarkPath(pathname) && pathname !== "/benchmarks";
@@ -64,7 +67,7 @@ function Sidebar({ pathname }: { pathname: string }) {
         <BrandMark className="size-5" />
         <span className="text-[15px] font-semibold tracking-tight">{t.brand}</span>
       </Link>
-      <nav ref={nav} aria-label={lang === "fr" ? "Navigation principale" : "Primary navigation"} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-3">
+      <nav ref={nav} aria-label={lang === "fr" ? "Navigation principale" : "Primary navigation"} className="flex min-h-0 flex-col overflow-y-auto px-3 pb-3">
         <div className="flex flex-col gap-0.5">
           <Link href="/" data-active={onRanking} aria-current={onRanking ? "page" : undefined} className={SIDE_ITEM}>
             <Ranking className="size-4" />{t.mobile.ranking}
@@ -112,7 +115,10 @@ function Sidebar({ pathname }: { pathname: string }) {
         </div>
       </nav>
       <SeasonCorner className="hidden shrink-0 [@media(min-height:40rem)]:block" />
-      <div className="flex shrink-0 flex-col gap-0.5 border-t p-3">
+      <div className="sidebar-turntable" role="group" aria-label={t.hero.turntable}>
+        <MascotPlayer compact />
+      </div>
+      <div className="flex shrink-0 flex-col gap-0.5 border-t p-3 [@media(max-height:54rem)]:py-1.5">
         <Link href="/about" data-active={pathname === "/about"} className={SIDE_ITEM}><Info className="size-4" />{t.nav.about}</Link>
         <a href="https://github.com/The0px/benchsift/issues" target="_blank" rel="noopener noreferrer" className={SIDE_ITEM}><MessageSquarePlus className="size-4" />{t.nav.feedback}</a>
         <a href="https://buymeacoffee.com/scorpion7slayer" target="_blank" rel="noopener noreferrer" className={SIDE_ITEM}><Coffee className="size-4" />{t.nav.buyMeACoffee}</a>
@@ -121,14 +127,49 @@ function Sidebar({ pathname }: { pathname: string }) {
   );
 }
 
-/** `backHref` et `modelCount` restent acceptés pour les pages qui les passent. */
-export function SiteHeader(_props: { backHref?: string; modelCount?: number }) {
+/** Keep the sidebar and its moving pickup mounted across route changes. */
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="app-shell flex flex-1 flex-col">
+      <Sidebar />
+      {children}
+    </div>
+  );
+}
+
+function MobileTurntable() {
   const { t } = useI18n();
-  const pathname = useRouterState({ select: (state) => (state.resolvedLocation ?? state.location).pathname });
+  const { playing, name } = useRecordPlayback();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const label = playing ? `${t.hero.turntable} · ${name}` : t.hero.turntable;
+  const show = () => setOpen(true);
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const close = () => { if (wide.matches) setOpen(false); };
+    wide.addEventListener("change", close);
+    return () => wide.removeEventListener("change", close);
+  }, [open]);
+  return (
+    <>
+      <Button ref={trigger} type="button" variant="ghost" size="icon" className={cn(
+        "touch-target size-10 sm:size-8 lg:hidden", playing && "bg-muted text-link",
+      )} onClick={show} aria-label={label} title={label} aria-haspopup="dialog" aria-expanded={open}>
+        <VinylIcon className="size-5" />
+      </Button>
+      <MobileSheet open={open} onOpenChange={setOpen} title={t.hero.turntable} returnFocus={trigger}>
+        <div className="p-4"><MascotPlayer /></div>
+      </MobileSheet>
+    </>
+  );
+}
+
+export function SiteHeader() {
+  const { t } = useI18n();
 
   return (
     <>
-      <Sidebar pathname={pathname} />
       <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-6 lg:px-8">
           <Link href="/" aria-label={t.nav.home} className="mr-1 flex min-h-10 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
@@ -140,6 +181,7 @@ export function SiteHeader(_props: { backHref?: string; modelCount?: number }) {
             <Button variant="ghost" size="icon" onClick={openCommandPalette} aria-label={t.palette.open} className="touch-target size-10 lg:hidden">
               <Search className="size-4" />
             </Button>
+            <MobileTurntable />
             <LangToggle />
             <SeasonMenu />
             <ThemeToggle />

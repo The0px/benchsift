@@ -9,8 +9,9 @@ import {
   useRouterState,
   useTags,
 } from "@tanstack/react-router";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Providers } from "@/components/providers";
+import { AppShell } from "@/components/site-header";
 import { SeasonProvider, SeasonScene, useActiveSeason } from "@/components/season";
 import { RouteError } from "@/components/error-page";
 import { WebMcpProvider } from "@/components/webmcp-provider";
@@ -78,9 +79,9 @@ function RootComponent() {
         <Providers initialLang={lang} initialTheme={theme} initialAnalyticsConsent={analyticsConsent}>
           <SkipLink />
           <LanguageSuggestion />
-          <div className="app-shell flex flex-1 flex-col">
+          <AppShell>
             <Outlet />
-          </div>
+          </AppShell>
           <SeasonScene />
           <MobileTabBar />
           <CommandPalette />
@@ -98,7 +99,7 @@ function RootError(props: ErrorComponentProps) {
   return (
     <RootDocument lang={lang}>
       <Providers initialLang={lang} initialTheme="system">
-        <RouteError {...props} />
+        <AppShell><RouteError {...props} /></AppShell>
       </Providers>
     </RootDocument>
   );

@@ -71,7 +71,7 @@ function CreatorPage() {
   );
   return (
     <div className="flex flex-1 flex-col">
-      <SiteHeader backHref="/" />
+      <SiteHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <CreatorProfileView data={data} search={search} onSearchChange={updateSearch} />
       </main>

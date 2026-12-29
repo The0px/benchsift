@@ -7,10 +7,12 @@ const timeoutMs = Number.isFinite(requestedTimeout) && requestedTimeout > 0 ? re
 const jsonOutput = process.argv.includes("--json");
 const started = Date.now();
 let lastLine = started;
+/** @param {string} message */
 function log(message) {
   lastLine = Date.now();
   if (!jsonOutput) console.log(`${new Date().toISOString()} [refresh] ${message}`);
 }
+/** @param {number} ms */
 function duration(ms) { return `${Math.round(ms / 1000)}s`; }
 
 if (!secret) {
@@ -24,6 +26,8 @@ const STREAM_TYPE = "application/x-ndjson";
  * Calls the app and resolves with its JSON result. A streamed answer (the
  * refresh) is one JSON object per line: `{"progress": "..."}` lines are
  * printed as they arrive, and the line with `ok` is the result.
+ * @param {string} path
+ * @param {"GET" | "POST"} method
  */
 function requestLocalApp(path, method) {
   return new Promise((resolve, reject) => {
@@ -32,11 +36,14 @@ function requestLocalApp(path, method) {
     }, (response) => {
       const streamed = (response.headers["content-type"] ?? "").includes(STREAM_TYPE);
       let body = "";
+      /** @type {unknown} */
       let result;
+      /** @param {string} line */
       const readLine = (line) => {
         if (!line.trim()) return;
         let data;
         try { data = JSON.parse(line); } catch { return; }
+        if (!data || typeof data !== "object") return;
         if (typeof data.progress === "string") log(data.progress);
         else if ("ok" in data) result = data;
       };
@@ -45,7 +52,7 @@ function requestLocalApp(path, method) {
         body += chunk;
         if (!streamed) return;
         const lines = body.split("\n");
-        body = lines.pop();
+        body = lines.pop() ?? "";
         lines.forEach(readLine);
       });
       response.on("error", () => reject(new Error("Response interrupted")));
@@ -104,6 +111,7 @@ try {
   log(`SUCCESS: cache verified (${status.count} models, refreshed ${status.refreshedAt}). Total ${duration(Date.now() - started)}.`);
   if (jsonOutput) console.log(JSON.stringify({ ok: true, count: refresh.count, stats, durationMs: Date.now() - started, cache: { valid: status.valid, fresh: status.fresh, count: status.count, refreshedAt: status.refreshedAt } }));
 } catch (error) {
-  console.error(`${new Date().toISOString()} [refresh] FAILED after ${duration(Date.now() - started)}: ${error.message}.`);
+  const reason = error instanceof Error ? error.message : "Refresh failed";
+  console.error(`${new Date().toISOString()} [refresh] FAILED after ${duration(Date.now() - started)}: ${reason}.`);
   process.exitCode = 1;
 } finally { clearInterval(progress); }

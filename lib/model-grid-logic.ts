@@ -1,32 +1,4 @@
-import type { LLMModel } from "@/lib/api";
 import type { HomeCatalogModel } from "@/lib/home-catalog";
-import { inputModalities, outputModalities, textMetricValue } from "@/lib/model-metrics";
-
-export type SortKey =
-  | "intelligence"
-  | "coding"
-  | "math"
-  | "frontiercode"
-  | "frontiermath"
-  | "frontiermath_t4"
-  | "agentic"
-  | "cyber"
-  | "gpqa"
-  | "mmlu_pro"
-  | "hle"
-  | "livecodebench"
-  | "math_500"
-  | "aime_25"
-  | "speed"
-  | "ttft"
-  | "openrouter_popular"
-  | "price"
-  | "input_price"
-  | "output_price"
-  | "cost_per_task"
-  | "context"
-  | "newest"
-  | "name";
 
 export type SortDirection = "asc" | "desc";
 
@@ -93,22 +65,6 @@ export function isLowestFirstRanking(ranking: NormalRankingKey): boolean {
 
 export type WeightAccessFilter = "all" | "open" | "closed";
 
-export type CategoryFilter =
-  | "all"
-  | "new"
-  | "stealth"
-  | "text"
-  | "image"
-  | "embeddings"
-  | "audio"
-  | "video"
-  | "rerank"
-  | "speech"
-  | "transcription"
-  | "voice"
-  | "music"
-  | "decisions";
-
 type ModelComparator<T> = (left: T, right: T) => number;
 
 function descendingMetric<T>(
@@ -125,48 +81,6 @@ function ascendingMetric<T>(
     (getValue(right) ?? Number.POSITIVE_INFINITY);
 }
 
-function sortablePrice(model: LLMModel): number | null {
-  if (model.pricing.price_1m_blended_3_to_1 !== null) {
-    return model.pricing.price_1m_blended_3_to_1;
-  }
-  const prices = (model.pricing.openrouter_display_prices ?? [])
-    .map((row) => row.price)
-    .filter((price): price is number => Number.isFinite(price));
-  return prices.length > 0 ? Math.min(...prices) : null;
-}
-
-function releaseTime(model: LLMModel): number | null {
-  if (!model.release_date) return null;
-  const time = Date.parse(model.release_date);
-  return Number.isFinite(time) ? time : null;
-}
-
-const ADVANCED_EVALUATION_SORT_KEYS = {
-  intelligence: "artificial_analysis_intelligence_index",
-  coding: "artificial_analysis_coding_index",
-  math: "artificial_analysis_math_index",
-  frontiercode: "frontiercode_2_0",
-  frontiermath: "frontiermath_tiers_1_3",
-  frontiermath_t4: "frontiermath_tier_4",
-  agentic: "agentic_index",
-  cyber: "cyber_index",
-  gpqa: "gpqa",
-  mmlu_pro: "mmlu_pro",
-  hle: "hle",
-  livecodebench: "livecodebench",
-  math_500: "math_500",
-  aime_25: "aime_25",
-} as const satisfies Partial<Record<SortKey, string>>;
-
-type NumericSortKey = Exclude<SortKey, "name">;
-
-function homeMetric(
-  model: HomeCatalogModel,
-  key: keyof HomeCatalogModel["evaluations"],
-): number | null {
-  return model.evaluations[key] ?? null;
-}
-
 /** The Artificial Analysis measurement behind each ranking of images, video and speech. */
 export const MEDIA_RANKING_KEYS = {
   image: "artificial_analysis_media_text_to_image_elo",
@@ -178,9 +92,17 @@ export const MEDIA_RANKING_KEYS = {
   voice: "artificial_analysis_media_speech_to_speech_bba",
   voice_dynamics: "artificial_analysis_media_speech_to_speech_fdb",
   voice_agent: "artificial_analysis_media_speech_to_speech_tau_voice",
-} as const satisfies Partial<Record<NormalRankingKey, keyof HomeCatalogModel["evaluations"]>>;
+} as const;
 
 export type MediaRankingKey = keyof typeof MEDIA_RANKING_KEYS;
+
+/** Only these raw measurements need to travel with the home ranking. */
+export const RANKING_EVALUATIONS = {
+  coding: "frontiercode_2_0",
+  math: "frontiermath_tiers_1_3",
+  cyber: "cyber_index",
+  ...MEDIA_RANKING_KEYS,
+} as const satisfies Partial<Record<NormalRankingKey, string>>;
 
 /** The benchmark page behind each ranking that names its benchmark. */
 export const RANKING_BENCHMARK_PAGES = {
@@ -214,13 +136,8 @@ const NORMAL_RANKING_VALUES: Record<
 > = {
   // Le classement général suit le score BenchSift, qui combine plusieurs sources indépendantes.
   intelligence: (model) => model.benchsift_score ?? null,
-  // AA no longer publishes its Coding and Math indices for new models, so
-  // these rankings follow benchmarks that are still run on current releases.
-  coding: (model) => homeMetric(model, "frontiercode_2_0"),
-  math: (model) => homeMetric(model, "frontiermath_tiers_1_3"),
   speed: (model) => model.median_output_tokens_per_second ?? null,
   price_asc: (model) => model.pricing.price_1m_blended_3_to_1 ?? null,
-  cyber: (model) => homeMetric(model, "cyber_index"),
   computer_use: (model) => model.computer_use?.computer_use ?? null,
   computer_use_osworld: (model) => model.computer_use?.computer_use_osworld ?? null,
   computer_use_osworld2: (model) => model.computer_use?.computer_use_osworld2 ?? null,
@@ -228,11 +145,11 @@ const NORMAL_RANKING_VALUES: Record<
   // les plus récents d'abord, sans rang.
   special: (model) => (model.access_restriction ? (model.release_date ? Date.parse(model.release_date) : 0) : null),
   ...(Object.fromEntries(
-    Object.entries(MEDIA_RANKING_KEYS).map(([ranking, key]) => [
+    Object.entries(RANKING_EVALUATIONS).map(([ranking, key]) => [
       ranking,
-      (model: HomeCatalogModel) => homeMetric(model, key),
+      (model: HomeCatalogModel) => model.evaluations[key] ?? null,
     ]),
-  ) as Record<MediaRankingKey, (model: HomeCatalogModel) => number | null>),
+  ) as Record<keyof typeof RANKING_EVALUATIONS, (model: HomeCatalogModel) => number | null>),
 };
 
 const NORMAL_MODEL_COMPARATORS = Object.fromEntries(
@@ -287,40 +204,4 @@ export function matchesWeightAccess(
 ): boolean {
   if (filter === "all") return true;
   return filter === "open" ? isOpenWeights : !isOpenWeights;
-}
-
-const NEW_MODELS_DAYS = 30;
-const CATEGORY_MODALITIES: Partial<
-  Record<CategoryFilter, readonly string[]>
-> = {
-  text: ["text"],
-  image: ["image"],
-  audio: ["audio", "speech"],
-  video: ["video"],
-  embeddings: ["embeddings"],
-  rerank: ["rerank"],
-  speech: ["speech"],
-  transcription: ["transcription"],
-  music: ["music"],
-  decisions: ["decisions"],
-};
-
-export function matchesCategory(
-  model: LLMModel,
-  category: CategoryFilter,
-): boolean {
-  if (category === "all") return true;
-  if (category === "stealth") return Boolean(model.is_stealth || model.stealth_history?.length);
-  if (category === "new") {
-    if (!model.release_date) return false;
-    const age = Date.now() - new Date(model.release_date).getTime();
-    return age <= NEW_MODELS_DAYS * 24 * 60 * 60 * 1_000;
-  }
-  const output = outputModalities(model);
-  if (category === "voice") {
-    // A conversation by voice: the model listens and answers out loud.
-    const input = inputModalities(model);
-    return (output.has("speech") || output.has("audio")) && (input.has("audio") || input.has("speech"));
-  }
-  return CATEGORY_MODALITIES[category]?.some((modality) => output.has(modality)) ?? false;
 }

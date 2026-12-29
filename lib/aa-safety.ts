@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { AA_SAFETY_SOURCE_URL, EMPTY_AA_SAFETY, parseAaSafety, type AaSafetyData } from "./aa-safety-data";
-export type { AaSafetyData, AaSafetyRow } from "./aa-safety-data";
+export type { AaSafetyData } from "./aa-safety-data";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 21_600; // 6h

@@ -35,7 +35,6 @@ import type { BenchSiftScore } from "@/lib/benchsift-score";
 import type { ModelAnalysis } from "@/lib/model-analysis";
 import type { ModelInsights } from "@/lib/model-insights";
 import type { ModelReasoningVariantOption } from "@/lib/model-reasoning";
-import { cn } from "@/lib/utils";
 
 type Caps = Partial<LLMModel>;
 

@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { HERMES_INDEX_SOURCE_URL, parseHermesIndex, type HermesIndexData } from "./hermes-index-data";
-export type { HermesIndexData, HermesIndexRow } from "./hermes-index-data";
+export type { HermesIndexData } from "./hermes-index-data";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 21_600; // 6h

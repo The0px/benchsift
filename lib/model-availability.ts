@@ -133,14 +133,3 @@ export function modelAccessRestriction(model: {
   if (model.slug && accessProgram(model.slug)?.restricts) return "limited_access";
   return isModelCurrentlyUnavailable(model) ? "not_public" : null;
 }
-
-/** "public" hides restricted models; it does not assert that the rest are public. */
-export type AvailabilityFilter = "all" | "public" | "restricted";
-
-export function matchesAvailability(
-  restriction: ModelAccessRestriction | null | undefined,
-  filter: AvailabilityFilter,
-): boolean {
-  if (filter === "all") return true;
-  return filter === "restricted" ? restriction != null : restriction == null;
-}

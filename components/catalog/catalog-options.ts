@@ -1,8 +1,5 @@
 import {
-  ArrowUpDown,
   AudioLines,
-  BarChart3,
-  Blocks,
   Captions,
   CodeIcon,
   KeyIcon,
@@ -12,19 +9,16 @@ import {
   PlayCircle,
   PriceTagIcon,
   RoutePath,
-  Eye,
   ImageIcon,
   Mic,
-  Route,
   Shield,
   SlidersHorizontal,
   Sparkle,
-  Timer,
   Type,
   Video,
   type RuneIcon,
 } from "@/components/icons";
-import type { CategoryFilter, ModelKind, RankingTab, SortKey } from "@/lib/model-grid-logic";
+import type { ModelKind, RankingTab } from "@/lib/model-grid-logic";
 
 /** Each kind's rankings are listed in `KIND_RANKINGS`; this gives every ranking its label and icon. */
 export const NORMAL_RANKING_OPTIONS: ReadonlyArray<{
@@ -59,5 +53,3 @@ export const MODEL_KIND_OPTIONS: ReadonlyArray<{ value: ModelKind; icon: RuneIco
   { value: "stt", icon: Captions },
   { value: "voice", icon: Mic },
 ];
-
-export type SortGroup = "indices" | "benchmarks" | "performance" | "openrouter" | "pricing" | "general";

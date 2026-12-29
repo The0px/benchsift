@@ -249,14 +249,6 @@ function getCanonicalReasoningVariant(
   return [...family.variants].sort((a, b) => compareCanonicalSlugs(a.model.slug, b.model.slug))[0];
 }
 
-/**
- * The slug a collapsed catalogue lists for a family: its shortest variant
- * slug. The other reasoning levels are views of the same model page.
- */
-export function canonicalVariantSlug(slugs: readonly string[]): string | null {
-  return [...slugs].sort(compareCanonicalSlugs)[0] ?? null;
-}
-
 export function toModelDetailData(
   family: ModelReasoningFamily,
   selectedSlug: string,

@@ -7,7 +7,6 @@ import {
   mediaBenchmarkValues,
   outputModalities,
   speechScoreValues,
-  textMetricValue,
   type ModelPrimaryCategory,
 } from "./model-metrics";
 import { indexedModelSlugs } from "./model-indexing";
@@ -228,7 +227,9 @@ function mediaMeasure(model: LLMModel): CreatorModelEntry["measure"] {
 }
 
 /** The profile's models by kind, in the order the site lists kinds; a kind the creator has none of is left out. */
-export function creatorModelsByKind(models: readonly CreatorModelEntry[]): Array<{ kind: CatalogueModelKind; models: CreatorModelEntry[] }> {
+export function creatorModelsByKind<T extends Pick<CreatorModelEntry, "kind">>(
+  models: readonly T[],
+): Array<{ kind: CatalogueModelKind; models: T[] }> {
   return MODEL_KINDS
     .map((kind) => ({ kind, models: models.filter((model) => model.kind === kind) }))
     .filter((group) => group.models.length > 0);

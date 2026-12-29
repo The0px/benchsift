@@ -59,12 +59,9 @@ export interface ComparisonRow {
   hint?: string;
 }
 
-export function bestComparisonValue(row: ComparisonRow): number | null {
+export function bestComparisonValue(row: Pick<ComparisonRow, "values" | "direction">): number | null {
   if (!row.direction) return null;
-  const values = row.values.filter(
-    (value): value is number =>
-      typeof value === "number" && Number.isFinite(value),
-  );
+  const values = numericValues(row);
   // A single reported value or identical scores cannot establish an advantage.
   if (values.length < 2 || new Set(values).size < 2) return null;
   return row.direction === "higher" ? Math.max(...values) : Math.min(...values);
@@ -73,7 +70,7 @@ export function comparisonHasDifferences(row: ComparisonRow): boolean {
   return new Set(row.values).size > 1;
 }
 
-function numericValues(row: ComparisonRow): number[] {
+function numericValues(row: Pick<ComparisonRow, "values">): number[] {
   return row.values.filter(
     (value): value is number => typeof value === "number" && Number.isFinite(value),
   );

@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { EMPTY_ROBOTICS_MEDIA, parseAARobotics, roboticsChunkPaths, type RoboticsData } from "./aa-robotics-data";
-export type { RoboticsData, RoboticsRow, RoboticsTask } from "./aa-robotics-data";
+export type { RoboticsData } from "./aa-robotics-data";
 
 const AA_ORIGIN = "https://artificialanalysis.ai";
 const ARTICLE_URL = `${AA_ORIGIN}/articles/aa-robotics`;

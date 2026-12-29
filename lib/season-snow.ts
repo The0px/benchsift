@@ -216,7 +216,7 @@ export function startSnow(air: HTMLCanvasElement, ground: HTMLElement): () => vo
     }
   };
 
-  const touch = (ledge: Ledge, dt: number) => {
+  const touch = (ledge: Ledge) => {
     const speed = Math.hypot(pointer.vx, pointer.vy);
     const recent = performance.now() - pointer.at < 120;
     const x = pointer.x - ledge.left;
@@ -277,7 +277,7 @@ export function startSnow(air: HTMLCanvasElement, ground: HTMLElement): () => vo
     scrollY = window.scrollY;
     if (scrolled) ledges.forEach((ledge) => { if (!ledge.shape.host) ledge.top -= scrolled; });
     if (unsettled || sinceMeasure > REMEASURE) measure();
-    ledges.forEach((ledge) => { if (!ledge.hidden) touch(ledge, dt); });
+    ledges.forEach((ledge) => { if (!ledge.hidden) touch(ledge); });
 
     context.clearRect(0, 0, width, height);
     context.fillStyle = isDark() ? "rgb(235 245 255 / .85)" : "#9db8c7";

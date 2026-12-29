@@ -5,12 +5,14 @@ import { SearchField } from "@/components/search-field";
 import { useUrlQuery } from "@/components/use-url-query";
 import { BenchmarkDisclosure, BenchmarkHeader, ScoreBar, StatTiles, type StatTile, RankBadge } from "@/components/benchmark-page";
 import type { BenchmarkLogoKey } from "@/components/benchmark-logo";
+import { CatalogSelect } from "@/components/catalog-select";
 import { Link } from "@/components/link";
 import { ModelProviderIcon } from "@/components/model-provider-icon";
 import { SegmentedControl } from "@/components/segmented-control";
 import { Button } from "@/components/ui/button";
 import type { CatalogRunInfo } from "@/lib/benchmark-run-catalog";
 import {
+  boardInGroup,
   parseLeaderboardSearch,
   selectBoard,
   selectBoardRows,
@@ -87,7 +89,11 @@ export function LeaderboardView({
   );
   const columns = spec.columns.filter((column) => allRows.some((row) => row.values[column.key] != null));
   const boardName = (id: string) => copy.boards[id] ?? data.boards.find((entry) => entry.id === id)?.title ?? id;
-  const boardOptions = data.boards.map((entry) => ({ value: entry.id, label: boardName(entry.id) }));
+  const { group } = board;
+  // A source with many boards sorts them in groups: tabs pick the group, a menu the board.
+  const groups = [...new Set(data.boards.flatMap((entry) => entry.group ?? []))];
+  const boardOptions = data.boards.filter((entry) => entry.group === group).map((entry) => ({ value: entry.id, label: boardName(entry.id) }));
+  const measure = (group && copy.groups?.[group]) || copy;
   const selectBoardId = (value: string) =>
     onSearchChange(parseLeaderboardSearch({ ...search, board: value === data.boards[0].id ? undefined : value }));
   const cell = (row: BoardRow, key: string) => {
@@ -97,23 +103,23 @@ export function LeaderboardView({
   const score = (row: BoardRow, className: string) => (
     <ScoreBar
       value={spec.bar(row.score, board)}
-      label={spec.formatScore(row.score, lang)}
+      label={spec.formatScore(row.score, lang, board)}
       interval={row.interval && { low: spec.bar(row.interval[0], board), high: spec.bar(row.interval[1], board) }}
       className={className}
     />
   );
 
   const tiles: StatTile[] = [
-    { key: "entries", label: shared.stats.entries, value: formatNumber(allRows.length, lang, 0), detail: board.title ?? undefined, hint: copy.entriesHint },
+    { key: "entries", label: shared.stats.entries, value: formatNumber(allRows.length, lang, 0), detail: (group ? boardName(board.id) : board.title) ?? undefined, hint: copy.entriesHint },
     {
       key: "best",
       label: shared.stats.best,
-      value: spec.formatScore(leaders[0].score, lang),
+      value: spec.formatScore(leaders[0].score, lang, board),
       detail: leaders.length > 1 ? shared.stats.tied(shownName(leaders[0]), leaders.length - 1) : shownName(leaders[0]),
-      hint: copy.scoreHint,
+      hint: measure.scoreHint,
     },
     ...(cheapest
-      ? [{ key: "cheapest", label: shared.stats.cheapest, value: formatMoney(cheapest.cost_usd, lang), detail: `${shownName(cheapest)} · ${spec.formatScore(cheapest.score, lang)}`, hint: [copy.costHint, shared.stats.cheapestHint].filter(Boolean).join(" ") }]
+      ? [{ key: "cheapest", label: shared.stats.cheapest, value: formatMoney(cheapest.cost_usd, lang), detail: `${shownName(cheapest)} · ${spec.formatScore(cheapest.score, lang, board)}`, hint: [copy.costHint, shared.stats.cheapestHint].filter(Boolean).join(" ") }]
       : data.boards.length > 1
         ? [{ key: "boards", label: shared.stats.boards, value: formatNumber(data.boards.length, lang, 0), detail: boardName(board.id) }]
         : []),
@@ -129,10 +135,23 @@ export function LeaderboardView({
       <StatTiles tiles={tiles} />
 
       <div className="flex flex-col gap-3">
-        {data.boards.length > 1 && (
+        {group && groups.length > 1 && (
+          <SegmentedControl
+            value={group}
+            onChange={(value) => selectBoardId(boardInGroup(data.boards, board, value)?.id ?? data.boards[0].id)}
+            label={shared.board}
+            options={groups.map((key) => ({ value: key, label: copy.groups?.[key]?.label ?? key }))}
+            variant="tabs"
+            wrap
+          />
+        )}
+        {!group && data.boards.length > 1 && (
           <SegmentedControl value={board.id} onChange={selectBoardId} label={shared.board} options={boardOptions} variant="tabs" wrap />
         )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          {group && boardOptions.length > 1 && (
+            <CatalogSelect value={board.id} onChange={selectBoardId} label={copy.groups?.[group]?.boardLabel ?? shared.board} options={boardOptions} className="sm:w-56" />
+          )}
           <SearchField value={query} onChange={setQuery} placeholder={shared.search} clearLabel={t.compare.clear} className="flex-1" />
           {priced && (
             <SegmentedControl
@@ -140,7 +159,7 @@ export function LeaderboardView({
               onChange={(value) => onSearchChange(parseLeaderboardSearch({ ...search, sort: value }))}
               label={shared.sortBy}
               options={[
-                { value: "rank", label: copy.score },
+                { value: "rank", label: measure.score },
                 { value: "cost", label: shared.cost },
               ]}
             />
@@ -185,7 +204,7 @@ export function LeaderboardView({
                 <tr className="border-b bg-muted/40 text-xs text-muted-foreground">
                   <th scope="col" className="w-12 px-3 py-2 text-left font-medium">#</th>
                   <th scope="col" className="px-2 py-2 text-left font-medium">{shared.model}</th>
-                  <th scope="col" aria-sort={sort === "rank" ? "descending" : undefined} title={copy.scoreHint} className="px-3 py-2 text-right font-medium">{copy.score}</th>
+                  <th scope="col" aria-sort={sort === "rank" ? "descending" : undefined} title={measure.scoreHint} className="px-3 py-2 text-right font-medium">{measure.score}</th>
                   {columns.map((column) => (
                     <th key={column.key} scope="col" className="px-3 py-2 text-right font-medium">{copy.columns[column.key] ?? column.key}</th>
                   ))}

@@ -128,7 +128,7 @@ function PairIntro({ a, b }: { a: LLMModel; b: LLMModel }) {
   if (finite(ca) && finite(cb)) {
     const [large, other, cl, co] = ca >= cb ? [a, b, ca, cb] : [b, a, cb, ca];
     sentences.push(ca === cb
-      ? copy.contextTie(name(a), name(b), formatTokens(ca, lang))
+      ? copy.contextTie(formatTokens(ca, lang))
       : copy.context(name(large), formatTokens(cl, lang), name(other), formatTokens(co, lang)));
   }
 

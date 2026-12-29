@@ -15,9 +15,9 @@ const SOLID = { fill: "currentColor", stroke: "none" } as const;
  * une pièce qui passe derrière une autre y est découpée, au lieu de se voir
  * à travers sa teinte.
  */
+/* @__NO_SIDE_EFFECTS__ */
 function drawn(name: string, body: ReactNode | ((id: string) => ReactNode)): RuneIcon {
-  const Drawn = forwardRef<SVGSVGElement, RuneIconProps>(function DrawnIcon({ size = 24, weight, ...props }, ref) {
-    void weight;
+  const Drawn = forwardRef<SVGSVGElement, RuneIconProps>(function DrawnIcon({ size = 24, ...props }, ref) {
     const id = useId().replace(/:/g, "");
     return (
       <svg
@@ -43,6 +43,16 @@ function drawn(name: string, body: ReactNode | ((id: string) => ReactNode)): Run
   Drawn.displayName = `DrawnIcon(${name})`;
   return Drawn;
 }
+
+/** Disque gravé, deux reflets opposés autour de l’étiquette. */
+export const VinylIcon = drawn("vinyl", <>
+  <circle cx="12" cy="12" r="9.5" {...TONE} />
+  <circle cx="12" cy="12" r="9.5" />
+  <circle cx="12" cy="12" r="3" {...SOLID} />
+  <g data-a="grooves">
+    <path d="M5.5 12A6.5 6.5 0 0 1 12 5.5M18.5 12a6.5 6.5 0 0 1-6.5 6.5" />
+  </g>
+</>);
 
 /** Texte : le A s'écrit, le a se pose. */
 export const TextIcon = drawn("text", <>
@@ -255,15 +265,6 @@ export const TilesIcon = drawn("tiles", <>
   <rect data-a="t4" x="4" y="13" width="7" height="7" rx="2" />
 </>);
 
-/** Tableau complet : les lignes se remplissent. */
-export const TableIcon = drawn("table", <>
-  <path d="M3 9.5V7a2.5 2.5 0 0 1 2.5-2.5h13A2.5 2.5 0 0 1 21 7v2.5Z" {...TONE} />
-  <rect x="3" y="4.5" width="18" height="15" rx="2.5" />
-  <path d="M3 9.5h18M9 9.5v10" />
-  <path data-a="r1" pathLength={1} d="M11.5 12.5h7" />
-  <path data-a="r2" pathLength={1} d="M11.5 16.5h4.5" />
-</>);
-
 /** À propos : le point tombe sur le i, qui s'écrit. */
 export const InfoIcon = drawn("info", <>
   <circle cx="12" cy="12" r="9" {...TONE} />
@@ -325,14 +326,6 @@ export const GlobeIcon = drawn("globe", <>
   <path d="M3 12h18" />
   <ellipse data-a="m1" cx="12" cy="12" rx="4" ry="9" />
   <path data-a="m2" d="M12 3v18" />
-</>);
-
-/** Export : la flèche descend dans le bac. */
-export const DownloadIcon = drawn("download", <>
-  <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-  <g data-a="arrow">
-    <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
-  </g>
 </>);
 
 /** Ajouter à la comparaison : la croix tourne en place. */

@@ -25,6 +25,7 @@ const LINKS: Record<BenchmarkHubHref, Omit<BenchmarkLink, "href">> = {
   "/benchmarks/robotics": { logo: "artificialAnalysis", label: (t) => t.nav.robotics },
   "/benchmarks/personality": { logo: "artificialAnalysis", label: (t) => t.nav.personality },
   "/benchmarks/open-asr": { logo: "huggingFace", label: (t) => t.nav.openAsr },
+  "/benchmarks/open-tts": { logo: "huggingFace", label: (t) => t.nav.openTts },
   "/benchmarks/harness-leaderboard": { logo: "huggingFace", label: (t) => t.nav.harnessLeaderboard },
   "/benchmarks/lmarena": { logo: "lmArena", label: (t) => t.nav.lmArena },
   "/benchmarks/vals-ai": { logo: "valsAi", label: (t) => t.nav.valsAi },

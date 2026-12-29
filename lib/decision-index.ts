@@ -3,7 +3,7 @@ import "@tanstack/react-start/server-only";
 import { fetchWithRetry } from "./fetch-with-retry";
 import { cached } from "@/lib/revalidate-cache";
 import { parseDecisionIndex, type DecisionIndexData } from "./decision-index-data";
-export type { DecisionIndexData, DecisionIndexRow } from "./decision-index-data";
+export type { DecisionIndexData } from "./decision-index-data";
 
 const DECISION_INDEX_URL = "https://artificialanalysis.ai/evaluations/artificial-analysis-decision-index";
 const FETCH_TIMEOUT_MS = 8_000;

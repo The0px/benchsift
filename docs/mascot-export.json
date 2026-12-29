@@ -1,0 +1,74 @@
+{
+  "repository": "The0px/benchsift-kingfisher",
+  "baseRevision": "b5a66b94e4ddad14feb2def492245a10a1634fdf",
+  "files": {
+    "LICENSE.txt": {
+      "bytes": 848,
+      "sha256": "17ccda00dbaa181116787a47226e0c9b2d70f856053213a401cadd2dad9a6357"
+    },
+    "borrowed-light.m4a": {
+      "bytes": 915489,
+      "sha256": "98f0515bee558e312ec9d489dbd26803da902f76841fc7325d5d3ddfca79e958"
+    },
+    "borrowed-light.mp3": {
+      "bytes": 900806,
+      "sha256": "a56d5d68151c29a4597f94d499454cddd6edf588f8c0df48c70bf13cbf536956"
+    },
+    "kingfisher-call.mp3": {
+      "bytes": 26541,
+      "sha256": "d966d44cb4bbe526d2a791b95380e563ea965c508a2c7d5153ef7c5ba0d4629f"
+    },
+    "kingfisher-flight-parts.webp": {
+      "bytes": 51462,
+      "sha256": "db2ecdc0294acf7e6f58903f4d47d73975c6e8b500cd191ce118bedefdb6f7a6"
+    },
+    "kingfisher-flight.webp": {
+      "bytes": 18056,
+      "sha256": "0c1e7a7cb93859c5851c72d4adb67c29d34d33e0a05276090d5673c5dfd7886b"
+    },
+    "kingfisher-perched-parts.webp": {
+      "bytes": 96950,
+      "sha256": "346e393d1d3a41e8a4a9f5d141a7e7fa4c8bcf2751153900d727bad91090705a"
+    },
+    "kingfisher-perched.webp": {
+      "bytes": 34182,
+      "sha256": "9571f5fff369b064884e9446d3e622d303b9aa0d74b8ef699754d7779ee7ced9"
+    },
+    "kingfisher-poses.json": {
+      "bytes": 736,
+      "sha256": "7099e8f0798e7c7cc07021051b7d5986e02b544368576d028296eac0bade786e"
+    },
+    "kingfisher-watching-parts.webp": {
+      "bytes": 47976,
+      "sha256": "3b79edee9a96ecd338449c55029b8d880873b4c530ac7e9102abbb547d2d5e1c"
+    },
+    "kingfisher-watching.webp": {
+      "bytes": 13540,
+      "sha256": "138ed187a67c001ecfacd81a93f845da30b232ef7d1af670b30109f8b9f25f93"
+    },
+    "needle-and-wing.m4a": {
+      "bytes": 930887,
+      "sha256": "3dc45f96959dc94307486fed1c9748fde041355377b5147451acf0eff5c06ba0"
+    },
+    "needle-and-wing.mp3": {
+      "bytes": 980197,
+      "sha256": "ed7f9c5bedd9b9a326a065da07ea1dcaca44a3616f1abb4b5affbb636a10acac"
+    },
+    "turntable-a.webp": {
+      "bytes": 60606,
+      "sha256": "da321870d54bb679bd8e18386e38caba209ac28de812fe3edbcbc9c3d1b533df"
+    },
+    "turntable-b.webp": {
+      "bytes": 57914,
+      "sha256": "eea46f6e967c7c1b22e67788a3e3d147f5bdcb8fd97d2e69a395f8e3f0fae565"
+    },
+    "turntable-lift.webp": {
+      "bytes": 379120,
+      "sha256": "96b187833461ec342cb5f9515a04f031eaea332893f6a8e886eef498e645e956"
+    },
+    "turntable.json": {
+      "bytes": 17455,
+      "sha256": "ca641db6df356e61efdc785396ca4b4a33807aca88d71afbaf88923e3f07d877"
+    }
+  }
+}

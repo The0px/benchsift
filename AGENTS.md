@@ -51,7 +51,7 @@ Before editing files for a substantial task:
 | Artificial Analysis page payloads | `lib/aa-flight.ts` |
 | Identity and exclusions | `lib/provider-map.ts`, `lib/openrouter-model-filter.ts`, `lib/model-identity.ts` |
 | Kind of a model (text, image, speech…) | `lib/model-kind.ts` |
-| Models added from a leaderboard (MTEB, Open ASR, Decision Index) | `lib/leaderboard-models.ts` (entries, catalogue match, merge at refresh); music and video editing models of the AA arenas in `lib/aa-media.ts` |
+| Models added from a leaderboard (MTEB, Open ASR, Open TTS, Decision Index) | `lib/leaderboard-models.ts` (entries, catalogue match, merge at refresh); music and video editing models of the AA arenas in `lib/aa-media.ts` |
 | Models known only from their creator's announcement | `lib/announced-models.ts`, `components/model-detail/announced-figures.tsx` |
 | Prices only a creator publishes, and the derived 3:1 blend | `lib/creator-prices.ts` |
 | Indexed model pages (catalogue, sitemap, robots tag, creator profiles) | `lib/model-indexing.ts` (`MODEL_INDEX_LIMIT`) |
@@ -64,9 +64,9 @@ Before editing files for a substantial task:
 | Home catalogue (ranking cards) | `components/model-grid.tsx`, `components/ranked-model-card.tsx`, `lib/catalog-search.ts` |
 | Benchmark categories (hub, sidebar, mobile menu, search, related links) | `lib/benchmark-hub.ts` (`BENCHMARK_HUB_GROUPS`), `components/nav-links.ts` (`BENCHMARK_LINK_GROUPS`) |
 | Benchmarks on the home page | `lib/benchmark-hub.ts` (`BENCHMARK_ADDED_ON`, `benchmarkNews`) |
-| Benchmark pages | `lib/<benchmark>-data.ts`, `lib/<benchmark>.ts`, `components/<benchmark>/`, `src/routes/benchmarks/` (see "Benchmark pages") |
 | Computer use on the home page (Cua Driver Bench, cua-speedrun) | `lib/computer-use-ranking.ts` (scores per model family, joined when the page is built, never an evaluation key) |
-| Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, AA Progress Index, AA arenas, DAIS-2, Vals AI, OSWorld 2.0, cua-speedrun) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source |
+| Benchmark pages | `lib/<benchmark>-data.ts`, `lib/<benchmark>.ts`, `components/<benchmark>/`, `src/routes/benchmarks/` (see "Benchmark pages") |
+| Ranked-table benchmark pages (LMArena, MTEB, ARC-AGI, MathArena, Terminal-Bench, AA Progress Index, AA arenas, DAIS-2, Vals AI, Open TTS, OSWorld 2.0, cua-speedrun) | `lib/leaderboard-data.ts` (rows, selection, URL state), `lib/leaderboard-catalog.ts`, `components/leaderboard/` (one view and page for all), a parser and a fetch per source |
 | Analysis that opens a model page | `lib/model-analysis.ts`, `components/model-detail/model-analysis.tsx` |
 | Official examples (model page, `/examples` gallery, row badge) | `lib/model-examples.ts` (curated list pinned to commits, client-safe), `components/model-detail/model-examples.tsx`, `components/examples/`, `src/routes/examples.tsx` |
 | Example tasks of the computer-use benchmarks | `lib/computer-use-examples.ts` (curated list pinned to commits, client-safe), `components/computer-use-examples.tsx` |
@@ -74,11 +74,15 @@ Before editing files for a substantial task:
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
 | Harness profiles | `lib/harness-profile.ts` (one address per harness, both sources, client-safe), `components/harness/`, `components/harness-link.tsx`, `src/routes/harnesses/` |
 | Shared UI | `components/ui/`, `components/benchmark-page.tsx`, `src/styles/globals.css` |
+| BenchSift mascot, the clockwork kingfisher | [Character guide](docs/mascot.md), `components/benchsift-mascot.tsx`, `lib/kingfisher.ts`, `lib/kingfisher-call.ts`, `components/mascot-player.tsx`, `components/mascot-volume.tsx`, `lib/record-motion.ts`, `lib/record-sleeve.ts`, `lib/record-groove.ts`, `lib/record-painter.ts`, `lib/record-pickup.ts`, `lib/record-spark.ts`, `lib/record-light.ts`, `lib/turntable.ts`, `server/mascot-audio.ts` (range requests), `public/mascot/` |
 | Sidebar, top bar, global search, mobile tabs, footer | `components/site-header.tsx`, `components/command-palette.tsx`, `components/mobile-tab-bar.tsx`, `components/site-footer.tsx`, `components/nav-links.ts` |
 | Benchmark logos | `components/benchmark-logo.tsx`, `public/logos/benchmarks/` (sources in `public/licenses/NOTICE.txt`) |
 | Holiday themes | `lib/season.ts` (dates, cookie), `components/season.tsx`, `lib/season-*.ts` (one scene per file; `lib/season-stage.ts` is their shared frame loop, `lib/season-ledges.ts` lists the cards and buttons that carry snow and light), `src/styles/season.css`, `src/styles/christmas.css`, `src/styles/newyear.css` |
 
-Tests are the `lib/*.test.mjs` files, named after the module they cover.
+Tests follow the module name in `lib/*.test.mjs`. For catalogue fixtures, use
+`testModel` from `lib/test-fixtures.ts` and keep parser inputs raw. The second
+pass of `bun run typecheck` checks JavaScript tests and scripts with the
+same strict settings through `tsconfig.tests.json`.
 
 ## Data integrity
 
@@ -103,9 +107,10 @@ Tests are the `lib/*.test.mjs` files, named after the module they cover.
     they supply no other field.
   - Vals AI owns `vals_index_v2` (`VALS_AI_EVALUATION_KEYS`, version 2 of its
     index only); it supplies no other field.
-  - MTEB owns the `mteb_*` means and the Open ASR Leaderboard the
-    `open_asr_*_wer` error rates (`MTEB_EVALUATION_KEYS`,
-    `OPEN_ASR_EVALUATION_KEYS` in `lib/leaderboard-models.ts`). To a model the
+  - MTEB owns the `mteb_*` means, the Open ASR Leaderboard the
+    `open_asr_*_wer` error rates and the Open TTS Leaderboard
+    `open_tts_english_wer` (`MTEB_EVALUATION_KEYS`, `OPEN_ASR_EVALUATION_KEYS`,
+    `OPEN_TTS_EVALUATION_KEY` in `lib/leaderboard-models.ts`). To a model the
     catalogue already has they supply no other field; a model only they list
     is added with what its row states (name, organisation, repository, row
     figures) and nothing more.
@@ -174,9 +179,11 @@ the source does not publish.
 - Register the route everywhere it is listed: `components/nav-links.ts`,
   `lib/benchmark-hub.ts` (its group), `components/benchmark-hub/benchmark-hub-view.tsx`
   (its description), `lib/benchmark-warmup.ts`, `src/routes/sitemap[.]xml.ts`,
-  `components/webmcp-provider.tsx`, `lib/agent-discovery.ts`,
+  `lib/agent-discovery.ts`,
   `server/plugins/logging.ts`, and the `nav`, `seo`, and page blocks of
   `lib/i18n.tsx` (types), `lib/i18n-en.tsx`, and `lib/i18n-fr.tsx`.
+  The browser tools in `lib/webmcp-tools.ts` derive the benchmark addresses
+  from `BENCHMARK_LINKS`. Keep the tool identifiers stable if a slug changes.
 - Source text published in English only is translated in a dedicated
   `lib/<benchmark>-fr.ts`, keyed by the source id; an untranslated id keeps its
   English source.
@@ -236,6 +243,8 @@ quick on any machine. The data carries the colour; the interface does not.
 - Icons come from `components/icons.tsx` only: Phosphor (duotone for objects,
   regular for gestures), and the site's own drawn icons for navigation, tabs and
   rankings, on the same 24 grid, stroke and tone.
+  Select Phosphor artwork in `scripts/icon-paths.ts` and run `bun run icons`
+  to regenerate `components/phosphor-paths.ts`. Never edit those paths by hand.
 - Figures that compare are drawn: `components/metric-bars.tsx` (bars sorted
   best first, shared by the model page and the comparator) and
   `components/model-detail/distribution-strip.tsx` (where a model sits in the
@@ -292,7 +301,37 @@ quick on any machine. The data carries the colour; the interface does not.
   hovered, focused or pressed (`src/styles/icon-motion.css`: one duration, one
   spring, parts staggered; a part that passes behind another is masked, never
   seen through its tone).
+- The BenchSift kingfisher follows the pointer while visible and sings only on
+  activation, including from the keyboard. Use the same mascot component in
+  every placement. Reactions to ranking, model selection and copying stay
+  brief and silent. Keep the bird on the turntable in the sidebar. Home and
+  Compare show their title portrait only when the illustrated player is hidden.
+  With the New Year theme the bird sends a star from its bill on each note
+  (`lib/record-light.ts`). The sidebar and mobile sheet share one opt-in
+  player above the route outlet. Navigation and closing the sheet
+  preserve playback. Hiding the tab pauses it. Music and calls share the
+  volume control. Time the turntable and bird to the same audio clock.
+  Both film scores start at stylus
+  contact. Keep the two jaws on the lift handle through the sweep and away
+  from the cartridge. The pickup and portrait share a precomputed exposure
+  even while paused. On side A the foot starts and stops the motor. The
+  closed bill presses the separate track selector at 29.25 seconds. The
+  toe follows the moving pedal. Pausing or seeking on A reveals a shortcut
+  to the selector. Three notes light the engraved grooves on the sleeve.
+  The star on the B-side sleeve uses the same grip and
+  travels behind the planet on its far arc. The three catches, the countdown
+  drum, one beat on the wing and the final tap follow the same recording.
+  A hand on the vinyl
+  previews each side at its own speed locally and moves the needle once on
+  release. Request just one track on Play, indexed AAC where available and
+  constant-rate MP3 otherwise. The portrait on the B-side sleeve follows
+  the song or the final four beats of the fireworks. Use `runFrames` and stop drawing when
+  settled or off screen. Keep the 3D model,
+  rig, original sound and production files in the private character repository.
+  Only the [licensed web export](public/mascot/LICENSE.txt) belongs in
+  `public/mascot/`. See the [character guide](docs/mascot.md) for the import.
 - Under `prefers-reduced-motion: reduce` nothing moves, holiday scenes included.
+  The kingfisher's call and the music are still available on request.
 
 ### Holiday themes
 

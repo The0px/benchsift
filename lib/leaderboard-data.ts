@@ -28,6 +28,8 @@ export interface BoardRow {
 
 export interface Board {
   id: string;
+  /** What the board belongs to when the source has many, e.g. one per language of each kind of voice; its id starts with it. */
+  group?: string;
   /** The source's own name for it, version included, when it says more than the page's title. */
   title?: string | null;
   rows: BoardRow[];
@@ -52,7 +54,8 @@ export interface LeaderboardSearch {
 
 /** How a page reads the figures of its source. */
 export interface LeaderboardSpec {
-  formatScore: (score: number, lang: DisplayLang) => string;
+  /** `board` is given where a page shows one; without it, the score is read as one of the first board. */
+  formatScore: (score: number, lang: DisplayLang, board?: Board) => string;
   /** Where a score stands on its bar, between 0 and 1. */
   bar: (score: number, board: Board) => number;
   /** The other figures a row carries, in display order. */
@@ -119,6 +122,12 @@ export function uniqueRows<Row extends { id: string }>(rows: readonly Row[]): Ro
 /** The board a URL asks for; an unknown one falls back to the first. */
 export function selectBoard(data: LeaderboardData, id: string | undefined): Board | null {
   return data.boards.find((board) => board.id === id) ?? data.boards[0] ?? null;
+}
+
+/** The board of another group a visitor lands on: the one that matches theirs (same language), else the group's first. */
+export function boardInGroup(boards: readonly Board[], current: Board, group: string): Board | null {
+  const twin = current.group ? group + current.id.slice(current.group.length) : null;
+  return boards.find((board) => board.id === twin) ?? boards.find((board) => board.group === group) ?? null;
 }
 
 /** Filters and orders rows for display; ranks stay the source's. A missing cost sorts last. */

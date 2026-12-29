@@ -1,51 +1,29 @@
 import { benchSiftFamilyScores } from "@/lib/benchsift-score";
-import type { Evaluations, LLMModel, ModelCreator, Pricing } from "@/lib/api";
-import type { RankingSummary } from "@/lib/data-summary";
+import type { LLMModel, ModelCreator, Pricing } from "@/lib/api";
 import { modelAccessRestriction, type ModelAccessRestriction } from "@/lib/model-availability";
 import { modelExamples } from "@/lib/model-examples";
 import { modelKind, type CatalogueModelKind } from "@/lib/model-kind";
 import { isOpenWeightsModel, textMetricValue } from "@/lib/model-metrics";
 import { modelReleaseTime } from "@/lib/model-release";
 import { collapseReasoningVariants } from "@/lib/model-reasoning";
-import { hasNormalRankingValue, sortHomeModels } from "@/lib/model-grid-logic";
+import { hasNormalRankingValue, RANKING_EVALUATIONS, sortHomeModels } from "@/lib/model-grid-logic";
 import type { SourcedRanking } from "@/lib/catalogue-sources";
 import type { ComputerUseScores } from "@/lib/computer-use-ranking";
 
-/** Artificial Analysis measurements of image, video and speech models that a home ranking follows. */
-const HOME_MEDIA_EVALUATION_KEYS = [
-  "artificial_analysis_media_text_to_image_elo",
-  "artificial_analysis_media_image_editing_elo",
-  "artificial_analysis_media_text_to_video_elo",
-  "artificial_analysis_media_image_to_video_elo",
-  "artificial_analysis_media_text_to_speech_elo",
-  "artificial_analysis_media_speech_to_text_wer",
-  "artificial_analysis_media_speech_to_speech_bba",
-  "artificial_analysis_media_speech_to_speech_fdb",
-  "artificial_analysis_media_speech_to_speech_tau_voice",
-] as const;
+const HOME_EVALUATION_KEYS = Object.values(RANKING_EVALUATIONS);
 
 /** Rows of the default ranking sent with the first render; the rest loads after hydration. */
 export const HOME_PREVIEW_SIZE = 20;
 
 /**
- * One row of the home ranking. The whole catalogue is serialised into the
- * page, so absent values are omitted rather than sent as null, and flags are
- * present only when true.
+ * The preview and full catalogue use the same compact rows. Missing values
+ * are omitted and flags are present only when true.
  */
 export interface HomeCatalogModel {
   name: string;
   slug: string;
   model_creator: Pick<ModelCreator, "name" | "slug">;
-  evaluations: Partial<Pick<
-    Evaluations,
-    | "artificial_analysis_intelligence_index"
-    | "artificial_analysis_coding_index"
-    | "artificial_analysis_math_index"
-    | "frontiercode_2_0"
-    | "frontiermath_tiers_1_3"
-    | "agentic_index"
-    | "cyber_index"
-  > & Record<(typeof HOME_MEDIA_EVALUATION_KEYS)[number], number>>;
+  evaluations: Partial<Record<(typeof HOME_EVALUATION_KEYS)[number], number>>;
   pricing: Partial<Pick<Pricing, "price_1m_blended_3_to_1">>;
   median_output_tokens_per_second?: number;
   context_window_tokens?: number;
@@ -71,11 +49,8 @@ export interface HomeCatalogModel {
 export interface LatestModelSummary {
   slug: string;
   name: string;
-  providerName: string;
   providerSlug: string;
   providerIconUrl?: string | null;
-  releaseDate: string | null;
-  releaseTimestamp?: string | null;
 }
 
 export interface HomeCatalogData {
@@ -92,8 +67,6 @@ export interface HomeCatalogData {
    * with the first render: the length of the full ranking, for its counts.
    */
   previewOf?: number;
-  /** Data-generated summary of the default ranking (leader, value, speed). */
-  summary?: RankingSummary;
   /** When the catalogue was last refreshed, ISO 8601. */
   updatedAt?: string | null;
   /** Rankings whose source did not answer the latest refresh, with the date of the scores kept (ISO 8601). */
@@ -109,11 +82,8 @@ function latestModelSummaries(models: LLMModel[], limit = 3): LatestModelSummary
     .map(({ model }) => ({
       slug: model.slug,
       name: model.name,
-      providerName: model.model_creator.name,
       providerSlug: model.model_creator.slug,
       providerIconUrl: model.provider_icon_url,
-      releaseDate: model.release_date,
-      releaseTimestamp: model.release_timestamp ?? null,
     }));
 }
 
@@ -161,16 +131,7 @@ function compactModel(model: LLMModel, creator: Pick<ModelCreator, "name" | "slu
     evaluations: {},
     pricing: {},
   };
-  for (const key of [
-    "artificial_analysis_intelligence_index",
-    "artificial_analysis_coding_index",
-    "artificial_analysis_math_index",
-    "frontiercode_2_0",
-    "frontiermath_tiers_1_3",
-    "agentic_index",
-    "cyber_index",
-    ...HOME_MEDIA_EVALUATION_KEYS,
-  ] as const) {
+  for (const key of HOME_EVALUATION_KEYS) {
     const value = model.evaluations[key];
     if (typeof value === "number" && present(value)) row.evaluations[key] = value;
   }
@@ -193,9 +154,8 @@ function compactModel(model: LLMModel, creator: Pick<ModelCreator, "name" | "slu
 }
 
 /**
- * The first render of the default home view: only the top of the
- * Intelligence ranking, so the page does not carry the whole catalogue. Ranks
- * stay global because these are the first rows of the same ranking.
+ * The first render shows the leaders by BenchSift score. Ranks stay
+ * global because these are the first rows of the same ranking.
  */
 export function homeCatalogPreview(data: HomeCatalogData, size = HOME_PREVIEW_SIZE): HomeCatalogData {
   const ranked = sortHomeModels(

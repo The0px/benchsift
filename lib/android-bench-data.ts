@@ -14,8 +14,6 @@ import { getCanonicalCreatorSlug, resolveCreatorFromModelSlug } from "./provider
 
 export const ANDROID_BENCH_SOURCE_URL = "https://developer.android.com/bench";
 
-export type AndroidBenchView = "long_horizon" | "v1";
-
 export interface AndroidBenchRow {
   /** Unique within its table: model, reasoning level and agent. */
   id: string;
