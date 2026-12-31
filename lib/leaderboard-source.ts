@@ -12,7 +12,7 @@ const RETRY_AFTER_MS = 30_000;
 export async function fetchFlightPayload(url: string): Promise<string> {
   const res = await fetchWithRetry(
     url,
-    { headers: { RSC: "1", Accept: "text/x-component, */*", "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)" } },
+    { headers: { RSC: "1", Accept: "text/x-component, */*", "User-Agent": "BenchSift/1.0 (+https://benchsift.com)" } },
     { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
   );
   if (!res.ok) throw new Error("Leaderboard source unavailable");

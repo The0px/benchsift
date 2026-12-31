@@ -14,7 +14,7 @@ const getOpenAsrDataCached = cached(
   async (): Promise<OpenAsrData> => {
     const res = await fetchWithRetry(
       OPEN_ASR_CONFIG_URL,
-      { headers: { Accept: "application/json", "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)" } },
+      { headers: { Accept: "application/json", "User-Agent": "BenchSift/1.0 (+https://benchsift.com)" } },
       { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
     );
     if (!res.ok) throw new Error("Open ASR Leaderboard source unavailable");

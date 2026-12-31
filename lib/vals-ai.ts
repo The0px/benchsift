@@ -7,7 +7,7 @@ import { VALS_AI_BOARDS, VALS_AI_ORIGIN, parseValsAiIndex, valsAiDetailUrl, type
 async function fetchVals(url: string, accept: string): Promise<Response> {
   const res = await fetchWithRetry(
     url,
-    { headers: { Accept: accept, "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)" } },
+    { headers: { Accept: accept, "User-Agent": "BenchSift/1.0 (+https://benchsift.com)" } },
     { timeoutMs: 15_000, maxAttempts: 2 },
   );
   if (!res.ok) throw new Error("Vals AI source unavailable");

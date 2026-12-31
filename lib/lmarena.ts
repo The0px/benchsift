@@ -18,7 +18,7 @@ async function fetchPage(board: (typeof LMARENA_BOARDS)[number], offset: number)
     try {
       const res = await fetchWithRetry(
         lmArenaPageUrl(board, offset),
-        { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.nxtaigen.com)" } },
+        { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.com)" } },
         { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 3 },
       );
       if (res.ok) return await res.json();

@@ -9,7 +9,7 @@ const AA_ORIGIN = "https://artificialanalysis.ai";
 const ARTICLE_URL = `${AA_ORIGIN}/articles/aa-robotics`;
 const FETCH_TIMEOUT_MS = 8_000;
 const CACHE_SECONDS = 21_600; // 6h
-const USER_AGENT = "BenchSift/1.0 (+https://benchsift.nxtaigen.com)";
+const USER_AGENT = "BenchSift/1.0 (+https://benchsift.com)";
 const EMPTY: RoboticsData = { version: null, tasks: [], rows: [], human: null, media: EMPTY_ROBOTICS_MEDIA };
 
 async function fetchText(url: string, accept: string, rsc: boolean): Promise<string> {

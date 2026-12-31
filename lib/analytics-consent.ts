@@ -50,7 +50,7 @@ export function createAnalyticsController(win: AnalyticsWindow) {
     }
     // Local previews and other hosts must never pollute production analytics.
     if (loaded || reloading || win.__RYBBIT_OPTOUT__ ||
-        win.location.hostname !== "benchsift.nxtaigen.com" ||
+        win.location.hostname !== "benchsift.com" ||
         win.location.protocol !== "https:") return consent;
     try {
       if (win.localStorage.getItem("disable-rybbit") !== null) return consent;

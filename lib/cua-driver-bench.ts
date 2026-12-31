@@ -17,7 +17,7 @@ const getCuaDriverBenchCached = cached(
   async (): Promise<CuaDriverBenchData> => {
     const res = await fetchWithRetry(
       CUA_DRIVER_BENCH_BOARD_URL,
-      { headers: { "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)" } },
+      { headers: { "User-Agent": "BenchSift/1.0 (+https://benchsift.com)" } },
       { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2, maxBytes: MAX_BYTES },
     );
     if (!res.ok) throw new Error("Cua Driver Bench source unavailable");

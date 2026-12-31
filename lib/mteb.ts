@@ -13,7 +13,7 @@ async function fetchBoard([id, benchmark]: (typeof MTEB_BOARDS)[number]): Promis
   try {
     const res = await fetchWithRetry(
       mtebScoresUrl(benchmark),
-      { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.nxtaigen.com)" } },
+      { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.com)" } },
       { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
     );
     return res.ok ? parseMtebBoard(id, benchmark, await res.json()) : null;

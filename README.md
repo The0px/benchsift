@@ -1,13 +1,13 @@
 # BenchSift
 
-[![Live site: benchsift.nxtaigen.com](https://img.shields.io/badge/live-benchsift.nxtaigen.com-2f6f4f?style=flat-square)](https://benchsift.nxtaigen.com)
+[![Live site: benchsift.com](https://img.shields.io/badge/live-benchsift.com-2f6f4f?style=flat-square)](https://benchsift.com)
 [![Code license MIT](https://img.shields.io/badge/code-MIT-blue?style=flat-square)](LICENSE)
 
-[![The BenchSift home page: the AI model ranking with score, price, speed and context](./benchsift.png)](https://benchsift.nxtaigen.com)
+[![The BenchSift home page: the AI model ranking with score, price, speed and context](./benchsift.png)](https://benchsift.com)
 
 **BenchSift brings Artificial Analysis, OpenRouter, Models.dev and Hugging Face data together with 30 benchmark pages in one open-source comparator, in English and French, with a coding-agent ranking that shows each agent's cost and time per task next to its score.**
 
-BenchSift helps you compare AI models using text and media benchmarks, speed, pricing, and context windows. Open it at [benchsift.nxtaigen.com](https://benchsift.nxtaigen.com) ([version française](https://benchsift.nxtaigen.com/fr)).
+BenchSift helps you compare AI models using text and media benchmarks, speed, pricing, and context windows. Open it at [benchsift.com](https://benchsift.com) ([version française](https://benchsift.com/fr)).
 
 Catalogue data comes from [Artificial Analysis](https://artificialanalysis.ai), [OpenRouter](https://openrouter.ai), [Models.dev](https://models.dev), and [Hugging Face](https://huggingface.co). Each benchmark page names and links its own source; [docs/operations.md](docs/operations.md#sources) documents them all. Refresh frequency depends on the deployment schedule; see [DOKPLOY.md](DOKPLOY.md#schedule-job).
 
@@ -15,7 +15,7 @@ Catalogue data comes from [Artificial Analysis](https://artificialanalysis.ai), 
 
 - **Model catalogue** — browse text, image, voice, video and utility models with key stats at a glance
 - **A ranking per kind of model** — text, computer use, image, video and speech (text to speech, transcription, voice conversation), each on its own measures
-- **BenchSift score** — the overall text ranking combines where each model stands at Artificial Analysis, Arena, Epoch AI, ARC Prize and Vals AI; its method has [its own page](https://benchsift.nxtaigen.com/benchmarks/benchsift-score)
+- **BenchSift score** — the overall text ranking combines where each model stands at Artificial Analysis, Arena, Epoch AI, ARC Prize and Vals AI; its method has [its own page](https://benchsift.com/benchmarks/benchsift-score)
 - **Benchmark pages** — one hub for every leaderboard BenchSift follows, with its source and method (see [Benchmarks](#benchmarks))
 - **Side-by-side comparison** — compare up to four models of the same kind on every metric
 - **Detailed model pages** — context window, output speed, pricing, text benchmarks and media benchmarks when Artificial Analysis exposes them (arena Elo, AA-WER for transcription, Big Bench Audio, Full Duplex Bench and τ-Voice for voice conversation)
@@ -28,11 +28,11 @@ Catalogue data comes from [Artificial Analysis](https://artificialanalysis.ai), 
 - **French & English** — every page has its own address in each language (`/models`, `/fr/models`); the browser language is only suggested, never forced
 - **No account required** — language, theme and comparison preferences stay in the browser
 - **Indexable comparisons** — static pages such as `/compare/<model-a>-vs-<model-b>` for the week's most used models, with a summary written from the data
-- **Readable by agents** — [`llms.txt`](https://benchsift.nxtaigen.com/llms.txt), `llms-full.txt` and an [API reference](https://benchsift.nxtaigen.com/docs/api)
+- **Readable by agents** — [`llms.txt`](https://benchsift.com/llms.txt), `llms-full.txt` and an [API reference](https://benchsift.com/docs/api)
 
 ## Benchmarks
 
-The [benchmark hub](https://benchsift.nxtaigen.com/benchmarks) groups the pages by what they measure:
+The [benchmark hub](https://benchsift.com/benchmarks) groups the pages by what they measure:
 
 - **General** — BenchSift score, LMArena, Vals AI, AA Progress Index
 - **Coding and agents** — Artificial Analysis Coding Agent Index, Terminal-Bench, Harness Leaderboard, DeepSWE, FrontierCode, CursorBench, Android Bench, Hermes Index

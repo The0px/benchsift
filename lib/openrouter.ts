@@ -14,7 +14,7 @@ import { own } from "./own";
 import { isHuggingFaceRepoId, isOpenRouterModelId, isUpstreamName } from "./upstream-ids";
 
 const OR_BASE = "https://openrouter.ai/api/v1";
-const OPENROUTER_APP_REFERER = "https://benchsift.nxtaigen.com";
+const OPENROUTER_APP_REFERER = "https://benchsift.com";
 const OPENROUTER_APP_TITLE = "BenchSift";
 
 const OPENROUTER_API_TIMEOUT_MS = 8_000;

@@ -7,7 +7,7 @@ import { CUA_SPEEDRUN_BOARDS, CUA_SPEEDRUN_ORIGIN, parseCuaSpeedrun, type CuaSpe
 async function fetchBoard(board: CuaSpeedrunBoard) {
   const res = await fetchWithRetry(
     `${CUA_SPEEDRUN_ORIGIN}${board.path}`,
-    { headers: { Accept: "text/html", "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)" } },
+    { headers: { Accept: "text/html", "User-Agent": "BenchSift/1.0 (+https://benchsift.com)" } },
     { timeoutMs: 15_000, maxAttempts: 2 },
   );
   if (!res.ok) throw new Error("cua-speedrun source unavailable");

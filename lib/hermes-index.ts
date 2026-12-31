@@ -16,7 +16,7 @@ const getHermesIndexDataCached = cached(
         headers: {
           RSC: "1",
           Accept: "text/x-component, */*",
-          "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)",
+          "User-Agent": "BenchSift/1.0 (+https://benchsift.com)",
         },
       },
       { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },

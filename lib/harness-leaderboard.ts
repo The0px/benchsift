@@ -18,7 +18,7 @@ const getHarnessLeaderboardCached = cached(
   async (): Promise<HarnessLeaderboardData> => {
     const res = await fetchWithRetry(
       HARNESS_LEADERBOARD_API_URL,
-      { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.nxtaigen.com)" } },
+      { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.com)" } },
       { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
     );
     if (!res.ok) throw new Error("Harness Leaderboard source unavailable");
