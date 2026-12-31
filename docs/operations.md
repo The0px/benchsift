@@ -962,7 +962,7 @@ function responses from personalised SSR documents.
 
 The sole analytics endpoint is `https://rybbit.nxtaigen.com/api/script.js`, site
 ID `4e72af66bb61`. It is injected client-side only after a valid explicit consent
-and only on `https://benchsift.nxtaigen.com`. Preview builds deliberately never
+and only on `https://benchsift.com`. Preview builds deliberately never
 send analytics. There is no unconditional script, preconnect or SSR injection.
 Refusal and acceptance have equal prominence and a 180-day lifetime. The footer
 opens preferences; withdrawal reloads the page to unload active trackers.

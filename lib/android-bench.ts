@@ -12,7 +12,7 @@ const getAndroidBenchDataCached = cached(
   async (): Promise<AndroidBenchData> => {
     const res = await fetchWithRetry(
       ANDROID_BENCH_SOURCE_URL,
-      { headers: { Accept: "text/html", "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)" } },
+      { headers: { Accept: "text/html", "User-Agent": "BenchSift/1.0 (+https://benchsift.com)" } },
       { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
     );
     if (!res.ok) throw new Error("Android Bench source unavailable");

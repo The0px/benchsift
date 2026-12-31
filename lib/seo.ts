@@ -2,7 +2,7 @@ import type { JSX } from "react";
 import { LOCALES, OG_LOCALE, localizedPath, type Locale } from "./locale";
 
 export const SITE_NAME = "BenchSift";
-export const SITE_URL = "https://benchsift.nxtaigen.com";
+export const SITE_URL = "https://benchsift.com";
 
 /**
  * Link preview of every page, one per language; its source is

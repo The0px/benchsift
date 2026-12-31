@@ -22,7 +22,7 @@ async function fetchArtifact<T>(path: string): Promise<T | null> {
     {
       headers: {
         Accept: "application/json",
-        "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)",
+        "User-Agent": "BenchSift/1.0 (+https://benchsift.com)",
       },
     },
     { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },

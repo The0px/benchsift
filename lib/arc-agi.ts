@@ -11,7 +11,7 @@ const CACHE_SECONDS = 21_600; // 6h
 async function fetchJson(url: string): Promise<unknown> {
   const res = await fetchWithRetry(
     url,
-    { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.nxtaigen.com)" } },
+    { headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.com)" } },
     { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
   );
   if (!res.ok) throw new Error("ARC Prize source unavailable");

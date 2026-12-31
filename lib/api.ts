@@ -93,7 +93,7 @@ const HOME_FETCH_TIMEOUT_MS = 15_000;
 const MIN_SITEMAP_MODEL_SLUGS = 250;
 /** Artificial Analysis model pages read at the same time. */
 const AA_PAGE_CONCURRENCY = 6;
-const SCRAPE_USER_AGENT = "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.nxtaigen.com)";
+const SCRAPE_USER_AGENT = "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.com)";
 
 /**
  * Cache TTLs by data volatility / TTL de cache par volatilité des données.

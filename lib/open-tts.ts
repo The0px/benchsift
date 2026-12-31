@@ -5,7 +5,7 @@ import { leaderboardSource } from "./leaderboard-source";
 import { OPEN_TTS_HARDWARE, OPEN_TTS_MAIN_BOARD, parseGradioEvents, parseOpenTtsConfig, parseOpenTtsStreaming, parseOpenTtsVoice } from "./open-tts-data";
 
 const SPACE_URL = "https://hf-audio-open-tts-leaderboard.hf.space";
-const HEADERS = { "User-Agent": "BenchSift/1.0 (+https://benchsift.nxtaigen.com)" };
+const HEADERS = { "User-Agent": "BenchSift/1.0 (+https://benchsift.com)" };
 const FETCH_TIMEOUT_MS = 20_000;
 
 const unavailable = () => new Error("Open TTS Leaderboard source unavailable");

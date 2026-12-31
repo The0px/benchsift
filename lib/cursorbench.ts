@@ -12,7 +12,7 @@ const getCursorBenchDataCached = cached(
   async (): Promise<CursorBenchData> => {
     const res = await fetchWithRetry(
       CURSORBENCH_SOURCE_URL,
-      { headers: { Accept: "text/html", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.nxtaigen.com)" } },
+      { headers: { Accept: "text/html", "User-Agent": "Mozilla/5.0 (compatible; BenchSift/1.0; +https://benchsift.com)" } },
       { timeoutMs: FETCH_TIMEOUT_MS, maxAttempts: 2 },
     );
     if (!res.ok) throw new Error("CursorBench source unavailable");
