@@ -23,8 +23,7 @@ Catalogue data comes from [Artificial Analysis](https://artificialanalysis.ai), 
 - **Official examples** — sample images and audio published by model creators in their Hugging Face repositories
 - **Computer-use examples** — recorded trials and screenshots published by the benchmarks' authors, loaded on request
 - **Search & filter** — find models by name or provider instantly
-- **A plain, fast interface** — one neutral look on every page, light and dark, no decorative animation outside the holidays; a sidebar and a global search (⌘K) on desktop, a floating bottom tab bar on phones and tablets
-- **Holiday themes** — Christmas from December 1 to 30 and New Year from December 31 to January 6, on by default and switched off from the top bar
+- **A plain, fast interface** — one neutral look on every page, light and dark, no decorative animation; a sidebar and a global search (⌘K) on desktop, a floating bottom tab bar on phones and tablets
 - **French & English** — every page has its own address in each language (`/models`, `/fr/models`); the browser language is only suggested, never forced
 - **No account required** — language, theme and comparison preferences stay in the browser
 - **Indexable comparisons** — static pages such as `/compare/<model-a>-vs-<model-b>` for the week's most used models, with a summary written from the data
@@ -95,7 +94,7 @@ src/
     llms[.]txt.ts         # llms.txt, the site summary for language models
     llms-full[.]txt.ts    # llms-full.txt, indexed models with their key figures
     sitemap[.]xml.ts      # sitemap.xml
-  styles/                 # Tailwind v4 entry (globals.css), icon motion, holiday themes
+  styles/                 # Tailwind v4 entry (globals.css), icon motion
 components/               # UI components (shadcn/ui based)
   leaderboard/            # Shared view of the ranked-table benchmark pages
 lib/
@@ -120,7 +119,6 @@ lib/
   data-summary.ts         # Data-generated summaries (leader, value, fastest)
   compare-pairs.ts        # Popular comparison pairs
   compare-store.tsx       # Client-side comparison state
-  season.ts               # Holiday theme dates and choice
 server/plugins/           # Nitro plugins: logging, benchmark warm-up
 scripts/refresh-cache.mjs # Catalogue refresh run by the scheduled job
 ```

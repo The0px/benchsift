@@ -75,7 +75,7 @@ function AboutPage() {
       <SiteHeader />
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-7 pb-10 sm:px-6 sm:py-14 lg:px-8">
         <article className="space-y-14 sm:space-y-16">
-          <header className="panorama-intro max-w-3xl">
+          <header className="about-intro max-w-3xl">
             <div className="mb-4 flex size-11 items-center justify-center rounded-xl border bg-card shadow-sm sm:mb-5">
               <BrandMark className="size-6" />
             </div>

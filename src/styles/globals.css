@@ -1,6 +1,5 @@
 @import "tailwindcss";
 @import "./icon-motion.css";
-@import "./season.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -249,7 +248,7 @@ input[type="search"]::-ms-clear {
 /* À propos réserve la ligne du logo à la proposition de langue. La pastille
    défile avec lui et laisse les deux faces du tourne-disque accessibles. */
 @media (max-width: 63.99rem) {
-  body:has(.panorama-intro figure) [data-language-suggestion] {
+  body:has(.about-intro figure) [data-language-suggestion] {
     position: absolute;
     inset: calc(var(--site-header-height) + 1.75rem + 1.375rem) 1rem auto auto;
     z-index: 19;
@@ -257,7 +256,7 @@ input[type="search"]::-ms-clear {
   }
 }
 @media (min-width: 40rem) and (max-width: 63.99rem) {
-  body:has(.panorama-intro figure) [data-language-suggestion] {
+  body:has(.about-intro figure) [data-language-suggestion] {
     inset: calc(var(--site-header-height) + 3.5rem + 1.375rem) auto auto 5.5rem;
   }
 }
@@ -348,7 +347,6 @@ html:has([data-cookie-banner]) { scroll-padding-bottom: var(--analytics-banner-h
 .sidebar-turntable figure {
   --record-width: min(100%, (100cqh - 2.75rem) * 4 / 3);
 }
-[data-season] .sidebar-turntable { flex-basis: 7.5rem; }
 .sidebar-turntable [data-record-art],
 .sidebar-turntable [data-record-dial],
 .sidebar-turntable [data-record-play]::before {
@@ -391,13 +389,10 @@ body:has(.catalog-sheet [data-record-art]) .app-shell :is([data-kingfisher], [da
   .app-sidebar { overflow-y: auto; }
   .app-sidebar > nav { min-height: 8rem; }
 }
-/* Les deux décors prennent respectivement 104 et 140 px au-dessus du
-   disque. On resserre d'abord les espaces avant de faire défiler les liens. */
 @media (height <= 56rem) {
   .app-sidebar nav { padding-bottom: var(--nav-foot, .75rem); }
   .app-sidebar nav > p { padding-block: var(--nav-heading, .75rem .375rem); }
   .app-sidebar nav > div { gap: var(--nav-gap, .125rem); }
-  [data-season] .app-sidebar { --nav-heading: .5rem .125rem; --nav-gap: 0; --nav-foot: .25rem; }
 }
 @media (height <= 46rem) {
   .app-sidebar { --nav-heading: .5rem .125rem; --nav-gap: 0; --nav-foot: .25rem; }
@@ -406,10 +401,6 @@ body:has(.catalog-sheet [data-record-art]) .app-shell :is([data-kingfisher], [da
 @media (height < 42.125rem) and (pointer: fine) {
   .app-sidebar nav :is(a, summary) { min-height: 2rem; }
 }
-@media (height <= 54rem) and (pointer: fine) {
-  [data-season] .app-sidebar nav :is(a, summary) { min-height: 2rem; }
-}
-
 /* La surface commune : carte blanche, filet léger et ombre à peine visible ; en sombre, le filet seul. */
 @layer components {
   .surface {

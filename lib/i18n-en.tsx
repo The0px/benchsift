@@ -322,7 +322,7 @@ export const en: Translations = {
           },
           {
                 "title": "What the site stores",
-                "body": "Your chosen language and theme are remembered for one year in functional cookies. Your choice of holiday decor is remembered for 40 days. Your theme, comparison selection and volume setting may also remain in browser local storage until you delete them. BenchSift uses these values only to restore your preferences."
+                "body": "Your chosen language and theme are remembered for one year in functional cookies. Your theme, comparison selection and volume setting may also remain in browser local storage until you delete them. BenchSift uses these values only to restore your preferences."
           },
           {
                 "title": "Analytics and external services",
@@ -419,7 +419,6 @@ export const en: Translations = {
     terminalBench: "Terminal-Bench",
     progressIndex: "AA Progress Index",
     valsAi: "Vals AI",
-    season: { label: "Holiday decor", christmas: "Christmas", newyear: "New Year", none: "No decor", campfire: "Play with the fire and the tree", champagne: "Pop the cork", wish: "Happy New Year!", countdown: (days, hours, minutes) => days > 0 ? `in ${days}d ${hours}h` : `in ${hours}h ${minutes}m`, christmasHint: "Brush the snow with the pointer, click the fire or the tree.", newyearHint: "Click an empty part of the page to launch a rocket." },
     aaArenas: "AA Music & Video Arenas",
     dais: "DAIS-2",
     cuaDriverBench: "Cua Driver Bench",

@@ -21,9 +21,7 @@ No visitor needs a 3D renderer, a GitHub account or an access token.
 The bird follows the pointer while visible. Activate the button with a click,
 a tap, Enter or Space to hear the call. The eyes and beak rest when the
 visitor prefers reduced motion. The bird has no effect on a score or selection.
-On the home page it acknowledges a change of ranking. With the New Year theme,
-each note sends one [star](../lib/record-light.ts) from its bill to the space
-above its head. All three follow the recording and disappear when it stops.
+On the home page it acknowledges a change of ranking.
 The bird stays on the turntable when the sidebar has room for the artwork.
 It responds there to the same actions as the title portraits. In the comparator the bird
 looks towards the new card and lifts a wing when the second model arrives.
@@ -140,7 +138,7 @@ the spark appears.
 After the first call, side A gives a hint about the sleeve. Changing sides
 with the record stopped draws the bird’s gaze towards the new cover.
 When you choose B and let the bird sing, the [sleeve](../lib/record-sleeve.ts)
-lights up with the 1,202 stars of the New Year film. On the record the same
+lights up with 1,202 stars. On the record the same
 display starts at 66.25 seconds. The portrait waits out the star's flight.
 The four inks share the turntable map and are drawn once, on demand.
 Choosing reduced motion keeps the original printed jacket.
@@ -164,7 +162,7 @@ on `/mascot/play/:file`. Only paths in the export record are accepted. Support
 for a single HTTP byte range lets a browser start at the requested bar
 even on the first play. The ordinary static route serves the original files.
 
-[The common frame scheduler](../lib/season-stage.ts) stops when the
+[The common frame scheduler](../lib/frame-loop.ts) stops when the
 interaction ends. The picture stops drawing when it leaves the viewport.
 Music continues through scrolling, closing the sheet and in-app navigation.
 Hiding the tab pauses playback. A full reload or a change of language opens

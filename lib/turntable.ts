@@ -1,5 +1,5 @@
 import { files } from "@/docs/mascot-export.json";
-import { runFrames, type Frames } from "@/lib/season-stage";
+import { runFrames, type Frames } from "@/lib/frame-loop";
 import { callEvent, changeCue, exposureDelay, records, starCue, type Side } from "@/lib/record-motion";
 import { connectGroove, rotations } from "@/lib/record-groove";
 import type { FollowRecord } from "@/lib/record-pickup";
@@ -129,7 +129,7 @@ export function startTurntable(audio: HTMLAudioElement, change: (state: Playback
     if (frames) return frames.wake();
     if ((audio.paused && !call && preview == null && !drawTime) || loading) return;
     if (paint) {
-      frames = runFrames(frame, { idleAfter: Infinity });
+      frames = runFrames(frame);
       return;
     }
     loading = true;

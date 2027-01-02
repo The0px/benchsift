@@ -40,7 +40,7 @@ export function HomeHero({ count, latestModels, benchmarkNews, rank }: {
     return link ? [{ ...entry, link }] : [];
   });
   return (
-    <header className="panorama-intro mb-6 sm:mb-8">
+    <header className="mb-6 sm:mb-8">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 sm:gap-x-5">
         <h1 className="flex flex-wrap items-baseline gap-x-2 text-[clamp(1.375rem,6.25vw,1.875rem)] font-semibold leading-tight sm:gap-x-3 sm:text-4xl">
           {t.hero.title}

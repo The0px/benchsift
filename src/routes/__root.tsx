@@ -12,7 +12,6 @@ import {
 import type { ReactNode } from "react";
 import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/site-header";
-import { SeasonProvider, SeasonScene, useActiveSeason } from "@/components/season";
 import { RouteError } from "@/components/error-page";
 import { WebMcpProvider } from "@/components/webmcp-provider";
 import { fetchPreferences } from "@/lib/server-fns";
@@ -71,24 +70,21 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
-  const { theme, analyticsConsent, season } = Route.useLoaderData();
+  const { theme, analyticsConsent } = Route.useLoaderData();
   const { lang } = Route.useRouteContext();
   return (
-    <SeasonProvider initial={season}>
-      <RootDocument lang={lang}>
-        <Providers initialLang={lang} initialTheme={theme} initialAnalyticsConsent={analyticsConsent}>
-          <SkipLink />
-          <LanguageSuggestion />
-          <AppShell>
-            <Outlet />
-          </AppShell>
-          <SeasonScene />
-          <MobileTabBar />
-          <CommandPalette />
-          <WebMcpProvider />
-        </Providers>
-      </RootDocument>
-    </SeasonProvider>
+    <RootDocument lang={lang}>
+      <Providers initialLang={lang} initialTheme={theme} initialAnalyticsConsent={analyticsConsent}>
+        <SkipLink />
+        <LanguageSuggestion />
+        <AppShell>
+          <Outlet />
+        </AppShell>
+        <MobileTabBar />
+        <CommandPalette />
+        <WebMcpProvider />
+      </Providers>
+    </RootDocument>
   );
 }
 
@@ -112,11 +108,9 @@ function RootDocument({
   children: ReactNode;
   lang?: string;
 }) {
-  const season = useActiveSeason();
   return (
     <html
       lang={lang}
-      data-season={season}
       className="h-full"
       suppressHydrationWarning
     >

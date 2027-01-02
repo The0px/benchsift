@@ -321,7 +321,7 @@ export const fr: Translations = {
           },
           {
                 "title": "Ce que le site conserve",
-                "body": "La langue et le thème choisis sont mémorisés pendant un an dans des cookies fonctionnels. Le choix du décor de fin d’année l’est pendant 40 jours. Le thème, la sélection de comparaison et le volume sonore peuvent aussi rester dans le stockage local du navigateur jusqu’à leur suppression. BenchSift utilise ces données uniquement pour retrouver vos préférences."
+                "body": "La langue et le thème choisis sont mémorisés pendant un an dans des cookies fonctionnels. Le thème, la sélection de comparaison et le volume sonore peuvent aussi rester dans le stockage local du navigateur jusqu’à leur suppression. BenchSift utilise ces données uniquement pour retrouver vos préférences."
           },
           {
                 "title": "Statistiques et services tiers",
@@ -418,7 +418,6 @@ export const fr: Translations = {
     terminalBench: "Terminal-Bench",
     progressIndex: "AA Progress Index",
     valsAi: "Vals AI",
-    season: { label: "Décor de fin d’année", christmas: "Noël", newyear: "Nouvel An", none: "Aucun décor", campfire: "Animer le feu et le sapin", champagne: "Faire sauter le bouchon", wish: "Bonne année !", countdown: (days, hours, minutes) => days > 0 ? `dans ${days} j ${hours} h` : `dans ${hours} h ${minutes} min`, christmasHint: "Balayez la neige à la souris, cliquez sur le feu ou le sapin.", newyearHint: "Cliquez dans le vide de la page pour lancer une fusée." },
     aaArenas: "Arènes AA musique et vidéo",
     dais: "DAIS-2",
     cuaDriverBench: "Cua Driver Bench",

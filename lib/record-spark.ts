@@ -1,5 +1,5 @@
 import { recordLight } from "@/lib/record-light";
-import { isDark } from "@/lib/season-stage";
+import { isDark } from "@/lib/frame-loop";
 import {
   burstAt, catchAt, ease, fiveAt, midnight, orbitAt, starPassAt, starPasses, returnAt,
   spindleAt, starEnd, starStart, tossAt, featherAngle, featherAt, flickAt, flightAt, goldAt, portraitAt, pulse,
