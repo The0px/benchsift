@@ -1,7 +1,7 @@
 import { recordLight, songStar } from "@/lib/record-light";
 import { callAttacks, callEvent, callPose, pulse } from "@/lib/kingfisher-call";
 import type { FollowRecord, RecordFrame } from "@/lib/record-pickup";
-import { isDark, runFrames, type Frames } from "@/lib/season-stage";
+import { isDark, runFrames, type Frames } from "@/lib/frame-loop";
 
 export { callPose };
 export const portraitSizes = { perched: 512, flight: 384, watching: 256 } as const;
@@ -153,14 +153,12 @@ function painter(ctx: CanvasRenderingContext2D, { image, map, pose }: Awaited<Re
     if (eyelid) draw(map.eye, 48 + eyelid, 7);
     // Sample the tip in the moving head's coordinates. The stars then fly
     // in the fixed portrait, so a change of gaze can't turn the whole arc.
-    const reply = pose === "perched" ? frame?.reply : undefined;
-    const voice = reply ?? time;
-    const tip = voice >= callAttacks[0] && voice < 1.55 &&
-      (reply !== undefined || (pose !== "watching" && document.documentElement.dataset.season === "newyear"))
-      ? ctx.getTransform().transformPoint(pose === "perched" ? { x: 21.5, y: 195.5 } : { x: 16, y: 151 }) : null;
+    const voice = pose === "perched" ? frame?.reply : undefined;
+    const tip = voice !== undefined && voice >= callAttacks[0] && voice < 1.55
+      ? ctx.getTransform().transformPoint({ x: 21.5, y: 195.5 }) : null;
     ctx.restore();
     frame?.foreground?.(ctx);
-    if (tip) {
+    if (tip && voice !== undefined) {
       light ??= recordLight(ctx);
       const ratio = size / ctx.canvas.width;
       const rim = !isDark();
@@ -327,7 +325,7 @@ export function startKingfisher(
     if (!tracking || (draw && exposure?.clocked)) return;
     if (frames) return frames.wake();
     if (draw) {
-      frames = runFrames(step, { idleAfter: Infinity });
+      frames = runFrames(step);
       return;
     }
     if (performance.now() < retryAfter) return;

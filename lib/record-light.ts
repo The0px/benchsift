@@ -23,7 +23,7 @@ export function recordLight(ctx: CanvasRenderingContext2D) {
   };
 }
 
-// Above the bill, in the unoccupied corner of the 384 × 384 flight portrait.
+// Above the bill, in the unoccupied corner of the 512 × 512 perched portrait.
 const arc = [[131, 35, 0.51], [73, 46, 0.44], [35, 79, 0.37]];
 
 export function songStar(i: number, time: number, tipX: number, tipY: number) {

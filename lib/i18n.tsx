@@ -305,7 +305,6 @@ export interface Translations {
     mathArena: string;
     terminalBench: string;
     progressIndex: string;
-    season: { label: string; christmas: string; newyear: string; none: string; campfire: string; champagne: string; wish: string; countdown: (days: number, hours: number, minutes: number) => string; christmasHint: string; newyearHint: string };
     valsAi: string;
     cuaDriverBench: string;
     osworld: string;

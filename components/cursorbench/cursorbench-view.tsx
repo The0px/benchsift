@@ -33,7 +33,7 @@ const AXIS_VALUE: Record<CursorBenchAxis, (row: CursorBenchRow) => number | null
 };
 
 /**
- * Cursor's CursorBench leaderboard, laid out as on Cursor's own page: a
+ * Cursor's CodeBench leaderboard (formerly CursorBench), laid out as on Cursor's own page: a
  * centred title, the score against cost chart (one line per model through its
  * reasoning levels), then a compact table where each model carries the dot of
  * its line. Ranks follow the score order, so a search or the cost sort never
@@ -111,7 +111,7 @@ export function CursorBenchView({
   }, [rows, allRows, axis, colors]);
 
   const source = { href: CURSORBENCH_SOURCE_URL, label: copy.viewOnSource };
-  const version = data.version ? `CursorBench ${data.version}` : copy.title;
+  const version = data.version ? `${copy.title} ${data.version}` : copy.title;
 
   if (allRows.length === 0) {
     return (

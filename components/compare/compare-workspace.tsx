@@ -17,7 +17,6 @@ import { useCompare } from "@/lib/compare-store";
 import { selectionGesture, type MascotHandle } from "@/lib/kingfisher";
 import { buildComparisonRows } from "@/lib/comparison-rows";
 import { useI18n } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import { getModelLogoKey } from "@/lib/provider-map";
 import { ComparisonLineup } from "./comparison-lineup";
 import { ComparisonOverview } from "./comparison-overview";
@@ -201,7 +200,7 @@ export function CompareWorkspace({
 
   return (
     <div ref={root} tabIndex={-1} className="flex min-w-0 flex-col gap-4 outline-none sm:gap-5">
-      <header className={cn("panorama-intro", heading ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4" : "flex flex-wrap items-center gap-4")}>
+      <header className={heading ? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4" : "flex flex-wrap items-center gap-4"}>
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-semibold leading-tight text-balance wrap-anywhere sm:text-4xl">
             {heading?.title ?? t.compare.title}

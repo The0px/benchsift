@@ -314,7 +314,8 @@ Ambiguous matches are skipped. Historical Models.dev rows are merged when a
 first-party record arrives, rather than being retained as duplicate models.
 Models without benchmark values remain visible in the home page's search and in the model directory (`/models`).
 
-xAI, x-ai, SpaceXAI and SpaceXSI share one creator identity displayed as SpaceXSI. Duplicate
+xAI, x-ai, SpaceX, SpaceXAI and SpaceXSI share one creator identity displayed as SpaceXSI,
+with its profile at `/creators/spacexsi`. Duplicate
 Models.dev rows merge into the measured model on both refresh and cache reads;
 their old detail URLs redirect to the canonical model.
 
@@ -415,8 +416,8 @@ date each source's last answer (`indexV5FetchedAt`, `frontierMathFetchedAt`,
 Math and Cyber rankings then show the date of the scores they kept ("Scores as
 of …") without reporting the failure.
 
-CursorBench reads the first, visible `<table>` of Cursor's server-rendered page
-(`https://cursor.com/cursorbench`, currently CursorBench 4.1); the second table
+CodeBench (formerly CursorBench; BenchSift's address keeps the old name) reads the first, visible `<table>` of Cursor's server-rendered page
+(`https://cursor.com/cursorbench`, currently CodeBench 4.1); the second table
 is a hidden duplicate. The version comes from the page's `<h1>`, not from the
 older versions its changelog lists. A row needs a name and a score in
 `[0, 100]` %; cost, tokens and steps per task are kept when readable, else
@@ -424,7 +425,7 @@ null. Names end with Cursor's reasoning level ("Extra High" → `xhigh`), and
 Claude families appear without their brand ("Opus 5.5" → `claude-opus-5-5`).
 A name whose last word reads as a level but that the catalogue lists as a model
 of its own, without reasoning levels ("Qwen3.8 Max"), is that model.
-Rows are matched to the catalogue for display only; CursorBench writes no
+Rows are matched to the catalogue for display only; CodeBench writes no
 catalogue field. Epoch's `cursorbench_external.csv` is an older copy and stays
 out. The page is cached for 6 h.
 
@@ -778,7 +779,7 @@ split and the adversarial breakdown (personas, framings, context lengths) are
 left out. Cached for 6 h; it writes no catalogue field.
 
 Model pages stream the model's results on the standalone leaderboards (Coding
-Agent Index, DeepSWE, CursorBench, Hermes Index, Android Bench long-horizon,
+Agent Index, DeepSWE, CodeBench, Hermes Index, Android Bench long-horizon,
 Safety Index, AA-3D, AA-Robotics, Open ASR English short-form) through
 `fetchModelBenchmarkResults`, which
 reads the same caches and matchers as the pages: every reasoning level of the
@@ -935,6 +936,10 @@ copied, with the link to OpenAI's interactive tour of the JavaScript engine.
 A picture that is the still of a video leads to its figure on the
 announcement (`?video=<figure>`): the videos stay on OpenAI's page and are
 never played or copied here.
+Grok 5 (`figuresOnly`, `https://spacexsi.com/news/grok-5`) is listed by Artificial
+Analysis: the entry lends its page the announcement's benchmark table, its GNC
+result, pictures linked from `spacexsi.com` and playable demos. The safety table
+is left out. A `figuresOnly` entry reaches the model's reasoning levels only.
 The four Voxtral 3.1 models come from Mistral's release note of 21 December
 2026. Their prices are per minute or per character, so they stand in the text
 and never in the token price fields.

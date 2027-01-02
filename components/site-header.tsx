@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { BrandMark } from "@/components/brand-mark";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { SeasonCorner, Garland, SeasonMenu } from "@/components/season";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { MascotPlayer, useRecordPlayback } from "@/components/mascot-player";
 import { MobileSheet } from "@/components/mobile-sheet";
@@ -114,7 +113,6 @@ function Sidebar() {
           ))}
         </div>
       </nav>
-      <SeasonCorner className="hidden shrink-0 [@media(min-height:40rem)]:block" />
       <div className="sidebar-turntable" role="group" aria-label={t.hero.turntable}>
         <MascotPlayer compact />
       </div>
@@ -169,26 +167,22 @@ export function SiteHeader() {
   const { t } = useI18n();
 
   return (
-    <>
-      <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-6 lg:px-8">
-          <Link href="/" aria-label={t.nav.home} className="mr-1 flex min-h-10 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
-            <BrandMark className="size-5" />
-            <span className="hidden text-[15px] font-semibold tracking-tight min-[420px]:inline">{t.brand}</span>
-          </Link>
-          <SearchTrigger className="hidden w-full max-w-sm lg:flex" />
-          <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
-            <Button variant="ghost" size="icon" onClick={openCommandPalette} aria-label={t.palette.open} className="touch-target size-10 lg:hidden">
-              <Search className="size-4" />
-            </Button>
-            <MobileTurntable />
-            <LangToggle />
-            <SeasonMenu />
-            <ThemeToggle />
-          </div>
+    <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/75">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-6 lg:px-8">
+        <Link href="/" aria-label={t.nav.home} className="mr-1 flex min-h-10 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden">
+          <BrandMark className="size-5" />
+          <span className="hidden text-[15px] font-semibold tracking-tight min-[420px]:inline">{t.brand}</span>
+        </Link>
+        <SearchTrigger className="hidden w-full max-w-sm lg:flex" />
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
+          <Button variant="ghost" size="icon" onClick={openCommandPalette} aria-label={t.palette.open} className="touch-target size-10 lg:hidden">
+            <Search className="size-4" />
+          </Button>
+          <MobileTurntable />
+          <LangToggle />
+          <ThemeToggle />
         </div>
-      </header>
-      <Garland />
-    </>
+      </div>
+    </header>
   );
 }

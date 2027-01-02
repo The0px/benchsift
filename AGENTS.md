@@ -75,10 +75,9 @@ Before editing files for a substantial task:
 | Creator profiles | `lib/creator-profile.ts` (aggregation, client-safe), `components/creator/`, `src/routes/creators/` |
 | Harness profiles | `lib/harness-profile.ts` (one address per harness, both sources, client-safe), `components/harness/`, `components/harness-link.tsx`, `src/routes/harnesses/` |
 | Shared UI | `components/ui/`, `components/benchmark-page.tsx`, `src/styles/globals.css` |
-| BenchSift mascot, the clockwork kingfisher | [Character guide](docs/mascot.md), `components/benchsift-mascot.tsx`, `lib/kingfisher.ts`, `lib/kingfisher-call.ts`, `components/mascot-player.tsx`, `components/mascot-volume.tsx`, `lib/record-motion.ts`, `lib/record-sleeve.ts`, `lib/record-groove.ts`, `lib/record-painter.ts`, `lib/record-pickup.ts`, `lib/record-spark.ts`, `lib/record-light.ts`, `lib/turntable.ts`, `server/mascot-audio.ts` (range requests), `public/mascot/` |
+| BenchSift mascot, the clockwork kingfisher | [Character guide](docs/mascot.md), `components/benchsift-mascot.tsx`, `lib/kingfisher.ts`, `lib/frame-loop.ts`, `lib/kingfisher-call.ts`, `components/mascot-player.tsx`, `components/mascot-volume.tsx`, `lib/record-motion.ts`, `lib/record-sleeve.ts`, `lib/record-groove.ts`, `lib/record-painter.ts`, `lib/record-pickup.ts`, `lib/record-spark.ts`, `lib/record-light.ts`, `lib/turntable.ts`, `server/mascot-audio.ts` (range requests), `public/mascot/` |
 | Sidebar, top bar, global search, mobile tabs, footer | `components/site-header.tsx`, `components/command-palette.tsx`, `components/mobile-tab-bar.tsx`, `components/site-footer.tsx`, `components/nav-links.ts` |
 | Benchmark logos | `components/benchmark-logo.tsx`, `public/logos/benchmarks/` (sources in `public/licenses/NOTICE.txt`) |
-| Holiday themes | `lib/season.ts` (dates, cookie), `components/season.tsx`, `lib/season-*.ts` (one scene per file; `lib/season-stage.ts` is their shared frame loop, `lib/season-ledges.ts` lists the cards and buttons that carry snow and light), `src/styles/season.css`, `src/styles/christmas.css`, `src/styles/newyear.css` |
 
 Tests follow the module name in `lib/*.test.mjs`. For catalogue fixtures, use
 `testModel` from `lib/test-fixtures.ts` and keep parser inputs raw. The second
@@ -267,8 +266,7 @@ quick on any machine. The data carries the colour; the interface does not.
 - One neutral look on every page: a grey ground (`--background`), white cards
   (near-black in dark), one ink and one blue (`--chart-1`, `--ring`, `--link`)
   for score bars, focus and links. No per-page or per-creator theme: a source or
-  a creator appears through its logo only. The holiday themes below are the one
-  exception.
+  a creator appears through its logo only.
 - A card is a `.surface` (rounded, a light border and a faint shadow); its title
   carries its icon in an `.icon-chip`.
 - Measured values use the `.figure` class (tabular digits, same sans face); no
@@ -298,7 +296,7 @@ quick on any machine. The data carries the colour; the interface does not.
 
 ### Motion
 
-- Outside the holiday themes, no decorative motion: no entrance animation, no 3D
+- No decorative motion: no entrance animation, no 3D
   scene, no animated title or counter.
 - What may move answers a gesture or a change of state: colours fade on hover,
   menus and sheets fade in and out (`[data-state]`, the "Motion" section of
@@ -316,8 +314,7 @@ quick on any machine. The data carries the colour; the interface does not.
   every placement. Reactions to ranking, model selection and copying stay
   brief and silent. Keep the bird on the turntable in the sidebar. Home and
   Compare show their title portrait only when the illustrated player is hidden.
-  With the New Year theme the bird sends a star from its bill on each note
-  (`lib/record-light.ts`). The sidebar and mobile sheet share one opt-in
+  The sidebar and mobile sheet share one opt-in
   player above the route outlet. Navigation and closing the sheet
   preserve playback. Hiding the tab pauses it. Music and calls share the
   volume control. Time the turntable and bird to the same audio clock.
@@ -340,27 +337,8 @@ quick on any machine. The data carries the colour; the interface does not.
   rig, original sound and production files in the private character repository.
   Only the [licensed web export](public/mascot/LICENSE.txt) belongs in
   `public/mascot/`. See the [character guide](docs/mascot.md) for the import.
-- Under `prefers-reduced-motion: reduce` nothing moves, holiday scenes included.
+- Under `prefers-reduced-motion: reduce` nothing moves.
   The kingfisher's call and the music are still available on request.
-
-### Holiday themes
-
-The owner asked for this exception to the look and motion rules: Christmas from
-December 1 to 30, New Year from December 31 to January 6. The theme of the day is
-on by default and the menu in the top bar picks the other one or none. The server
-sets it as `data-season` on `<html>`; a stylesheet per theme changes the tokens
-and the ornaments, and the scenes load in season only.
-
-- A scene never takes a click meant for the page.
-- Page text sits straight on the panorama that opens every page: keep 4.5:1
-  under the text, which is on the left, and everywhere below 1000 px.
-- Every frame shown has a price: go through `runFrames` (`lib/season-stage.ts`),
-  whose one clock draws every scene in the same frame (60 a second while a
-  gesture plays, 30 otherwise, 20 after 5 s without a gesture, none in a hidden
-  tab or after 30 s), and put no `backdrop-filter` over a moving scene. Measure
-  the CPU of any change to a scene.
-- Red and gold stay on ornaments. No text names the accent colour, which
-  changes with the theme.
 
 ## Verification
 

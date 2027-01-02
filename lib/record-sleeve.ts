@@ -68,7 +68,7 @@ export function jacketFoil(ctx: CanvasRenderingContext2D, print: Projection) {
   };
 }
 
-// The same 1,202 stars as the New Year firework. Stamp each ink once and
+// The sleeve has 1,202 stars. Stamp each ink once and
 // move four little prints on the record player's existing clock.
 const inks = ["#4cafff", "#ff9348", "#ffd17c", "#fff4d8"];
 const enter = [0, callAttacks[1] - callAttacks[0], callAttacks[1] - callAttacks[0], callAttacks[2] - callAttacks[0]];

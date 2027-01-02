@@ -98,7 +98,7 @@ export function frontierMathSummary(data: FrontierMathData & { catalog: Record<s
 
 export function cursorBenchSummary(data: CursorBenchData & { catalog: Record<string, CatalogRunInfo> }): BenchmarkSummary {
   return {
-    benchmark: data.version ? `CursorBench ${data.version}` : "CursorBench",
+    benchmark: data.version ? `CodeBench ${data.version}` : "CodeBench",
     page: "cursorbench",
     summary: summarizeRanking(data.rows.map((row) => ({
       name: row.id,

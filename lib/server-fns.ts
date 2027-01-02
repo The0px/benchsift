@@ -53,7 +53,6 @@ import { getDaisData } from "@/lib/dais";
 import { DAIS_SPEC } from "@/lib/dais-data";
 import { getProgressIndexData } from "@/lib/progress-index";
 import { PROGRESS_INDEX_SPEC } from "@/lib/progress-index-data";
-import { SEASON_COOKIE, readSeason, type SeasonState } from "@/lib/season";
 import { getValsAiData } from "@/lib/vals-ai";
 import { VALS_AI_SPEC } from "@/lib/vals-ai-data";
 import { getTerminalBenchData } from "@/lib/terminal-bench";
@@ -972,10 +971,9 @@ interface Preferences {
   savedLang: Lang | null;
   theme: string;
   analyticsConsent: AnalyticsConsent;
-  season: SeasonState;
 }
 
-/** Reads the language, theme and season preferences from the request cookies. */
+/** Reads the language and theme preferences from the request cookies. */
 export const fetchPreferences = createServerFn({ method: "GET" }).handler(
   async (): Promise<Preferences> => {
     setResponseCache();
@@ -989,6 +987,6 @@ export const fetchPreferences = createServerFn({ method: "GET" }).handler(
     const theme = ["dark", "light", "system"].includes(storedTheme ?? "")
       ? storedTheme!
       : "system";
-    return { savedLang, theme, analyticsConsent: readAnalyticsConsent(cookie), season: readSeason(new Date(), read(SEASON_COOKIE)) };
+    return { savedLang, theme, analyticsConsent: readAnalyticsConsent(cookie) };
   },
 );

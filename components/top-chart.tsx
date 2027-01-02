@@ -56,7 +56,6 @@ export function TopChart({ title, note, entries, format, label }: { title: strin
                     {values[index]}
                   </span>
                   <span
-                    data-leader={index === 0 || undefined}
                     className={cn(
                       "h-[var(--extent)] w-full max-w-14 rounded-t-lg transition-opacity hover:opacity-80",
                       "@max-2xl/chart:col-span-2 @max-2xl/chart:h-2.5 @max-2xl/chart:w-[var(--extent)] @max-2xl/chart:max-w-none @max-2xl/chart:rounded-full",

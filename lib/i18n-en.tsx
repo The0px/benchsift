@@ -22,7 +22,7 @@ export const en: Translations = {
       openness: { title: "Openness Index: how open are AI models? - BenchSift", description: "Which AI models are truly open? Artificial Analysis Openness Index: availability (API, open weights, licence) and the transparency of their method and training data." },
       safety: { title: "Safety Index: AI model safety benchmark - BenchSift", description: "Which AI models refuse harmful requests without refusing harmless ones? Artificial Analysis Safety Index: refusal rate, compliance rate and five safety evaluations." },
       hermesIndex: { title: "Nous Research Hermes Index - BenchSift", description: "Which AI models work best as agents inside Hermes Agent? Nous Research's Hermes Index: score and cost per task on Hermes Bench, TerminalBench 4, TerminalBench Science and SkillsBench." },
-      cursorbench: { title: "CursorBench Benchmark - BenchSift", description: "Which AI models solve CursorBench's ambiguous, multi-file coding tasks? Scores Cursor publishes, with cost, tokens and steps per task." },
+      cursorbench: { title: "CodeBench Benchmark - BenchSift", description: "Which AI models solve the ambiguous, multi-file coding tasks of CodeBench (formerly CursorBench)? Cursor's scores, with cost, tokens and steps per task." },
       frontiercode: { title: "FrontierCode Benchmark - BenchSift", description: "Which AI models write changes a maintainer would merge? FrontierCode scores on real open-source repositories, with cost and time per task." },
       aa3d: { title: "AA-3D Benchmark - BenchSift", description: "Compare AI models at building interactive three.js scenes: Elo from blind votes, cost and tokens per scene, with sample scenes." },
       benchsiftScore: { title: "BenchSift score: the overall ranking of AI models - BenchSift", description: "BenchSift's overall ranking combines where each model stands at Artificial Analysis, Arena, Epoch AI, ARC Prize and Vals AI. Its method, source by source." },
@@ -322,7 +322,7 @@ export const en: Translations = {
           },
           {
                 "title": "What the site stores",
-                "body": "Your chosen language and theme are remembered for one year in functional cookies. Your choice of holiday decor is remembered for 40 days. Your theme, comparison selection and volume setting may also remain in browser local storage until you delete them. BenchSift uses these values only to restore your preferences."
+                "body": "Your chosen language and theme are remembered for one year in functional cookies. Your theme, comparison selection and volume setting may also remain in browser local storage until you delete them. BenchSift uses these values only to restore your preferences."
           },
           {
                 "title": "Analytics and external services",
@@ -398,7 +398,7 @@ export const en: Translations = {
     deepSwe: "DeepSWE",
     frontierCode: "FrontierCode",
     frontierMath: "FrontierMath",
-    cursorBench: "CursorBench",
+    cursorBench: "CodeBench",
     hermesIndex: "Hermes Index",
     androidBench: "Android Bench",
     aa3d: "AA-3D",
@@ -419,7 +419,6 @@ export const en: Translations = {
     terminalBench: "Terminal-Bench",
     progressIndex: "AA Progress Index",
     valsAi: "Vals AI",
-    season: { label: "Holiday decor", christmas: "Christmas", newyear: "New Year", none: "No decor", campfire: "Play with the fire and the tree", champagne: "Pop the cork", wish: "Happy New Year!", countdown: (days, hours, minutes) => days > 0 ? `in ${days}d ${hours}h` : `in ${hours}h ${minutes}m`, christmasHint: "Brush the snow with the pointer, click the fire or the tree.", newyearHint: "Click an empty part of the page to launch a rocket." },
     aaArenas: "AA Music & Video Arenas",
     dais: "DAIS-2",
     cuaDriverBench: "Cua Driver Bench",
@@ -849,7 +848,7 @@ export const en: Translations = {
     limitedAccessTitle: "Limited access, by invitation",
     announcedFigures: {
       title: "Announced figures",
-      description: (creator) => `Results ${creator} published in its announcement, before any independent measurement. They are neither verified nor comparable with the catalogue's measurements.`,
+      description: (creator) => `Results ${creator} published in its announcement. They are neither verified nor comparable with the catalogue's measurements.`,
       source: "Read the full announcement",
       beside: "Beside it",
       noNumber: "No figure",
@@ -858,7 +857,7 @@ export const en: Translations = {
       examplesDescription: (creator) => `Work ${creator} credits to the model in its announcement, shown from its servers. Each picture opens its figure in the announcement, where the videos play.`,
       videoBadge: (creator) => `Watch the video at ${creator}`,
       resourcesTitle: "See its work",
-      resourcesDescription: "Demos, a game, code and pages the announcement cites. Each opens at its publisher.",
+      resourcesDescription: "Demos, games, code and pages the announcement cites. Each opens at its publisher.",
       summaryLabel: (creator) => `${creator}'s announcement`,
       summaryVerdict: "Not yet measured by an independent source",
       summaryCounts: (figures, examples) => [figures ? `${figures} result${figures > 1 ? "s" : ""} published by the creator` : null, examples ? `${examples} example${examples > 1 ? "s" : ""}` : null].filter(Boolean).join(" · "),
@@ -1141,11 +1140,11 @@ export const en: Translations = {
     },
   },
   cursorBench: {
-    title: "CursorBench",
+    title: "CodeBench",
     description: "Cursor leaderboard on ambiguous, multi-file coding tasks taken from real Cursor sessions, with cost, tokens and agent steps per task.",
-    methodDescription: "CursorBench is Cursor's in-house benchmark: agents solve ambiguous tasks spanning several files, drawn from real Cursor user sessions. BenchSift shows Cursor's public table as published, without recomputing it.",
+    methodDescription: "CodeBench, formerly CursorBench, is Cursor's in-house benchmark: agents solve ambiguous tasks spanning several files, drawn from real Cursor user sessions. BenchSift shows Cursor's public table as published, without recomputing it.",
     scoreHint: "Share of tasks solved Cursor publishes for this model and reasoning level.",
-    empty: "CursorBench data unavailable for now.",
+    empty: "CodeBench data unavailable for now.",
     sourceNote: (version) => `Data via Cursor, ${version}.`,
     viewOnSource: "View on Cursor",
     search: "Search for a model…",

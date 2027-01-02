@@ -7,6 +7,7 @@ const PROVIDER_HUES: Record<string, string> = {
   openai: "openai",
   google: "google",
   xai: "xai",
+  spacex: "xai",
   spacexai: "xai",
   spacexsi: "xai",
   zai: "zai",

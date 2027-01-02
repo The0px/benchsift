@@ -106,6 +106,8 @@ const CREATOR_TO_PROVIDER: Record<string, string> = {
 
 const CREATOR_CANONICAL_SLUG: Record<string, string> = {
   "x-ai": "xai",
+  // Artificial Analysis's spelling since Grok 5.
+  spacex: "xai",
   spacexai: "xai",
   "space-xai": "xai",
   spacexsi: "xai",
@@ -184,12 +186,14 @@ export function getCanonicalCreatorSlug(creatorSlug: string): string {
  * Sources that list one company under two creator slugs: Artificial Analysis
  * files Nova under "aws" and Titan or Polly under "amazon", OpenRouter files
  * Qwen under "qwen" while Artificial Analysis credits Alibaba. A creator
- * profile gathers them under the company. The catalogue keeps each model's
+ * profile gathers them under the company, at its current name (xAI became
+ * SpaceXSI). The catalogue keeps each model's
  * own creator slug, which its filters and logos read.
  */
 const CREATOR_PROFILE_SLUG: Record<string, string> = {
   aws: "amazon",
   qwen: "alibaba",
+  xai: "spacexsi",
 };
 
 const SAFE_CREATOR_SLUG = /^[a-z0-9][a-z0-9._-]{0,79}$/;
