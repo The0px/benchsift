@@ -166,12 +166,12 @@ function FiguresCard({ entry, creator }: { entry: AnnouncedModel; creator: strin
               <span className={figure.value ? "text-base font-semibold tabular-nums" : "text-sm text-muted-foreground"}>
                 {figure.value ? figure.value[lang] : copy.noNumber}
               </span>
-              {figure.baselines?.length ? (
-                <span className="block text-xs text-muted-foreground tabular-nums">
-                  {copy.beside} · {figure.baselines.map((baseline) => `${baseline.name} ${baseline.value[lang]}`).join(" · ")}
-                </span>
-              ) : null}
             </dd>
+            {figure.baselines?.length ? (
+              <dd className="text-xs text-muted-foreground tabular-nums sm:col-span-2">
+                {copy.beside} · {figure.baselines.map((baseline) => `${baseline.name} ${baseline.value[lang]}`).join(" · ")}
+              </dd>
+            ) : null}
           </div>
         ))}
       </dl>

@@ -107,7 +107,8 @@ export function CommandPalette() {
       ? BENCHMARK_LINK_GROUPS.flatMap(({ key, links }) => {
           const category = t.benchmarkHub.groups[key].title;
           return links
-            .filter((link) => normalize(link.label(t)).includes(q) || normalize(category).includes(q))
+            // The address keeps the former name of a renamed benchmark (CursorBench).
+            .filter((link) => [link.label(t), category, link.href.slice(link.href.lastIndexOf("/") + 1)].some((text) => normalize(text).includes(q)))
             .map((link) => ({
               key: `bench:${link.href}`,
               href: link.href,

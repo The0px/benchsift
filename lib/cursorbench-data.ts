@@ -7,11 +7,11 @@ import { htmlElements } from "./html-elements";
 export const CURSORBENCH_SOURCE_URL = "https://cursor.com/cursorbench";
 
 /*
- * Cursor's CursorBench leaderboard, read from the server-rendered table of
+ * Cursor's CodeBench leaderboard (formerly CursorBench), read from the server-rendered table of
  * https://cursor.com/cursorbench. Cursor names each row by model and
  * reasoning level ("Gemini 4 Neon Extra High") and publishes the score, the
  * average cost, tokens and agent steps per task. The page's own heading
- * names the version ("CursorBench 4.1").
+ * names the version ("CodeBench 4.1").
  */
 
 const EFFORT_SUFFIXES = [
@@ -67,6 +67,9 @@ export interface CursorBenchSearch {
 
 const MAX_NAME_LENGTH = 120;
 
+/** The benchmark under its current name or its former one, with its version when given. */
+const BENCHMARK_NAME = /\b(?:Code|Cursor)Bench\b(?:\s*(\d+(?:\.\d+){0,2})\b)?/i;
+
 function number(text: string, pattern: RegExp): number | null {
   const match = text.match(pattern);
   if (!match) return null;
@@ -103,8 +106,8 @@ export function cursorBenchSlugCandidates(row: Pick<CursorBenchRow, "model">): s
  */
 export function parseCursorBench(html: string): CursorBenchData {
   // The heading names the current version; the page also lists older ones in its changelog.
-  const heading = htmlElements(html, "h1", 20).map(({ inner }) => cellText(inner)).find((text) => /CursorBench/i.test(text));
-  const version = heading?.match(/CursorBench\s*(\d+(?:\.\d+){0,2})\b/i)?.[1] ?? null;
+  const heading = htmlElements(html, "h1", 20).map(({ inner }) => cellText(inner)).find((text) => BENCHMARK_NAME.test(text));
+  const version = heading?.match(BENCHMARK_NAME)?.[1] ?? null;
   const table = htmlElements(html, "table", 1)[0]?.inner;
   const body = table === undefined ? undefined : htmlElements(table, "tbody", 1)[0]?.inner;
   if (!body) return { rows: [], version };

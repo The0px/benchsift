@@ -36,6 +36,7 @@ const SOURCE_SPELLINGS: Readonly<Record<string, string>> = {
   "ergo-1-0": "amazon-ergo",
   "amazon-ergo-1-0": "amazon-ergo",
   "gemini-flash-3-8": "gemini-3-8-flash",
+  "grok-5-beta": "grok-5",
   "inkling-small-2": "inkling-2-small",
   "kimi-2-6": "kimi-k2-6",
   "muse-ember-1-0": "muse-ember",

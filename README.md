@@ -35,7 +35,7 @@ Catalogue data comes from [Artificial Analysis](https://artificialanalysis.ai), 
 The [benchmark hub](https://benchsift.com/benchmarks) groups the pages by what they measure:
 
 - **General** — BenchSift score, LMArena, Vals AI, AA Progress Index
-- **Coding and agents** — Artificial Analysis Coding Agent Index, Terminal-Bench, Harness Leaderboard, DeepSWE, FrontierCode, CursorBench, Android Bench, Hermes Index
+- **Coding and agents** — Artificial Analysis Coding Agent Index, Terminal-Bench, Harness Leaderboard, DeepSWE, FrontierCode, CodeBench, Android Bench, Hermes Index
 - **Computer use** — Cua Driver Bench, OSWorld 2.0, cua-speedrun
 - **Reasoning and maths** — ARC-AGI, FrontierMath, MathArena, Decision Index
 - **Safety and openness** — Safety Index, Cyber Index, Openness Index

@@ -20,7 +20,7 @@ const SITE_PAGES: ReadonlyArray<{ path: string; title: string; description: stri
   { path: "/benchmarks/deepswe", title: "DeepSWE", description: "Datacurve's long software engineering tasks with program-based verifiers: pass@1, cost and duration per task." },
   { path: "/benchmarks/frontiercode", title: "FrontierCode", description: "Agentic coding in real open-source repositories, scored on whether a maintainer would accept the change." },
   { path: "/benchmarks/frontiermath", title: "FrontierMath", description: "Epoch AI's unpublished, research-level mathematics problems: FrontierMath v2 scores for Tiers 1–3 and Tier 4, with standard errors." },
-  { path: "/benchmarks/cursorbench", title: "CursorBench", description: "Cursor's ambiguous, multi-file coding tasks from real Cursor sessions: score, cost, tokens and agent steps per task." },
+  { path: "/benchmarks/cursorbench", title: "CodeBench", description: "Cursor's ambiguous, multi-file coding tasks from real Cursor sessions: score, cost, tokens and agent steps per task." },
   { path: "/benchmarks/hermes-index", title: "Hermes Index", description: "Nous Research's agentic index run inside Hermes Agent: score and cost per task on Hermes Bench, TerminalBench 4, TerminalBench Science and SkillsBench." },
   { path: "/benchmarks/android-bench", title: "Android Bench", description: "Google's Android development benchmark: long-horizon tasks run in each model's coding agent, with pass rate, completion rate, latency and cost per full run, and the earlier 1.0 task set." },
   { path: "/benchmarks/aa-3d", title: "AA-3D", description: "Interactive three.js scenes ranked by an Elo from blind human votes, with cost per scene." },
@@ -478,7 +478,7 @@ Entrypoints:
 - DeepSWE: ${absoluteUrl("/benchmarks/deepswe")}
 - FrontierCode: ${absoluteUrl("/benchmarks/frontiercode")}
 - FrontierMath: ${absoluteUrl("/benchmarks/frontiermath")}
-- CursorBench: ${absoluteUrl("/benchmarks/cursorbench")}
+- CodeBench: ${absoluteUrl("/benchmarks/cursorbench")}
 - Hermes Index: ${absoluteUrl("/benchmarks/hermes-index")}
 - Android Bench: ${absoluteUrl("/benchmarks/android-bench")}
 - Harness Leaderboard: ${absoluteUrl("/benchmarks/harness-leaderboard")}

@@ -69,6 +69,40 @@ export interface AnnouncedModel {
   figuresOnly?: true;
 }
 
+const GROK_5_ANNOUNCEMENT = "https://spacexsi.com/news/grok-5";
+
+/** The models of the announcement's table after Grok 5 Beta (max), in its column order. */
+const GROK_5_BASELINES = ["Grok 4.7 (Xhigh)", "Claude Opus 5.6 (Max)", "Claude Opus 5.5 (Max)", "GPT-6.3 Astra (Max)", "Gemini 4 Neon (Xhigh)"];
+
+/** One row of that table: Grok 5's figure, then the baselines'; null where the table has a dash. */
+function grok5Row(id: string, benchmark: string, measure: Localized, unit: "%" | "", [own, ...others]: [string, ...Array<string | null>]): AnnouncedFigure {
+  const written = (value: string): Localized => ({ en: `${value}${unit}`, fr: `${value.replace(".", ",")}${unit && ` ${unit}`}` });
+  return {
+    id,
+    benchmark: { en: benchmark, fr: benchmark },
+    measure,
+    value: written(own),
+    baselines: GROK_5_BASELINES.flatMap((name, index) => {
+      const value = others[index];
+      return value ? [{ name, value: written(value) }] : [];
+    }),
+  };
+}
+
+const GROK_5_SCORE = {
+  overall: { en: "Overall score, maximum effort", fr: "Score général, effort maximal" },
+  chips: { en: "Chip design score, maximum effort", fr: "Score en conception de puces, effort maximal" },
+  coding: { en: "Coding score, maximum effort", fr: "Score en programmation, effort maximal" },
+  rsi: { en: "AI research score out of 150, maximum effort", fr: "Score en recherche en IA sur 150, effort maximal" },
+  knowledge: { en: "Knowledge work score, maximum effort", fr: "Score en travail de bureau, effort maximal" },
+  knowledgeElo: { en: "Knowledge work Elo, maximum effort", fr: "Elo en travail de bureau, effort maximal" },
+  finance: { en: "Finance score, maximum effort", fr: "Score en finance, effort maximal" },
+  legal: { en: "Legal work Elo, maximum effort", fr: "Elo en travail juridique, effort maximal" },
+  science: { en: "Science score, maximum effort", fr: "Score en sciences, effort maximal" },
+  reasoning: { en: "Reasoning score, maximum effort", fr: "Score en raisonnement, effort maximal" },
+  cyber: { en: "Cybersecurity score, maximum effort", fr: "Score en cybersécurité, effort maximal" },
+} satisfies Record<string, Localized>;
+
 export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
   {
     slug: "gpt-ada",
@@ -734,14 +768,158 @@ export const ANNOUNCED_MODELS: readonly AnnouncedModel[] = [
     },
     figures: [],
   },
+  {
+    slug: "grok-5",
+    figuresOnly: true,
+    name: "Grok 5",
+    creatorSlug: "xai",
+    announcement: { en: GROK_5_ANNOUNCEMENT, fr: GROK_5_ANNOUNCEMENT },
+    summary: [
+      { en: "Grok 5 is SpaceXSI's model for coding, engineering and knowledge work, opened in beta on December 31, 2026. SpaceXSI describes it as a looped transformer of 1.8 trillion parameters, which passes through its layers more than once per token.", fr: "Grok 5 est le modèle de SpaceXSI pour la programmation, l'ingénierie et le travail de bureau, ouvert en bêta le 31 décembre 2026. SpaceXSI le décrit comme un transformeur en boucle de 1 800 milliards de paramètres, qui repasse dans ses couches pour chaque token." },
+      { en: "Its price is $2 per million input tokens, $6 per million output tokens and $0.20 per million cached tokens, halved during the beta. A context of 1 million tokens is to follow the beta, at three times the standard price.", fr: "Son prix est de 2 $ par million de tokens en entrée, 6 $ en sortie et 0,20 $ en cache, réduit de moitié pendant la bêta. Un contexte d'un million de tokens doit suivre la bêta, au triple du prix normal." },
+    ],
+    examples: [
+      {
+        src: "https://spacexsi.com/images/news/grok-5/sf-racing.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "A silver car taking a hairpin of Lombard Street, with San Francisco in the haze behind.", fr: "Une voiture argentée dans un lacet de Lombard Street, San Francisco dans la brume au fond." },
+        video: {},
+        caption: { en: "A racing game across San Francisco, built from city plans and the places of 11,000 businesses.", fr: "Un jeu de course dans San Francisco, bâti sur les plans de la ville et l'emplacement de 11 000 commerces." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/manhattan-v2.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "Dinosaur skeletons under the coffered vault of a museum hall.", fr: "Des squelettes de dinosaures sous la voûte à caissons d'un hall de musée." },
+        video: {},
+        caption: { en: "A playable Manhattan of more than 45,000 buildings, with traffic and a subway to ride.", fr: "Un Manhattan jouable de plus de 45 000 bâtiments, avec sa circulation et un métro à emprunter." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/glass-conservatory.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "A stone fountain among ferns and palms under a glass dome.", fr: "Une fontaine de pierre parmi fougères et palmiers, sous une verrière." },
+        video: {},
+        caption: { en: "A Victorian conservatory that runs live in the browser, on a 3D engine it wrote from scratch.", fr: "Une serre victorienne en temps réel dans le navigateur, sur un moteur 3D qu'il a écrit de zéro." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/manta-reef.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "Two manta rays above a coral reef and a school of fish.", fr: "Deux raies manta au-dessus d'un récif corallien et d'un banc de poissons." },
+        video: {},
+        caption: { en: "A coral canyon live in the browser, where fish move aside for the manta rays.", fr: "Un canyon de corail en temps réel dans le navigateur, où les poissons s'écartent devant les raies." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/grand-detour.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "A red sports car on a seaside street circuit lined with palm trees.", fr: "Une voiture de sport rouge sur un circuit urbain en bord de mer, bordé de palmiers." },
+        video: {},
+        caption: { en: "Grand Detour, a racing game on the Brazilian coast, refined over 18 rounds.", fr: "Grand Detour, un jeu de course sur la côte brésilienne, affiné en 18 passes." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/video-to-3d.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "The same brick building twice, labelled Real on the left and Render on the right.", fr: "Le même immeuble de briques deux fois, avec les mentions « Real » à gauche et « Render » à droite." },
+        video: {},
+        caption: { en: "A place rebuilt in 3D from a phone video: the footage on the left, its render on the right.", fr: "Un lieu reconstruit en 3D à partir d'une vidéo de téléphone : l'original à gauche, son rendu à droite." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/booster.webp",
+        width: 1920,
+        height: 1080,
+        alt: { en: "The engines of a rocket booster seen from below, in orange flames and a violet plume.", fr: "Les moteurs d'un propulseur de fusée vus d'en bas, entre flammes orange et panache violet." },
+        caption: { en: "A Starship booster in flight, drawn by a renderer it wrote after a SpaceX photo.", fr: "Un propulseur Starship en vol, dessiné par un moteur de rendu qu'il a écrit d'après une photo de SpaceX." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/terminal.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "A terminal window with a list of timings beside a throughput chart.", fr: "Une fenêtre de terminal avec une liste de mesures à côté d'un graphique de débit." },
+        video: {},
+        caption: { en: "A fast terminal for macOS, Windows and Linux.", fr: "Un terminal rapide pour macOS, Windows et Linux." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/silicon-descent.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "A close-up of a chip, its blocks in violet, green and gold.", fr: "Gros plan sur une puce aux blocs violets, verts et dorés." },
+        video: {},
+        caption: { en: "Silicon Descent, a film that goes from a whole chip down to its silicon atoms.", fr: "Silicon Descent, un film qui descend d'une puce entière jusqu'à ses atomes de silicium." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/camera.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "A rangefinder camera drawn in white lines on black.", fr: "Un appareil photo télémétrique dessiné en traits blancs sur fond noir." },
+        video: {},
+        caption: { en: "An original camera designed in code, shown as a moving technical drawing of 67 parts.", fr: "Un appareil photo original conçu en code, montré en dessin technique animé de 67 pièces." },
+      },
+      {
+        src: "https://spacexsi.com/images/news/grok-5/shredded-monet.webp",
+        width: 1280,
+        height: 720,
+        alt: { en: "Strips of paper coming together into a magazine spread about Monet.", fr: "Des bandes de papier qui recomposent une double page de magazine sur Monet." },
+        video: {},
+        caption: { en: "A 1923 magazine spread put back together from 540 shredded strips.", fr: "Une double page de magazine de 1923 recomposée à partir de 540 bandes déchiquetées." },
+      },
+    ],
+    resources: [
+      { kind: "game", href: "https://sf-racing-sigma.vercel.app/", label: { en: "Racing through San Francisco", fr: "Course dans San Francisco" }, detail: { en: "The racing game, playable in the browser.", fr: "Le jeu de course, jouable dans le navigateur." } },
+      { kind: "game", href: "https://the-manhattan-project-grok.com/", label: { en: "Playable Manhattan", fr: "Manhattan jouable" }, detail: { en: "The city to explore in the browser.", fr: "La ville à explorer dans le navigateur." } },
+      { kind: "game", href: "https://grand-detour.vercel.app/", label: { en: "Grand Detour", fr: "Grand Detour" }, detail: { en: "The coastal racing game, playable in the browser.", fr: "Le jeu de course côtier, jouable dans le navigateur." } },
+      { kind: "demo", href: "https://maple-pebble-kite.potetos.workers.dev/scene/glass-conservatory", label: { en: "Glass conservatory", fr: "Serre victorienne" }, detail: { en: "The scene, live in the browser.", fr: "La scène, en temps réel dans le navigateur." } },
+      { kind: "demo", href: "https://maple-pebble-kite.potetos.workers.dev/scene/manta-reef", label: { en: "Manta reef", fr: "Récif aux raies manta" }, detail: { en: "The scene, live in the browser.", fr: "La scène, en temps réel dans le navigateur." } },
+    ],
+    facts: {},
+    figures: [
+      grok5Row("aa-intelligence-index", "AA Intelligence Index v5.1.1", GROK_5_SCORE.overall, "", ["60", "34", "65", "55", "61", "59"]),
+      grok5Row("gdpx", "GDPx 1.0", GROK_5_SCORE.chips, "%", ["29.9", "3.9", "33.7", "11.9", "29.3", "10.1"]),
+      grok5Row("codebench", "CodeBench 4.1", GROK_5_SCORE.coding, "%", ["67.5", "48.6", "63.9", "58.1", "67.7", "65.4"]),
+      grok5Row("teslabench", "TeslaBench", GROK_5_SCORE.coding, "%", ["85.3", "68.9", "82.7", "79.5", "82.0", "81.0"]),
+      grok5Row("swe-marathon", "SWE-Marathon v1.2", GROK_5_SCORE.coding, "%", ["85.0", null, null, "72.5", "81.7", "58.3"]),
+      grok5Row("terminal-bench", "Terminal-Bench 4.1", GROK_5_SCORE.coding, "%", ["67.7", "25.3", "73.7", "59.1", "66.2", "65.2"]),
+      grok5Row("frontierswe", "FrontierSWE V2", GROK_5_SCORE.coding, "%", ["71.9", "29.5", null, "62.3", null, "62.4"]),
+      grok5Row("frontierrsi", "FrontierRSI v1.2", GROK_5_SCORE.rsi, "", ["83.44", "27.52", "63.45", "51.90", "80.41", "53.76"]),
+      grok5Row("apex-agents", "APEX-Agents", GROK_5_SCORE.knowledge, "%", ["84.0", "70.0", null, "73.5", "79.9", "82.9"]),
+      grok5Row("officeqa-pro", "OfficeQA Pro V2", GROK_5_SCORE.knowledge, "%", ["78.9", "51.1", "68.9", null, "74.4", "78.9"]),
+      grok5Row("aa-briefcase", "AA-Briefcase v1.1", GROK_5_SCORE.knowledgeElo, "", ["1822", "1628", "1756", "1786", "1747", "1691"]),
+      grok5Row("dayjob-finance", "DAYJOB: Finance", GROK_5_SCORE.finance, "%", ["51.7", "26.5", "51.2", "42.5", "48.3", "50.5"]),
+      grok5Row("deepfinance", "DeepFinance", GROK_5_SCORE.finance, "%", ["63.1", "34.1", "77.6", "54.8", "64.7", null]),
+      grok5Row("harvey-lab", "Harvey LAB 2.0", GROK_5_SCORE.legal, "", ["2186", "1590", "2219", "2031", "1996", "1719"]),
+      grok5Row("latchbio", "LatchBio Suite", GROK_5_SCORE.science, "%", ["45.1", "34.3", "37.7", null, "41.2", "43.3"]),
+      grok5Row("benchbench-protocols", "BenchBench-Protocols", GROK_5_SCORE.science, "%", ["64.3", "53.5", null, "60.5", null, "64.8"]),
+      grok5Row("terminal-bench-science", "Terminal-Bench-Science", GROK_5_SCORE.science, "%", ["78.6", "13.3", "80.0", "59.0", "82.9", "71.9"]),
+      grok5Row("hle-diamond", "HLE-Diamond", GROK_5_SCORE.reasoning, "%", ["60.2", "23.2", "75.9", "67.9", "73.9", "71.3"]),
+      grok5Row("deepcve", "DeepCVE", GROK_5_SCORE.cyber, "%", ["58.1", "44.6", null, "45.8", null, "50.5"]),
+      {
+        id: "spacex-gnc",
+        benchmark: { en: "SpaceX GNC Eval", fr: "SpaceX GNC Eval" },
+        measure: { en: "Rocket guidance, navigation and control score, high effort", fr: "Score en guidage, navigation et contrôle de fusées, effort élevé" },
+        value: { en: "94.8%", fr: "94,8 %" },
+        baselines: [{ name: "Grok 4.7 (High)", value: { en: "33.1%", fr: "33,1 %" } }],
+      },
+    ],
+  },
 ];
 
 const BY_SLUG = new Map(ANNOUNCED_MODELS.map((entry) => [entry.slug, entry]));
 
-/** The announcement of a model and of its variants ("gpt-ada", "gpt-ada-xhigh"). */
+/** A reasoning level at the end of a slug, as opposed to another version or size. */
+const LEVEL_SUFFIX = /^-(?:minimal|low|medium|high|xhigh|max|(?:non-)?reasoning)$/;
+
+/**
+ * The announcement of a model and of its variants ("gpt-ada", "gpt-ada-xhigh").
+ * An entry that lends its figures to a listed model reaches its reasoning
+ * levels only: a later "grok-5-1" is another model.
+ */
 export function announcedModel(slug: string): AnnouncedModel | null {
   for (const [base, entry] of BY_SLUG) {
-    if (slug === base || slug.startsWith(`${base}-`)) return entry;
+    if (slug === base) return entry;
+    if (slug.startsWith(`${base}-`) && (!entry.figuresOnly || LEVEL_SUFFIX.test(slug.slice(base.length)))) return entry;
   }
   return null;
 }
